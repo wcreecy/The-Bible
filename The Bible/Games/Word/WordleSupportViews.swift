@@ -150,6 +150,12 @@ struct WordGameResponsiveLayout<
             VStack(spacing: 12) {
                 scoreboard
                 board
+                    // On phones the board has no card of its own, so the wash sits just
+                    // behind it without changing the layout.
+                    .background {
+                        boardWash(cornerRadius: 18)
+                            .padding(-10)
+                    }
                 feedback
                 inputControls(nil)
             }
@@ -192,7 +198,19 @@ struct WordGameResponsiveLayout<
         }
         .padding(AppDesignMetrics.cardPadding)
         .frame(maxWidth: .infinity, minHeight: height)
+        .background { boardWash(cornerRadius: AppDesignMetrics.cardCornerRadius) }
         .heroCardSurface()
+    }
+
+    /// WORD's mint, faint at the top and fading out, so the board feels part of the game
+    /// without competing with the tile colors.
+    private func boardWash(cornerRadius: CGFloat) -> some View {
+        LinearGradient(
+            colors: [Color.mint.opacity(0.08), Color.mint.opacity(0.01)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     private func letterTrayCard(height: CGFloat) -> some View {

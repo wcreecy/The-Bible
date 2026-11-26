@@ -30,6 +30,8 @@ extension WordleView {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(border, lineWidth: isNextInput ? 2 : 1)
                 )
+                // Judged tiles sit slightly raised off the board.
+                .shadow(color: .black.opacity(state == .unknown ? 0 : 0.16), radius: 2, x: 0, y: 1.5)
         }
     }
 
@@ -70,8 +72,19 @@ extension WordleView {
                             }
                         }
                     }
+                    .background {
+                        // A soft band behind the row being typed, so the eye finds it at once.
+                        if row == rowIndex && !isRoundOver {
+                            Color.mint.opacity(0.18)
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                // Half the row gap, so the band stays clear of the rows around it.
+                                .padding(-(spacing / 2))
+                                .transition(.opacity)
+                        }
+                    }
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: rowIndex)
         }
 
         private func letter(atRow row: Int, column: Int) -> String {
