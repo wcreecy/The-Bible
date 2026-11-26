@@ -33,8 +33,6 @@ struct ReadingChapterVerseList: View {
     let showsFullReferences: Bool
     let onOpenNote: (Verse) -> Void
     let onOpenCrossReferences: (Verse) -> Void
-    /// Opens Chapter Insights for this chapter, from a verse's action row.
-    let onShowChapterInsights: () -> Void
     let onVerseActionFeedback: (VerseActionFeedback) -> Void
     /// A reading plan's reading ends after this verse; its panel follows it.
     let planReadingEndVerse: Int?
@@ -51,7 +49,6 @@ struct ReadingChapterVerseList: View {
         showsFullReferences: Bool,
         onOpenNote: @escaping (Verse) -> Void,
         onOpenCrossReferences: @escaping (Verse) -> Void,
-        onShowChapterInsights: @escaping () -> Void,
         onVerseActionFeedback: @escaping (VerseActionFeedback) -> Void,
         planReadingEndVerse: Int? = nil
     ) {
@@ -66,7 +63,6 @@ struct ReadingChapterVerseList: View {
         self.showsFullReferences = showsFullReferences
         self.onOpenNote = onOpenNote
         self.onOpenCrossReferences = onOpenCrossReferences
-        self.onShowChapterInsights = onShowChapterInsights
         self.onVerseActionFeedback = onVerseActionFeedback
         self.planReadingEndVerse = planReadingEndVerse
 
@@ -180,8 +176,8 @@ struct ReadingChapterVerseList: View {
                     ),
                     presentation: .buttons,
                     onFeedback: onVerseActionFeedback,
-                    // Both are in the row's More menu, reached after a long press or a Pencil squeeze.
-                    onShowChapterInsights: onShowChapterInsights,
+                    // In the row's More menu, reached after a long press or a Pencil squeeze.
+                    // Chapter Insights is in the reader's own menu, not repeated per verse.
                     onShowCrossReferences: chapterStatus.crossReferenceVerseNumbers.contains(verse.number)
                         ? { onOpenCrossReferences(verse) }
                         : nil

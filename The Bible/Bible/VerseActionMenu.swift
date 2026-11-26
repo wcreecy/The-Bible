@@ -293,22 +293,8 @@ struct VerseActionMenuContent: View {
                     .accessibilityLabel(bookmarkActionTitle)
                     .frame(maxWidth: .infinity)
 
-                    // The study pages for this verse's chapter, a tap away from the row.
-                    if let onShowChapterInsights {
-                        Button(action: onShowChapterInsights) {
-                            Image(systemName: "lightbulb")
-                        }
-                        .accessibilityLabel("Chapter Insights")
-                        .frame(maxWidth: .infinity)
-                    }
-
-                    if let onShowCrossReferences {
-                        Button(action: onShowCrossReferences) {
-                            Image(systemName: "arrow.triangle.branch")
-                        }
-                        .accessibilityLabel("Scripture Connections")
-                        .frame(maxWidth: .infinity)
-                    }
+                    // Scripture Connections has no icon here: verses that have them already
+                    // show one beside the verse number. It stays in the More menu.
 
                     // Every icon in this row is primary until its action is on (a red heart, a
                     // filled bookmark), so color always means "this verse has it".
@@ -322,7 +308,7 @@ struct VerseActionMenuContent: View {
                     .frame(maxWidth: .infinity)
 
                     Menu {
-                        menuItems(omitting: [.note, .favorite, .bookmark, .copy, .share, .chapterInsights, .crossReferences])
+                        menuItems(omitting: [.note, .favorite, .bookmark, .copy, .share, .chapterInsights])
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .frame(minWidth: 40, minHeight: 44)

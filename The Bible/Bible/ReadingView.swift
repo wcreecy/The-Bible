@@ -537,7 +537,6 @@ struct ReadingView: View {
                             ContextualTipView.complete("reader.statusIcons")
                             crossReferenceVerse = verse
                         },
-                        onShowChapterInsights: { chapterInsightsDismissal.isPresented = true },
                         onVerseActionFeedback: handleVerseActionFeedback,
                         planReadingEndVerse: ReadingPlanStore.shared.sessionContext(
                             atBook: viewModel.currentBook.name,
