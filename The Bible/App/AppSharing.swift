@@ -118,9 +118,18 @@ struct AppLinkShareRequest: Identifiable {
 /// The system share sheet for a list of items.
 struct ActivityShareSheet: UIViewControllerRepresentable {
     let items: [Any]
+    /// Called after the person finishes an activity, such as sending a message. Not called
+    /// when they cancel.
+    var onComplete: (() -> Void)? = nil
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            if completed {
+                onComplete?()
+            }
+        }
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
@@ -183,7 +192,11 @@ struct AppQRCodeView: View {
                 .buttonStyle(.glass)
                 .sheet(isPresented: $showsShareSheet) {
                     // The controlled link item keeps Messages from fetching an App Store screenshot.
-                    ActivityShareSheet(items: [AppShare.message + "\n\n", AppLinkActivityItem()])
+                    ActivityShareSheet(items: [AppShare.message + "\n\n", AppLinkActivityItem()]) {
+                        // Once the link was actually shared, close the QR code sheet too.
+                        showsShareSheet = false
+                        dismiss()
+                    }
                 }
             }
             .padding(24)
@@ -287,7 +300,12 @@ struct AppLinkShareSheet: View {
                 .accessibilityIdentifier("continueToShareButton")
             }
             .sheet(isPresented: $showsShareSheet) {
-                ActivityShareSheet(items: shareItems)
+                ActivityShareSheet(items: shareItems) {
+                    // Once something was actually shared, close this sheet too, so the person
+                    // isn't left to dismiss it by hand.
+                    showsShareSheet = false
+                    dismiss()
+                }
             }
             .padding(24)
             .navigationTitle(Text(title))

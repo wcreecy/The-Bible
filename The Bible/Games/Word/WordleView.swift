@@ -644,46 +644,39 @@ struct WordleView: View {
         VStack(spacing: 12) {
             resultCard()
 
-            HStack(spacing: 12) {
-                AppLinkShareButton(title: "Share Result", text: shareText) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(ModernPillButtonStyle(tint: .mint))
-
-                if vm.isReviewRound && !vm.hasNextReviewWord {
-                    // The last review word: another review draws a fresh set of missed words.
-                    if reviewRound?.canReviewAgain == true {
-                        Button("Review Again", systemImage: "arrow.clockwise") {
-                            reviewRound?.reviewAgain()
-                        }
-                        .buttonStyle(GameProminentButtonStyle(tint: .mint))
-                    }
-                } else if !vm.isDailyRound {
-                    // On iPhone and iPad, Next Word is pinned above the tab bar instead.
-                    if !pinsNextWord {
-                        Button("Next Word", systemImage: "arrow.right") {
-                            vm.startNewRound(practice: true)
-                        }
-                        .buttonStyle(GameProminentButtonStyle(tint: .mint))
-                    }
-                } else if dailyCompletedToday {
-                    // Once midnight passes, `todayKey` changes and this becomes the Play button below.
-                    Label {
-                        Text("Next daily WORD \(Text(nextDailyDate, style: .relative))")
-                            .monospacedDigit()
-                    } icon: {
-                        Image(systemName: "calendar.badge.clock")
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                } else {
-                    // The round finished was an earlier day's Daily, so today's is open.
-                    Button("Play Today's WORD", systemImage: "calendar") {
-                        vm.startNewRound(practice: false)
+            if vm.isReviewRound && !vm.hasNextReviewWord {
+                // The last review word: another review draws a fresh set of missed words.
+                if reviewRound?.canReviewAgain == true {
+                    Button("Review Again", systemImage: "arrow.clockwise") {
+                        reviewRound?.reviewAgain()
                     }
                     .buttonStyle(GameProminentButtonStyle(tint: .mint))
                 }
+            } else if !vm.isDailyRound {
+                // On iPhone and iPad, Next Word is pinned above the tab bar instead.
+                if !pinsNextWord {
+                    Button("Next Word", systemImage: "arrow.right") {
+                        vm.startNewRound(practice: true)
+                    }
+                    .buttonStyle(GameProminentButtonStyle(tint: .mint))
+                }
+            } else if dailyCompletedToday {
+                // Once midnight passes, `todayKey` changes and this becomes the Play button below.
+                Label {
+                    Text("Next daily WORD \(Text(nextDailyDate, style: .relative))")
+                        .monospacedDigit()
+                } icon: {
+                    Image(systemName: "calendar.badge.clock")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+            } else {
+                // The round finished was an earlier day's Daily, so today's is open.
+                Button("Play Today's WORD", systemImage: "calendar") {
+                    vm.startNewRound(practice: false)
+                }
+                .buttonStyle(GameProminentButtonStyle(tint: .mint))
             }
 
             if vm.isReviewRound && !vm.hasNextReviewWord {
@@ -695,11 +688,34 @@ struct WordleView: View {
                 .foregroundStyle(.secondary)
             }
 
-            Button("Change Settings", systemImage: "slider.horizontal.3") {
-                vm.returnToSetup()
+            // Share and Change Settings share a row; they stack only when the text is too
+            // large to fit side by side.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    shareResultButton
+                    changeSettingsButton
+                }
+                VStack(spacing: 12) {
+                    shareResultButton
+                    changeSettingsButton
+                }
             }
-            .buttonStyle(GameSecondaryButtonStyle(tint: .mint))
         }
+    }
+
+    private var shareResultButton: some View {
+        AppLinkShareButton(title: "Share Result", text: shareText) {
+            Label("Share", systemImage: "square.and.arrow.up")
+        }
+        .buttonStyle(ModernPillButtonStyle(tint: .mint))
+    }
+
+    private var changeSettingsButton: some View {
+        Button("Change Settings", systemImage: "slider.horizontal.3") {
+            vm.returnToSetup()
+        }
+        .buttonStyle(GameSecondaryButtonStyle(tint: .mint))
+        .lineLimit(1)
     }
 
     /// Spoiler-free result summary with an emoji grid of the guesses.

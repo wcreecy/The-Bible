@@ -82,7 +82,12 @@ struct VerseImageComposerView: View {
                 }
             }
             .sheet(item: $shareImage) { item in
-                VerseImageShareSheet(image: item.image, includesAppLink: item.includesAppLink)
+                VerseImageShareSheet(image: item.image, includesAppLink: item.includesAppLink) {
+                    // Once the image was actually shared, close the composer too, so the
+                    // person isn't left to dismiss it by hand.
+                    shareImage = nil
+                    dismiss()
+                }
             }
             .alert("Image Export", isPresented: Binding(
                 get: { saveMessage != nil },
@@ -526,11 +531,19 @@ private struct ShareableVerseImage: Identifiable {
 private struct VerseImageShareSheet: UIViewControllerRepresentable {
     let image: UIImage
     let includesAppLink: Bool
+    /// Called after the person finishes an activity; not called when they cancel.
+    var onComplete: (() -> Void)? = nil
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         // Leave breathing room between the image and its optional tappable App Store link.
         let items: [Any] = includesAppLink ? [image, "\n\n", AppLinkActivityItem()] : [image]
-        return UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            if completed {
+                onComplete?()
+            }
+        }
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
