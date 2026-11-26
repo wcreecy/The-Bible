@@ -5,6 +5,8 @@ import SwiftUI
 enum GameKeyAppearance {
     case standard(tint: Color)
     case filled(fill: Color, foreground: Color)
+    /// A key split into parts, such as WORD's letter found twice: once in place and once not.
+    case segmented(fills: [Color], foreground: Color)
 
     static let plain = GameKeyAppearance.standard(tint: .accentColor)
 }
@@ -96,6 +98,8 @@ struct GameLetterKeyboard: View {
             button.buttonStyle(GameKeyButtonStyle(tint: tint))
         case .filled(let fill, let foreground):
             button.buttonStyle(FilledGameKeyButtonStyle(fill: fill, foreground: foreground))
+        case .segmented(let fills, let foreground):
+            button.buttonStyle(FilledGameKeyButtonStyle(fills: fills, foreground: foreground))
         }
     }
 
@@ -132,7 +136,15 @@ struct GameLetterKeyboard: View {
         GameLetterKeyboard(keyHeight: 44, onLetter: { _ in }, onDelete: {})
         GameLetterKeyboard(
             keyHeight: 44,
-            appearance: { $0 == "E" ? .filled(fill: .green, foreground: .white) : .plain },
+            appearance: {
+                switch $0 {
+                case "E": .segmented(fills: [.yellow, .green], foreground: .black)
+                case "I": .filled(fill: .yellow, foreground: .black)
+                case "T": .segmented(fills: [.yellow, .yellow, .green], foreground: .black)
+                case "O": .segmented(fills: [.yellow, .green, .green, .green], foreground: .black)
+                default: .plain
+                }
+            },
             onLetter: { _ in },
             onDelete: {},
             enterKey: GameKeyboardEnterKey(isEnabled: true) {}

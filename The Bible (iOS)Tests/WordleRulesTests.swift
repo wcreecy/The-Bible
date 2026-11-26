@@ -65,6 +65,46 @@ struct WordleRulesTests {
         #expect(before["B"] == .absent)
     }
 
+    // MARK: - Repeated letters
+
+    private func copies(target: String, guesses played: [String]) -> [Character: WordleLetterCopies] {
+        let board = board(target: target, guesses: played)
+        return WordleRules.letterCopies(guesses: board.guesses, evaluations: board.evaluations, playedRows: played.count)
+    }
+
+    @Test
+    func aLetterFoundOnceInPlaceAndOnceOutOfPlaceIsSplit() {
+        // THEME has Es at positions 3 and 5; SKEET finds the first and shows another is elsewhere.
+        let found = copies(target: "THEME", guesses: ["SKEET"])
+        #expect(found["E"] == WordleLetterCopies(placed: 1, misplaced: 1))
+        #expect(found["E"]?.segmentStates() == [.present, .correct])
+        #expect(found["T"] == WordleLetterCopies(placed: 0, misplaced: 1))
+        #expect(found["T"]?.segmentStates() == [])
+        #expect(found["S"] == nil)
+    }
+
+    @Test
+    func copiesAllOutOfPlaceAreOneColor() {
+        // Both Es are yellow, so the key stays a single yellow.
+        let found = copies(target: "THEME", guesses: ["EEPRY"])
+        #expect(found["E"] == WordleLetterCopies(placed: 0, misplaced: 2))
+        #expect(found["E"]?.segmentStates() == [])
+    }
+
+    @Test
+    func aYellowLaterFoundInPlaceIsNotCountedTwice() {
+        // PLANT has one A: yellow in ARMOR, then green in SLATE.
+        let found = copies(target: "PLANT", guesses: ["ARMOR", "SLATE"])
+        #expect(found["A"] == WordleLetterCopies(placed: 1, misplaced: 0))
+    }
+
+    @Test
+    func threeCopiesSplitIntoThreeParts() {
+        let found = WordleLetterCopies(placed: 1, misplaced: 2)
+        #expect(found.segmentStates() == [.present, .present, .correct])
+        #expect(WordleLetterCopies(placed: 2, misplaced: 2).segmentStates().count == 4)
+    }
+
     // MARK: - Hard Mode
 
     /// A board with the given guesses played against a target, padded to six rows as the game keeps it.

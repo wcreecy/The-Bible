@@ -102,6 +102,26 @@ enum WordleRules {
         return states
     }
 
+    // MARK: - Repeated letters
+
+    /// How many copies of each found letter the word is known to have, and how many of those
+    /// are already in place. A guess with two Es marked green and yellow shows the word has at
+    /// least two, one of them found.
+    static func letterCopies(guesses: [String], evaluations: [[KeyState]], playedRows: Int) -> [Character: WordleLetterCopies] {
+        let constraints = hardModeConstraints(guesses: guesses, evaluations: evaluations, playedRows: playedRows)
+        var placedCounts: [Character: Int] = [:]
+        for letter in constraints.greens.values {
+            placedCounts[letter, default: 0] += 1
+        }
+
+        var copies: [Character: WordleLetterCopies] = [:]
+        for (letter, minimum) in constraints.minCount {
+            let placed = placedCounts[letter] ?? 0
+            copies[letter] = WordleLetterCopies(placed: placed, misplaced: max(0, minimum - placed))
+        }
+        return copies
+    }
+
     // MARK: - Hard Mode constraints
 
     struct HardModeConstraints {
@@ -188,6 +208,24 @@ enum WordleRules {
         }
 
         return nil
+    }
+}
+
+/// The known copies of one letter in the word: those found in their spot (green) and those
+/// still to be placed (yellow).
+struct WordleLetterCopies: Equatable {
+    var placed: Int
+    var misplaced: Int
+
+    var total: Int { placed + misplaced }
+
+    /// The key's colors, one per copy, when the copies differ: yellow first (top left), then
+    /// green. A single color when every copy is the same, and at most four parts.
+    func segmentStates() -> [WordleKeyState] {
+        guard placed > 0, misplaced > 0 else { return [] }
+        let states = Array(repeating: WordleKeyState.present, count: misplaced)
+            + Array(repeating: WordleKeyState.correct, count: placed)
+        return Array(states.prefix(4))
     }
 }
 

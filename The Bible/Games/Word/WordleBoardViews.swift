@@ -144,6 +144,8 @@ extension WordleView {
     /// WORD's keys on the shared game keyboard, colored by what each guess revealed.
     struct WordleKeyboardView: View {
         let keyStates: [Character: KeyState]
+        /// Splits a key when the letter is in the word more than once and only some are placed.
+        var letterCopies: [Character: WordleLetterCopies] = [:]
         let isRoundOver: Bool
         let isCurrentRowFull: Bool
         let canDelete: Bool
@@ -170,6 +172,12 @@ extension WordleView {
 
         private func appearance(for letter: Character) -> GameKeyAppearance {
             let state = keyStates[letter] ?? .unknown
+            if let segments = letterCopies[letter]?.segmentStates(), !segments.isEmpty {
+                return .segmented(
+                    fills: segments.map { $0.fill(colorBlind: colorBlind) },
+                    foreground: state.foreground(colorBlind: colorBlind)
+                )
+            }
             switch state {
             case .unknown:
                 return .plain
@@ -179,7 +187,10 @@ extension WordleView {
         }
 
         private func keyValue(for letter: Character) -> String {
-            switch keyStates[letter] ?? .unknown {
+            if let copies = letterCopies[letter], !copies.segmentStates().isEmpty {
+                return String(localized: "\(copies.total) in the word: \(copies.placed) in the right spot, \(copies.misplaced) in the wrong spot")
+            }
+            return switch keyStates[letter] ?? .unknown {
             case .unknown: ""
             case .absent: String(localized: "Not in the word")
             case .present: String(localized: "In the word, wrong spot")

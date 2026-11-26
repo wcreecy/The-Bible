@@ -207,43 +207,155 @@ struct WordGameResponsiveLayout<
     }
 }
 
-struct WordTriedLettersCard: View {
+/// The letter tray beside the board on wide layouts. While the on-screen keyboard is hidden
+/// (a hardware keyboard is in use), it shows the colored keyboard so every guessed letter's
+/// result stays visible; the found letters below can be shuffled to help spot the word.
+struct WordTriedLettersCard<Keyboard: View>: View {
     let lettersInWord: [Character]
-    let otherTriedLetters: [Character]
+    let keyStates: [Character: WordleKeyState]
+    let letterCopies: [Character: WordleLetterCopies]
+    let showsKeyboard: Bool
+    /// Fills the space above the scoreboard; nil once the round is over.
+    var guessDistribution: WordTrayGuessDistribution? = nil
+    @ViewBuilder let keyboard: () -> Keyboard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
+            if showsKeyboard {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Letters")
+                        .font(.subheadline.weight(.semibold))
+                    keyboard()
+                }
+                .padding(12)
+                .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+
             WordLetterBox(
                 title: "Letters in Word",
                 letters: lettersInWord,
+                keyStates: keyStates,
+                letterCopies: letterCopies,
                 allowsShuffle: true
             )
-            WordLetterBox(
-                title: "Other Tried Letters",
-                letters: otherTriedLetters,
-                allowsShuffle: false
-            )
+
+            if let guessDistribution {
+                guessDistribution
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Past wins by guess count, shown in the letter tray while a round is played. The bar for
+/// the guess being entered is highlighted, so it reads as "solving now would land here".
+struct WordTrayGuessDistribution: View {
+    let winsByGuess: [Int]
+    let averageGuesses: Double
+    /// 1 through 6: the guess currently being entered.
+    let currentGuess: Int
+    let isDaily: Bool
+
+    private var hasWins: Bool { winsByGuess.contains { $0 > 0 } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label(isDaily ? "Daily Guess Distribution" : "Practice Guess Distribution", systemImage: "chart.bar.fill")
+                    .font(.subheadline.weight(.semibold))
+
+                Spacer()
+
+                if hasWins {
+                    Text("Avg \(averageGuesses, format: .number.precision(.fractionLength(1)))")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Average \(averageGuesses, format: .number.precision(.fractionLength(1))) guesses per win")
+                }
+            }
+
+            if hasWins {
+                columns
+            } else {
+                Text("Win a round to see how many guesses you usually need.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(12)
+        .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    /// Six short columns side by side, so the chart fits the tray beside the keyboard.
+    private var columns: some View {
+        let maxWins = max(1, winsByGuess.max() ?? 0)
+        return HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Array(winsByGuess.enumerated()), id: \.offset) { index, wins in
+                let guess = index + 1
+                let isCurrent = guess == currentGuess
+                VStack(spacing: 3) {
+                    Text(wins, format: .number)
+                        .font(.caption2.weight(.bold).monospacedDigit())
+                        .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(isCurrent ? Color.mint : Color.secondary.opacity(0.35))
+                        .frame(height: max(4, 32 * CGFloat(wins) / CGFloat(maxWins)))
+                    Text(guess, format: .number)
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Guess \(guess)")
+                .accessibilityValue(isCurrent ? "\(wins) wins, current guess" : "\(wins) wins")
+            }
+        }
     }
 }
 
 struct WordLetterBox: View {
     let title: LocalizedStringResource
     let letters: [Character]
+    /// Colors each letter the way the board judged it.
+    let keyStates: [Character: WordleKeyState]
+    /// A letter in the word more than once gets a tile per known copy, each in its own color.
+    let letterCopies: [Character: WordleLetterCopies]
     let allowsShuffle: Bool
 
-    @State private var shuffledOrder: [Character] = []
+    /// One tile: a letter, which of its copies this is, and how that copy was judged.
+    private struct Tile: Hashable {
+        let letter: Character
+        let copy: Int
+        let state: WordleKeyState
+    }
+
+    @State private var shuffledOrder: [Tile] = []
+    @Environment(\.wordColorBlindMode) private var colorBlind
 
     private let columns = [GridItem(.adaptive(minimum: 42), spacing: 8)]
 
-    private var displayedLetters: [Character] {
-        let retained = shuffledOrder.filter { letters.contains($0) }
-        let additions = letters.filter { !retained.contains($0) }
+    /// Green copies first, then yellow ones, letter by letter.
+    private var tiles: [Tile] {
+        letters.flatMap { letter -> [Tile] in
+            guard let copies = letterCopies[letter], copies.total > 1 else {
+                return [Tile(letter: letter, copy: 0, state: keyStates[letter] ?? .unknown)]
+            }
+            let states = Array(repeating: WordleKeyState.correct, count: copies.placed)
+                + Array(repeating: WordleKeyState.present, count: copies.misplaced)
+            return states.enumerated().map { Tile(letter: letter, copy: $0.offset, state: $0.element) }
+        }
+    }
+
+    private var displayedTiles: [Tile] {
+        let current = tiles
+        let retained = shuffledOrder.filter { current.contains($0) }
+        let additions = current.filter { !retained.contains($0) }
         return retained + additions
     }
 
     var body: some View {
+        let tiles = displayedTiles
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title)
@@ -251,43 +363,42 @@ struct WordLetterBox: View {
 
                 Spacer()
 
-                Text(letters.count, format: .number)
+                Text(tiles.count, format: .number)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
 
                 if allowsShuffle {
                     Button {
-                        shuffledOrder = letters.shuffled()
+                        shuffledOrder = tiles.shuffled()
                     } label: {
                         Label("Shuffle Letters in Word", systemImage: "shuffle")
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .controlSize(.small)
-                    .disabled(letters.count < 2)
+                    .disabled(tiles.count < 2)
                 }
             }
 
-            if letters.isEmpty {
+            if tiles.isEmpty {
                 Text("No letters yet")
                     .font(.footnote)
                     .foregroundStyle(.tertiary)
                     .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
             } else {
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-                    ForEach(displayedLetters, id: \.self) { letter in
-                        Text(String(letter))
+                    ForEach(tiles, id: \.self) { tile in
+                        Text(String(tile.letter))
                             .font(.headline.monospaced().weight(.bold))
+                            .foregroundStyle(tile.state.foreground(colorBlind: colorBlind))
                             .frame(maxWidth: .infinity, minHeight: 42)
+                            // A clipped color, like the keys, so the tile matches the board's
+                            // colors exactly; a filled shape renders darker on this card.
                             .background(
-                                Color.secondary.opacity(0.12),
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                tile.state.fill(colorBlind: colorBlind)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             )
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-                            }
-                            .accessibilityLabel("Letter \(String(letter))")
+                            .accessibilityLabel(accessibilityLabel(for: tile))
                     }
                 }
             }
@@ -295,13 +406,31 @@ struct WordLetterBox: View {
         .padding(12)
         .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
+
+    private func accessibilityLabel(for tile: Tile) -> String {
+        let letter = String(tile.letter)
+        return switch tile.state {
+        case .correct: String(localized: "Letter \(letter), in the right spot")
+        case .present: String(localized: "Letter \(letter), in the word, wrong spot")
+        case .absent, .unknown: String(localized: "Letter \(letter)")
+        }
+    }
 }
 
 // MARK: - Filled key style for evaluated keys (absent/present/correct)
 struct FilledGameKeyButtonStyle: ButtonStyle {
-    var fill: Color
+    var fills: [Color]
     var foreground: Color = .white
     @Environment(\.isEnabled) private var isEnabled
+
+    init(fill: Color, foreground: Color = .white) {
+        self.init(fills: [fill], foreground: foreground)
+    }
+
+    init(fills: [Color], foreground: Color = .white) {
+        self.fills = fills
+        self.foreground = foreground
+    }
 
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
@@ -310,8 +439,9 @@ struct FilledGameKeyButtonStyle: ButtonStyle {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(fill.opacity(isEnabled ? 1.0 : 0.5))
+                SegmentedKeyFill(colors: fills)
+                    .opacity(isEnabled ? 1.0 : 0.5)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -322,6 +452,48 @@ struct FilledGameKeyButtonStyle: ButtonStyle {
             .hoverEffect(.lift)
             .scaleEffect(pressed ? 0.98 : 1.0)
             .animation(.spring(response: 0.22, dampingFraction: 0.85), value: configuration.isPressed)
+    }
+}
+
+/// A key or tile's fill, split when a letter's copies were judged differently: two parts
+/// split diagonally (top left, then bottom right), three side by side, four in a 2 × 2 grid.
+struct SegmentedKeyFill: View {
+    let colors: [Color]
+
+    var body: some View {
+        switch colors.count {
+        case 0:
+            Color.clear
+        case 1:
+            colors[0]
+        case 2:
+            ZStack {
+                colors[1]
+                // Clipped like the single-color fill, so the yellow renders the same.
+                colors[0].clipShape(TopLeftTriangle())
+            }
+        case 3:
+            HStack(spacing: 0) {
+                ForEach(colors.indices, id: \.self) { colors[$0] }
+            }
+        default:
+            Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+                GridRow { colors[0]; colors[1] }
+                GridRow { colors[2]; colors[3] }
+            }
+        }
+    }
+}
+
+/// The half of a rectangle above its bottom-left to top-right diagonal.
+private struct TopLeftTriangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
     }
 }
 

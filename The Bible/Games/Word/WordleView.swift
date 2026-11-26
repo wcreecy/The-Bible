@@ -89,7 +89,7 @@ struct WordleView: View {
       let lettersInWord = WordleGameViewModel.alphabet.filter {
         vm.keyboardStates[$0] == .correct || vm.keyboardStates[$0] == .present
       }
-      let otherTriedLetters = WordleGameViewModel.alphabet.filter { vm.keyboardStates[$0] == .absent }
+      let showsKeyboardCard = vm.roundOver || showsOnScreenKeyboard || !hardwareKeyboardConnected
 
       ScrollView(.vertical) {
         VStack(spacing: 12) {
@@ -129,7 +129,7 @@ struct WordleView: View {
               // hidden key-capture view (12), and the tip banner with its gap when shown.
               availableHeight: geometry.size.height - 24 - 12
                 - (contextualTipsEnabled && tipHeight > 0 ? tipHeight + 12 : 0),
-              showsKeyboardCard: vm.roundOver || showsOnScreenKeyboard || !hardwareKeyboardConnected,
+              showsKeyboardCard: showsKeyboardCard,
               allowsKeyboardVisibilityToggle: hardwareKeyboardConnected,
               showsBoardCardSecond: showsBoardCardSecond,
               toggleKeyboardCard: {
@@ -192,10 +192,22 @@ struct WordleView: View {
               // jump down when "Not in word list" or the hint appears.
               .frame(height: usesCompactPhoneLayout && !vm.roundOver ? messageSlotHeight : nil)
             } letterTray: {
+              // With the keyboard card hidden, the colored keyboard moves into the tray so
+              // each letter's result is still shown; it types when tapped, too.
               WordTriedLettersCard(
                 lettersInWord: lettersInWord,
-                otherTriedLetters: otherTriedLetters
-              )
+                keyStates: vm.keyboardStates,
+                letterCopies: vm.letterCopies,
+                showsKeyboard: !showsKeyboardCard,
+                guessDistribution: vm.roundOver ? nil : WordTrayGuessDistribution(
+                  winsByGuess: vm.guessDistribution,
+                  averageGuesses: vm.averageGuessesOnWins,
+                  currentGuess: min(vm.rowIndex + 1, 6),
+                  isDaily: vm.isDailyRound
+                )
+              ) {
+                keyboardView(keyHeight: 44)
+              }
             } inputControls: { wideKeyHeight in
               VStack(spacing: usesCompactPhoneLayout ? 6 : 10) {
                 if vm.roundOver {
@@ -495,6 +507,7 @@ struct WordleView: View {
     private func keyboardView(keyHeight: CGFloat) -> some View {
         WordleKeyboardView(
             keyStates: vm.keyboardStates,
+            letterCopies: vm.letterCopies,
             isRoundOver: vm.roundOver,
             isCurrentRowFull: vm.isCurrentRowFull(),
             canDelete: !vm.currentInput.isEmpty,

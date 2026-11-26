@@ -78,6 +78,12 @@ final class WordleGameViewModel {
 
     var rowIndex: Int = 0
 
+    /// Known copies of each found letter, so a key can show a repeated letter that's placed
+    /// once and still missing elsewhere.
+    var letterCopies: [Character: WordleLetterCopies] {
+        WordleRules.letterCopies(guesses: guesses, evaluations: evaluations, playedRows: rowIndex)
+    }
+
     var currentInput: String = ""
 
     var didWin: Bool = false
@@ -127,8 +133,11 @@ final class WordleGameViewModel {
     /// True when the round just finished raised the best streak for its mode.
     var isNewBestStreak: Bool = false
 
-    /// All-time wins by guess count for the round's mode, read once when the round ends.
+    /// All-time wins by guess count for the round's mode (Daily or Practice), read when the
+    /// round starts and again when it ends.
     var guessDistribution: [Int] = []
+    /// The average guess count over those wins, or 0 before the first win.
+    var averageGuessesOnWins: Double = 0
 
     // MARK: - Persistent WORD streak (overall, survives app relaunch)
     let persistentStreak = PersistentGameStreak(game: "wordle")
@@ -469,6 +478,8 @@ final class WordleGameViewModel {
 
     // MARK: - Rounds
     func startNewRound(practice: Bool) {
+        // Read once the round's Daily or Practice type is settled, below.
+        defer { refreshGuessDistribution() }
         roundHardMode = hardModeEnabled
         roundDayKey = practice ? nil : GameStats.localDayKey(for: Date())
 
@@ -519,6 +530,12 @@ final class WordleGameViewModel {
                 UserDefaults.standard.removeObject(forKey: dailyProgressKey)
             }
         }
+    }
+
+    private func refreshGuessDistribution() {
+        let stats = GameStats.shared.wordleWinGuessStats(type: isDailyRound ? .daily : .free)
+        guessDistribution = stats.winsByGuess
+        averageGuessesOnWins = stats.averageGuessesOnWins
     }
 
     /// Leaves the result and goes back to the start screen to change the mode or difficulty.
@@ -647,7 +664,7 @@ final class WordleGameViewModel {
         }
 
         roundRef = Self.verseIndex[target]
-        guessDistribution = GameStats.shared.wordleWinGuessStats(type: isDailyRound ? .daily : .free).winsByGuess
+        refreshGuessDistribution()
 
         if let roundDayKey {
             UserDefaults.standard.set(roundDayKey, forKey: AppStorageKey.wordleDailyCompletedDay)
