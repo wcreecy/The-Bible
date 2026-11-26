@@ -70,7 +70,8 @@ struct WordSearchSummaryCard: View {
             tint: tint,
             facts: facts,
             streak: GamePuzzleStreak(current: currentStreak),
-            scripture: GamePuzzleScripture(reference: verseRef, text: verseText, onOpen: onReadInContext)
+            // The header above already has this verse's favorite button.
+            scripture: GamePuzzleScripture(reference: verseRef, text: verseText, showsFavorite: false, onOpen: onReadInContext)
         ) {
             if !missedWords.isEmpty {
                 GamePuzzleResultSection(title: "Missed Words", systemImage: "xmark.circle", tint: .red) {

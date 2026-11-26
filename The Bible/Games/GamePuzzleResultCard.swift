@@ -75,6 +75,8 @@ struct GamePuzzleStreak {
 struct GamePuzzleScripture {
     let reference: String
     var text: String?
+    /// Off when the game already offers its own favorite button for the verse.
+    var showsFavorite = true
     let onOpen: () -> Void
 }
 
@@ -257,8 +259,13 @@ private struct GamePuzzleScriptureView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Read in Context", systemImage: "book", action: scripture.onOpen)
-                .buttonStyle(ModernPillButtonStyle(tint: .accentColor))
+            HStack(spacing: 8) {
+                Button("Read in Context", systemImage: "book", action: scripture.onOpen)
+                    .buttonStyle(ModernPillButtonStyle(tint: .accentColor))
+                if scripture.showsFavorite {
+                    GameVerseFavoriteButton(reference: scripture.reference, shownText: scripture.text)
+                }
+            }
         }
     }
 }
