@@ -4,6 +4,8 @@ import SwiftUI
 /// cards per category. A series (such as Fruit of the Spirit) shows as one card.
 struct ReadingPlansView: View {
     @State private var store = ReadingPlanStore.shared
+    /// The finished plan waiting on confirmation to be read again.
+    @State private var planToReadAgain: ReadingPlan?
 
     /// A card in a category row: one plan, or a series of them.
     private enum Entry: Identifiable {
@@ -62,6 +64,10 @@ struct ReadingPlansView: View {
                         }
                     }
                 }
+
+                if !store.finishedPlans.isEmpty {
+                    completedSection
+                }
             }
             .padding(.vertical)
         }
@@ -100,6 +106,58 @@ struct ReadingPlansView: View {
                 .heroCardSurface()
             }
             .padding(.horizontal)
+        }
+    }
+
+    /// Every finished plan, most recent first, with when it was finished and how long it took.
+    private var completedSection: some View {
+        section("Completed", detail: "(\(store.finishedPlans.count))") {
+            VStack(spacing: 10) {
+                ForEach(store.finishedPlans, id: \.plan.id) { item in
+                    HStack(spacing: 12) {
+                        NavigationLink(value: Route.readingPlan(id: item.plan.id)) {
+                            HStack {
+                                CompletedPlanRow(plan: item.plan, enrollment: item.enrollment)
+                                Spacer(minLength: 8)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Button("Read Again") {
+                            planToReadAgain = item.plan
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.small)
+                        .disabled(!store.canStart(item.plan.id))
+                        .accessibilityHint(
+                            store.canStart(item.plan.id)
+                                ? "Starts this plan over from day 1"
+                                : store.limitMessage
+                        )
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .heroCardSurface()
+                }
+            }
+            .padding(.horizontal)
+            .confirmationDialog(
+                "Read \(planToReadAgain?.title ?? "this plan") again?",
+                isPresented: Binding(
+                    get: { planToReadAgain != nil },
+                    set: { if !$0 { planToReadAgain = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: planToReadAgain
+            ) { plan in
+                Button("Start Over") {
+                    store.restart(plan.id)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("It starts again at day 1 and moves back to In Progress, out of Completed.")
+            }
         }
     }
 
@@ -391,6 +449,62 @@ private struct ActivePlanRow: View {
                 if let pace = store.paceDescription(for: plan) {
                     Text(pace)
                         .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A finished plan: its title, when it was finished, and how many days it took.
+private struct CompletedPlanRow: View {
+    let plan: ReadingPlan
+    let enrollment: PlanEnrollment
+
+    /// Calendar days from the start to the finish, counting both; a plan read in one day took 1.
+    private var daysTaken: Int? {
+        guard let finishedAt = enrollment.finishedAt else { return nil }
+        let calendar = Calendar.autoupdatingCurrent
+        let days = calendar.dateComponents(
+            [.day],
+            from: calendar.startOfDay(for: enrollment.startedAt),
+            to: calendar.startOfDay(for: finishedAt)
+        ).day ?? 0
+        return max(1, days + 1)
+    }
+
+    private var finishedText: String? {
+        guard let finishedAt = enrollment.finishedAt else { return nil }
+        let isThisYear = Calendar.autoupdatingCurrent.isDate(finishedAt, equalTo: Date(), toGranularity: .year)
+        let date = isThisYear
+            ? finishedAt.formatted(.dateTime.month(.abbreviated).day())
+            : finishedAt.formatted(.dateTime.month(.abbreviated).day().year())
+        guard let daysTaken else { return String(localized: "Finished \(date)") }
+        return daysTaken == 1
+            ? String(localized: "Finished \(date) · 1 day")
+            : String(localized: "Finished \(date) · \(daysTaken) days")
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            PlanArtworkTile(plan: plan, size: 44)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.white, .green)
+                        .offset(x: 5, y: 5)
+                        .accessibilityLabel("Finished")
+                }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(plan.title)
+                    .font(.headline)
+                    .multilineTextAlignment(.leading)
+                if let finishedText {
+                    Text(finishedText)
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }
