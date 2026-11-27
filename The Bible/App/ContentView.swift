@@ -23,6 +23,9 @@ struct ContentView: View {
     private var bibleStore = BibleStore.shared
     @State private var notesPath = NavigationPath()
     @State private var gamesPath = NavigationPath()
+    /// A WORD puzzle opened from a friend's link. It plays over the app, apart from the Games
+    /// tab, so it counts toward no game stats, not even game time.
+    @State private var wordChallenge: WordChallenge?
     @State private var morePath: [MoreDestination] = []
 
     @State private var selectedTab: AppTab = .home
@@ -146,6 +149,20 @@ struct ContentView: View {
         .onChange(of: gamesPath) { _, _ in
             updateGameTimeTracking()
             updateMindfulMinutesTracking()
+        }
+        .onChange(of: wordChallenge) { _, _ in
+            updateGameTimeTracking()
+            updateMindfulMinutesTracking()
+        }
+        .fullScreenCover(item: $wordChallenge) { challenge in
+            NavigationStack {
+                WordleView(challenge: challenge)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { wordChallenge = nil }
+                        }
+                    }
+            }
         }
         // CloudKit imports can deliver a favorite or note for a verse that already has
         // one from this device; resolve those duplicates after each import settles.
@@ -348,6 +365,8 @@ struct ContentView: View {
             } else {
                 router.open(.readingPlan(planID))
             }
+        case let .wordChallenge(challenge):
+            wordChallenge = challenge
         case nil:
             break
         }
@@ -560,7 +579,7 @@ struct ContentView: View {
     // MARK: - Game time
 
     private var isPlayingGame: Bool {
-        scenePhase == .active && selectedTab == .games && !gamesPath.isEmpty
+        scenePhase == .active && selectedTab == .games && !gamesPath.isEmpty && wordChallenge == nil
     }
 
     private var isOnBibleTab: Bool {

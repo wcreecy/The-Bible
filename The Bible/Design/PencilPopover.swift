@@ -210,3 +210,30 @@ private struct PencilHoverFeedbackModifier<ID: Hashable>: ViewModifier {
             .sensoryFeedback(.selection, trigger: hoverCount)
     }
 }
+
+// MARK: - Cards
+
+extension View {
+    /// Lifts a card under the Apple Pencil tip (or a pointer) and gives Apple Pencil Pro a light
+    /// tap. Pass `feedback: false` when the card also reports to a `PencilHoverTracker`, which
+    /// gives the tap itself.
+    func pencilHoverCard(cornerRadius: CGFloat = AppDesignMetrics.cardCornerRadius, feedback: Bool = true) -> some View {
+        modifier(PencilHoverCardModifier(cornerRadius: cornerRadius, feedback: feedback))
+    }
+}
+
+private struct PencilHoverCardModifier: ViewModifier {
+    let cornerRadius: CGFloat
+    let feedback: Bool
+    @State private var hoverCount = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .hoverEffect(.lift)
+            .onHover { isHovering in
+                if isHovering && feedback { hoverCount += 1 }
+            }
+            .sensoryFeedback(.selection, trigger: hoverCount)
+    }
+}

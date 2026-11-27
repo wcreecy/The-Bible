@@ -35,14 +35,19 @@ struct WordleView: View {
     /// Set while playing a review round, for Review Again.
     @Environment(\.reviewRoundContext) private var reviewRound
 
-    init(reviewWords: [String] = []) {
-        _vm = State(initialValue: WordleGameViewModel(reviewWords: reviewWords))
+    init(reviewWords: [String] = [], challenge: WordChallenge? = nil) {
+        _vm = State(initialValue: WordleGameViewModel(reviewWords: reviewWords, challenge: challenge))
     }
 
-    /// Practice goes on to another word, and a review to its next missed word.
+    /// Practice goes on to another word, and a review to its next missed word. A friend's
+    /// challenge is a single word.
     private var canPlayNextWord: Bool {
-        vm.isReviewRound ? vm.hasNextReviewWord : !vm.isDailyRound
+        if vm.isChallengeRound { return false }
+        return vm.isReviewRound ? vm.hasNextReviewWord : !vm.isDailyRound
     }
+
+    /// The challenge being sent to a friend, shown in the system share sheet.
+    @State private var challengeShare: AppLinkShareRequest?
 
     // Global Auto‑Win debug toggle
     private var debugAutoWinEnabled: Bool { DebugOptions.autoWinEnabled }
@@ -105,7 +110,13 @@ struct WordleView: View {
           }
 
           if !vm.started {
-            startScreen()
+            if vm.isChallengeRound {
+              // A friend's word starts on its own once the word list is ready.
+              ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 240)
+            } else {
+              startScreen()
+            }
           } else {
             Color.clear
               .frame(width: 0, height: 0)
@@ -139,6 +150,12 @@ struct WordleView: View {
                 showsBoardCardSecond.toggle()
               }
             ) {
+              if let challenge = vm.challenge {
+                WordChallengeBanner(challenge: challenge)
+                  // Clear of the tinted panel behind the board on phones.
+                  .padding(.bottom, 8)
+                  .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { compactScoreboardHeight = $0 }
+              } else {
               GameScoreboardCard(
                 currentCorrect: vm.score,
                 currentAnswered: vm.answered,
@@ -148,6 +165,7 @@ struct WordleView: View {
                 style: usesWideLayout ? .dashboard : .compact
               )
               .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { compactScoreboardHeight = $0 }
+              }
             } board: {
               VStack(alignment: .trailing, spacing: 4) {
                 boardView(
@@ -271,6 +289,9 @@ struct WordleView: View {
     .task {
       await WordleGameViewModel.prewarmAnswerBank()
       vm.isAnswerBankPrepared = true
+      if vm.isChallengeRound && !vm.started {
+        vm.startNewRound(practice: true)
+      }
     }
     .task {
       for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
@@ -581,7 +602,9 @@ struct WordleView: View {
         [
             ("square.grid.3x2", vm.didWin ? "\(vm.rowIndex)/6" : "X/6", String(localized: "Guesses")),
             ("stopwatch", vm.lastRoundElapsedSeconds.map(formatElapsed) ?? "—", String(localized: "Time")),
-            vm.isReviewRound
+            vm.isChallengeRound
+                ? ("person.2.fill", String(localized: "Friend"), String(localized: "Puzzle"))
+                : vm.isReviewRound
                 ? ("arrow.clockwise.heart.fill", String(localized: "\(vm.reviewWordNumber) of \(vm.reviewWords.count)"), String(localized: "Review"))
                 : (roundMode.icon, String(localized: roundMode.title), String(localized: "Puzzle")),
             (vm.roundHardMode ? "flame" : "circle", vm.roundHardMode ? String(localized: "Hard") : String(localized: "Normal"), String(localized: "Mode"))
@@ -604,7 +627,8 @@ struct WordleView: View {
             systemImage: vm.didWin ? "checkmark.seal.fill" : (vm.rowIndex < 6 ? "eye.fill" : "xmark.octagon.fill"),
             tint: vm.didWin ? .green : .red,
             facts: resultFacts,
-            streak: resultStreak,
+            // A challenge counts toward no streak, so it shows none.
+            streak: vm.isChallengeRound ? nil : resultStreak,
             scripture: vm.roundRef.map { ref in
                 GamePuzzleScripture(reference: ref.display, text: ref.text) {
                     presentReferencePreview(ref)
@@ -613,7 +637,11 @@ struct WordleView: View {
         ) {
             answerTiles
 
-            if vm.guessDistribution.contains(where: { $0 > 0 }) {
+            if let challenge = vm.challenge {
+                GamePuzzleResultSection(title: "Your Friend", systemImage: "person.2.fill") {
+                    Text(challengeComparison(challenge))
+                }
+            } else if vm.guessDistribution.contains(where: { $0 > 0 }) {
                 GamePuzzleResultSection(title: "Guess Distribution", systemImage: "chart.bar.fill") {
                     WordGuessDistributionView(
                         winsByGuess: vm.guessDistribution,
@@ -657,7 +685,13 @@ struct WordleView: View {
         VStack(spacing: 12) {
             resultCard()
 
-            if vm.isReviewRound && !vm.hasNextReviewWord {
+            if vm.isChallengeRound {
+                // Send the friend how it went; Close at the top returns to the app.
+                Button("Send Your Result", systemImage: "arrowshape.turn.up.left.fill") {
+                    challengeShare = AppLinkShareRequest(text: challengeReplyText, includesAppLink: false)
+                }
+                .buttonStyle(GameProminentButtonStyle(tint: .mint))
+            } else if vm.isReviewRound && !vm.hasNextReviewWord {
                 // The last review word: another review draws a fresh set of missed words.
                 if reviewRound?.canReviewAgain == true {
                     Button("Review Again", systemImage: "arrow.clockwise") {
@@ -701,19 +735,65 @@ struct WordleView: View {
                 .foregroundStyle(.secondary)
             }
 
-            // Share and Change Settings share a row; they stack only when the text is too
-            // large to fit side by side.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    shareResultButton
-                    changeSettingsButton
+            if let challenge = vm.challengeToSend {
+                // A Practice or review word, sent unsolved for a friend to try.
+                Button("Challenge a Friend", systemImage: "person.2.fill") {
+                    challengeShare = AppLinkShareRequest(text: challenge.invitationText, includesAppLink: true)
                 }
-                VStack(spacing: 12) {
-                    shareResultButton
-                    changeSettingsButton
+                .buttonStyle(GameSecondaryButtonStyle(tint: .mint))
+            }
+
+            // Share and Change Settings share a row; they stack only when the text is too
+            // large to fit side by side. A challenge has neither: Send Your Result replaces
+            // Share, and its settings came with the link.
+            if !vm.isChallengeRound {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        shareResultButton
+                        changeSettingsButton
+                    }
+                    VStack(spacing: 12) {
+                        shareResultButton
+                        changeSettingsButton
+                    }
                 }
             }
         }
+        .sheet(item: $challengeShare) { request in
+            ActivityShareSheet(items: request.activityItems) {
+                challengeShare = nil
+            }
+        }
+    }
+
+    /// How this round compares with the friend's, for the result card.
+    private func challengeComparison(_ challenge: WordChallenge) -> String {
+        switch (vm.didWin ? vm.rowIndex : nil, challenge.senderGuesses) {
+        case let (mine?, theirs?) where mine < theirs:
+            String(localized: "You beat your friend: \(mine)/6 to their \(theirs)/6.")
+        case let (mine?, theirs?) where mine == theirs:
+            String(localized: "You tied your friend at \(mine)/6.")
+        case let (mine?, theirs?):
+            String(localized: "Your friend got it in \(theirs)/6; you took \(mine)/6.")
+        case (.some, nil):
+            String(localized: "You solved the one that stumped your friend!")
+        case let (nil, theirs?):
+            String(localized: "Your friend got it in \(theirs)/6.")
+        case (nil, nil):
+            String(localized: "This one stumped you both.")
+        }
+    }
+
+    /// The reply to the friend who sent the challenge. The word is solved by now, so the grid
+    /// gives nothing away.
+    private var challengeReplyText: String {
+        let headline = if vm.didWin {
+            String(localized: "I solved your WORD challenge in \(vm.rowIndex)/6!")
+        } else {
+            String(localized: "Your WORD challenge stumped me!")
+        }
+        let comparison = vm.challenge.map(challengeComparison) ?? ""
+        return "\(headline) \(comparison)\n\n\(shareGrid)"
     }
 
     private var shareResultButton: some View {
@@ -743,10 +823,14 @@ struct WordleView: View {
         if vm.roundHardMode { notes.append(String(localized: "Hard")) }
         if vm.verseHintUsed { notes.append(String(localized: "Verse hint")) }
         let details = notes.isEmpty ? "" : " (\(notes.formatted(.list(type: .and))))"
-        let grid = vm.evaluations.prefix(vm.rowIndex).map { row in
+        return "\(title) \(scoreText)\(details)\n\n\(shareGrid)"
+    }
+
+    /// The guesses as colored squares, one row per guess.
+    private var shareGrid: String {
+        vm.evaluations.prefix(vm.rowIndex).map { row in
             row.map { $0.emoji(colorBlind: vm.colorBlindModeEnabled) }.joined()
         }.joined(separator: "\n")
-        return "\(title) \(scoreText)\(details)\n\n\(grid)"
     }
 
   private func formatElapsed(_ s: Int) -> String {

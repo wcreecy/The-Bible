@@ -34,6 +34,9 @@ struct StudyBibleView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var requestedChapter: StudyChapterRequest?
     @State private var requestedBookOverview: StudyBookOverviewRequest?
+    @State private var requestedStory: StudyBookOverviewRequest?
+    /// The book tile under the Apple Pencil, for its squeeze and double-tap actions.
+    @State private var pencilTracker = PencilHoverTracker<String>()
     @State private var studyTimeSourceID = UUID()
     @State private var searchText = ""
     @State private var continuedBrief: String?
@@ -102,6 +105,23 @@ struct StudyBibleView: View {
                     ) {
                         ForEach(displayedBooks) { book in
                             StudyBookTile(book: book, onSelect: onSelectBook)
+                                .pencilHover(book.name, in: pencilTracker)
+                        }
+                    }
+                    // One handler for every tile: a squeeze or double-tap opens the study
+                    // actions for the book under the Pencil.
+                    .pencilPopover(for: pencilTracker) { name, dismiss in
+                        if let book = books.first(where: { $0.name == name }) {
+                            StudyBookPencilPopover(
+                                book: book,
+                                lastStudiedChapter: lastStudiedBook == book.name ? continuedChapter : nil,
+                                onOpenOverview: { requestedBookOverview = StudyBookOverviewRequest(bookName: book.name) },
+                                onOpenRetelling: { requestedStory = StudyBookOverviewRequest(bookName: book.name) },
+                                onOpenChapter: { number in
+                                    requestedChapter = StudyChapterRequest(bookName: book.name, chapterNumber: number)
+                                },
+                                dismiss: dismiss
+                            )
                         }
                     }
                 }
@@ -152,6 +172,9 @@ struct StudyBibleView: View {
         }
         .navigationDestination(item: $requestedBookOverview) { request in
             BookOverviewView(bookName: request.bookName)
+        }
+        .navigationDestination(item: $requestedStory) { request in
+            BookStoryDestinationView(bookName: request.bookName)
         }
         .onAppear {
             StudyTimeTracker.shared.start(studyTimeSourceID)
@@ -221,6 +244,7 @@ private struct ContinueStudyingCard: View {
             .padding(AppDesignMetrics.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .heroCardSurface()
+            .pencilHoverCard()
         }
         .buttonStyle(.plain)
     }
@@ -296,6 +320,8 @@ private struct StudyToolCard<Destination: View>: View {
             .padding(AppDesignMetrics.cardPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .heroCardSurface()
+            // Apple Pencil hover (and a pointer) lifts the card under the tip.
+            .pencilHoverCard()
         }
         .buttonStyle(.plain)
         .accessibilityHint(hint)
@@ -381,6 +407,98 @@ private struct StudyBookTile: View {
         )
         .padding(12)
         .heroCardSurface()
+        // The grid's Pencil tracker gives the hover tap, so the card only lifts.
+        .pencilHoverCard(feedback: false)
+    }
+}
+
+/// A book's study actions at the Apple Pencil tip: its overview and retelling, the chapter
+/// last studied, the book in the reader, and Chapter Insights for any chapter.
+private struct StudyBookPencilPopover: View {
+    let book: Book
+    /// The chapter last studied, when that was in this book.
+    let lastStudiedChapter: Int?
+    let onOpenOverview: () -> Void
+    let onOpenRetelling: () -> Void
+    let onOpenChapter: (Int) -> Void
+    let dismiss: () -> Void
+
+    private let columns = [GridItem(.adaptive(minimum: 44), spacing: 8)]
+
+    /// Where reading last stopped in this book, or its first chapter.
+    private var readerStart: (chapter: Int, verse: Int) {
+        if let position = ReadingPositionStore.shared.current, position.bookName == book.name {
+            return (position.chapterNumber, position.verseNumber ?? 1)
+        }
+        return (book.chapters.first?.number ?? 1, 1)
+    }
+
+    private var chapterGridHeight: CGFloat {
+        let rows = ceil(Double(book.chapters.count) / 6)
+        return min(CGFloat(rows) * 52, 260)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(book.name)
+                .font(.headline)
+
+            VStack(alignment: .leading, spacing: 8) {
+                action("Book Overview", systemImage: "info.circle", perform: onOpenOverview)
+                action("Retelling of \(book.name)", systemImage: "book.pages", perform: onOpenRetelling)
+                if let lastStudiedChapter {
+                    action("Continue Studying \(book.name) \(lastStudiedChapter)", systemImage: "arrow.right.circle") {
+                        onOpenChapter(lastStudiedChapter)
+                    }
+                }
+                action("Read in the Bible", systemImage: "book") {
+                    let start = readerStart
+                    AppRouter.shared.openBibleReference(book: book.name, chapter: start.chapter, verse: start.verse)
+                }
+            }
+
+            Divider()
+
+            Text("Chapter Insights")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(book.chapters) { chapter in
+                        let isLastStudied = chapter.number == lastStudiedChapter
+                        Button {
+                            dismiss()
+                            onOpenChapter(chapter.number)
+                        } label: {
+                            Text("\(chapter.number)")
+                                .font(.body.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(isLastStudied ? Color.accentColor : Color.primary)
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.glass)
+                        .accessibilityLabel("Chapter \(chapter.number) insights")
+                        .accessibilityValue(isLastStudied ? "Last studied" : "")
+                    }
+                }
+            }
+            .frame(height: chapterGridHeight)
+        }
+        .padding()
+        .frame(width: 330)
+    }
+
+    private func action(_ title: String, systemImage: String, perform: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            perform()
+        } label: {
+            Label(title, systemImage: systemImage)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.glass)
+        .controlSize(.large)
     }
 }
 

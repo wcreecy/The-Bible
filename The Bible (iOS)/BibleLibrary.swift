@@ -83,7 +83,6 @@ final class BibleStore {
 
         ReadingPositionStore.shared.refreshWidgetText()
         DebouncedWidgetReloader.shared.reload(kind: "VerseWidget")
-        DebouncedWidgetReloader.shared.reload(kind: "RandomVerseLockScreenWidget")
     }
 
     func bookNames() async -> [String] {

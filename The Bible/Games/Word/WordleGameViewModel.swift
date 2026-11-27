@@ -41,12 +41,32 @@ final class WordleGameViewModel {
     /// Where missed words are recorded; tests pass a store that never touches disk or iCloud.
     private let missedQuestions: MissedGameQuestionStore
 
+    // MARK: - Challenge round
+
+    /// A word a friend sent to solve. A challenge plays only that word and, like a review,
+    /// leaves streaks, stats, saved rounds and the missed-word list alone.
+    let challenge: WordChallenge?
+
+    var isChallengeRound: Bool { challenge != nil }
+
     /// `missedQuestions` defaults to the shared store. It's resolved here rather than as a
     /// default argument, which would be evaluated outside the main actor.
-    init(reviewWords: [String] = [], missedQuestions: MissedGameQuestionStore? = nil) {
+    init(
+        reviewWords: [String] = [],
+        challenge: WordChallenge? = nil,
+        missedQuestions: MissedGameQuestionStore? = nil
+    ) {
         self.reviewWords = reviewWords.map { $0.uppercased() }.filter { $0.count == 5 }
+        self.challenge = challenge
         self.missedQuestions = missedQuestions ?? .shared
         reviewQueue = self.reviewWords
+    }
+
+    /// A challenge for a friend from the round just finished. Practice and review words can
+    /// be sent; the Daily can't, since everyone gets it anyway, and nor can a challenge.
+    var challengeToSend: WordChallenge? {
+        guard roundOver, !isDailyRound, !isChallengeRound, !target.isEmpty else { return nil }
+        return WordChallenge(word: target, hardMode: roundHardMode, senderGuesses: didWin ? rowIndex : nil)
     }
 
     var hardModeEnabled: Bool = UserDefaults.standard.bool(forKey: AppStorageKey.wordleHardModeEnabled) {
@@ -422,7 +442,7 @@ final class WordleGameViewModel {
 
     func saveProgress() {
         // A review's words are replayed fresh; saving would replace the real Practice round.
-        guard !isReviewRound, started, !roundOver, !target.isEmpty else { return }
+        guard !isReviewRound, !isChallengeRound, started, !roundOver, !target.isEmpty else { return }
         let progress = RoundProgress(
             dayKey: roundDayKey,
             word: target,
@@ -480,8 +500,8 @@ final class WordleGameViewModel {
     func startNewRound(practice: Bool) {
         // Read once the round's Daily or Practice type is settled, below.
         defer { refreshGuessDistribution() }
-        roundHardMode = hardModeEnabled
-        roundDayKey = practice ? nil : GameStats.localDayKey(for: Date())
+        roundHardMode = challenge?.hardMode ?? hardModeEnabled
+        roundDayKey = practice || challenge != nil ? nil : GameStats.localDayKey(for: Date())
 
         guesses = Array(repeating: "", count: 6)
         evaluations = Array(repeating: Array(repeating: .unknown, count: 5), count: 6)
@@ -502,6 +522,12 @@ final class WordleGameViewModel {
         roundClock.start()
         lastRoundElapsedSeconds = nil
         started = true
+
+        if let challenge {
+            // Never saved: leaving a challenge doesn't replace the real Practice round.
+            target = challenge.word
+            return
+        }
 
         if isReviewRound {
             guard !reviewQueue.isEmpty else { return }
@@ -556,7 +582,7 @@ final class WordleGameViewModel {
         let elapsedSeconds = roundClock.elapsedSeconds()
 
         lastRoundElapsedSeconds = elapsedSeconds
-        if !isReviewRound {
+        if !isReviewRound && !isChallengeRound {
             UserDefaults.standard.removeObject(forKey: progressKey(practice: isPracticeRound))
         }
 
@@ -570,6 +596,13 @@ final class WordleGameViewModel {
         } else {
             // The answer box below shows the word, so the message only explains how the round ended.
             message = rowIndex < 6 ? String(localized: "Word revealed.") : String(localized: "Out of guesses.")
+        }
+
+        if isChallengeRound {
+            // A friend's word counts toward nothing: no streak, stat, or missed word.
+            isNewBestStreak = false
+            roundRef = Self.verseIndex[target]
+            return
         }
 
         if isReviewRound {

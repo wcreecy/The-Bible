@@ -590,7 +590,7 @@ final class WordSearchViewModel {
 
     // MARK: - Popular verses
 
-    /// Well-known verses shared with the lock-screen widget (`LockScreenVerses.json`).
+    /// Well-known verses in `LockScreenVerses.json`, which the Quiz also uses.
     private struct PopularVerse: Decodable {
         let book: String
         let chapter: Int

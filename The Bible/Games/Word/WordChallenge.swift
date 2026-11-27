@@ -118,7 +118,7 @@ nonisolated struct WordChallenge: Hashable, Identifiable, Sendable {
     }
 
     private static func checksum(of payload: UInt64) -> UInt64 {
-        (payload ^ (payload >> 5) ^ (payload >> 11) ^ (payload >> 17) ^ (payload >> 23) &+ 7) & 31
+        ((payload ^ (payload >> 5) ^ (payload >> 11) ^ (payload >> 17) ^ (payload >> 23)) &+ 7) & 31
     }
 
     // MARK: - Messages
@@ -127,9 +127,7 @@ nonisolated struct WordChallenge: Hashable, Identifiable, Sendable {
     var invitationText: String {
         let difficulty = hardMode ? String(localized: " in Hard Mode") : ""
         let challenge = if let senderGuesses {
-            senderGuesses == 1
-                ? String(localized: "I solved this WORD in 1 guess\(difficulty). Can you beat me?")
-                : String(localized: "I solved this WORD in \(senderGuesses)/6\(difficulty). Can you beat me?")
+            String(localized: "I solved this WORD in \(senderGuesses)/6\(difficulty). Can you beat me?")
         } else {
             String(localized: "This WORD stumped me\(difficulty). Can you solve it?")
         }

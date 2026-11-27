@@ -219,7 +219,7 @@ struct ChaptersView: View {
             chapterAction("Chapter Insights", systemImage: "lightbulb") {
                 insightsChapter = ChapterSheetTarget(number: number)
             }
-            chapterAction("Cross-References", systemImage: "arrow.triangle.branch") {
+            chapterAction("Scripture Connections", systemImage: "arrow.triangle.branch") {
                 connectionsChapter = ChapterSheetTarget(number: number)
             }
         }

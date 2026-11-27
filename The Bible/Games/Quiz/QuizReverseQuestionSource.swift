@@ -46,7 +46,7 @@ struct QuizVerse: Hashable {
     }
 }
 
-/// The well-known verses shared with the lock-screen widget (`LockScreenVerses.json`).
+/// The well-known verses in `LockScreenVerses.json`, which Word Search also uses.
 private enum QuizWellKnownVerses {
     private struct Entry: Decodable {
         let book: String

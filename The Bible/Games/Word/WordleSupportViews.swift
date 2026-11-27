@@ -228,6 +228,41 @@ struct WordGameResponsiveLayout<
 /// The letter tray beside the board on wide layouts. While the on-screen keyboard is hidden
 /// (a hardware keyboard is in use), it shows the colored keyboard so every guessed letter's
 /// result stays visible; the found letters below can be shuffled to help spot the word.
+/// Takes the scoreboard's place in a friend's challenge, which counts toward no score:
+/// what kind of round this is and the result to beat.
+struct WordChallengeBanner: View {
+    let challenge: WordChallenge
+
+    private var detail: String {
+        let result = challenge.senderGuesses.map { String(localized: "Your friend solved it in \($0)/6.") }
+            ?? String(localized: "It stumped your friend.")
+        let mode = challenge.hardMode ? String(localized: "Hard Mode. ") : ""
+        return mode + result + " " + String(localized: "This round doesn’t affect your stats.")
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "person.2.fill")
+                .font(.title3)
+                .foregroundStyle(.mint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Friend’s Challenge")
+                    .font(.headline)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .heroCardSurface()
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct WordTriedLettersCard<Keyboard: View>: View {
     let lettersInWord: [Character]
     let keyStates: [Character: WordleKeyState]
