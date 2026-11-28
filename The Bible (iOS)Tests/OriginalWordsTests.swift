@@ -320,6 +320,61 @@ struct OriginalWordsTests {
         #expect(fallback.dictionaryGloss == nil)
     }
 
+    // MARK: The KJV's English
+
+    /// Psalm 1:1's "scornful" is לֵצִים, glossed "mockers": the card can say both.
+    @Test
+    func wordsCarryTheEnglishTheKJVUses() async throws {
+        let words = await OriginalWordsRepository.shared.words(
+            bookName: "Psalms", chapter: 1, verse: 1, translation: .kjv
+        )
+        let mockers = try #require(words.first { $0.strongsNumber == "H3887" })
+        #expect(mockers.gloss == "mockers")
+        #expect(mockers.kjvRendering == "scornful")
+        // "not" isn't tagged in the KJV, so it has no English of its own.
+        #expect(words.first { $0.strongsNumber == "H3808" }?.kjvRendering == nil)
+    }
+
+    /// One Greek word the KJV splits ("shall … live"), and one it translates with a phrase.
+    @Test
+    func greekWordsKeepTheKJVsPhrases() async {
+        let words = await OriginalWordsRepository.shared.words(
+            bookName: "Matthew", chapter: 4, verse: 4, translation: .kjv
+        )
+        #expect(words.first { $0.strongsNumber == "G2198" }?.kjvRendering == "shall … live")
+        #expect(words.first { $0.strongsNumber == "G4750" }?.kjvRendering == "of the mouth")
+    }
+
+    @Test
+    func theVerseLinksEachWordsEnglishToItsTile() async throws {
+        let words = await OriginalWordsRepository.shared.words(
+            bookName: "Psalms", chapter: 1, verse: 1, translation: .kjv
+        )
+        let text = "Blessed is the man that walketh not in the counsel of the ungodly, nor standeth in the way of sinners, nor sitteth in the seat of the scornful."
+        let links = OriginalWordsModel.kjvLinks(in: text, words: words)
+        let mockers = try #require(words.first { $0.strongsNumber == "H3887" })
+        let link = try #require(links.first { $0.id == mockers.id })
+        #expect(text[link.range] == "scornful")
+        #expect(links.count == 11)
+    }
+
+    @Test
+    func repeatedAndSplitEnglishIsLinkedInOrder() {
+        func word(_ id: Int, _ kjv: String) -> OriginalWord {
+            OriginalWord(
+                id: id, original: "", transliteration: "", gloss: "", strongsNumber: nil, entry: nil,
+                source: "NK", parse: nil, kjvRendering: kjv
+            )
+        }
+        let text = "Man shall not live by bread alone, but by every word of God."
+        let links = OriginalWordsModel.kjvLinks(
+            in: text, words: [word(1, "by"), word(2, "shall … live"), word(3, "by"), word(4, "God"), word(5, "of God")]
+        )
+        let linked = links.map { "\($0.id):\(text[$0.range])" }
+        // "of God" is placed before "God", which then has nothing left to link.
+        #expect(linked == ["2:shall", "2:live", "1:by", "3:by", "5:of God"])
+    }
+
     @Test
     func strongsNumbersDropZerosAndLetters() {
         let word = OriginalWord(

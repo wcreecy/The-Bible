@@ -42,6 +42,9 @@ struct OriginalWord: Identifiable, Equatable, Sendable {
     let source: String
     /// The word's grammar in one line ("Verb · Aorist Passive Indicative · 3rd Singular"), if known.
     let parse: String?
+    /// The English the KJV translates this word with in this verse ("scornful" for "mockers"),
+    /// or nil when the KJV's Strong's tags don't have it. Split phrases read "shall … live".
+    var kjvRendering: String? = nil
 
     /// Set when the word isn't in every text, so the sheet can say so.
     var textVariant: OriginalTextVariant? {
@@ -178,11 +181,13 @@ actor OriginalWordsRepository: BundledSQLiteReading {
         return withDatabase { database in
             let query = """
             SELECT word.position, form.original, form.translit, form.gloss, form.strongs, form.source,
-                   lexicon.lemma, lexicon.translit, lexicon.gloss, lexicon.definition, parse.description
+                   lexicon.lemma, lexicon.translit, lexicon.gloss, lexicon.definition, parse.description,
+                   rendering.english
             FROM words AS word
             JOIN forms AS form ON form.id = word.form
             LEFT JOIN lexicon ON lexicon.strongs = form.strongs
             LEFT JOIN parses AS parse ON parse.id = form.parse
+            LEFT JOIN renderings AS rendering ON rendering.id = word.rendering
             WHERE word.book = ? AND word.chapter = ? AND word.verse = ?
             ORDER BY word.position;
             """
@@ -221,7 +226,8 @@ actor OriginalWordsRepository: BundledSQLiteReading {
                         strongsNumber: strongs,
                         entry: entry,
                         source: source,
-                        parse: Self.optionalColumnText(statement, at: 10)
+                        parse: Self.optionalColumnText(statement, at: 10),
+                        kjvRendering: Self.optionalColumnText(statement, at: 11)
                     )
                 )
             }

@@ -230,16 +230,27 @@ struct WordEntryPanel: View {
         .accessibilityLabel("Close Entry")
     }
 
-    /// The two meanings, labeled: how the word reads in this verse, and the dictionary's. When the
-    /// dictionary only repeats the first, there is just "Meaning".
+    /// The meanings, labeled: the English the KJV uses for the word here, how the word reads in
+    /// this verse, and the dictionary's. When the dictionary only repeats the verse's meaning,
+    /// there is just "Meaning".
     @ViewBuilder
     private var meanings: some View {
+        if let kjv = kjvRendering {
+            labeledMeaning("In the KJV", "“\(kjv)”", details: [])
+        }
         if let dictionary = word.dictionaryGloss {
             labeledMeaning("In this verse", word.contextGloss, details: thisWord)
             labeledMeaning("Dictionary meaning", dictionary, details: [])
         } else if !word.contextGloss.isEmpty {
             labeledMeaning("Meaning", word.contextGloss, details: thisWord)
         }
+    }
+
+    /// The KJV's English, unless it says no more than the meaning below it ("God" and "God").
+    private var kjvRendering: String? {
+        guard let kjv = word.kjvRendering else { return nil }
+        let letters = { (text: String) in text.lowercased().filter(\.isLetter) }
+        return letters(kjv) == letters(word.contextGloss) ? nil : kjv
     }
 
     /// The word as written in this verse with its transliteration (which the tile doesn't show),

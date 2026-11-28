@@ -60,6 +60,13 @@ import SwiftUI
 }
 
 
+#Preview("KJV English") {
+    // Psalm 1:1: the KJV's "scornful" is לֵצִים, "mockers", the 13th word.
+    NavigationStack {
+        OriginalWordsView(bookName: "Psalms", chapter: 1, verse: 1, translation: .kjv, selectedWordID: 13)
+    }
+}
+
 #Preview("Person") {
     // Exodus 4:14: Aaron, the 7th word.
     NavigationStack {

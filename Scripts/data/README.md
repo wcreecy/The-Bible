@@ -59,6 +59,20 @@ and name records cut down to who each is and the verses they appear in; TIPNR's 
 coordinates were left out because many are rough placeholders). The app credits STEPBible in Settings → Help →
 Acknowledgements, as it does OpenBible.info.
 
+## ebible_kjv2006_usfm.zip
+
+The King James Version with Strong's numbers on its English words, in USFM, from eBible.org
+(courtesy of the CrossWire Bible Society), downloaded 2026-11-28 from
+https://ebible.org/Scriptures/eng-kjv2006_usfm.zip (source files dated 2026-11-15). Public
+domain: "You may copy the King James Version of the Holy Bible freely."
+
+`build_original_words.py` reads it to record the English the KJV uses for each Hebrew and
+Greek word (the `renderings` table and `words.rendering`), so Word Study can show that
+Psalm 1:1's "scornful" is לֵצִים, "mockers". To add or refresh just that column without a
+full rebuild (which keeps edits made directly to the database):
+
+    python3 -I Scripts/build_original_words.py --kjv-only
+
 ## lexicon_edits.csv
 
 Hand-written dictionary entries that replace STEPBible's: plainer definitions, corrected

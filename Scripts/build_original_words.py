@@ -10,9 +10,15 @@ The sources are STEPBible-Data (Tyndale House Cambridge, CC BY 4.0), kept unedit
     TEHMC / TEGMC Expansions of the Hebrew and Greek morphology (grammar) codes
     TIPNR         Proper names: who each person is, and the places, with every verse
 
+It also reads `Scripts/data/ebible_kjv2006_usfm.zip`, the KJV with Strong's numbers from
+eBible.org and CrossWire (public domain), to record the English the KJV uses for each word
+("scornful" for לֵצִים, "mockers", in Psalm 1:1). See `kjv_renderings`.
+
     python3 -I Scripts/build_original_words.py              # build and replace the bundled database
     python3 -I Scripts/build_original_words.py --check      # report only; writes nothing
     python3 -I Scripts/build_original_words.py --no-edits   # STEPBible's dictionary text only
+    python3 -I Scripts/build_original_words.py --kjv-only   # add the KJV's English to the bundled
+                                                            # database in place (keeps its edits)
 
 Hand edits to the dictionary (lemma, transliteration, gloss, definition) are kept in
 `Scripts/data/lexicon_edits.csv`, which lists only the entries that differ from STEPBible's,
@@ -62,12 +68,14 @@ import sqlite3
 import sys
 import tempfile
 import unicodedata
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "Scripts" / "data" / "stepbible"
 KJV = ROOT / "The Bible" / "KJVText.json"
 OUTPUT = ROOT / "The Bible (iOS)" / "OriginalWords.sqlite"
 LEXICON_EDITS = ROOT / "Scripts" / "data" / "lexicon_edits.csv"
+TAGGED_KJV = ROOT / "Scripts" / "data" / "ebible_kjv2006_usfm.zip"
 
 # The STEPBible abbreviations, in the KJV's book order.
 ABBREVIATIONS = (
@@ -658,6 +666,140 @@ def fold_psalm_titles(words):
     return folded
 
 
+# --- The KJV's English for each word -----------------------------------------------------------
+# The eBible.org KJV tags its English with Strong's numbers: "the \w scornful|strong="H3887"\w*".
+# Inside the words of Jesus and "LORD" the tag is "\+w … \+w*". One tag can cover a phrase
+# ("of the mouth" for one Greek word), and the footnotes (\f … \f*) carry no tags of their own.
+
+USFM_TOKEN = re.compile(
+    r'\\c\s+(?P<chapter>\d+)|\\v\s+(?P<verse>\d+)'
+    r'|\\\+?w\s+(?P<english>[^|\\]*(?:\\\+?[a-z]+\*?[^|\\]*)*)\|strong="(?P<strongs>[HG]\d+)"\\\+?w\*'
+)
+USFM_NOTE = re.compile(r"\\f\s.*?\\f\*|\\x\s.*?\\x\*", re.DOTALL)
+USFM_MARKER = re.compile(r"\\\+?[a-z]+\d*\*?")
+
+
+def base_strongs(key):
+    """"H0376G" and "H376" as "H0376": the plain number, which is all the KJV's tags have."""
+    digits = re.match(r"([HG])0*(\d+)", key)
+    return f"{digits.group(1)}{int(digits.group(2)):04d}" if digits else key
+
+
+def parse_tagged_kjv(path):
+    """{(book, chapter, verse): [(strongs, english)]}, the KJV's tagged English in reading
+    order, with `book` the 1-based index in the KJV's order. Neighboring words with the same
+    number are one phrase ("the heaven", "it becometh"). A Psalm title (\\d, before verse 1)
+    is part of verse 1, as in the KJV text and the word files."""
+    verses = {}
+    with zipfile.ZipFile(path) as archive:
+        # Named "02-GEN…" to "96-REV…": the file order is the KJV's book order.
+        names = sorted(name for name in archive.namelist() if name.endswith(".usfm"))
+        if len(names) != 66:
+            sys.exit(f"{path.name} has {len(names)} books; expected 66.")
+        for book, name in enumerate(names, 1):
+            text = USFM_NOTE.sub("", archive.read(name).decode("utf-8-sig"))
+            chapter, verse, previous_end = 0, 1, None
+            for token in USFM_TOKEN.finditer(text):
+                if token.group("chapter"):
+                    chapter, verse, previous_end = int(token.group("chapter")), 1, None
+                    continue
+                if token.group("verse"):
+                    verse, previous_end = int(token.group("verse")), None
+                    continue
+                if chapter == 0:
+                    continue
+                english = re.sub(r"\s+", " ", USFM_MARKER.sub("", token.group("english")))
+                english = trim_edges(english)
+                if not english:
+                    continue
+                number = base_strongs(token.group("strongs"))
+                occurrences = verses.setdefault((book, chapter, verse), [])
+                between = text[previous_end:token.start()] if previous_end is not None else "x"
+                if occurrences and occurrences[-1][0] == number and not USFM_MARKER.sub("", between).strip():
+                    occurrences[-1] = (number, f"{occurrences[-1][1]} {english}")
+                else:
+                    occurrences.append((number, english))
+                previous_end = token.end()
+    return verses
+
+
+def kjv_renderings(words, tagged, book_order):
+    """Sets each word's `kjv`: the English the KJV translates it with in that verse, matched by
+    Strong's number. A number used once in the verse takes all of the KJV's English for it
+    ("shall … live"); a number used several times is paired in order, the first Hebrew or Greek
+    word with the first English one. Greek words only in the critical text have no KJV English.
+    Returns how many of the KJV's tagged phrases were matched to a word."""
+    matched = 0
+    verse_words = {}
+    for word in words:
+        word["kjv"] = None
+        if word["strongs"] and (word["strongs"][0] == "H" or "K" in word["source"]):
+            key = (book_order[word["book"]] + 1, word["chapter"], word["verse"])
+            verse_words.setdefault(key, []).append(word)
+    for key, group in verse_words.items():
+        english = {}
+        for number, text in tagged.get(key, []):
+            english.setdefault(number, []).append(text)
+        originals = {}
+        for word in sorted(group, key=lambda w: w["number"]):
+            originals.setdefault(base_strongs(word["strongs"]), []).append(word)
+        for number, same in originals.items():
+            texts = english.get(number, [])
+            if not texts:
+                continue
+            if len(same) == 1:
+                same[0]["kjv"] = " … ".join(dict.fromkeys(texts))
+                matched += len(texts)
+            else:
+                for word, text in zip(same, texts):
+                    word["kjv"] = text
+                    matched += 1
+    return matched
+
+
+def add_kjv_renderings_in_place(check_only):
+    """Adds (or replaces) the KJV's English in the bundled database without rebuilding it, so
+    edits made to the database since its last build are kept."""
+    kjv = kjv_structure()
+    book_names = {index: name for index, (name, _) in enumerate(kjv, 1)}
+    book_order = {name: index for index, (name, _) in enumerate(kjv)}
+    database = sqlite3.connect(OUTPUT)
+    words = [
+        {"book": book_names[book], "chapter": chapter, "verse": verse, "number": position,
+         "strongs": strongs, "source": source}
+        for book, chapter, verse, position, strongs, source in database.execute(
+            "SELECT word.book, word.chapter, word.verse, word.position, form.strongs, form.source "
+            "FROM words AS word JOIN forms AS form ON form.id = word.form")
+    ]
+    tagged = parse_tagged_kjv(TAGGED_KJV)
+    tagged_count = sum(len(occurrences) for occurrences in tagged.values())
+    rendered_count = kjv_renderings(words, tagged, book_order)
+    print(f"{sum(1 for word in words if word['kjv']):,} of {len(words):,} words have the KJV's English; "
+          f"{rendered_count:,} of its {tagged_count:,} tagged phrases matched a word "
+          f"({100 * rendered_count / max(tagged_count, 1):.0f}%).")
+    if check_only:
+        print("Nothing written.")
+        return
+    columns = [row[1] for row in database.execute("PRAGMA table_info(words)")]
+    if "rendering" not in columns:
+        database.execute("ALTER TABLE words ADD COLUMN rendering INTEGER REFERENCES renderings(id)")
+    database.execute("DROP TABLE IF EXISTS renderings")
+    database.execute("CREATE TABLE renderings (id INTEGER PRIMARY KEY, english TEXT NOT NULL)")
+    counts = Counter(word["kjv"] for word in words if word["kjv"])
+    ids = {text: number for number, (text, _) in enumerate(counts.most_common(), 1)}
+    database.executemany("INSERT INTO renderings VALUES (?,?)", [(number, text) for text, number in ids.items()])
+    database.executemany(
+        "UPDATE words SET rendering = ? WHERE book = ? AND chapter = ? AND verse = ? AND position = ?",
+        [(ids.get(word["kjv"]), book_order[word["book"]] + 1, word["chapter"], word["verse"], word["number"])
+         for word in words],
+    )
+    database.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (TAGGED_KJV.name, sha256(TAGGED_KJV)))
+    database.commit()
+    database.execute("VACUUM")
+    database.close()
+    print(f"Updated {OUTPUT.relative_to(ROOT)} ({OUTPUT.stat().st_size:,} bytes).")
+
+
 SCHEMA = """
 -- A verse's words, in order. `book` is the 1-based index in the KJV's book order.
 CREATE TABLE words (
@@ -666,8 +808,12 @@ CREATE TABLE words (
     verse INTEGER NOT NULL,
     position INTEGER NOT NULL,
     form INTEGER NOT NULL REFERENCES forms(id),
+    -- The English the KJV uses for this word here, when its tags have the word's number.
+    rendering INTEGER REFERENCES renderings(id),
     PRIMARY KEY (book, chapter, verse, position)
 ) WITHOUT ROWID;
+-- Each distinct piece of the KJV's English ("scornful", "shall … live"), most common first.
+CREATE TABLE renderings (id INTEGER PRIMARY KEY, english TEXT NOT NULL);
 -- Each distinct word as it appears (many of the 445,000 words repeat), most common first.
 -- `source` is N, K, or NK for Greek (see the build script) and L, Q, or R for Hebrew.
 CREATE TABLE forms (
@@ -726,6 +872,9 @@ CREATE INDEX words_form ON words(form);
 
 def main():
     check_only = "--check" in sys.argv
+    if "--kjv-only" in sys.argv:
+        add_kjv_renderings_in_place(check_only)
+        return
     kjv = kjv_structure()
     if len(kjv) != len(ABBREVIATIONS):
         sys.exit(f"The KJV has {len(kjv)} books; expected {len(ABBREVIATIONS)}.")
@@ -738,6 +887,8 @@ def main():
     grammar_paths = {"hebrew": next(iter(SOURCES.glob("TEHMC*.txt")), None),
                      "greek": next(iter(SOURCES.glob("TEGMC*.txt")), None)}
     names_path = next(iter(SOURCES.glob("TIPNR*.txt")), None)
+    if not TAGGED_KJV.exists():
+        sys.exit(f"{TAGGED_KJV.relative_to(ROOT)} is missing; Scripts/data/README.md says where it's from.")
     if (len(hebrew_paths) != 4 or len(greek_paths) != 2 or not all(lexicon_paths.values())
             or not all(grammar_paths.values()) or not names_path):
         sys.exit(
@@ -779,9 +930,13 @@ def main():
     for word in greek:
         word["parse"] = describe_codes(word["codes"], tables["greek"], "greek")
 
+    book_order = {name: index for index, (name, _) in enumerate(kjv)}
+    tagged = parse_tagged_kjv(TAGGED_KJV)
+    tagged_count = sum(len(occurrences) for occurrences in tagged.values())
+    rendered_count = kjv_renderings(words, tagged, book_order)
+
     # A word's position is its order within the verse. Words are unique by (verse, number).
     seen, rows = set(), []
-    book_order = {name: index for index, (name, _) in enumerate(kjv)}
     words.sort(key=lambda w: (book_order[w["book"]], w["chapter"], w["verse"], w["number"]))
     position = 0
     previous = None
@@ -793,7 +948,7 @@ def main():
             sys.exit(f"Duplicate word at {verse_key} position {position}.")
         seen.add((*verse_key, position))
         rows.append((*verse_key, position, word["original"], word["translit"], word["gloss"],
-                     word["strongs"], word["source"], word["parse"]))
+                     word["strongs"], word["source"], word["parse"], word["kjv"]))
 
     # Report: KJV verses with no words, and words for verses the KJV doesn't have.
     covered = {(r[0], r[1], r[2]) for r in rows}
@@ -841,6 +996,10 @@ def main():
     print(f"{len(name_rows):,} names ({sum(1 for r in name_rows if r[2] == 'Place'):,} places) with "
           f"{len(name_links):,} verse links; {matched:,} of the links land on a word with that "
           f"Strong's number ({100 * matched / max(len(name_links), 1):.0f}%).")
+    in_kjv = [row for row in rows if row[7] and (row[7][0] == "H" or "K" in row[8])]
+    print(f"{sum(1 for row in in_kjv if row[10]):,} of {len(in_kjv):,} numbered words in the KJV's "
+          f"texts have the KJV's English; {rendered_count:,} of its {tagged_count:,} tagged phrases "
+          f"matched a word ({100 * rendered_count / max(tagged_count, 1):.0f}%).")
     if uses_edits:
         print(f"{edits_applied:,} dictionary entries use the hand edits in "
               f"{LEXICON_EDITS.relative_to(ROOT)}.")
@@ -859,13 +1018,14 @@ def main():
             *hebrew_paths, *greek_paths, *lexicon_paths.values(), *grammar_paths.values(), names_path,
         ]},
         **({LEXICON_EDITS.name: sha256(LEXICON_EDITS)} if uses_edits else {}),
+        TAGGED_KJV.name: sha256(TAGGED_KJV),
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
         temporary = pathlib.Path(folder) / "OriginalWords.sqlite"
         database = sqlite3.connect(temporary)
         database.executescript(SCHEMA)
-        forms = Counter(row[4:] for row in rows)
+        forms = Counter(row[4:10] for row in rows)
         form_ids = {form: number for number, (form, _) in enumerate(forms.most_common(), 1)}
         parse_counts = Counter(row[9] for row in rows if row[9])
         parse_ids = {text: number for number, (text, _) in enumerate(parse_counts.most_common(), 1)}
@@ -875,8 +1035,13 @@ def main():
                              [(number, *form[:5], parse_ids.get(form[5])) for form, number in form_ids.items()])
         database.executemany("INSERT INTO names VALUES (?,?,?,?,?,?,?,?,?)", name_rows)
         database.executemany("INSERT INTO name_verses VALUES (?,?,?,?,?)", name_links)
-        database.executemany("INSERT INTO words VALUES (?,?,?,?,?)",
-                             [(book_order[row[0]] + 1, *row[1:4], form_ids[row[4:]]) for row in rows])
+        rendering_counts = Counter(row[10] for row in rows if row[10])
+        rendering_ids = {text: number for number, (text, _) in enumerate(rendering_counts.most_common(), 1)}
+        database.executemany("INSERT INTO renderings VALUES (?,?)",
+                             [(number, text) for text, number in rendering_ids.items()])
+        database.executemany("INSERT INTO words VALUES (?,?,?,?,?,?)",
+                             [(book_order[row[0]] + 1, *row[1:4], form_ids[row[4:10]], rendering_ids.get(row[10]))
+                              for row in rows])
         database.executemany(
             "INSERT INTO lexicon VALUES (?,?,?,?,?,?,?,?)",
             [(*entry, search_key(entry[2]), search_key(entry[3])) for entry in used_lexicon],

@@ -232,12 +232,50 @@ struct OriginalWordsView: View {
                 Text(verse.translation.abbreviation)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
-                Text(verse.text)
-                    .font(.body)
-                    .textSelection(.enabled)
+                if verse.translation == .kjv {
+                    Text(linkedVerse(verse.text))
+                        .font(.body)
+                        // Links in the verse's own color; the dotted underline marks them.
+                        .tint(.primary)
+                        .environment(\.openURL, OpenURLAction { url in
+                            guard url.scheme == Self.wordLinkScheme, let id = Int(url.host() ?? ""),
+                                  let word = model.words.first(where: { $0.id == id }) else {
+                                return .discarded
+                            }
+                            select(word.id == selectedWordID ? nil : word)
+                            return .handled
+                        })
+                } else {
+                    Text(verse.text)
+                        .font(.body)
+                        .textSelection(.enabled)
+                }
             }
             .accessibilityElement(children: .combine)
         }
+    }
+
+    private static let wordLinkScheme = "wordstudy-word"
+
+    /// The KJV verse with each word's English linked to its tile, and the chosen word's English
+    /// highlighted, so "scornful" and לֵצִים ("mockers") read as the same word. Hidden small
+    /// words aren't linked, since their tiles aren't showing.
+    private func linkedVerse(_ text: String) -> AttributedString {
+        var attributed = AttributedString(text)
+        for link in OriginalWordsModel.kjvLinks(in: text, words: visibleWords) {
+            guard let lower = AttributedString.Index(link.range.lowerBound, within: attributed),
+                  let upper = AttributedString.Index(link.range.upperBound, within: attributed) else { continue }
+            let range = lower..<upper
+            attributed[range].link = URL(string: "\(Self.wordLinkScheme)://\(link.id)")
+            if link.id == selectedWordID {
+                attributed[range].backgroundColor = Color.accentColor.opacity(0.22)
+                attributed[range].foregroundColor = Color.accentColor
+                attributed[range].font = .body.weight(.semibold)
+            } else {
+                attributed[range].underlineStyle = Text.LineStyle(pattern: .dot, color: .secondary)
+            }
+        }
+        return attributed
     }
 
     private var interlinear: some View {
@@ -299,7 +337,10 @@ struct OriginalWordsView: View {
     }
 
     private var hint: some View {
-        Text("Tap a word to see its meaning.")
+        let message: LocalizedStringKey = model.englishVerse?.translation == .kjv
+            ? "Tap a word, here or in the verse, to see its meaning."
+            : "Tap a word to see its meaning."
+        return Text(message)
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .center)

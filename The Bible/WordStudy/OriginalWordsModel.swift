@@ -93,6 +93,42 @@ final class OriginalWordsModel {
         return nil
     }
 
+    // MARK: KJV links
+
+    /// Where each word's KJV English is in the verse, so the verse can show which English goes
+    /// with which tile. Longer phrases are placed first, so "of God" isn't split by a "God" of
+    /// its own; repeats ("by … by") go to the words in order. Each piece of a split phrase
+    /// ("shall … live") is linked on its own. English that isn't in this text is skipped.
+    nonisolated static func kjvLinks(in text: String, words: [OriginalWord]) -> [(id: Int, range: Range<String.Index>)] {
+        var pieces: [(id: Int, phrase: String)] = []
+        for word in words {
+            for phrase in (word.kjvRendering ?? "").components(separatedBy: " … ") where !phrase.isEmpty {
+                pieces.append((word.id, phrase))
+            }
+        }
+        // A stable sort: equal lengths keep the words' order.
+        let order = pieces.indices.sorted { lhs, rhs in
+            let left = pieces[lhs].phrase.count
+            let right = pieces[rhs].phrase.count
+            return left != right ? left > right : lhs < rhs
+        }
+        pieces = order.map { pieces[$0] }
+
+        var links: [(id: Int, range: Range<String.Index>)] = []
+        for piece in pieces {
+            let pattern = "\\b" + NSRegularExpression.escapedPattern(for: piece.phrase) + "\\b"
+            guard let expression = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { continue }
+            let matches = expression.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            let open = matches.lazy
+                .compactMap { Range($0.range, in: text) }
+                .first { range in !links.contains { $0.range.overlaps(range) } }
+            if let open {
+                links.append((piece.id, open))
+            }
+        }
+        return links.sorted { $0.range.lowerBound < $1.range.lowerBound }
+    }
+
     // MARK: Stepping
 
     /// The chapter and verse counts of the KJV's order, which every translation here follows.
