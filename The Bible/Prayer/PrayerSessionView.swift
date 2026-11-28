@@ -39,8 +39,9 @@ struct PrayerSessionView: View {
     @State private var screenSleepTask: Task<Void, Never>?
     /// The page to return to when reopening a session, scrolled to once pages have a size.
     @State private var pendingScrollPage: String?
-    /// The night scene behind this session, chosen as it begins.
+    /// The scene behind this session, chosen as it begins, and the light it's drawn in.
     @State private var scene: PrayerScene = .dunes
+    @State private var timeOfDay: PrayerTimeOfDay = .night
 
     /// How long a topic's page stays on screen before it counts as prayed for.
     private static let prayedDwell: Duration = .seconds(4)
@@ -97,7 +98,7 @@ struct PrayerSessionView: View {
 
     var body: some View {
         ZStack {
-            PrayerSceneBackground(scene: scene)
+            PrayerSceneBackground(scene: scene, time: timeOfDay)
                 .ignoresSafeArea()
 
             switch phase {
@@ -251,7 +252,7 @@ struct PrayerSessionView: View {
     }
 
     private var welcomePage: some View {
-        let opening = catalog.welcome(on: startedAt)
+        let opening = catalog.welcome(on: startedAt, timeOfDay: timeOfDay.rawValue)
         return VStack(alignment: .leading, spacing: 28) {
             eyebrow("Welcome")
             Text(opening?.line ?? "This is your time to be still.")
@@ -644,8 +645,10 @@ struct PrayerSessionView: View {
             startedWithTimer = resume.startedWithTimer
             pendingScrollPage = resume.currentPage
             scene = resume.scene
+            timeOfDay = resume.timeOfDay
         } else {
-            scene = PrayerScene.forNewSession()
+            scene = PrayerScene.forDay(of: Date())
+            timeOfDay = PrayerTimeOfDay.at(Date())
             rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
             startedAt = Date()
             startedWithTimer = showsTimer
@@ -667,7 +670,8 @@ struct PrayerSessionView: View {
             rotations: rotations,
             startedAt: startedAt,
             startedWithTimer: startedWithTimer,
-            scene: scene
+            scene: scene,
+            timeOfDay: timeOfDay
         )
         PrayerSessionPresenter.shared.keepForReturn(kept)
         dismiss()
@@ -772,18 +776,30 @@ struct PrayerSessionView: View {
     }
 }
 
-#Preview {
-    let container = try! ModelContainer(
-        for: PrayerList.self, PrayerTopic.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    )
-    let family = PrayerList(name: "Family")
-    container.mainContext.insert(family)
-    let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
-    let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
-    spouse.isPinned = true
-    [surgery, spouse].forEach(container.mainContext.insert)
+/// Sample topics for the preview, kept for the preview's whole life: the screen saves as it
+/// closes, after a preview built inline would have released its store.
+@MainActor
+private enum PrayerSessionPreviewData {
+    static let container: ModelContainer = {
+        let container = try! ModelContainer(
+            for: PrayerList.self, PrayerTopic.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let family = PrayerList(name: "Family")
+        container.mainContext.insert(family)
+        let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
+        let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
+        spouse.isPinned = true
+        [surgery, spouse].forEach(container.mainContext.insert)
+        return container
+    }()
 
-    return PrayerSessionView(plan: PrayerSessionPlan(topics: [surgery, spouse]))
-        .modelContainer(container)
+    static var topics: [PrayerTopic] {
+        ((try? container.mainContext.fetch(FetchDescriptor<PrayerTopic>())) ?? []).sorted { $0.title < $1.title }
+    }
+}
+
+#Preview {
+    PrayerSessionView(plan: PrayerSessionPlan(topics: PrayerSessionPreviewData.topics))
+        .modelContainer(PrayerSessionPreviewData.container)
 }

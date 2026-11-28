@@ -351,3 +351,54 @@ struct PrayerTimerModeTests {
         #expect(PrayerTimerMode.guided.kind == .prayer)
     }
 }
+
+struct PrayerTimeOfDayTests {
+    private let calendar = Calendar(identifier: .gregorian)
+
+    private func date(hour: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: hour, minute: 30))!
+    }
+
+    @MainActor
+    @Test func hoursMapToTheirLight() {
+        #expect(PrayerTimeOfDay.at(date(hour: 4), calendar: calendar) == .night)
+        #expect(PrayerTimeOfDay.at(date(hour: 5), calendar: calendar) == .dawn)
+        #expect(PrayerTimeOfDay.at(date(hour: 7), calendar: calendar) == .dawn)
+        #expect(PrayerTimeOfDay.at(date(hour: 8), calendar: calendar) == .day)
+        #expect(PrayerTimeOfDay.at(date(hour: 16), calendar: calendar) == .day)
+        #expect(PrayerTimeOfDay.at(date(hour: 17), calendar: calendar) == .dusk)
+        #expect(PrayerTimeOfDay.at(date(hour: 19), calendar: calendar) == .dusk)
+        #expect(PrayerTimeOfDay.at(date(hour: 20), calendar: calendar) == .night)
+    }
+
+    @MainActor
+    @Test func oneSceneShowsAllDayAndTheNextDayMovesOn() {
+        func at(day: Int, hour: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour))!
+        }
+        let today = PrayerScene.forDay(of: at(day: 28, hour: 6), calendar: calendar)
+        // Dawn, day, dusk, and night all share it, including after midnight.
+        for hour in [5, 12, 18, 23] {
+            #expect(PrayerScene.forDay(of: at(day: 28, hour: hour), calendar: calendar) == today)
+        }
+        #expect(PrayerScene.forDay(of: at(day: 29, hour: 2), calendar: calendar) == today)
+
+        // Each following day brings the next scene, and all three come around in turn.
+        let days = (28...30).map { PrayerScene.forDay(of: at(day: $0, hour: 9), calendar: calendar) }
+        #expect(Set(days).count == PrayerScene.allCases.count)
+        #expect(PrayerScene.forDay(of: at(day: 31, hour: 9), calendar: calendar) == today)
+    }
+
+    @Test func welcomeAlternatesBetweenTimeAndGeneralVerses() {
+        let catalog = PrayerScriptureCatalog.load(bundle: .main)
+        let start = calendar.date(from: DateComponents(year: 2026, month: 11, day: 1))!
+        let openings = (0..<10).compactMap { offset in
+            catalog.welcome(on: calendar.date(byAdding: .day, value: offset, to: start)!, timeOfDay: "dawn", calendar: calendar)
+        }
+        #expect(openings.count == 10)
+        #expect(openings.contains { $0.times?.contains("dawn") == true })
+        #expect(openings.contains { $0.times == nil })
+        // Never an opening meant for another time of day.
+        #expect(!openings.contains { $0.times != nil && $0.times?.contains("dawn") == false })
+    }
+}

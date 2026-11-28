@@ -9,6 +9,8 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     struct Opening: Decodable, Sendable, Hashable {
         let line: String
         let reference: String
+        /// The times of day it's shown ("dawn", "day", "dusk", "night"); any time when absent.
+        let times: [String]?
     }
 
     struct CategoryEntry: Decodable, Sendable {
@@ -84,10 +86,18 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
         entry(for: category)?.prompt ?? entry(for: .general)?.prompt
     }
 
-    /// The opening shown on a given day, the same all day.
-    func welcome(on date: Date, calendar: Calendar = .current) -> Opening? {
-        guard !welcome.isEmpty else { return nil }
-        return welcome[Self.index(Self.dayNumber(date, calendar: calendar), count: welcome.count)]
+    /// The opening for a day and time of day, the same one all day. Where there are openings
+    /// written for the time (a morning verse at dawn, an evening one at dusk), days alternate
+    /// between those and the general ones, so both are seen often.
+    func welcome(on date: Date, timeOfDay: String? = nil, calendar: Calendar = .current) -> Opening? {
+        let day = Self.dayNumber(date, calendar: calendar)
+        let general = welcome.filter { $0.times == nil }
+        let forTime = timeOfDay.map { time in welcome.filter { $0.times?.contains(time) == true } } ?? []
+        let useTimeVerses = !forTime.isEmpty && (general.isEmpty || day % 2 == 0)
+        let candidates = useTimeVerses ? forTime : (general.isEmpty ? welcome : general)
+        guard !candidates.isEmpty else { return nil }
+        // Halving the day keeps each list moving one verse per appearance.
+        return candidates[Self.index(forTime.isEmpty ? day : day / 2, count: candidates.count)]
     }
 
     /// The closing blessing shown on a given day.
@@ -103,7 +113,14 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     }
 
     private static func dayNumber(_ date: Date, calendar: Calendar) -> Int {
-        calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+        localDayNumber(date, calendar: calendar)
+    }
+
+    /// Days since a fixed date, changing at local midnight. (`ordinality(of: .day, in: .era)`
+    /// changes at a midnight offset from the local one, such as 7 PM in New York.)
+    static func localDayNumber(_ date: Date, calendar: Calendar) -> Int {
+        let reference = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? .distantPast
+        return calendar.dateComponents([.day], from: reference, to: calendar.startOfDay(for: date)).day ?? 0
     }
 
     /// Lowercased, without accents, with punctuation turned into spaces ("Mom's" → "mom s").

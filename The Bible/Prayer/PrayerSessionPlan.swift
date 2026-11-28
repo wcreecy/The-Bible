@@ -139,8 +139,9 @@ struct PrayerSessionPlan: Identifiable {
         var rotations: [String: Int]
         var startedAt: Date
         var startedWithTimer: Bool
-        /// The same night scene comes back with the session.
+        /// The same scene, in the same light, comes back with the session.
         var scene: PrayerScene
+        var timeOfDay: PrayerTimeOfDay
     }
 }
 

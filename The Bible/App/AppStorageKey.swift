@@ -203,8 +203,6 @@ enum AppStorageKey {
     /// Whether the timer presets and the Today challenge open the prayer screen. On by default;
     /// it only applies once there are prayer topics.
     static let guidedPrayerPresets = "guidedPrayerPresets"
-    /// The night scene shown last, so the next session shows a different one.
-    static let prayerSessionLastScene = "prayerSessionLastScene"
 
     // Debug
     static let debugForcedStoreMode = "debugForcedStoreMode"

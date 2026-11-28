@@ -14,7 +14,14 @@
     { "line": "Take a deep breath. There's no need to rush.", "reference": "Matthew 11:28" },
     { "line": "This is your time to be still.", "reference": "Psalms 46:10" },
     { "line": "Bring your requests to God in faith.", "reference": "Mark 11:24" },
-    { "line": "Come as you are. He is listening.", "reference": "Hebrews 4:16" }
+    { "line": "Come as you are. He is listening.", "reference": "Hebrews 4:16" },
+    { "line": "This is the day the Lord has made.", "reference": "Psalms 118:24", "times": ["dawn"] },
+    { "line": "His mercies are new every morning.", "reference": "Lamentations 3:22-23", "times": ["dawn"] },
+    { "line": "In the morning, Lord, You hear my voice.", "reference": "Psalms 5:3", "times": ["dawn"] },
+    { "line": "Let my prayer rise before You like incense.", "reference": "Psalms 141:2", "times": ["dusk"] },
+    { "line": "From the rising of the sun to its setting, praise the Lord.", "reference": "Psalms 113:3", "times": ["dusk"] },
+    { "line": "In peace I will lie down and sleep.", "reference": "Psalms 4:8", "times": ["night"] },
+    { "line": "I remember You through the watches of the night.", "reference": "Psalms 63:6", "times": ["night"] }
   ],
   "closing": [
     "Numbers 6:24-26",
