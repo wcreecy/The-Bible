@@ -61,8 +61,20 @@ struct PrayerTopicEditorView: View {
                 TextField("What would you like to pray for?", text: $title, axis: .vertical)
                     .font(.headline)
                     .accessibilityIdentifier("prayerTopicTitleField")
-                TextField("Notes (optional)", text: $notes, axis: .vertical)
-                    .lineLimit(2...8)
+                TextEditor(text: $notes)
+                    .frame(minHeight: 100)
+                    .overlay(alignment: .topLeading) {
+                        if notes.isEmpty {
+                            Text("Notes (optional)")
+                                .foregroundStyle(.placeholder)
+                                .padding(.top, 8)
+                                .padding(.leading, 5)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                    .accessibilityLabel("Notes (optional)")
+            } footer: {
+                Text("Add a blank line between notes to make them easier to read during Guided Prayer.")
             }
 
             Section {

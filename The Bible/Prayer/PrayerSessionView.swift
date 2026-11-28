@@ -167,11 +167,15 @@ struct PrayerSessionView: View {
     // MARK: Pages
 
     private var pagesView: some View {
+        ScrollViewReader { proxy in
         ScrollView(.vertical) {
             // Not lazy: snapping needs every page's height, and a session has few pages.
             VStack(spacing: 0) {
                 ForEach(pages) { page in
-                    pageContent(page)
+                    VStack(alignment: .leading, spacing: 28) {
+                        pageContent(page)
+                        pageNavigation(for: page, proxy: proxy)
+                    }
                         .padding(.horizontal, 28)
                         .padding(.top, 96)
                         .padding(.bottom, 56)
@@ -205,6 +209,33 @@ struct PrayerSessionView: View {
                 withTransaction(transaction) { currentPage = page }
             }
         }
+        }
+    }
+
+    private func pageNavigation(for page: Page, proxy: ScrollViewProxy) -> some View {
+        let pageIDs = pages.map(\.id)
+        let index = pageIDs.firstIndex(of: page.id) ?? 0
+        return HStack {
+            if index > 0 {
+                Button {
+                    withAnimation { proxy.scrollTo(pageIDs[index - 1], anchor: .top) }
+                } label: {
+                    Label("Previous", systemImage: "chevron.up")
+                }
+            }
+            Spacer()
+            if index + 1 < pageIDs.count {
+                Button {
+                    withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
+                } label: {
+                    Label("Next", systemImage: "chevron.down")
+                }
+            }
+        }
+        .font(.footnote.weight(.medium))
+        .buttonStyle(.glass)
+        .controlSize(.small)
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -247,25 +278,26 @@ struct PrayerSessionView: View {
         return VStack(alignment: .leading, spacing: 24) {
             eyebrow("\(listName) · \(index + 1) of \(topics.count)")
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text(topic.title)
-                    .font(.largeTitle.bold())
-                    .fixedSize(horizontal: false, vertical: true)
-                if !topic.notes.isEmpty {
-                    Text(topic.notes)
-                        .font(.title3)
-                        .foregroundStyle(.white.opacity(0.75))
-                    }
-            }
-
-            if let reference {
-                verseBlock(reference)
-            }
+            Text(topic.title)
+                .font(.largeTitle.bold())
+                .fixedSize(horizontal: false, vertical: true)
 
             if let prompt = catalog.prompt(for: category) {
                 Text(prompt)
                     .font(.body)
                     .foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if !topic.notes.isEmpty {
+                Text(topic.notes)
+                    .font(.title3.bold())
+                    .foregroundStyle(.white.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let reference {
+                verseBlock(reference)
             }
 
             statusBadges(for: topic)

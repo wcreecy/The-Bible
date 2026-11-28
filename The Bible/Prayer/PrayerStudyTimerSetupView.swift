@@ -14,7 +14,7 @@ struct PrayerStudyTimerSetupView: View {
     @State private var selectedMinutes: Int = 15
     @State private var showsTimerSettings = false
     @State private var selection = PrayThroughSelection.saved
-    @State private var usesTimer = true
+    @State private var usesTimer = false
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
@@ -49,6 +49,10 @@ struct PrayerStudyTimerSetupView: View {
 
     private var showsDuration: Bool { !isGuided || usesTimer }
 
+    private var chosenTopicCount: Int {
+        PrayerSessionBuilder.topics(for: selection, from: activeTopics).count
+    }
+
     private var title: String {
         if fixedMode == .guided { return "Start Praying" }
         return "\(mode.title) Timer"
@@ -82,7 +86,7 @@ struct PrayerStudyTimerSetupView: View {
                 }
 
                 if mode == .guided {
-                    PrayThroughPicker(selection: $selection, allowsTimerOnly: false)
+                    PrayThroughPicker(selection: $selection, allowsTimerOnly: false, showsEstimatedTime: usesTimer)
                 }
 
                 if isGuided {
@@ -113,9 +117,13 @@ struct PrayerStudyTimerSetupView: View {
                 Button(action: start) {
                     HStack {
                         Spacer()
-                        Text(isGuided ? "Start Praying" : "Start Timer")
-                            .font(.headline)
-                            .bold()
+                        if isGuided {
+                            Text(chosenTopicCount == 1 ? "Start Praying · 1 Topic" : "Start Praying · \(chosenTopicCount) Topics")
+                                .font(.headline.bold())
+                        } else {
+                            Text("Start Timer")
+                                .font(.headline.bold())
+                        }
                         Spacer()
                     }
                 }
@@ -123,6 +131,19 @@ struct PrayerStudyTimerSetupView: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("prayerTimerSetupStartButton")
             }
+            .padding()
+        }
+        .overlay(alignment: .topTrailing) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(10)
+                    .background(.quaternary, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
             .padding()
         }
         .animation(.snappy, value: mode)

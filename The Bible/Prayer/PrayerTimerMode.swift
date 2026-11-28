@@ -26,7 +26,7 @@ nonisolated enum PrayerTimerMode: String, CaseIterable, Identifiable, Hashable, 
         switch self {
         case .prayer: "hands.clap.fill"
         case .guided: "list.bullet.rectangle.fill"
-        case .study: PrayerTimerKind.study.systemImage
+        case .study: "book.fill"
         }
     }
 

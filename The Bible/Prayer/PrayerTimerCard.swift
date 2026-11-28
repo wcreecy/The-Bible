@@ -28,6 +28,7 @@ enum PrayerVerseSource: String, CaseIterable, Identifiable {
 
 struct PrayerTimerCard: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     // Timer state
     let isTimerRunning: Bool
@@ -338,11 +339,10 @@ struct PrayerTimerCard: View {
 
             Divider()
 
-            // Prayer already shows the prayer stats, so Guided previews its opening verse instead.
             if currentMode == .guided {
-                GuidedOpeningVerse(topics: activeTopics, tint: tint)
+                GuidedOpeningVerse()
             } else {
-                PrayerStatsSummaryRow(tint: tint)
+                PrayerStatsSummaryRow(kind: currentMode.kind, tint: tint)
             }
         }
     }
@@ -360,25 +360,33 @@ struct PrayerTimerCard: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            HStack(spacing: 8) {
-                ForEach(Self.presets, id: \.self) { minutes in
-                    presetButton(minutes, accessibilityLabel: "Start \(minutes) minutes")
+            if dynamicTypeSize.isAccessibilitySize {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    presetControls
                 }
-
-                if showsLastDuration {
-                    // Keeps your usual length alongside the standard presets.
-                    presetButton(lastMinutes, accessibilityLabel: "Start \(lastMinutes) minutes, your last duration")
+            } else {
+                HStack(spacing: 8) {
+                    presetControls
                 }
-
-                Button(action: onOpenSetup) {
-                    Image(systemName: "ellipsis")
-                        .font(.headline)
-                }
-                .buttonStyle(PresetCapsuleStyle(tint: tint))
-                .accessibilityLabel("Custom timer duration")
             }
         }
         .padding(.top, 2)
+    }
+
+    @ViewBuilder
+    private var presetControls: some View {
+        ForEach(Self.presets, id: \.self) { minutes in
+            presetButton(minutes, accessibilityLabel: "Start \(minutes) minutes")
+        }
+        if showsLastDuration {
+            presetButton(lastMinutes, accessibilityLabel: "Start \(lastMinutes) minutes, your last duration")
+        }
+        Button(action: onOpenSetup) {
+            Image(systemName: "ellipsis")
+                .font(.headline)
+        }
+        .buttonStyle(PresetCapsuleStyle(tint: tint))
+        .accessibilityLabel("Custom timer duration")
     }
 
     private func presetButton(_ minutes: Int, accessibilityLabel: String) -> some View {
@@ -387,8 +395,6 @@ struct PrayerTimerCard: View {
                 .font(.headline.weight(.bold))
                 .fontDesign(.rounded)
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
         .buttonStyle(PresetCapsuleStyle(tint: tint))
         .accessibilityLabel(accessibilityLabel)
@@ -485,36 +491,30 @@ private struct PrayerListInvitationLine: View {
 
 // MARK: - Guided opening verse
 
-/// The verse a guided session opens with: the first topic's, without naming the topic, since
-/// Home can be seen over a shoulder. Falls back to Psalm 46:10.
+/// Previews the same daily scripture shown on a new guided session's welcome page.
 private struct GuidedOpeningVerse: View {
-    let topics: [PrayerTopic]
-    let tint: Color
-
-    private var passage: PrayerPassage? {
-        guard let topic = PrayerSessionLauncher.firstGuidedTopic(from: topics),
-              let reference = PrayerScriptureCatalog.shared.reference(for: topic) else { return nil }
-        return PrayerPassageText.passage(for: reference, in: BibleData.books)
-    }
-
     var body: some View {
-        let passage = passage
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Up first")
-                .font(.caption.weight(.semibold))
-                .textCase(.uppercase)
-                .tracking(0.5)
-                .foregroundStyle(tint)
-            Text("\u{201C}\(passage?.text ?? "Be still, and know that I am God.")\u{201D}")
-                .font(.callout.italic())
-                .lineLimit(2)
-            Text(passage.map { "\($0.reference) \(BibleRepository.shared.activeTranslation.abbreviation)" } ?? "Psalm 46:10")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        TimelineView(.periodic(from: Calendar.current.startOfDay(for: .now), by: 60)) { context in
+            if let opening = PrayerScriptureCatalog.shared.welcome(on: context.date) {
+                let passage = PrayerPassageText.passage(for: opening.reference, in: BibleData.books)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let passage {
+                        Text("\u{201C}\(passage.text)\u{201D}")
+                            .font(.callout.italic())
+                            .lineLimit(3)
+                        Text("\(passage.reference) \(BibleRepository.shared.activeTranslation.abbreviation)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(opening.reference)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Up first: \(passage?.text ?? "Be still, and know that I am God."), \(passage?.reference ?? "Psalm 46:10")")
     }
 }
 
@@ -523,13 +523,9 @@ private struct GuidedOpeningVerse: View {
 /// This week's time, streak, and last session for the chosen kind of session; or an
 /// invitation before any history.
 private struct PrayerStatsSummaryRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let kind: PrayerTimerKind
     let tint: Color
-
-    @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
-
-    private var kind: PrayerTimerKind {
-        PrayerTimerKind(rawValue: kindRaw) ?? .prayer
-    }
 
     /// Bumped when prayer stats change (including from another device).
     @State private var revision = 0
@@ -549,8 +545,11 @@ private struct PrayerStatsSummaryRow: View {
     @ViewBuilder
     private func content(_ summary: PrayerStatsSummary) -> some View {
         if summary.hasHistory {
-            HStack(spacing: 0) {
-                stat(prayerMinutesText(summary.weekSeconds), caption: "This week", systemImage: "clock.fill")
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 0))
+            layout {
+                stat(prayerMinutesText(summary.weekSeconds), caption: kind == .prayer ? "Prayer this week" : "Study this week", systemImage: "clock.fill")
                 stat(
                     summary.currentStreak == 1 ? "1 day" : "\(summary.currentStreak) days",
                     caption: "\(kind.title) streak",
@@ -560,11 +559,11 @@ private struct PrayerStatsSummaryRow: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text("“Be still, and know that I am God.”")
-                    .font(.callout.italic())
-                Text("Psalm 46:10")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if kind == .prayer {
+                    Text("Your prayer time will appear here after your first session.")
+                } else {
+                    Text("Your study time will appear here after your first session.")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

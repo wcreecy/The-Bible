@@ -1,10 +1,20 @@
 {
   "welcome": [
-    { "line": "This is your time to be still.", "reference": "Psalms 46:10" },
-    { "line": "Come as you are. He is listening.", "reference": "Hebrews 4:16" },
+    { "line": "Come with joy, gratitude, and a heart ready to pray.", "reference": "1 Thessalonians 5:16-18" },
+    { "line": "Bring your needs to God and pray for one another.", "reference": "James 5:16" },
+    { "line": "Come as you are. He hears your prayers.", "reference": "1 John 5:15" },
+    { "line": "Give this time to prayer with a thankful heart.", "reference": "Colossians 4:2" },
+    { "line": "Ask, seek, and knock with an open heart.", "reference": "Luke 11:9" },
+    { "line": "Come into this time of prayer with joy.", "reference": "Isaiah 56:7" },
+    { "line": "Bring every need to God in prayer.", "reference": "Ephesians 6:18" },
+    { "line": "Pray for the people and world around you.", "reference": "1 Timothy 2:1-2" },
+    { "line": "Call on God and trust Him to listen.", "reference": "Psalms 17:6" },
+    { "line": "Bring your troubles to the Lord.", "reference": "Psalms 34:17" },
+    { "line": "Pour out your heart. He is your refuge.", "reference": "Psalms 62:8" },
     { "line": "Take a deep breath. There's no need to rush.", "reference": "Matthew 11:28" },
-    { "line": "The Lord is near to all who call on Him.", "reference": "Psalms 145:18" },
-    { "line": "Pour out your heart. He is your refuge.", "reference": "Psalms 62:8" }
+    { "line": "This is your time to be still.", "reference": "Psalms 46:10" },
+    { "line": "Bring your requests to God in faith.", "reference": "Mark 11:24" },
+    { "line": "Come as you are. He is listening.", "reference": "Hebrews 4:16" }
   ],
   "closing": [
     "Numbers 6:24-26",

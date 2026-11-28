@@ -7,12 +7,14 @@ struct PrayThroughPicker: View {
     @Binding var selection: PrayThroughSelection
     /// Offers "Just timer"; off where the prayer screen is the point, such as the Prayer List.
     var allowsTimerOnly = true
+    var showsEstimatedTime = true
 
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
     @Query private var topics: [PrayerTopic]
 
     @State private var showsTopicPicker = false
+    @State private var showsListPicker = false
     @State private var showsNewTopic = false
 
     private var activeTopics: [PrayerTopic] { topics.filter { !$0.isAnswered } }
@@ -33,18 +35,8 @@ struct PrayThroughPicker: View {
                 option(.suggested, title: "Suggested for Today", systemImage: "sparkles")
 
                 option(.lists, title: "Choose Lists", systemImage: "list.bullet")
-                if selection.mode == .lists {
-                    listChips
-                }
 
                 option(.topics, title: "Choose Topics", systemImage: "checklist")
-                if selection.mode == .topics {
-                    Button(selection.topicIDs.isEmpty ? "Choose…" : "\(selectedTopicCount) chosen · Change…") {
-                        showsTopicPicker = true
-                    }
-                    .font(.subheadline)
-                    .padding(.leading, 36)
-                }
 
                 if allowsTimerOnly {
                     option(.timerOnly, title: "Just Timer", systemImage: "timer")
@@ -64,6 +56,11 @@ struct PrayThroughPicker: View {
                 PrayerTopicPickerView(selectedIDs: $selection.topicIDs)
             }
         }
+        .sheet(isPresented: $showsListPicker) {
+            NavigationStack {
+                PrayerListPickerView(selectedIDs: $selection.listIDs)
+            }
+        }
         .sheet(isPresented: $showsNewTopic) {
             NavigationStack {
                 PrayerTopicEditorView()
@@ -72,17 +69,12 @@ struct PrayThroughPicker: View {
         .onAppear(perform: chooseDefaultListIfNeeded)
     }
 
-    private var selectedTopicCount: Int {
-        let ids = Set(selection.topicIDs)
-        return activeTopics.filter { ids.contains($0.identifier) }.count
-    }
-
     /// "5 topics · about 8 min". A guide only; the pace is the person's own.
     private var summary: String {
         let count = chosenCount
         let minutes = max(1, Int((Double(count) * 1.5).rounded()))
         let topics = count == 1 ? "1 topic" : "\(count) topics"
-        return "\(topics) · about \(minutes) min"
+        return showsEstimatedTime ? "\(topics) · about \(minutes) min" : topics
     }
 
     private var emptyContent: some View {
@@ -102,6 +94,11 @@ struct PrayThroughPicker: View {
             Haptics.selection()
             withAnimation(.snappy) { selection.mode = mode }
             chooseDefaultListIfNeeded()
+            if mode == .lists {
+                showsListPicker = true
+            } else if mode == .topics {
+                showsTopicPicker = true
+            }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: selection.mode == mode ? "largecircle.fill.circle" : "circle")
@@ -111,38 +108,12 @@ struct PrayThroughPicker: View {
                     .foregroundStyle(.primary)
                 Spacer()
             }
+            .padding(.vertical, 5)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selection.mode == mode ? .isSelected : [])
         .accessibilityIdentifier("prayThrough.\(mode.rawValue)")
-    }
-
-    private var listChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(lists) { list in
-                    let isOn = selection.listIDs.contains(list.identifier)
-                    Button {
-                        Haptics.selection()
-                        if isOn {
-                            selection.listIDs.removeAll { $0 == list.identifier }
-                        } else {
-                            selection.listIDs.append(list.identifier)
-                        }
-                    } label: {
-                        Label("\(list.name) (\(list.activeTopics.count))", systemImage: isOn ? "checkmark" : "plus")
-                            .font(.subheadline.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(isOn ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.12), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
-            .padding(.leading, 36)
-        }
     }
 
     /// Choosing "Lists" with none chosen starts with the first list.
@@ -151,6 +122,55 @@ struct PrayThroughPicker: View {
         selection.listIDs.removeAll { !known.contains($0) }
         if selection.mode == .lists, selection.listIDs.isEmpty, let first = lists.first {
             selection.listIDs = [first.identifier]
+        }
+    }
+}
+
+/// A vertical checklist of prayer lists.
+private struct PrayerListPickerView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var selectedIDs: [String]
+    @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
+    private var lists: [PrayerList]
+
+    var body: some View {
+        List {
+            ForEach(lists) { list in
+                let isOn = selectedIDs.contains(list.identifier)
+                Button {
+                    Haptics.selection()
+                    if isOn {
+                        selectedIDs.removeAll { $0 == list.identifier }
+                    } else {
+                        selectedIDs.append(list.identifier)
+                    }
+                } label: {
+                    HStack {
+                        Text(list.name)
+                        Spacer()
+                        Text("\(list.activeTopics.count)")
+                            .foregroundStyle(.secondary)
+                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(isOn ? Color.accentColor : .secondary)
+                            .imageScale(.large)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .navigationTitle("Choose Lists")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done", role: .confirm) { dismiss() }
+            }
+            ToolbarItem(placement: .cancellationAction) {
+                Button(selectedIDs.isEmpty ? "Select All" : "Clear") {
+                    selectedIDs = selectedIDs.isEmpty ? lists.map(\.identifier) : []
+                }
+            }
         }
     }
 }
