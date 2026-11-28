@@ -195,6 +195,15 @@ enum AppStorageKey {
     static let prayerSessionSeconds = "prayerSessionSeconds"
     static let prayerSegmentStartDate = "prayerSegmentStartDate"
 
+    // Prayer List
+    /// The last "Pray through" choice (`PrayThroughSelection`, JSON), reused by the timer presets.
+    static let prayThroughSelection = "prayThroughSelection"
+    /// Whether the prayer screen hides the countdown, showing only the timer icon.
+    static let prayerSessionHidesTimer = "prayerSessionHidesTimer"
+    /// Whether the timer presets and the Today challenge open the prayer screen. On by default;
+    /// it only applies once there are prayer topics.
+    static let guidedPrayerPresets = "guidedPrayerPresets"
+
     // Debug
     static let debugForcedStoreMode = "debugForcedStoreMode"
 }

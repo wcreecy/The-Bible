@@ -3,7 +3,7 @@ import UserNotifications
 
 /// A daily "Time to pray" notification that opens the Prayer List.
 ///
-/// It never names a request, since notifications show on the lock screen.
+/// It never names a prayer topic, since notifications show on the lock screen.
 @MainActor
 enum PrayerReminderScheduler {
     static let enabledKey = "prayerReminderEnabled"

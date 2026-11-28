@@ -152,6 +152,7 @@ struct VerseActionMenuContent: View {
     @State private var shareRequest: AppLinkShareRequest?
     @State private var isShowingCompare = false
     @State private var isShowingOriginalWords = false
+    @State private var isShowingPrayThisVerse = false
 
     let verse: VerseActionReference
     let saved: SavedVerseCollections
@@ -239,6 +240,11 @@ struct VerseActionMenuContent: View {
                         chapter: verse.chapterNumber,
                         verse: verse.verseNumber
                     )
+                }
+            }
+            .sheet(isPresented: $isShowingPrayThisVerse) {
+                NavigationStack {
+                    PrayThisVerseView(verse: verse)
                 }
             }
             .sheet(isPresented: $isShowingOriginalWords) {
@@ -490,6 +496,9 @@ struct VerseActionMenuContent: View {
             if !shown.contains(.note) { noteMenuButton }
             if !shown.contains(.favorite) { favoriteMenuButton }
             if !shown.contains(.bookmark) { bookmarkMenuButton }
+            Button { isShowingPrayThisVerse = true } label: {
+                Label("Pray This Verse…", systemImage: "hands.sparkles")
+            }
         }
         Section {
             if !shown.contains(.copy) { copyMenuButton }

@@ -1,25 +1,27 @@
 import SwiftData
 import SwiftUI
 
-/// Adds a verse to a prayer request, or starts a new request with it, from a verse menu.
+/// Adds a verse to a prayer topic, or starts a new topic with it, from a verse menu.
 struct PrayThisVerseView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
-    @Query private var requests: [PrayerRequest]
+    @Query private var topics: [PrayerTopic]
 
     let verse: VerseActionReference
 
-    @State private var showsNewRequest = false
+    @State private var showsNewTopic = false
+    /// The number of topics when the editor opened, to tell whether one was saved.
+    @State private var topicCountBeforeNew = 0
     @State private var persistenceFailure: PersistenceFailure?
 
     private var reference: String {
         "\(verse.bookName) \(verse.chapterNumber):\(verse.verseNumber)"
     }
 
-    private var unlisted: [PrayerRequest] {
-        requests.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerRequest.listOrder)
+    private var unlisted: [PrayerTopic] {
+        topics.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerTopic.listOrder)
     }
 
     var body: some View {
@@ -33,13 +35,14 @@ struct PrayThisVerseView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
-                Button("New Request with This Verse", systemImage: "plus") {
-                    showsNewRequest = true
+                Button("New Topic with This Verse", systemImage: "plus") {
+                    topicCountBeforeNew = topics.count
+                    showsNewTopic = true
                 }
             }
 
             ForEach(lists) { list in
-                let active = list.activeRequests
+                let active = list.activeTopics
                 if !active.isEmpty {
                     Section(list.name) {
                         ForEach(active) { row($0) }
@@ -47,7 +50,7 @@ struct PrayThisVerseView: View {
                 }
             }
             if !unlisted.isEmpty {
-                Section("Other Requests") {
+                Section("Other Topics") {
                     ForEach(unlisted) { row($0) }
                 }
             }
@@ -59,21 +62,21 @@ struct PrayThisVerseView: View {
                 Button("Cancel", role: .cancel) { dismiss() }
             }
         }
-        .sheet(isPresented: $showsNewRequest, onDismiss: dismissIfAdded) {
+        .sheet(isPresented: $showsNewTopic, onDismiss: dismissIfAdded) {
             NavigationStack {
-                PrayerRequestEditorView(verseReference: reference)
+                PrayerTopicEditorView(verseReference: reference)
             }
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
     }
 
-    private func row(_ request: PrayerRequest) -> some View {
-        let hasVerse = request.verseReferences.contains(reference)
+    private func row(_ topic: PrayerTopic) -> some View {
+        let hasVerse = topic.verseReferences.contains(reference)
         return Button {
-            attach(to: request)
+            attach(to: topic)
         } label: {
             HStack {
-                PrayerRequestRow(request: request)
+                PrayerTopicRow(topic: topic)
                 if hasVerse {
                     Image(systemName: "checkmark")
                         .foregroundStyle(Color.accentColor)
@@ -85,12 +88,12 @@ struct PrayThisVerseView: View {
         .disabled(hasVerse)
     }
 
-    private func attach(to request: PrayerRequest) {
+    private func attach(to topic: PrayerTopic) {
         ModelContextPersistence.perform(
             in: modelContext,
             operation: {
-                request.verseReferences.append(reference)
-                request.updatedAt = Date()
+                topic.verseReferences.append(reference)
+                topic.updatedAt = Date()
                 try modelContext.save()
             },
             onSuccess: {
@@ -101,9 +104,9 @@ struct PrayThisVerseView: View {
         )
     }
 
-    /// Closes once the new request is saved; stays if it was cancelled.
+    /// Closes once the new topic is saved; stays if it was cancelled.
     private func dismissIfAdded() {
-        if requests.contains(where: { $0.verseReferences.contains(reference) && ($0.createdAt ?? .distantPast) > Date().addingTimeInterval(-600) }) {
+        if topics.count > topicCountBeforeNew {
             dismiss()
         }
     }

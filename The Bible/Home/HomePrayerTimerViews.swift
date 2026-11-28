@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 // Home's Prayer & Study Timer card, the banner shown while a timer runs, its detail sheet,
@@ -5,9 +6,12 @@ import SwiftUI
 
 /// Keeps the timer's one-second observation scoped to this card instead of Home's full body.
 struct HomePrayerTimerCard: View {
+    @Environment(\.modelContext) private var modelContext
+
     let timerController: PrayerTimerController
     let verseOfDay: HomeVerseRef?
     let onOpenSetup: () -> Void
+    let onOpenPrayerList: () -> Void
 
     var body: some View {
         PrayerTimerCard(
@@ -19,12 +23,14 @@ struct HomePrayerTimerCard: View {
             verseOfDay: verseOfDay,
             canUndoStop: timerController.undoableStop != nil,
             onOpenSetup: onOpenSetup,
-            onStartPreset: { timerController.start(minutes: $0) },
+            // Presets open the prayer screen when the card's "Guided prayer" switch is on.
+            onStartPreset: { PrayerSessionLauncher.startPreset(minutes: $0, context: modelContext) },
             onTogglePause: { timerController.togglePause() },
             onAddOne: { timerController.addOne() },
             onAddFive: { timerController.addFive() },
             onStop: { timerController.stop() },
-            onUndoStop: { timerController.undoStop() }
+            onUndoStop: { timerController.undoStop() },
+            onOpenPrayerList: onOpenPrayerList
         )
     }
 }
@@ -82,6 +88,7 @@ struct ActivePrayerTimerBanner: View {
 /// Gives the persistent banner a complete timer surface without changing the person's Home layout.
 struct PrayerTimerDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     let timerController: PrayerTimerController
     let verseOfDay: HomeVerseRef?
@@ -99,7 +106,12 @@ struct PrayerTimerDetailSheet: View {
                     verseOfDay: verseOfDay,
                     canUndoStop: timerController.undoableStop != nil,
                     onOpenSetup: { showSetup = true },
-                    onStartPreset: { timerController.start(minutes: $0) },
+                    onStartPreset: { minutes in
+                        // A prayer screen opens over the app once this sheet is gone.
+                        if PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext, deferred: true) {
+                            dismiss()
+                        }
+                    },
                     onTogglePause: { timerController.togglePause() },
                     onAddOne: { timerController.addOne() },
                     onAddFive: { timerController.addFive() },
@@ -117,9 +129,14 @@ struct PrayerTimerDetailSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .sheet(isPresented: $showSetup) {
+        .sheet(isPresented: $showSetup, onDismiss: {
+            // Close this sheet too, so the prayer screen can open over the app.
+            if PrayerSessionPresenter.shared.queuedSession != nil {
+                dismiss()
+            }
+        }) {
             PrayerStudyTimerSetupView(onStart: { minutes in
-                timerController.start(minutes: minutes)
+                PrayerSessionLauncher.startFromSetup(minutes: minutes, context: modelContext)
                 showSetup = false
             })
             .presentationDetents([.medium, .large])

@@ -72,6 +72,8 @@ final class HealthKitManager {
 
 enum MindfulMinutesSource: Hashable {
     case prayerTimer
+    /// The prayer screen while no timer is running.
+    case prayerSession
     case bibleTab
     case notesTab
     case game

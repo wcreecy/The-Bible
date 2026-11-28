@@ -48,6 +48,8 @@ struct PrayerTimerCard: View {
     let onAddFive: () -> Void
     let onStop: () -> Void
     let onUndoStop: () -> Void
+    /// Opens the Prayer List; the row is left out when nil.
+    var onOpenPrayerList: (() -> Void)?
 
     /// Uses the standard foreground color so timer controls stay neutral and legible.
     private let tint = Color.primary
@@ -236,6 +238,10 @@ struct PrayerTimerCard: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
+            if kind == .prayer, let onOpenPrayerList {
+                PrayerListSummaryRow(tint: tint, action: onOpenPrayerList)
+            }
+
             Divider()
 
             PrayerStatsSummaryRow(tint: tint)
@@ -311,6 +317,72 @@ struct PrayerTimerCard: View {
         }
         // Keep text inside the circle's inscribed area rather than its bounding box.
         .frame(width: diameter * 0.72)
+    }
+}
+
+// MARK: - Prayer list
+
+/// "Prayer List · 5 for today", opening the Prayer List. Its own view, so only it reads the
+/// topics.
+private struct PrayerListSummaryRow: View {
+    let tint: Color
+    let action: () -> Void
+
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
+    @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
+
+    private var detail: String {
+        guard !activeTopics.isEmpty else { return "Add people and needs to pray for" }
+        let count = PrayerSessionBuilder.suggested(from: activeTopics).count
+        return "\(count) for today"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            listButton
+
+            // Only meaningful once there are topics to pray through.
+            if !activeTopics.isEmpty {
+                Toggle(isOn: $guidedPresets) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Guided prayer")
+                            .font(.subheadline.weight(.semibold))
+                        Text(guidedPresets ? "Presets open your prayer topics" : "Presets start a plain timer")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .tint(tint)
+                .accessibilityIdentifier("prayerTimerCardGuidedToggle")
+            }
+        }
+        .animation(.snappy, value: activeTopics.isEmpty)
+    }
+
+    private var listButton: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: "list.bullet.rectangle")
+                    .foregroundStyle(tint)
+                Text("Prayer List")
+                    .font(.subheadline.weight(.semibold))
+                Text("·")
+                    .foregroundStyle(.secondary)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens your prayer list")
+        .accessibilityIdentifier("prayerTimerCardPrayerListRow")
     }
 }
 

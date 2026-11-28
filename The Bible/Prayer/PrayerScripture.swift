@@ -43,29 +43,36 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
 
     // MARK: Choosing
 
-    /// The category a request's words point to, or nil when none match. Each keyword found
+    /// The category a topic's words point to, or nil when none match. Each keyword found
     /// counts once; ties go to the category listed first.
+    ///
+    /// Family words ("Mom", "Dad") usually say who a topic is for rather than what it's
+    /// about, so Family is chosen only when nothing else matches: "Grief over Dad" is Comfort.
     func inferredCategory(for text: String) -> PrayerCategory? {
         let padded = " " + Self.normalized(text) + " "
         var best: (category: PrayerCategory, hits: Int)?
+        var matchesFamily = false
         for entry in categories {
             guard let category = PrayerCategory(rawValue: entry.id) else { continue }
             let hits = entry.keywords.filter { padded.contains(" \($0) ") }.count
-            if hits > 0, hits > (best?.hits ?? 0) {
+            guard hits > 0 else { continue }
+            if category == .family {
+                matchesFamily = true
+            } else if hits > (best?.hits ?? 0) {
                 best = (category, hits)
             }
         }
-        return best?.category
+        return best?.category ?? (matchesFamily ? .family : nil)
     }
 
-    /// The category whose verses and prompt a request is shown with: its own, or for a
-    /// General request, whatever its title and notes suggest.
+    /// The category whose verses and prompt a topic is shown with: its own, or for a
+    /// General topic, whatever its title and notes suggest.
     func effectiveCategory(category: PrayerCategory, title: String, notes: String) -> PrayerCategory {
         guard category == .general else { return category }
         return inferredCategory(for: title + " " + notes) ?? .general
     }
 
-    /// The reference shown with a request. Attached verses come first; otherwise the
+    /// The reference shown with a topic. Attached verses come first; otherwise the
     /// category's verses. `rotation` (the times prayed) moves to the next verse each time.
     func verseReference(attached: [String], category: PrayerCategory, rotation: Int) -> String? {
         let candidates = attached.isEmpty ? (entry(for: category)?.verses ?? []) : attached
@@ -131,8 +138,6 @@ enum PrayerPassageText {
                     if chapter.number == parsed.endChapter, let endVerse = parsed.endVerse, verse.number > endVerse {
                         return false
                     }
-                    // A single-verse reference ("John 3:16") has no end verse.
-                    if parsed.endVerse == nil, parsed.isSingleChapter, verse.number > startVerse { return false }
                     return true
                 }
             }

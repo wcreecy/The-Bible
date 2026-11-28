@@ -29,7 +29,7 @@ struct PrayerVersePickerView: View {
                 }
 
                 if !model.termMatches.isEmpty {
-                    Section("Topics") {
+                    Section("Bible Topics") {
                         ForEach(model.termMatches) { term in
                             termRow(term)
                         }
@@ -149,5 +149,12 @@ struct PrayerVersePickerView: View {
         } else {
             references.append(reference)
         }
+    }
+}
+
+#Preview {
+    @Previewable @State var references = ["Philippians 4:6–7"]
+    NavigationStack {
+        PrayerVersePickerView(references: $references)
     }
 }

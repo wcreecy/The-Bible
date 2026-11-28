@@ -24,9 +24,50 @@ enum DeveloperSampleData {
             developerSampleLogger.error("Unable to save developer study samples: \(error.localizedDescription, privacy: .public)")
         }
 
+        do {
+            try generatePrayerList(in: context)
+        } catch {
+            developerSampleLogger.error("Unable to save developer prayer samples: \(error.localizedDescription, privacy: .public)")
+        }
+
         AppDataChanges.shared.bibleStatsChanged()
         AppDataChanges.shared.gameStatsChanged()
         AppDataChanges.shared.studyTimeChanged()
+    }
+
+    /// Seeds prayer lists with a mix of topics: pinned, dated, with verses, and answered.
+    /// Skipped once any list exists, so running it again doesn't duplicate them.
+    private static func generatePrayerList(in context: ModelContext) throws {
+        guard try context.fetchCount(FetchDescriptor<PrayerList>()) == 0 else { return }
+
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        let personal = PrayerList(name: "Personal", sortOrder: 2)
+        [family, church, personal].forEach(context.insert)
+
+        let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
+        surgery.eventDate = Calendar.current.date(byAdding: .day, value: 2, to: Date())
+        let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
+        spouse.isPinned = true
+        let kids = PrayerTopic(title: "The kids' faith", category: .faith, list: family)
+        kids.verseReferences = ["Proverbs 22:6"]
+        let pastor = PrayerTopic(title: "Pastor Mike", notes: "Wisdom for the new building plans.", list: church)
+        let missions = PrayerTopic(title: "Missionaries in Kenya", category: .church, list: church)
+        let interview = PrayerTopic(title: "Job interview", notes: "Thursday morning.", list: personal)
+        let answered = PrayerTopic(title: "Safe travel for Sarah", category: .protection, list: personal)
+        // A few weeks of history, so Stats and the editor have prayed-for times to show.
+        for (topic, daysAgo) in [(interview, [3, 5, 9, 12]), (spouse, [1, 2, 4, 6, 8, 11, 15]), (answered, [6, 8, 10, 13, 16, 20])] {
+            for day in daysAgo.reversed() {
+                topic.markPrayed(at: Calendar.current.date(byAdding: .day, value: -day, to: Date()) ?? Date())
+            }
+        }
+        answered.markAnswered(at: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), note: "She made it home safely.")
+
+        for (index, topic) in [surgery, spouse, kids, pastor, missions, interview, answered].enumerated() {
+            topic.sortOrder = index
+            context.insert(topic)
+        }
+        try context.save()
     }
 
     /// Seeds enough saved verses and notes for the study-focused screens to have useful content.

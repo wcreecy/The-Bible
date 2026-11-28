@@ -16,7 +16,7 @@ struct PrayerStudyTimerSetupView: View {
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
-    @Query(filter: #Predicate<PrayerRequest> { $0.answeredAt == nil }) private var activeRequests: [PrayerRequest]
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
 
     private var kind: PrayerTimerKind {
         allowsStudy ? (PrayerTimerKind(rawValue: kindRaw) ?? .prayer) : .prayer
@@ -24,7 +24,7 @@ struct PrayerStudyTimerSetupView: View {
 
     /// Whether Start opens the prayer screen.
     private var isGuided: Bool {
-        kind == .prayer && selection.mode != .timerOnly && !activeRequests.isEmpty
+        kind == .prayer && selection.mode != .timerOnly && !activeTopics.isEmpty
     }
 
     private var showsDuration: Bool { !isGuided || usesTimer }

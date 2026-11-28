@@ -8,8 +8,11 @@ struct PrayerSessionBuilderTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
     private let calendar = Calendar(identifier: .gregorian)
 
-    private func makeContext() throws -> ModelContext {
-        let schema = Schema([PrayerList.self, PrayerRequest.self])
+    /// Held for the test's lifetime: a context doesn't keep its container alive.
+    private let container: ModelContainer
+
+    init() throws {
+        let schema = Schema([PrayerList.self, PrayerTopic.self])
         let configuration = ModelConfiguration(
             "PrayerListTests-\(UUID().uuidString)",
             schema: schema,
@@ -17,28 +20,32 @@ struct PrayerSessionBuilderTests {
             // The test host has the iCloud entitlement; keep the account's data out.
             cloudKitDatabase: .none
         )
-        return ModelContext(try ModelContainer(for: schema, configurations: [configuration]))
+        container = try ModelContainer(for: schema, configurations: [configuration])
     }
 
-    private func request(
+    private func makeContext() throws -> ModelContext {
+        container.mainContext
+    }
+
+    private func topic(
         _ title: String,
         createdDaysAgo: Int = 10,
         prayedDaysAgo: Int? = nil,
         in context: ModelContext,
         list: PrayerList? = nil
-    ) -> PrayerRequest {
-        let request = PrayerRequest(title: title, list: list)
-        request.createdAt = now.addingTimeInterval(TimeInterval(-createdDaysAgo * 86_400))
-        request.lastPrayedAt = prayedDaysAgo.map { now.addingTimeInterval(TimeInterval(-$0 * 86_400)) }
-        context.insert(request)
-        return request
+    ) -> PrayerTopic {
+        let topic = PrayerTopic(title: title, list: list)
+        topic.createdAt = now.addingTimeInterval(TimeInterval(-createdDaysAgo * 86_400))
+        topic.lastPrayedAt = prayedDaysAgo.map { now.addingTimeInterval(TimeInterval(-$0 * 86_400)) }
+        context.insert(topic)
+        return topic
     }
 
     @Test func suggestionsPutNeverPrayedFirstThenLeastRecent() throws {
         let context = try makeContext()
-        let recent = request("Recent", prayedDaysAgo: 1, in: context)
-        let stale = request("Stale", prayedDaysAgo: 9, in: context)
-        let never = request("Never", in: context)
+        let recent = topic("Recent", prayedDaysAgo: 1, in: context)
+        let stale = topic("Stale", prayedDaysAgo: 9, in: context)
+        let never = topic("Never", in: context)
 
         let titles = PrayerSessionBuilder.suggested(from: [recent, stale, never], now: now, calendar: calendar).map(\.title)
 
@@ -47,27 +54,27 @@ struct PrayerSessionBuilderTests {
 
     @Test func suggestionsAlwaysIncludePinnedAndUpcomingBeyondTheLimit() throws {
         let context = try makeContext()
-        var requests = (0..<8).map { request("Request \($0)", prayedDaysAgo: $0 + 1, in: context) }
-        let pinned = request("Pinned", prayedDaysAgo: 0, in: context)
+        var topics = (0..<8).map { topic("Topic \($0)", prayedDaysAgo: $0 + 1, in: context) }
+        let pinned = topic("Pinned", prayedDaysAgo: 0, in: context)
         pinned.isPinned = true
-        let surgery = request("Surgery", prayedDaysAgo: 0, in: context)
+        let surgery = topic("Surgery", prayedDaysAgo: 0, in: context)
         surgery.eventDate = now.addingTimeInterval(2 * 86_400)
-        let farOff = request("Far off", prayedDaysAgo: 0, in: context)
+        let farOff = topic("Far off", prayedDaysAgo: 0, in: context)
         farOff.eventDate = now.addingTimeInterval(30 * 86_400)
-        requests += [pinned, surgery, farOff]
+        topics += [pinned, surgery, farOff]
 
-        let suggested = PrayerSessionBuilder.suggested(from: requests, now: now, calendar: calendar)
+        let suggested = PrayerSessionBuilder.suggested(from: topics, now: now, calendar: calendar)
 
         #expect(suggested.prefix(2).map(\.title) == ["Pinned", "Surgery"])
         #expect(suggested.count == PrayerSessionBuilder.suggestedCount)
         #expect(!suggested.contains { $0.title == "Far off" })
     }
 
-    @Test func answeredRequestsAreNeverSuggested() throws {
+    @Test func answeredTopicsAreNeverSuggested() throws {
         let context = try makeContext()
-        let answered = request("Answered", in: context)
+        let answered = topic("Answered", in: context)
         answered.markAnswered(at: now)
-        let open = request("Open", in: context)
+        let open = topic("Open", in: context)
 
         let suggested = PrayerSessionBuilder.suggested(from: [answered, open], now: now, calendar: calendar)
 
@@ -80,39 +87,160 @@ struct PrayerSessionBuilderTests {
         let church = PrayerList(name: "Church")
         context.insert(family)
         context.insert(church)
-        let mom = request("Mom", in: context, list: family)
-        let pastor = request("Pastor", in: context, list: church)
-        let spouse = request("Spouse", in: context, list: church)
+        let mom = topic("Mom", in: context, list: family)
+        let pastor = topic("Pastor", in: context, list: church)
+        let spouse = topic("Spouse", in: context, list: church)
         spouse.isPinned = true
 
         var selection = PrayThroughSelection(mode: .lists)
         selection.listIDs = [family.identifier]
-        let titles = PrayerSessionBuilder.requests(for: selection, from: [mom, pastor, spouse], now: now, calendar: calendar).map(\.title)
+        let titles = PrayerSessionBuilder.topics(for: selection, from: [mom, pastor, spouse], now: now, calendar: calendar).map(\.title)
 
         #expect(titles == ["Spouse", "Mom"])
     }
 
     @Test func selectionThatMatchesNothingFallsBackToSuggestions() throws {
         let context = try makeContext()
-        let mom = request("Mom", in: context)
+        let mom = topic("Mom", in: context)
 
-        var selection = PrayThroughSelection(mode: .requests)
-        selection.requestIDs = ["deleted-request"]
-        let titles = PrayerSessionBuilder.requests(for: selection, from: [mom], now: now, calendar: calendar).map(\.title)
+        var selection = PrayThroughSelection(mode: .topics)
+        selection.topicIDs = ["deleted-topic"]
+        let titles = PrayerSessionBuilder.topics(for: selection, from: [mom], now: now, calendar: calendar).map(\.title)
 
         #expect(titles == ["Mom"])
     }
 
     @Test func selectionRoundTripsThroughCoding() throws {
-        var selection = PrayThroughSelection(mode: .requests)
-        selection.requestIDs = ["a", "b"]
+        var selection = PrayThroughSelection(mode: .topics)
+        selection.topicIDs = ["a", "b"]
         let data = try JSONEncoder().encode(selection)
         #expect(try JSONDecoder().decode(PrayThroughSelection.self, from: data) == selection)
+    }
+
+    @Test func skipTodayLeavesATopicOutUntilTomorrow() throws {
+        let context = try makeContext()
+        let skipped = topic("Skipped", in: context)
+        skipped.isPinned = true
+        let open = topic("Open", in: context)
+        skipped.skipToday(now: now, calendar: calendar)
+
+        #expect(PrayerSessionBuilder.suggested(from: [skipped, open], now: now, calendar: calendar).map(\.title) == ["Open"])
+
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))!
+        #expect(!skipped.isSkipped(at: tomorrow))
+        #expect(PrayerSessionBuilder.suggested(from: [skipped, open], now: tomorrow, calendar: calendar).first?.title == "Skipped")
+    }
+
+    @Test func deletingAListKeepsItsAnsweredTopics() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family")
+        context.insert(family)
+        let active = topic("Active", in: context, list: family)
+        let answered = topic("Answered", in: context, list: family)
+        answered.markAnswered(at: now)
+        try context.save()
+        _ = active
+
+        PrayerListDeletion.delete(family, in: context)
+        try context.save()
+
+        let remaining = try context.fetch(FetchDescriptor<PrayerTopic>())
+        #expect(remaining.map(\.title) == ["Answered"])
+        #expect(remaining.first?.list == nil)
+        #expect(try context.fetchCount(FetchDescriptor<PrayerList>()) == 0)
+    }
+
+    @Test func monthSummaryCountsPrayedTimesAndAnswers() throws {
+        let context = try makeContext()
+        let lastMonth = calendar.date(byAdding: .month, value: -1, to: now)!
+        let mom = topic("Mom", in: context)
+        mom.markPrayed(at: lastMonth)
+        mom.markPrayed(at: now)
+        mom.markPrayed(at: now)
+        let job = topic("Job", in: context)
+        job.markPrayed(at: now)
+        job.markAnswered(at: now)
+        let old = topic("Old", in: context)
+        old.markAnswered(at: lastMonth)
+
+        let summary = PrayerTopicMonthSummary.make(from: [mom, job, old], now: now, calendar: calendar)
+
+        #expect(summary.prayedTimes == 3)
+        #expect(summary.answered == 1)
+        #expect(summary.topTopics.map(\.title) == ["Mom", "Job"])
+        #expect(mom.prayedCount == 3)
+    }
+
+    @Test func prayedHistoryKeepsOnlyTheMostRecentTimes() throws {
+        let context = try makeContext()
+        let mom = topic("Mom", in: context)
+        for day in 0..<(PrayerTopic.prayedHistoryLimit + 5) {
+            mom.markPrayed(at: now.addingTimeInterval(TimeInterval(day)))
+        }
+        #expect(mom.prayedDates.count == PrayerTopic.prayedHistoryLimit)
+        #expect(mom.prayedCount == PrayerTopic.prayedHistoryLimit + 5)
+    }
+}
+
+@MainActor
+struct PrayerSessionClockTests {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func clock() -> (PrayerSessionClock, () -> [(Date, Date)], () -> [Int]) {
+        let clock = PrayerSessionClock()
+        var recorded: [(Date, Date)] = []
+        var sessions: [Int] = []
+        clock.recordStretch = { recorded.append(($0, $1)) }
+        clock.beginMindful = { _ in }
+        clock.endMindful = { _ in }
+        clock.recordSession = { sessions.append($0) }
+        return (clock, { recorded }, { sessions })
+    }
+
+    @Test func countsTimeBetweenResumeAndFinish() {
+        let (clock, stretches, sessions) = clock()
+        clock.resume(at: start)
+        clock.noteActivity(at: start.addingTimeInterval(120))
+        clock.finish(at: start.addingTimeInterval(300), recordsSession: true)
+
+        #expect(clock.countedSeconds == 300)
+        #expect(stretches().count == 1)
+        #expect(sessions() == [300])
+    }
+
+    @Test func stopsCountingAfterTheIdleLimit() {
+        let (clock, _, _) = clock()
+        clock.resume(at: start)
+        clock.finish(at: start.addingTimeInterval(3 * 60 * 60), recordsSession: false)
+
+        #expect(clock.countedSeconds == Int(PrayerSessionClock.idleLimit))
+    }
+
+    @Test func activityAfterIdlingStartsANewStretch() {
+        let (clock, stretches, _) = clock()
+        clock.resume(at: start)
+        let back = start.addingTimeInterval(PrayerSessionClock.idleLimit + 600)
+        clock.noteActivity(at: back)
+        clock.finish(at: back.addingTimeInterval(60), recordsSession: false)
+
+        #expect(stretches().count == 2)
+        #expect(clock.countedSeconds == Int(PrayerSessionClock.idleLimit) + 60)
+    }
+
+    @Test func pausedTimeIsNotCounted() {
+        let (clock, _, sessions) = clock()
+        clock.resume(at: start)
+        clock.pause(at: start.addingTimeInterval(60))
+        clock.resume(at: start.addingTimeInterval(600))
+        clock.finish(at: start.addingTimeInterval(660), recordsSession: false)
+
+        #expect(clock.countedSeconds == 120)
+        #expect(sessions().isEmpty)
     }
 }
 
 struct PrayerScriptureCatalogTests {
-    private let catalog = PrayerScriptureCatalog.load(bundle: Bundle(for: BundleToken.self))
+    private let catalog = PrayerScriptureCatalog.load(bundle: .main)
 
     @Test func everyCategoryHasVersesAndAPrompt() {
         for category in PrayerCategory.allCases {
@@ -132,7 +260,7 @@ struct PrayerScriptureCatalogTests {
         #expect(catalog.inferredCategory(for: "Something unrelated") == nil)
     }
 
-    @Test func generalRequestsUseTheirInferredCategory() {
+    @Test func generalTopicsUseTheirInferredCategory() {
         #expect(catalog.effectiveCategory(category: .general, title: "Grief over Dad", notes: "") == .comfort)
         #expect(catalog.effectiveCategory(category: .family, title: "Surgery", notes: "") == .family)
     }
@@ -157,5 +285,46 @@ struct PrayerScriptureCatalogTests {
     }
 }
 
-/// Finds the app bundle, where the catalog lives, from the test bundle.
-private final class BundleToken {}
+struct PrayerPageSnapperTests {
+    /// A screen 800 points tall: a welcome page, a normal topic, a long topic (2,000), a closing.
+    private let screen: CGFloat = 800
+    private var pages: [PrayerPageSnapper.Page] {
+        PrayerPageSnapper.pages(heights: [800, 800, 2_000, 800])
+    }
+
+    private func target(from start: CGFloat, to proposed: CGFloat) -> CGFloat {
+        PrayerPageSnapper.target(start: start, proposed: proposed, pages: pages, containerHeight: screen)
+    }
+
+    @Test func aSwipeMovesOnePageEvenWhenFlickedHard() {
+        #expect(target(from: 0, to: 300) == 800)
+        #expect(target(from: 0, to: 3_000) == 800)
+    }
+
+    @Test func aShortDragSettlesBack() {
+        #expect(target(from: 800, to: 840) == 800)
+        #expect(target(from: 800, to: 760) == 800)
+    }
+
+    @Test func aLongPageScrollsFreelyUntilItsBottomEdge() {
+        // The long page spans 1,600–3,600; it fills the screen from 1,600 to 2,800.
+        #expect(target(from: 1_600, to: 2_000) == 2_000)
+        #expect(target(from: 2_000, to: 9_000) == 2_800)
+        // Only once at its bottom edge does the next swipe reach the closing page.
+        #expect(target(from: 2_800, to: 3_100) == 3_600)
+    }
+
+    @Test func goingBackScrollsALongPageUpToItsTopThenToTheEarlierPage() {
+        #expect(target(from: 2_400, to: 0) == 1_600)
+        #expect(target(from: 1_600, to: 1_000) == 800)
+    }
+
+    @Test func goingBackIntoALongPageArrivesAtItsEnd() {
+        #expect(target(from: 3_600, to: 3_300) == 2_800)
+    }
+
+    @Test func theFirstAndLastPagesStayPut() {
+        #expect(target(from: 0, to: -400) == 0)
+        #expect(target(from: 3_600, to: 4_400) == 3_600)
+    }
+}

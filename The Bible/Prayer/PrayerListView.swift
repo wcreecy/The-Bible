@@ -1,12 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// Manages prayer lists and their requests, and starts a prayer session.
+/// Manages prayer lists and their topics, and starts a prayer session.
 struct PrayerListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
-    @Query private var requests: [PrayerRequest]
+    @Query private var topics: [PrayerTopic]
 
     /// Shown in the prayer session, where the session is already open.
     var showsStartButton = true
@@ -17,41 +17,42 @@ struct PrayerListView: View {
     @State private var isAddingList = false
     @State private var deletingList: PrayerList?
     @State private var showsSetup = false
+    @State private var showsReorderLists = false
     @State private var persistenceFailure: PersistenceFailure?
 
-    /// The request editor to show: a new request (optionally in a list) or an existing one.
+    /// The topic editor to show: a new topic (optionally in a list) or an existing one.
     private struct EditorTarget: Identifiable {
         let id = UUID()
-        var request: PrayerRequest?
+        var topic: PrayerTopic?
         var list: PrayerList?
     }
 
-    private var activeRequests: [PrayerRequest] { requests.filter { !$0.isAnswered } }
-    private var answeredCount: Int { requests.count - activeRequests.count }
+    private var activeTopics: [PrayerTopic] { topics.filter { !$0.isAnswered } }
+    private var answeredCount: Int { topics.count - activeTopics.count }
 
-    /// Requests whose list hasn't arrived yet from another device, or was lost.
-    private var unlistedRequests: [PrayerRequest] {
-        activeRequests.filter { $0.list == nil }.sorted(by: PrayerRequest.listOrder)
+    /// Topics whose list hasn't arrived yet from another device, or was lost.
+    private var unlistedTopics: [PrayerTopic] {
+        activeTopics.filter { $0.list == nil }.sorted(by: PrayerTopic.listOrder)
     }
 
     private var suggestedCount: Int {
-        PrayerSessionBuilder.suggested(from: activeRequests).count
+        PrayerSessionBuilder.suggested(from: activeTopics).count
     }
 
     var body: some View {
         List {
-            if requests.isEmpty && lists.isEmpty {
+            if topics.isEmpty && lists.isEmpty {
                 emptyState
             } else {
-                if showsStartButton && !activeRequests.isEmpty {
+                if showsStartButton && !activeTopics.isEmpty {
                     startSection
                 }
                 ForEach(lists) { list in
                     listSection(list)
                 }
-                if !unlistedRequests.isEmpty {
-                    Section("Other Requests") {
-                        ForEach(unlistedRequests) { requestRow($0) }
+                if !unlistedTopics.isEmpty {
+                    Section("Other Topics") {
+                        ForEach(unlistedTopics) { topicRow($0) }
                     }
                 }
                 Section {
@@ -71,29 +72,36 @@ struct PrayerListView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
-                    Button("New Request", systemImage: "hands.sparkles") {
+                    Button("New Topic", systemImage: "hands.sparkles") {
                         editor = EditorTarget()
                     }
                     Button("New List", systemImage: "list.bullet") {
                         listNameDraft = ""
                         isAddingList = true
                     }
+                    if lists.count > 1 {
+                        Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
+                            showsReorderLists = true
+                        }
+                    }
                 }
                 .accessibilityIdentifier("prayerListAddMenu")
             }
         }
+        .sheet(isPresented: $showsReorderLists) {
+            NavigationStack {
+                PrayerListOrderView()
+            }
+            .presentationDetents([.medium, .large])
+        }
         .sheet(item: $editor) { target in
             NavigationStack {
-                PrayerRequestEditorView(request: target.request, list: target.list)
+                PrayerTopicEditorView(topic: target.topic, list: target.list)
             }
         }
         .sheet(isPresented: $showsSetup, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) {
             PrayerStudyTimerSetupView(allowsStudy: false) { minutes in
-                if let minutes {
-                    PrayerSessionLauncher.startTimer(minutes: minutes, kind: .prayer, context: modelContext, deferred: true)
-                } else {
-                    PrayerSessionLauncher.begin(context: modelContext, deferred: true)
-                }
+                PrayerSessionLauncher.startFromSetup(minutes: minutes, kind: .prayer, context: modelContext)
             }
             .presentationDetents([.large])
         }
@@ -118,9 +126,9 @@ struct PrayerListView: View {
             ),
             titleVisibility: .visible
         ) {
-            Button("Delete List and Its Requests", role: .destructive, action: deleteList)
+            Button("Delete List and Its Topics", role: .destructive, action: deleteList)
         } message: {
-            Text("Its requests, including answered ones, are deleted too.")
+            Text("Its topics are deleted too. Answered prayers stay in Answered Prayers.")
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
     }
@@ -139,7 +147,7 @@ struct PrayerListView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Add a Request", systemImage: "plus") {
+                Button("Add a Topic", systemImage: "plus") {
                     editor = EditorTarget()
                 }
                 .buttonStyle(.borderedProminent)
@@ -183,22 +191,28 @@ struct PrayerListView: View {
 
     private func listSection(_ list: PrayerList) -> some View {
         Section {
-            let active = list.activeRequests
-            if active.isEmpty {
-                Button("Add a Request", systemImage: "plus") {
-                    editor = EditorTarget(list: list)
-                }
-                .foregroundStyle(.secondary)
+            let active = list.activeTopics
+            ForEach(active) { topicRow($0) }
+                .onMove { moveTopics(in: list, from: $0, to: $1) }
+            Button("Add Topic", systemImage: "plus") {
+                editor = EditorTarget(list: list)
             }
-            ForEach(active) { requestRow($0) }
-                .onMove { moveRequests(in: list, from: $0, to: $1) }
+            .foregroundStyle(.secondary)
+            .moveDisabled(true)
+            .accessibilityIdentifier("prayerListAddTopic-\(list.name)")
         } header: {
             HStack {
-                Text(list.name)
+                Text("\(list.name) (\(list.activeTopics.count))")
+                    .accessibilityLabel("\(list.name), \(list.activeTopics.count == 1 ? "1 topic" : "\(list.activeTopics.count) topics")")
                 Spacer()
                 Menu {
-                    Button("Add Request", systemImage: "plus") {
+                    Button("Add Topic", systemImage: "plus") {
                         editor = EditorTarget(list: list)
+                    }
+                    if lists.count > 1 {
+                        Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
+                            showsReorderLists = true
+                        }
                     }
                     Button("Rename", systemImage: "pencil") {
                         listNameDraft = list.name
@@ -216,41 +230,48 @@ struct PrayerListView: View {
         }
     }
 
-    private func requestRow(_ request: PrayerRequest) -> some View {
+    private func topicRow(_ topic: PrayerTopic) -> some View {
         Button {
-            editor = EditorTarget(request: request)
+            editor = EditorTarget(topic: topic)
         } label: {
-            PrayerRequestRow(request: request)
+            PrayerTopicRow(topic: topic)
         }
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
             Button("Answered", systemImage: "checkmark") {
-                update { request.markAnswered() }
+                update { topic.markAnswered() }
             }
             .tint(.green)
         }
         .swipeActions(edge: .trailing) {
             Button("Delete", systemImage: "trash", role: .destructive) {
-                update { modelContext.delete(request) }
+                update { modelContext.delete(topic) }
             }
-            Button(request.isPinned ? "Unpin" : "Pin", systemImage: request.isPinned ? "pin.slash" : "pin") {
-                update { request.isPinned.toggle() }
+            Button(topic.isPinned ? "Unpin" : "Pin", systemImage: topic.isPinned ? "pin.slash" : "pin") {
+                update { topic.isPinned.toggle() }
             }
             .tint(.orange)
         }
         .contextMenu {
-            Button("Pray for This Now", systemImage: "hands.sparkles") {
-                PrayerSessionLauncher.begin(with: request)
+            if showsStartButton {
+                Button("Pray for This Now", systemImage: "hands.sparkles") {
+                    PrayerSessionLauncher.begin(with: topic)
+                }
             }
-            Button(request.isPinned ? "Unpin" : "Pray for Every Session", systemImage: request.isPinned ? "pin.slash" : "pin") {
-                update { request.isPinned.toggle() }
+            Button(topic.isPinned ? "Unpin" : "Pray for Every Session", systemImage: topic.isPinned ? "pin.slash" : "pin") {
+                update { topic.isPinned.toggle() }
             }
             Button("Mark Answered", systemImage: "checkmark.seal") {
-                update { request.markAnswered() }
+                update { topic.markAnswered() }
+            }
+            if topic.isSkipped() {
+                Button("Include Today", systemImage: "arrow.uturn.backward") {
+                    update { topic.skippedUntil = nil }
+                }
             }
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) {
-                update { modelContext.delete(request) }
+                update { modelContext.delete(topic) }
             }
         }
     }
@@ -269,12 +290,12 @@ struct PrayerListView: View {
         )
     }
 
-    private func moveRequests(in list: PrayerList, from source: IndexSet, to destination: Int) {
-        var ordered = list.activeRequests
+    private func moveTopics(in list: PrayerList, from source: IndexSet, to destination: Int) {
+        var ordered = list.activeTopics
         ordered.move(fromOffsets: source, toOffset: destination)
         update {
-            for (index, request) in ordered.enumerated() {
-                request.sortOrder = index
+            for (index, topic) in ordered.enumerated() {
+                topic.sortOrder = index
             }
         }
     }
@@ -302,33 +323,113 @@ struct PrayerListView: View {
 
     private func deleteList() {
         guard let list = deletingList else { return }
-        update { modelContext.delete(list) }
+        update { PrayerListDeletion.delete(list, in: modelContext) }
     }
 }
 
-/// A request's title, notes, and markers (pinned, date, category).
-struct PrayerRequestRow: View {
-    let request: PrayerRequest
+/// Drag to reorder the prayer lists; the order is the one the Prayer List screen shows.
+struct PrayerListOrderView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
+    private var lists: [PrayerList]
+
+    @State private var persistenceFailure: PersistenceFailure?
+
+    var body: some View {
+        List {
+            ForEach(Array(lists.enumerated()), id: \.element.persistentModelID) { index, list in
+                let count = list.activeTopics.count
+                HStack(spacing: 12) {
+                    Text("\(index + 1)")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .frame(minWidth: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(list.name)
+                        Text(count == 1 ? "1 topic" : "\(count) topics")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(index + 1), \(list.name), \(count == 1 ? "1 topic" : "\(count) topics")")
+            }
+            .onMove(perform: move)
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Reorder Lists")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done", role: .confirm) { dismiss() }
+            }
+        }
+        .persistenceFailureAlert(failure: $persistenceFailure)
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        var ordered = lists
+        ordered.move(fromOffsets: source, toOffset: destination)
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                // Numbering every list also repairs lists that share a position.
+                for (index, list) in ordered.enumerated() {
+                    list.sortOrder = index
+                }
+                try modelContext.save()
+            },
+            onSuccess: { Haptics.selection() },
+            onFailure: { persistenceFailure = $0 }
+        )
+    }
+}
+
+/// Deletes a list and its active topics. Answered topics are kept, out of any list, so the
+/// Answered Prayers journal never loses them.
+enum PrayerListDeletion {
+    static func delete(_ list: PrayerList, in context: ModelContext) {
+        for topic in list.topics ?? [] {
+            if topic.isAnswered {
+                topic.list = nil
+            } else {
+                context.delete(topic)
+            }
+        }
+        context.delete(list)
+    }
+}
+
+/// A topic's title, notes, and markers (pinned, date, category).
+struct PrayerTopicRow: View {
+    let topic: PrayerTopic
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: request.category.systemImage)
+            Image(systemName: topic.category.systemImage)
                 .foregroundStyle(.secondary)
                 .frame(width: 24)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(request.title)
+                Text(topic.title)
                     .font(.body)
                     .foregroundStyle(.primary)
-                if !request.notes.isEmpty {
-                    Text(request.notes)
+                if !topic.notes.isEmpty {
+                    Text(topic.notes)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
-                if let eventDate = request.eventDate {
+                if let eventDate = topic.eventDate {
                     Label(eventDate.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if topic.isSkipped() {
+                    Label("Skipped today", systemImage: "moon.zzz")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -336,7 +437,7 @@ struct PrayerRequestRow: View {
 
             Spacer(minLength: 0)
 
-            if request.isPinned {
+            if topic.isPinned {
                 Image(systemName: "pin.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
@@ -352,10 +453,10 @@ struct PrayerRequestRow: View {
 struct AnsweredPrayersView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(
-        filter: #Predicate<PrayerRequest> { $0.answeredAt != nil },
-        sort: [SortDescriptor(\PrayerRequest.answeredAt, order: .reverse)]
+        filter: #Predicate<PrayerTopic> { $0.answeredAt != nil },
+        sort: [SortDescriptor(\PrayerTopic.answeredAt, order: .reverse)]
     )
-    private var answered: [PrayerRequest]
+    private var answered: [PrayerTopic]
 
     @State private var persistenceFailure: PersistenceFailure?
 
@@ -369,20 +470,20 @@ struct AnsweredPrayersView: View {
                 )
                 .listRowBackground(Color.clear)
             }
-            ForEach(answered) { request in
+            ForEach(answered) { topic in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(request.title)
+                    Text(topic.title)
                         .font(.headline)
-                    if let answeredAt = request.answeredAt {
+                    if let answeredAt = topic.answeredAt {
                         Text("Answered \(answeredAt.formatted(date: .long, time: .omitted))")
                             .font(.caption)
                             .foregroundStyle(.green)
                     }
-                    if !request.answerNote.isEmpty {
-                        Text(request.answerNote)
+                    if !topic.answerNote.isEmpty {
+                        Text(topic.answerNote)
                             .font(.subheadline)
                     }
-                    if let list = request.list {
+                    if let list = topic.list {
                         Text(list.name)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -391,10 +492,10 @@ struct AnsweredPrayersView: View {
                 .padding(.vertical, 2)
                 .swipeActions {
                     Button("Delete", systemImage: "trash", role: .destructive) {
-                        perform { modelContext.delete(request) }
+                        perform { modelContext.delete(topic) }
                     }
                     Button("Still Praying", systemImage: "arrow.uturn.backward") {
-                        perform { request.markUnanswered() }
+                        perform { topic.markUnanswered() }
                     }
                     .tint(.blue)
                 }

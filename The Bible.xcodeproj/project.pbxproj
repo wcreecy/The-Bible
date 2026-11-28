@@ -552,7 +552,7 @@
 		2C49CF222EBE0F6D0006FF79 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Debug;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "The Bible (iOS)/The_Bible__iOS_.entitlements";
 				CODE_SIGN_STYLE = Automatic;

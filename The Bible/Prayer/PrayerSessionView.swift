@@ -2,12 +2,12 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// The full-screen prayer session: a welcome, one page per request, and a closing blessing,
+/// The full-screen prayer session: a welcome, one page per topic, and a closing blessing,
 /// scrolled through at the person's own pace.
 struct PrayerSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.prayerSessionHidesTimer) private var hidesTimer = false
 
     let plan: PrayerSessionPlan
@@ -15,9 +15,9 @@ struct PrayerSessionView: View {
     private let timer = PrayerTimerController.shared
     private let catalog = PrayerScriptureCatalog.shared
 
-    @State private var requests: [PrayerRequest] = []
-    /// Each request's verse turn when the session began, so a verse doesn't change while
-    /// it's on screen as the request is counted.
+    @State private var topics: [PrayerTopic] = []
+    /// Each topic's verse turn when the session began, so a verse doesn't change while
+    /// it's on screen as the topic is counted.
     @State private var rotations: [String: Int] = [:]
     @State private var currentPage: String?
     @State private var prayedIDs: Set<String> = []
@@ -28,9 +28,17 @@ struct PrayerSessionView: View {
     @State private var sheet: SessionSheet?
     @State private var isConfirmingEnd = false
     @State private var startedAt = Date()
+    /// The screen's height; every page is at least this tall.
     @State private var pageHeight: CGFloat = 0
+    /// Each page's measured height by page ID, for snapping. Long pages are taller than the screen.
+    @State private var pageHeights: [String: CGFloat] = [:]
+    /// Counts prayer time while no timer is running.
+    @State private var clock = PrayerSessionClock()
+    @State private var startedWithTimer = false
+    /// Lets the screen sleep again after a long stretch without scrolling.
+    @State private var screenSleepTask: Task<Void, Never>?
 
-    /// How long a request's page stays on screen before it counts as prayed for.
+    /// How long a topic's page stays on screen before it counts as prayed for.
     private static let prayedDwell: Duration = .seconds(4)
 
     private enum Phase {
@@ -40,13 +48,13 @@ struct PrayerSessionView: View {
 
     private enum Page: Identifiable {
         case welcome
-        case request(PrayerRequest, index: Int)
+        case topic(PrayerTopic, index: Int)
         case closing
 
         var id: String {
             switch self {
             case .welcome: "welcome"
-            case .request(let request, _): request.identifier
+            case .topic(let topic, _): topic.identifier
             case .closing: "closing"
             }
         }
@@ -54,7 +62,7 @@ struct PrayerSessionView: View {
 
     private enum SessionSheet: Identifiable {
         case add
-        case edit(PrayerRequest)
+        case edit(PrayerTopic)
         case list
         case answered
         case reminder
@@ -63,7 +71,7 @@ struct PrayerSessionView: View {
         var id: String {
             switch self {
             case .add: "add"
-            case .edit(let request): "edit-\(request.identifier)"
+            case .edit(let topic): "edit-\(topic.identifier)"
             case .list: "list"
             case .answered: "answered"
             case .reminder: "reminder"
@@ -73,16 +81,12 @@ struct PrayerSessionView: View {
     }
 
     private var pages: [Page] {
-        [.welcome] + requests.enumerated().map { .request($1, index: $0) } + [.closing]
+        [.welcome] + topics.enumerated().map { .topic($1, index: $0) } + [.closing]
     }
 
-    private var currentRequest: PrayerRequest? {
-        requests.first { $0.identifier == currentPage }
+    private var currentTopic: PrayerTopic? {
+        topics.first { $0.identifier == currentPage }
     }
-
-    /// Paging keeps one page in view. At accessibility text sizes a page can be taller than
-    /// the screen, so scrolling is free instead.
-    private var snapsToPages: Bool { !dynamicTypeSize.isAccessibilitySize }
 
     /// The prayer timer, when it's this session's.
     private var showsTimer: Bool { timer.isRunning && timer.kind == .prayer }
@@ -120,7 +124,23 @@ struct PrayerSessionView: View {
         .onAppear(perform: begin)
         .onDisappear(perform: end)
         .task(id: currentPage) {
-            await countCurrentRequestAfterDwell()
+            noteActivity()
+            await countCurrentTopicAfterDwell()
+        }
+        // Untimed time counts only on the prayer pages, in the foreground, with no timer running.
+        .onChange(of: showsTimer) { _, isTimerRunning in
+            if isTimerRunning {
+                clock.pause()
+            } else if phase == .praying && scenePhase == .active {
+                clock.resume()
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                if phase == .praying && !showsTimer { clock.resume() }
+            } else {
+                clock.pause()
+            }
         }
         .onChange(of: timer.guidedFinishCount) {
             withAnimation(.snappy) { showsTimeUp = true }
@@ -129,7 +149,7 @@ struct PrayerSessionView: View {
                 withAnimation(.easeOut) { showsTimeUp = false }
             }
         }
-        .sheet(item: $sheet, onDismiss: addNewRequests) { sheet in
+        .sheet(item: $sheet, onDismiss: addNewTopics) { sheet in
             sheetContent(sheet)
         }
         .confirmationDialog("End your prayer time?", isPresented: $isConfirmingEnd, titleVisibility: .visible) {
@@ -144,21 +164,31 @@ struct PrayerSessionView: View {
 
     private var pagesView: some View {
         ScrollView(.vertical) {
-            LazyVStack(spacing: 0) {
+            // Not lazy: snapping needs every page's height, and a session has few pages.
+            VStack(spacing: 0) {
                 ForEach(pages) { page in
                     pageContent(page)
                         .padding(.horizontal, 28)
                         .padding(.top, 96)
                         .padding(.bottom, 56)
                         .frame(maxWidth: 640, alignment: .leading)
-                        .frame(maxWidth: .infinity, minHeight: pageHeight, alignment: .center)
+                        .frame(maxWidth: .infinity)
+                        // At least a screen tall; long notes or passages make a page taller.
+                        .frame(minHeight: pageHeight, alignment: .center)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            pageHeights[page.id] = height
+                        }
                         .id(page.id)
                 }
             }
             .scrollTargetLayout()
+            // Pages are sized from the screen's height, so wait until it's known.
+            .opacity(pageHeight > 0 ? 1 : 0)
         }
         .scrollIndicators(.hidden)
-        .scrollTargetBehavior(PrayerPageSnapping(isEnabled: snapsToPages))
+        .scrollTargetBehavior(PrayerPageSnapping(pages: PrayerPageSnapper.pages(
+            heights: pages.map { pageHeights[$0.id] ?? pageHeight }
+        )))
         .scrollPosition(id: $currentPage, anchor: .center)
         .ignoresSafeArea()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
@@ -169,8 +199,8 @@ struct PrayerSessionView: View {
         switch page {
         case .welcome:
             welcomePage
-        case .request(let request, let index):
-            requestPage(request, index: index)
+        case .topic(let topic, let index):
+            topicPage(topic, index: index)
         case .closing:
             closingPage
         }
@@ -187,7 +217,7 @@ struct PrayerSessionView: View {
                 verseBlock(reference)
             }
             Label(
-                requests.count == 1 ? "1 request · scroll to begin" : "\(requests.count) requests · scroll to begin",
+                topics.count == 1 ? "1 topic · scroll to begin" : "\(topics.count) topics · scroll to begin",
                 systemImage: "chevron.down"
             )
             .font(.subheadline.weight(.medium))
@@ -196,30 +226,27 @@ struct PrayerSessionView: View {
         }
     }
 
-    private func requestPage(_ request: PrayerRequest, index: Int) -> some View {
-        let category = catalog.effectiveCategory(category: request.category, title: request.title, notes: request.notes)
+    private func topicPage(_ topic: PrayerTopic, index: Int) -> some View {
+        let category = catalog.effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
         let reference = catalog.verseReference(
-            attached: request.verseReferences,
+            attached: topic.verseReferences,
             category: category,
-            rotation: rotations[request.identifier] ?? request.prayedCount
+            rotation: rotations[topic.identifier] ?? topic.prayedCount
         )
-        let listName = request.list?.name ?? "Prayer"
+        let listName = topic.list?.name ?? "Prayer"
 
         return VStack(alignment: .leading, spacing: 24) {
-            eyebrow("\(listName) · \(index + 1) of \(requests.count)")
+            eyebrow("\(listName) · \(index + 1) of \(topics.count)")
 
             VStack(alignment: .leading, spacing: 12) {
-                Text(request.title)
+                Text(topic.title)
                     .font(.largeTitle.bold())
-                    .lineLimit(snapsToPages ? 4 : nil)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: !snapsToPages)
-                if !request.notes.isEmpty {
-                    Text(request.notes)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !topic.notes.isEmpty {
+                    Text(topic.notes)
                         .font(.title3)
                         .foregroundStyle(.white.opacity(0.75))
-                        .lineLimit(snapsToPages ? 5 : nil)
-                }
+                    }
             }
 
             if let reference {
@@ -230,10 +257,9 @@ struct PrayerSessionView: View {
                 Text(prompt)
                     .font(.body)
                     .foregroundStyle(.white.opacity(0.8))
-                    .lineLimit(snapsToPages ? 4 : nil)
             }
 
-            statusBadges(for: request)
+            statusBadges(for: topic)
         }
         .accessibilityElement(children: .contain)
     }
@@ -274,8 +300,7 @@ struct PrayerSessionView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("\u{201C}\(passage.text)\u{201D}")
                     .font(isLarge ? .title.weight(.semibold) : .title3.italic())
-                    .lineLimit(snapsToPages ? (isLarge ? 10 : 8) : nil)
-                    .fixedSize(horizontal: false, vertical: !snapsToPages)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button {
                     if let parsed = PassageReferenceParser.parse(reference) {
                         sheet = .passage(parsed)
@@ -293,12 +318,12 @@ struct PrayerSessionView: View {
     }
 
     @ViewBuilder
-    private func statusBadges(for request: PrayerRequest) -> some View {
-        let isAnswered = answeredIDs.contains(request.identifier) || request.isAnswered
-        let isPrayed = prayedIDs.contains(request.identifier)
-        if isAnswered || isPrayed || request.isPinned {
+    private func statusBadges(for topic: PrayerTopic) -> some View {
+        let isAnswered = answeredIDs.contains(topic.identifier) || topic.isAnswered
+        let isPrayed = prayedIDs.contains(topic.identifier)
+        if isAnswered || isPrayed || topic.isPinned {
             HStack(spacing: 8) {
-                if request.isPinned {
+                if topic.isPinned {
                     badge("Every Session", systemImage: "pin.fill")
                 }
                 if isAnswered {
@@ -379,18 +404,21 @@ struct PrayerSessionView: View {
 
     private var sessionMenu: some View {
         Menu {
-            if let request = currentRequest {
-                Section(request.title) {
-                    if !(answeredIDs.contains(request.identifier) || request.isAnswered) {
+            if let topic = currentTopic {
+                Section(topic.title) {
+                    if !(answeredIDs.contains(topic.identifier) || topic.isAnswered) {
                         Button("Mark Answered", systemImage: "checkmark.seal") {
-                            markAnswered(request)
+                            markAnswered(topic)
                         }
                     }
-                    Button("Edit Request", systemImage: "pencil") {
-                        sheet = .edit(request)
+                    Button("Edit Topic", systemImage: "pencil") {
+                        sheet = .edit(topic)
                     }
                     Button("Skip for Now", systemImage: "forward") {
-                        skip(request)
+                        skip(topic)
+                    }
+                    Button("Skip Today", systemImage: "moon.zzz") {
+                        skip(topic, untilTomorrow: true)
                     }
                 }
             }
@@ -437,7 +465,7 @@ struct PrayerSessionView: View {
     // MARK: Summary
 
     private var summaryView: some View {
-        let prayed = requests.filter { prayedIDs.contains($0.identifier) }
+        let prayed = topics.filter { prayedIDs.contains($0.identifier) }
         let minutes = Int(Date().timeIntervalSince(startedAt) / 60)
 
         return ScrollView {
@@ -450,7 +478,7 @@ struct PrayerSessionView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(prayed.isEmpty
                          ? "Thank you for praying"
-                         : (prayed.count == 1 ? "You prayed for 1 request" : "You prayed for \(prayed.count) requests"))
+                         : (prayed.count == 1 ? "You prayed for 1 topic" : "You prayed for \(prayed.count) topics"))
                         .font(.largeTitle.bold())
                     if minutes > 0 {
                         Text(minutes == 1 ? "1 minute in prayer" : "\(minutes) minutes in prayer")
@@ -469,9 +497,9 @@ struct PrayerSessionView: View {
                     }
 
                     VStack(spacing: 0) {
-                        ForEach(prayed) { request in
-                            answeredToggleRow(request)
-                            if request.identifier != prayed.last?.identifier {
+                        ForEach(prayed) { topic in
+                            answeredToggleRow(topic)
+                            if topic.identifier != prayed.last?.identifier {
                                 Divider().overlay(.white.opacity(0.15))
                             }
                         }
@@ -498,21 +526,21 @@ struct PrayerSessionView: View {
         }
     }
 
-    private func answeredToggleRow(_ request: PrayerRequest) -> some View {
-        let isOn = answeredIDs.contains(request.identifier) || request.isAnswered
+    private func answeredToggleRow(_ topic: PrayerTopic) -> some View {
+        let isOn = answeredIDs.contains(topic.identifier) || topic.isAnswered
         return Button {
             Haptics.selection()
-            if answeredIDs.contains(request.identifier) {
-                answeredIDs.remove(request.identifier)
-            } else if !request.isAnswered {
-                answeredIDs.insert(request.identifier)
+            if answeredIDs.contains(topic.identifier) {
+                answeredIDs.remove(topic.identifier)
+            } else if !topic.isAnswered {
+                answeredIDs.insert(topic.identifier)
             }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(isOn ? .green : .white.opacity(0.5))
-                Text(request.title)
+                Text(topic.title)
                     .font(.body)
                     .multilineTextAlignment(.leading)
                 Spacer()
@@ -522,7 +550,7 @@ struct PrayerSessionView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(request.title)
+        .accessibilityLabel(topic.title)
         .accessibilityValue(isOn ? "Answered" : "Not answered")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -533,9 +561,9 @@ struct PrayerSessionView: View {
     private func sheetContent(_ sheet: SessionSheet) -> some View {
         switch sheet {
         case .add:
-            NavigationStack { PrayerRequestEditorView() }
-        case .edit(let request):
-            NavigationStack { PrayerRequestEditorView(request: request) }
+            NavigationStack { PrayerTopicEditorView() }
+        case .edit(let topic):
+            NavigationStack { PrayerTopicEditorView(topic: topic) }
         case .list:
             NavigationStack {
                 PrayerListView(showsStartButton: false)
@@ -565,54 +593,79 @@ struct PrayerSessionView: View {
     // MARK: Session
 
     private func begin() {
-        guard requests.isEmpty else { return }
-        requests = plan.requests
-        rotations = Dictionary(uniqueKeysWithValues: plan.requests.map { ($0.identifier, $0.prayedCount) })
+        guard topics.isEmpty else { return }
+        topics = plan.topics
+        rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
         startedAt = Date()
+        startedWithTimer = showsTimer
+        if !showsTimer {
+            clock.resume()
+        }
         timer.setGuidedSessionOpen(true)
-        // Keep the screen on while the person prays without touching it.
-        UIApplication.shared.isIdleTimerDisabled = true
+        noteActivity()
     }
 
     private func end() {
+        // A session without a timer becomes the "last session"; a timer records its own.
+        clock.finish(recordsSession: !startedWithTimer)
         timer.setGuidedSessionOpen(false)
+        screenSleepTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
         modelContext.saveLoggingErrors()
     }
 
-    /// A request counts as prayed for once its page has stayed on screen a few seconds.
-    private func countCurrentRequestAfterDwell() async {
-        guard let request = currentRequest, !prayedIDs.contains(request.identifier) else { return }
+    /// Keeps the screen on while the person prays without touching it, until the clock's idle
+    /// limit passes without a page change.
+    private func noteActivity() {
+        clock.noteActivity()
+        UIApplication.shared.isIdleTimerDisabled = true
+        screenSleepTask?.cancel()
+        screenSleepTask = Task {
+            try? await Task.sleep(for: .seconds(PrayerSessionClock.idleLimit))
+            guard !Task.isCancelled else { return }
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    /// A topic counts as prayed for once its page has stayed on screen a few seconds.
+    private func countCurrentTopicAfterDwell() async {
+        guard let topic = currentTopic, !prayedIDs.contains(topic.identifier) else { return }
         try? await Task.sleep(for: Self.prayedDwell)
-        guard !Task.isCancelled, currentPage == request.identifier else { return }
-        request.markPrayed()
+        guard !Task.isCancelled, currentPage == topic.identifier else { return }
+        topic.markPrayed()
         modelContext.saveLoggingErrors()
-        withAnimation(.easeIn) { _ = prayedIDs.insert(request.identifier) }
+        withAnimation(.easeIn) { _ = prayedIDs.insert(topic.identifier) }
     }
 
-    private func markAnswered(_ request: PrayerRequest) {
+    private func markAnswered(_ topic: PrayerTopic) {
         Haptics.success()
-        if !prayedIDs.contains(request.identifier) {
-            request.markPrayed()
-            prayedIDs.insert(request.identifier)
+        if !prayedIDs.contains(topic.identifier) {
+            topic.markPrayed()
+            prayedIDs.insert(topic.identifier)
         }
-        request.markAnswered()
+        topic.markAnswered()
         modelContext.saveLoggingErrors()
-        withAnimation { _ = answeredIDs.insert(request.identifier) }
+        withAnimation { _ = answeredIDs.insert(topic.identifier) }
     }
 
-    private func skip(_ request: PrayerRequest) {
+    /// Takes the topic out of this session. "Skip Today" also keeps it out of sessions until
+    /// tomorrow; "Skip for Now" lets it come back in the next one.
+    private func skip(_ topic: PrayerTopic, untilTomorrow: Bool = false) {
         Haptics.selection()
+        if untilTomorrow {
+            topic.skipToday()
+            modelContext.saveLoggingErrors()
+        }
         withAnimation(.snappy) {
-            requests.removeAll { $0.identifier == request.identifier }
+            topics.removeAll { $0.identifier == topic.identifier }
         }
     }
 
-    /// Requests added from the menu join the session just before the closing.
-    private func addNewRequests() {
-        let known = Set(requests.map(\.identifier))
+    /// Topics added from the menu join the session just before the closing.
+    private func addNewTopics() {
+        let known = Set(topics.map(\.identifier))
         let startedAt = startedAt
-        let descriptor = FetchDescriptor<PrayerRequest>(
+        let descriptor = FetchDescriptor<PrayerTopic>(
             predicate: #Predicate { $0.answeredAt == nil },
             sortBy: [SortDescriptor(\.createdAt)]
         )
@@ -620,10 +673,10 @@ struct PrayerSessionView: View {
             !known.contains($0.identifier) && ($0.createdAt ?? .distantPast) >= startedAt
         }
         guard !added.isEmpty else { return }
-        for request in added {
-            rotations[request.identifier] = request.prayedCount
+        for topic in added {
+            rotations[topic.identifier] = topic.prayedCount
         }
-        requests += added
+        topics += added
     }
 
     /// Ends praying: stops this session's timer, then shows the summary if anything was prayed for.
@@ -634,26 +687,18 @@ struct PrayerSessionView: View {
         if prayedIDs.isEmpty {
             dismiss()
         } else {
+            // Praying is over; the summary isn't counted.
+            clock.pause()
             withAnimation(.easeInOut) { phase = .summary }
         }
     }
 
     private func closeSummary() {
-        for request in requests where answeredIDs.contains(request.identifier) && !request.isAnswered {
-            request.markAnswered()
+        for topic in topics where answeredIDs.contains(topic.identifier) && !topic.isAnswered {
+            topic.markAnswered()
         }
         modelContext.saveLoggingErrors()
         dismiss()
-    }
-}
-
-/// Snaps to whole pages, or scrolls freely when off (for pages taller than the screen).
-private struct PrayerPageSnapping: ScrollTargetBehavior {
-    var isEnabled: Bool
-
-    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
-        guard isEnabled else { return }
-        PagingScrollTargetBehavior.paging.updateTarget(&target, context: context)
     }
 }
 
@@ -754,4 +799,20 @@ private struct SeededRandom: RandomNumberGenerator {
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
         return z ^ (z >> 31)
     }
+}
+
+#Preview {
+    let container = try! ModelContainer(
+        for: PrayerList.self, PrayerTopic.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    )
+    let family = PrayerList(name: "Family")
+    container.mainContext.insert(family)
+    let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
+    let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
+    spouse.isPinned = true
+    [surgery, spouse].forEach(container.mainContext.insert)
+
+    return PrayerSessionView(plan: PrayerSessionPlan(topics: [surgery, spouse]))
+        .modelContainer(container)
 }

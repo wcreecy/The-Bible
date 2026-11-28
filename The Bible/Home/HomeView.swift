@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var showPrayerTimerSheet: Bool = false
 
     private var timerController = PrayerTimerController.shared
+    @Environment(\.modelContext) private var modelContext
 
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
@@ -237,14 +238,18 @@ struct HomeView: View {
                 text: verseActionToastText,
                 tint: verseActionToastTint
             )
-            .sheet(isPresented: $showPrayerStudySheet) {
+            .sheet(isPresented: $showPrayerStudySheet, onDismiss: {
+                PrayerSessionPresenter.shared.presentQueued()
+            }) {
                 PrayerStudyTimerSetupView(onStart: { minutes in
-                    timerController.start(minutes: minutes)
+                    PrayerSessionLauncher.startFromSetup(minutes: minutes, context: modelContext)
                     showPrayerStudySheet = false
                 })
                 .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showPrayerTimerSheet) {
+            .sheet(isPresented: $showPrayerTimerSheet, onDismiss: {
+                PrayerSessionPresenter.shared.presentQueued()
+            }) {
                 PrayerTimerDetailSheet(
                     timerController: timerController,
                     verseOfDay: votdVM.verse
@@ -384,6 +389,10 @@ struct HomeView: View {
                 onOpenSetup: {
                     Haptics.selection()
                     showPrayerStudySheet = true
+                },
+                onOpenPrayerList: {
+                    Haptics.selection()
+                    coordinator.push(.prayerList)
                 }
             )
         case .resumeReading:
@@ -670,8 +679,9 @@ struct HomeView: View {
             verseActionToastText = "A prayer timer is already running"
             verseActionToastTint = .orange
         } else {
-            // The challenge is to pray, so it always starts a prayer session.
-            timerController.start(minutes: minutes, kind: .prayer)
+            // The challenge is to pray, so it always starts a prayer session, opening the
+            // prayer screen when the saved "Pray through" choice calls for it.
+            PrayerSessionLauncher.startPreset(minutes: minutes, kind: .prayer, context: modelContext)
             verseActionToastSymbol = "timer"
             verseActionToastText = "Prayer timer started · \(minutes) min"
             verseActionToastTint = .green

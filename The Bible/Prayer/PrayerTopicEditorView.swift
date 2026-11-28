@@ -21,8 +21,7 @@ struct PrayerTopicEditorView: View {
     @State private var eventDate: Date
     @State private var isAnswered: Bool
     @State private var answerNote: String
-    @State private var newVerse = ""
-    @State private var verseError: String?
+    @State private var showsVersePicker = false
     @State private var newListName = ""
     @State private var isAddingList = false
     @State private var isConfirmingDelete = false
@@ -153,6 +152,11 @@ struct PrayerTopicEditorView: View {
             Button("Add", action: addList)
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: $showsVersePicker) {
+            NavigationStack {
+                PrayerVersePickerView(references: $verseReferences)
+            }
+        }
         .confirmationDialog("Delete this topic?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("Delete Topic", role: .destructive, action: delete)
         }
@@ -181,20 +185,10 @@ struct PrayerTopicEditorView: View {
             }
             .onDelete { verseReferences.remove(atOffsets: $0) }
 
-            HStack {
-                TextField("Add a verse, like John 3:16", text: $newVerse)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .onSubmit(addVerse)
-                Button("Add", action: addVerse)
-                    .disabled(newVerse.trimmingCharacters(in: .whitespaces).isEmpty)
+            Button("Find a Verse…", systemImage: "magnifyingglass") {
+                showsVersePicker = true
             }
-            if let verseError {
-                Text(verseError)
-                    .font(.footnote)
-                    .foregroundStyle(.red)
-            }
+            .accessibilityIdentifier("prayerTopicFindVerseButton")
         } header: {
             Text("Verses")
         } footer: {
@@ -204,26 +198,13 @@ struct PrayerTopicEditorView: View {
         }
     }
 
-    private func addVerse() {
-        let typed = newVerse.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.isEmpty else { return }
-        guard let reference = PassageReferenceParser.parse(typed),
-              PrayerPassageText.passage(for: typed, in: BibleData.books) != nil else {
-            verseError = "That verse wasn't found. Try a reference like Philippians 4:6–7."
-            return
-        }
-        verseError = nil
-        if !verseReferences.contains(reference.displayTitle) {
-            verseReferences.append(reference.displayTitle)
-        }
-        newVerse = ""
-    }
-
     // MARK: History
 
     private func historySection(_ topic: PrayerTopic) -> some View {
         Section("History") {
             LabeledContent("Prayed For", value: topic.prayedCount == 1 ? "1 time" : "\(topic.prayedCount) times")
+            let thisMonth = topic.prayedTimes(inMonthOf: .now)
+            LabeledContent("This Month", value: thisMonth == 1 ? "1 time" : "\(thisMonth) times")
             if let lastPrayedAt = topic.lastPrayedAt {
                 LabeledContent("Last Prayed", value: lastPrayedAt.formatted(date: .abbreviated, time: .omitted))
             }

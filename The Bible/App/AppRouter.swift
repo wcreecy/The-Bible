@@ -25,6 +25,8 @@ final class AppRouter {
     enum Destination: Equatable {
         case tab(AppTab)
         case favorites
+        /// The Prayer List in the More tab, such as from a prayer reminder.
+        case prayerList
         case settings
         case stats(StatsPage)
         /// Opens the reader at a verse, switching to the Bible tab.
@@ -54,7 +56,7 @@ final class AppRouter {
         var targetTab: AppTab? {
             switch self {
             case .tab(let tab): tab
-            case .favorites, .settings, .stats: .more
+            case .favorites, .prayerList, .settings, .stats: .more
             case .bibleReference, .bibleSearch, .bibleStudy, .bibleStudyDestination: .bible
             case .gameStart: .games
             case .readingPlan: .home

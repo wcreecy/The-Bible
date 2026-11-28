@@ -24,6 +24,11 @@ final class PrayerTimerController {
     var showFinishedAlert: Bool = false
     /// Set for a few seconds after Stop, so an accidental stop can be undone.
     private(set) var undoableStop: StoppedSession?
+    /// Whether the full-screen prayer screen is open. Its timer finishes quietly, with one
+    /// haptic and no alert or alarm, so the person can keep praying.
+    private(set) var isGuidedSessionOpen = false
+    /// Counts timers that finished while the prayer screen was open, so it can say so.
+    private(set) var guidedFinishCount = 0
 
     /// Timer state captured when the timer is stopped, for Undo.
     struct StoppedSession: Equatable {
@@ -156,6 +161,16 @@ final class PrayerTimerController {
 
     func onSceneBecameInactiveOrBackground() {
         updateTickerSubscription()
+    }
+
+    /// Called as the prayer screen opens and closes. While it's open the finish is quiet;
+    /// a running timer is rescheduled so its finish alert matches.
+    func setGuidedSessionOpen(_ isOpen: Bool) {
+        guard isGuidedSessionOpen != isOpen else { return }
+        isGuidedSessionOpen = isOpen
+        if isRunning && !isPaused && storedEndDate > 0 {
+            scheduleCompletionAlert(at: Date(timeIntervalSince1970: storedEndDate))
+        }
     }
 
     // MARK: - Public control API
@@ -435,8 +450,14 @@ final class PrayerTimerController {
             TodayChallengeStore.shared.recordPrayerTimerCompletion(minutes: completedMinutes)
         }
         PrayerTimerActivityController.shared.finish()
-        showFinishedAlert = true
-        startFinishAlerts()
+        if isGuidedSessionOpen {
+            // The prayer screen says time is up; don't interrupt with an alert or sound loop.
+            guidedFinishCount += 1
+            Haptics.success()
+        } else {
+            showFinishedAlert = true
+            startFinishAlerts()
+        }
         updateTickerSubscription()
     }
 
@@ -515,9 +536,21 @@ final class PrayerTimerController {
         // denied authorization and older OS versions still get an alert.
         scheduleNotification(at: date)
 
+        // An alarm would ring over the prayer screen; the notification covers leaving the app.
+        if isGuidedSessionOpen {
+            PrayerTimerAlarmScheduler.cancel()
+            return
+        }
+
         Task {
             let scheduledWithAlarmKit = await PrayerTimerAlarmScheduler.schedule(at: date, title: kind.finishedTitle)
-            guard completionSchedulingToken == token else { return }
+            guard completionSchedulingToken == token else {
+                // The prayer screen opened while this alarm was being scheduled.
+                if scheduledWithAlarmKit && isGuidedSessionOpen {
+                    PrayerTimerAlarmScheduler.cancel()
+                }
+                return
+            }
             if scheduledWithAlarmKit {
                 cancelNotification()
             }

@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Chooses what a prayer session prays through: today's suggestions, whole lists, hand-picked
-/// requests, or just the timer.
+/// topics, or just the timer.
 struct PrayThroughPicker: View {
     @Binding var selection: PrayThroughSelection
     /// Offers "Just timer"; off where the prayer screen is the point, such as the Prayer List.
@@ -10,16 +10,16 @@ struct PrayThroughPicker: View {
 
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
-    @Query private var requests: [PrayerRequest]
+    @Query private var topics: [PrayerTopic]
 
-    @State private var showsRequestPicker = false
-    @State private var showsNewRequest = false
+    @State private var showsTopicPicker = false
+    @State private var showsNewTopic = false
 
-    private var activeRequests: [PrayerRequest] { requests.filter { !$0.isAnswered } }
+    private var activeTopics: [PrayerTopic] { topics.filter { !$0.isAnswered } }
 
-    /// The requests the current choice would pray through.
+    /// The topics the current choice would pray through.
     private var chosenCount: Int {
-        selection.mode == .timerOnly ? 0 : PrayerSessionBuilder.requests(for: selection, from: requests).count
+        selection.mode == .timerOnly ? 0 : PrayerSessionBuilder.topics(for: selection, from: topics).count
     }
 
     var body: some View {
@@ -27,7 +27,7 @@ struct PrayThroughPicker: View {
             Text("Pray Through")
                 .font(.headline)
 
-            if activeRequests.isEmpty {
+            if activeTopics.isEmpty {
                 emptyContent
             } else {
                 option(.suggested, title: "Suggested for Today", systemImage: "sparkles")
@@ -37,10 +37,10 @@ struct PrayThroughPicker: View {
                     listChips
                 }
 
-                option(.requests, title: "Choose Requests", systemImage: "checklist")
-                if selection.mode == .requests {
-                    Button(selection.requestIDs.isEmpty ? "Choose…" : "\(selectedRequestCount) chosen · Change…") {
-                        showsRequestPicker = true
+                option(.topics, title: "Choose Topics", systemImage: "checklist")
+                if selection.mode == .topics {
+                    Button(selection.topicIDs.isEmpty ? "Choose…" : "\(selectedTopicCount) chosen · Change…") {
+                        showsTopicPicker = true
                     }
                     .font(.subheadline)
                     .padding(.leading, 36)
@@ -59,30 +59,30 @@ struct PrayThroughPicker: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .sheet(isPresented: $showsRequestPicker) {
+        .sheet(isPresented: $showsTopicPicker) {
             NavigationStack {
-                PrayerRequestPickerView(selectedIDs: $selection.requestIDs)
+                PrayerTopicPickerView(selectedIDs: $selection.topicIDs)
             }
         }
-        .sheet(isPresented: $showsNewRequest) {
+        .sheet(isPresented: $showsNewTopic) {
             NavigationStack {
-                PrayerRequestEditorView()
+                PrayerTopicEditorView()
             }
         }
         .onAppear(perform: chooseDefaultListIfNeeded)
     }
 
-    private var selectedRequestCount: Int {
-        let ids = Set(selection.requestIDs)
-        return activeRequests.filter { ids.contains($0.identifier) }.count
+    private var selectedTopicCount: Int {
+        let ids = Set(selection.topicIDs)
+        return activeTopics.filter { ids.contains($0.identifier) }.count
     }
 
-    /// "5 requests · about 8 min". A guide only; the pace is the person's own.
+    /// "5 topics · about 8 min". A guide only; the pace is the person's own.
     private var summary: String {
         let count = chosenCount
         let minutes = max(1, Int((Double(count) * 1.5).rounded()))
-        let requests = count == 1 ? "1 request" : "\(count) requests"
-        return "\(requests) · about \(minutes) min"
+        let topics = count == 1 ? "1 topic" : "\(count) topics"
+        return "\(topics) · about \(minutes) min"
     }
 
     private var emptyContent: some View {
@@ -90,8 +90,8 @@ struct PrayThroughPicker: View {
             Text("Add people and needs to your prayer list to pray through them one at a time, each with a verse.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Button("Add a Request", systemImage: "plus") {
-                showsNewRequest = true
+            Button("Add a Topic", systemImage: "plus") {
+                showsNewTopic = true
             }
             .font(.subheadline.weight(.semibold))
         }
@@ -131,7 +131,7 @@ struct PrayThroughPicker: View {
                             selection.listIDs.append(list.identifier)
                         }
                     } label: {
-                        Label("\(list.name) (\(list.activeRequests.count))", systemImage: isOn ? "checkmark" : "plus")
+                        Label("\(list.name) (\(list.activeTopics.count))", systemImage: isOn ? "checkmark" : "plus")
                             .font(.subheadline.weight(.medium))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
@@ -155,23 +155,23 @@ struct PrayThroughPicker: View {
     }
 }
 
-/// A checklist of every active request, by list.
-struct PrayerRequestPickerView: View {
+/// A checklist of every active topic, by list.
+struct PrayerTopicPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var selectedIDs: [String]
 
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
-    @Query private var requests: [PrayerRequest]
+    @Query private var topics: [PrayerTopic]
 
-    private var unlisted: [PrayerRequest] {
-        requests.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerRequest.listOrder)
+    private var unlisted: [PrayerTopic] {
+        topics.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerTopic.listOrder)
     }
 
     var body: some View {
         List {
             ForEach(lists) { list in
-                let active = list.activeRequests
+                let active = list.activeTopics
                 if !active.isEmpty {
                     Section(list.name) {
                         ForEach(active) { row($0) }
@@ -179,12 +179,12 @@ struct PrayerRequestPickerView: View {
                 }
             }
             if !unlisted.isEmpty {
-                Section("Other Requests") {
+                Section("Other Topics") {
                     ForEach(unlisted) { row($0) }
                 }
             }
         }
-        .navigationTitle("Choose Requests")
+        .navigationTitle("Choose Topics")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -193,7 +193,7 @@ struct PrayerRequestPickerView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button(selectedIDs.isEmpty ? "Select All" : "Clear") {
                     if selectedIDs.isEmpty {
-                        selectedIDs = requests.filter { !$0.isAnswered }.map(\.identifier)
+                        selectedIDs = topics.filter { !$0.isAnswered }.map(\.identifier)
                     } else {
                         selectedIDs = []
                     }
@@ -202,18 +202,18 @@ struct PrayerRequestPickerView: View {
         }
     }
 
-    private func row(_ request: PrayerRequest) -> some View {
-        let isOn = selectedIDs.contains(request.identifier)
+    private func row(_ topic: PrayerTopic) -> some View {
+        let isOn = selectedIDs.contains(topic.identifier)
         return Button {
             Haptics.selection()
             if isOn {
-                selectedIDs.removeAll { $0 == request.identifier }
+                selectedIDs.removeAll { $0 == topic.identifier }
             } else {
-                selectedIDs.append(request.identifier)
+                selectedIDs.append(topic.identifier)
             }
         } label: {
             HStack {
-                PrayerRequestRow(request: request)
+                PrayerTopicRow(topic: topic)
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isOn ? Color.accentColor : .secondary)
                     .imageScale(.large)

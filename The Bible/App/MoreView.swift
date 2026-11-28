@@ -2,6 +2,7 @@ import SwiftUI
 
 enum MoreDestination: Hashable {
     case favorites
+    case prayerList
     case stats
     case settings
 }
@@ -14,6 +15,10 @@ struct MoreView: View {
             Section {
                 NavigationLink(value: MoreDestination.favorites) {
                     Label("Saved Verses", systemImage: "heart")
+                }
+
+                NavigationLink(value: MoreDestination.prayerList) {
+                    Label("Prayer List", systemImage: "hands.sparkles")
                 }
 
                 NavigationLink(value: MoreDestination.stats) {
@@ -54,6 +59,8 @@ struct MoreView: View {
             switch destination {
             case .favorites:
                 FavoritesView()
+            case .prayerList:
+                PrayerListView()
             case .stats:
                 StatsView()
             case .settings:

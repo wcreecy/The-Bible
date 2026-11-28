@@ -359,10 +359,18 @@ struct PrayerStatsCard: View {
                     Label("Last session: \(prayerMinutesText(summary.lastSessionSeconds))", systemImage: "clock.arrow.circlepath")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                } else if kind == .prayer {
+                    Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 } else {
                     Text("Start the timer on Home as \(kind.title) to track your \(kind.title.lowercased()) time here.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+
+                if kind == .prayer {
+                    PrayerTopicStatsSection(tint: .indigo)
                 }
             }
         }

@@ -45,6 +45,10 @@ final class BibleAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
             Task { @MainActor in
                 AppRouter.shared.open(.tab(.home))
             }
+        } else if destination == PrayerReminderScheduler.destination {
+            Task { @MainActor in
+                AppRouter.shared.open(.prayerList)
+            }
         } else if destination == ReadingPlanReminderScheduler.destination {
             let planID = request.content.userInfo["planID"] as? String
             Task { @MainActor in
@@ -193,6 +197,8 @@ struct The_Bible__iOS_App: App {
                     SavedCrossReference.self,
                     VerseNote.self,
                     UserNote.self,
+                    PrayerList.self,
+                    PrayerTopic.self,
                 configurations: cloudKitConfig
             )
             #if DEBUG
@@ -216,7 +222,9 @@ struct The_Bible__iOS_App: App {
                     Bookmark.self,
                     SavedCrossReference.self,
                     VerseNote.self,
-                    UserNote.self
+                    UserNote.self,
+                    PrayerList.self,
+                    PrayerTopic.self
             )
             Self.persistenceLogger.notice("Using the local-only SwiftData fallback; iCloud sync is unavailable.")
 
@@ -243,6 +251,8 @@ struct The_Bible__iOS_App: App {
                     SavedCrossReference.self,
                     VerseNote.self,
                     UserNote.self,
+                    PrayerList.self,
+                    PrayerTopic.self,
                 configurations: memoryConfig
             )
             Self.persistenceLogger.fault("Using the in-memory SwiftData fallback; changes will not persist.")

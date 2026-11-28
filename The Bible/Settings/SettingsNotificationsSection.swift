@@ -37,6 +37,17 @@ struct SettingsNotificationsSection: View {
                 .foregroundStyle(.secondary)
         }
 
+        Section {
+            PrayerReminderRows()
+        } header: {
+            Text("Prayer List")
+                .foregroundStyle(.primary)
+        } footer: {
+            Text("A daily reminder that opens your prayer list. It never shows what you're praying for.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+
         if #available(iOS 26.1, *) {
             Section {
                 PrayerTimerAlarmToggle()

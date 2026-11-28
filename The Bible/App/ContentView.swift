@@ -27,6 +27,7 @@ struct ContentView: View {
     /// tab, so it counts toward no game stats, not even game time.
     @State private var wordChallenge: WordChallenge?
     @State private var morePath: [MoreDestination] = []
+    @State private var prayerSessions = PrayerSessionPresenter.shared
 
     @State private var selectedTab: AppTab = .home
     @State private var tabViewRecoveryID = 0
@@ -164,6 +165,10 @@ struct ContentView: View {
                     }
             }
         }
+        // The prayer screen covers the whole app, wherever it was started.
+        .fullScreenCover(item: $prayerSessions.activeSession) { plan in
+            PrayerSessionView(plan: plan)
+        }
         // CloudKit imports can deliver a favorite or note for a verse that already has
         // one from this device; resolve those duplicates after each import settles.
         .onNotification(.NSPersistentStoreRemoteChange) {
@@ -265,6 +270,8 @@ struct ContentView: View {
             selectedTab = tab
         case .favorites:
             showMore(.favorites)
+        case .prayerList:
+            showMore(.prayerList)
         case .settings:
             showMore(.settings)
         case .stats(let page):
