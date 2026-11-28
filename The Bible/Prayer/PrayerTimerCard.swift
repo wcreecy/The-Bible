@@ -92,8 +92,7 @@ struct PrayerTimerCard: View {
 
     var body: some View {
         HeroCard(
-            // Names the running session; the generic name invites a choice while idle.
-            title: isTimerRunning ? kind.sessionName : "Prayer & Study Timer",
+            title: isTimerRunning ? kind.sessionName : (currentMode == .guided ? "Guided Prayer" : currentMode == .prayer ? "Timed Prayer" : currentMode.title),
             subtitle: nil,
             // While idle, the icon shows which mode the presets will start.
             icon: isTimerRunning ? kind.systemImage : currentMode.systemImage,

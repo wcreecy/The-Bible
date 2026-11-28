@@ -24,7 +24,7 @@ nonisolated enum PrayerTimerMode: String, CaseIterable, Identifiable, Hashable, 
     /// The card's header icon for this mode.
     var systemImage: String {
         switch self {
-        case .prayer: PrayerTimerKind.prayer.systemImage
+        case .prayer: "hands.clap.fill"
         case .guided: "list.bullet.rectangle.fill"
         case .study: PrayerTimerKind.study.systemImage
         }
