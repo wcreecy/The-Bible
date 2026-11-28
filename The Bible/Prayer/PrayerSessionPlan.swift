@@ -128,6 +128,18 @@ enum PrayerSessionBuilder {
 struct PrayerSessionPlan: Identifiable {
     let id = UUID()
     let topics: [PrayerTopic]
+    /// Where a session left with its timer running picks up again; nil for a new session.
+    var resume: Resume?
+
+    /// The state of a prayer screen closed while its timer kept running.
+    struct Resume {
+        var currentPage: String?
+        var prayedIDs: Set<String>
+        var answeredIDs: Set<String>
+        var rotations: [String: Int]
+        var startedAt: Date
+        var startedWithTimer: Bool
+    }
 }
 
 /// Presents the full-screen prayer session from the app's root.
@@ -141,12 +153,38 @@ final class PrayerSessionPresenter {
 
     var activeSession: PrayerSessionPlan?
     private(set) var queuedSession: PrayerSessionPlan?
+    /// A session closed while its timer kept running, for the timer card's Return to Prayer.
+    private(set) var resumableSession: PrayerSessionPlan?
 
     private init() {}
 
     func present(_ plan: PrayerSessionPlan) {
         queuedSession = nil
+        // Starting anything else replaces the session that could be returned to.
+        if plan.resume == nil {
+            resumableSession = nil
+        }
         activeSession = plan
+    }
+
+    /// Keeps a session closed with its timer running, so it can be reopened where it was left.
+    func keepForReturn(_ plan: PrayerSessionPlan) {
+        resumableSession = plan
+    }
+
+    /// Reopens the session kept by `keepForReturn`. From inside a sheet, pass `deferred` and
+    /// let the sheet's `onDismiss` present it.
+    func returnToSession(deferred: Bool = false) {
+        guard let resumableSession else { return }
+        if deferred {
+            queue(resumableSession)
+        } else {
+            present(resumableSession)
+        }
+    }
+
+    func discardResumable() {
+        resumableSession = nil
     }
 
     /// Keeps `plan` until `presentQueued()`, for a caller inside a sheet.
@@ -178,6 +216,8 @@ enum PrayerSessionLauncher {
     ) -> Bool {
         let resolvedKind = kind ?? PrayerTimerKind.preferred
         let plan = resolvedKind == .prayer ? plan(for: selection ?? .saved, context: context) : nil
+        // A new timer is a new session; the one left behind can't be returned to.
+        PrayerSessionPresenter.shared.discardResumable()
         PrayerTimerController.shared.start(minutes: minutes, kind: resolvedKind)
         guard let plan else { return false }
         show(plan, deferred: deferred)
@@ -211,27 +251,43 @@ enum PrayerSessionLauncher {
         context: ModelContext,
         deferred: Bool = false
     ) -> Bool {
+        startTimer(minutes: minutes, kind: kind, selection: presetSelection, context: context, deferred: deferred)
+    }
+
+    /// What a preset prays through: the saved choice, or the plain timer when Guided is off.
+    static var presetSelection: PrayThroughSelection {
         var selection = PrayThroughSelection.saved
         if !guidedPresetsEnabled {
             selection.mode = .timerOnly
         } else if selection.mode == .timerOnly {
-            // "Just Timer" was chosen in setup, but the switch has since been turned back on.
+            // "Just Timer" was chosen in setup, but Guided has since been chosen on the card.
             selection.mode = .suggested
         }
-        return startTimer(minutes: minutes, kind: kind, selection: selection, context: context, deferred: deferred)
+        return selection
     }
 
-    /// Starts what the setup sheet chose: a timer for `minutes`, or with nil, the prayer screen
-    /// alone. The sheet is still up, so the prayer screen is queued for its `onDismiss`.
-    static func startFromSetup(minutes: Int?, kind: PrayerTimerKind? = nil, context: ModelContext) {
-        // What was chosen in setup is what the card's switch shows afterwards.
-        if (kind ?? PrayerTimerKind.preferred) == .prayer {
-            guidedPresetsEnabled = PrayThroughSelection.saved.mode != .timerOnly
+    /// The topic a guided preset would open with, for the timer card's preview.
+    static func firstGuidedTopic(from topics: [PrayerTopic]) -> PrayerTopic? {
+        var selection = presetSelection
+        if selection.mode == .timerOnly { selection.mode = .suggested }
+        return PrayerSessionBuilder.topics(for: selection, from: topics).first
+    }
+
+    /// Starts what the setup sheet chose. A guided choice prays through the saved "Pray through"
+    /// selection, with a timer or (when `minutes` is nil) without; otherwise a plain timer. The
+    /// sheet is still up, so the prayer screen is queued for its `onDismiss`.
+    static func startFromSetup(_ choice: PrayerSetupChoice, kind: PrayerTimerKind? = nil, context: ModelContext) {
+        var selection = PrayThroughSelection.saved
+        if !choice.isGuided {
+            selection.mode = .timerOnly
+        } else if selection.mode == .timerOnly {
+            selection.mode = .suggested
         }
-        if let minutes {
-            startTimer(minutes: minutes, kind: kind, context: context, deferred: true)
+        if let minutes = choice.minutes {
+            startTimer(minutes: minutes, kind: kind, selection: selection, context: context, deferred: true)
         } else {
-            begin(context: context, deferred: true)
+            PrayerSessionPresenter.shared.discardResumable()
+            begin(selection: selection, context: context, deferred: true)
         }
     }
 

@@ -7,6 +7,12 @@ import SwiftUI
 /// Keeps the timer's one-second observation scoped to this card instead of Home's full body.
 struct HomePrayerTimerCard: View {
     @Environment(\.modelContext) private var modelContext
+    private var sessions: PrayerSessionPresenter { .shared }
+
+    /// A guided session was closed while its timer kept running.
+    private var canReturnToPrayer: Bool {
+        timerController.isRunning && timerController.kind == .prayer && sessions.resumableSession != nil
+    }
 
     let timerController: PrayerTimerController
     let verseOfDay: HomeVerseRef?
@@ -30,7 +36,8 @@ struct HomePrayerTimerCard: View {
             onAddFive: { timerController.addFive() },
             onStop: { timerController.stop() },
             onUndoStop: { timerController.undoStop() },
-            onOpenPrayerList: onOpenPrayerList
+            onOpenPrayerList: onOpenPrayerList,
+            onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil
         )
     }
 }
@@ -90,6 +97,12 @@ struct PrayerTimerDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
+    /// A guided session was closed while its timer kept running.
+    private var canReturnToPrayer: Bool {
+        timerController.isRunning && timerController.kind == .prayer
+            && PrayerSessionPresenter.shared.resumableSession != nil
+    }
+
     let timerController: PrayerTimerController
     let verseOfDay: HomeVerseRef?
     @State private var showSetup = false
@@ -116,7 +129,12 @@ struct PrayerTimerDetailSheet: View {
                     onAddOne: { timerController.addOne() },
                     onAddFive: { timerController.addFive() },
                     onStop: { timerController.stop() },
-                    onUndoStop: { timerController.undoStop() }
+                    onUndoStop: { timerController.undoStop() },
+                    onReturnToPrayer: canReturnToPrayer ? {
+                        // The prayer screen opens over the app once this sheet is gone.
+                        PrayerSessionPresenter.shared.returnToSession(deferred: true)
+                        dismiss()
+                    } : nil
                 )
                 .padding()
             }
@@ -135,8 +153,8 @@ struct PrayerTimerDetailSheet: View {
                 dismiss()
             }
         }) {
-            PrayerStudyTimerSetupView(onStart: { minutes in
-                PrayerSessionLauncher.startFromSetup(minutes: minutes, context: modelContext)
+            PrayerStudyTimerSetupView(onStart: { choice in
+                PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                 showSetup = false
             })
             .presentationDetents([.medium, .large])

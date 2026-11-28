@@ -37,6 +37,8 @@ struct PrayerSessionView: View {
     @State private var startedWithTimer = false
     /// Lets the screen sleep again after a long stretch without scrolling.
     @State private var screenSleepTask: Task<Void, Never>?
+    /// The page to return to when reopening a session, scrolled to once pages have a size.
+    @State private var pendingScrollPage: String?
 
     /// How long a topic's page stays on screen before it counts as prayed for.
     private static let prayedDwell: Duration = .seconds(4)
@@ -154,7 +156,7 @@ struct PrayerSessionView: View {
         }
         .confirmationDialog("End your prayer time?", isPresented: $isConfirmingEnd, titleVisibility: .visible) {
             Button("End Prayer Time") { finish() }
-            Button("Close and Keep Timer Running") { dismiss() }
+            Button("Close and Keep Timer Running") { closeKeepingTimer() }
         } message: {
             Text("The timer is still running.")
         }
@@ -191,7 +193,16 @@ struct PrayerSessionView: View {
         )))
         .scrollPosition(id: $currentPage, anchor: .center)
         .ignoresSafeArea()
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            pageHeight = height
+            // A reopened session goes straight back to the page it was left on.
+            if height > 0, let page = pendingScrollPage {
+                pendingScrollPage = nil
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { currentPage = page }
+            }
+        }
     }
 
     @ViewBuilder
@@ -228,11 +239,7 @@ struct PrayerSessionView: View {
 
     private func topicPage(_ topic: PrayerTopic, index: Int) -> some View {
         let category = catalog.effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
-        let reference = catalog.verseReference(
-            attached: topic.verseReferences,
-            category: category,
-            rotation: rotations[topic.identifier] ?? topic.prayedCount
-        )
+        let reference = catalog.reference(for: topic, rotation: rotations[topic.identifier])
         let listName = topic.list?.name ?? "Prayer"
 
         return VStack(alignment: .leading, spacing: 24) {
@@ -595,14 +602,38 @@ struct PrayerSessionView: View {
     private func begin() {
         guard topics.isEmpty else { return }
         topics = plan.topics
-        rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
-        startedAt = Date()
-        startedWithTimer = showsTimer
+        if let resume = plan.resume {
+            rotations = resume.rotations
+            prayedIDs = resume.prayedIDs
+            answeredIDs = resume.answeredIDs
+            startedAt = resume.startedAt
+            startedWithTimer = resume.startedWithTimer
+            pendingScrollPage = resume.currentPage
+        } else {
+            rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
+            startedAt = Date()
+            startedWithTimer = showsTimer
+        }
         if !showsTimer {
             clock.resume()
         }
         timer.setGuidedSessionOpen(true)
         noteActivity()
+    }
+
+    /// Closes the screen but keeps the session, so the timer card can bring it back.
+    private func closeKeepingTimer() {
+        var kept = PrayerSessionPlan(topics: topics)
+        kept.resume = PrayerSessionPlan.Resume(
+            currentPage: currentPage,
+            prayedIDs: prayedIDs,
+            answeredIDs: answeredIDs,
+            rotations: rotations,
+            startedAt: startedAt,
+            startedWithTimer: startedWithTimer
+        )
+        PrayerSessionPresenter.shared.keepForReturn(kept)
+        dismiss()
     }
 
     private func end() {
@@ -681,6 +712,8 @@ struct PrayerSessionView: View {
 
     /// Ends praying: stops this session's timer, then shows the summary if anything was prayed for.
     private func finish() {
+        // Ended here, so there's nothing for the timer card to return to.
+        PrayerSessionPresenter.shared.discardResumable()
         if showsTimer {
             timer.stop(allowsUndo: false)
         }

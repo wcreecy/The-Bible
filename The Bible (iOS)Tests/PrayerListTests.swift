@@ -328,3 +328,26 @@ struct PrayerPageSnapperTests {
         #expect(target(from: 3_600, to: 4_400) == 3_600)
     }
 }
+
+struct PrayerTimerModeTests {
+    @Test func guidedIsOfferedOnlyWithTopics() {
+        #expect(PrayerTimerMode.available(offersGuided: false) == [.prayer, .study])
+        #expect(PrayerTimerMode.available(offersGuided: true) == [.prayer, .guided, .study])
+    }
+
+    @Test func savedSettingsResolveToTheCardsMode() {
+        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: true, offersGuided: true) == .guided)
+        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: false, offersGuided: true) == .prayer)
+        // Without topics, a guided choice shows as plain prayer.
+        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: true, offersGuided: false) == .prayer)
+        #expect(PrayerTimerMode.resolve(kind: .study, guidedEnabled: true, offersGuided: true) == .study)
+    }
+
+    @Test func studyLeavesTheGuidedChoiceAlone() {
+        #expect(PrayerTimerMode.study.guidedSetting == nil)
+        #expect(PrayerTimerMode.guided.guidedSetting == true)
+        #expect(PrayerTimerMode.prayer.guidedSetting == false)
+        #expect(PrayerTimerMode.study.kind == .study)
+        #expect(PrayerTimerMode.guided.kind == .prayer)
+    }
+}

@@ -50,17 +50,41 @@ struct PrayerTimerCard: View {
     let onUndoStop: () -> Void
     /// Opens the Prayer List; the row is left out when nil.
     var onOpenPrayerList: (() -> Void)?
+    /// Reopens a guided session closed while its timer runs; the button is left out when nil.
+    var onReturnToPrayer: (() -> Void)?
 
-    /// Uses the standard foreground color so timer controls stay neutral and legible.
-    private let tint = Color.primary
+    /// Indigo, like the Prayer & Study card in Stats and the prayer screen's night sky.
+    private let tint = Color.indigo
     private static let presets = [5, 10, 15, 20]
 
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     /// The kind of the next session; it matches the running one while a timer runs.
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
+    /// Whether presets open the prayer screen; shown as "Guided" in the picker.
+    @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
 
     private var kind: PrayerTimerKind {
         PrayerTimerKind(rawValue: kindRaw) ?? .prayer
+    }
+
+    private var offersGuided: Bool { !activeTopics.isEmpty }
+
+    /// The card's one choice of what a preset starts; see `PrayerTimerMode`.
+    private var currentMode: PrayerTimerMode {
+        PrayerTimerMode.resolve(kind: kind, guidedEnabled: guidedPresets, offersGuided: offersGuided)
+    }
+
+    private var mode: Binding<PrayerTimerMode> {
+        Binding(
+            get: { currentMode },
+            set: { newMode in
+                kindRaw = newMode.kind.rawValue
+                if let guided = newMode.guidedSetting {
+                    guidedPresets = guided
+                }
+            }
+        )
     }
 
     var body: some View {
@@ -68,7 +92,8 @@ struct PrayerTimerCard: View {
             // Names the running session; the generic name invites a choice while idle.
             title: isTimerRunning ? kind.sessionName : "Prayer & Study Timer",
             subtitle: nil,
-            icon: kind.systemImage,
+            // While idle, the icon shows which mode the presets will start.
+            icon: isTimerRunning ? kind.systemImage : currentMode.systemImage,
             tint: tint
         ) {
             if isTimerRunning {
@@ -78,6 +103,7 @@ struct PrayerTimerCard: View {
             }
         }
         .animation(.snappy, value: isTimerRunning)
+        .animation(.snappy, value: currentMode)
         .animation(.snappy, value: canUndoStop)
     }
 
@@ -116,7 +142,21 @@ struct PrayerTimerCard: View {
             }
             .frame(maxWidth: .infinity)
 
-            PrayerMeditationVerse(verseOfDay: verseOfDay, tint: tint)
+            if let onReturnToPrayer {
+                // A guided session is still going; its topics are a tap away.
+                Button(action: onReturnToPrayer) {
+                    Label("Return to Prayer", systemImage: "list.bullet.rectangle.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(tint)
+                .controlSize(.large)
+                .accessibilityIdentifier("prayerTimerCardReturnToPrayer")
+            } else {
+                PrayerMeditationVerse(verseOfDay: verseOfDay, tint: tint)
+            }
         }
     }
 
@@ -203,22 +243,15 @@ struct PrayerTimerCard: View {
     private var idleContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             // One tap chooses what the session is for; presets and Start use it.
-            Picker("Timer type", selection: $kindRaw) {
-                ForEach(PrayerTimerKind.allCases) { kind in
-                    Text(kind.title).tag(kind.rawValue)
+            Picker("Timer type", selection: mode) {
+                ForEach(PrayerTimerMode.available(offersGuided: offersGuided)) { mode in
+                    Text(mode.title).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
+            .accessibilityIdentifier("prayerTimerCardModePicker")
 
-            // Presets, your last duration (when it isn't a preset), and Custom share one row.
-            // Circles and spacing shrink on narrow cards so the row never wraps.
-            ViewThatFits(in: .horizontal) {
-                durationRow(spacing: 12, diameter: 56)
-                durationRow(spacing: 8, diameter: 52)
-                durationRow(spacing: 6, diameter: 46)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
+            presetsSection
 
             if canUndoStop {
                 HStack {
@@ -238,13 +271,24 @@ struct PrayerTimerCard: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
-            if kind == .prayer, let onOpenPrayerList {
-                PrayerListSummaryRow(tint: tint, action: onOpenPrayerList)
+            // What Guided prays through, and the way to change it.
+            if currentMode == .guided, let onOpenPrayerList {
+                GuidedPrayerListLine(topics: activeTopics, action: onOpenPrayerList)
+                    .transition(.opacity)
+            } else if currentMode == .prayer, !offersGuided, let onOpenPrayerList {
+                // Guided appears once there are topics; until then, point the way to them.
+                PrayerListInvitationLine(action: onOpenPrayerList)
+                    .transition(.opacity)
             }
 
             Divider()
 
-            PrayerStatsSummaryRow(tint: tint)
+            // Prayer already shows the prayer stats, so Guided previews its opening verse instead.
+            if currentMode == .guided {
+                GuidedOpeningVerse(topics: activeTopics, tint: tint)
+            } else {
+                PrayerStatsSummaryRow(tint: tint)
+            }
         }
     }
 
@@ -252,137 +296,170 @@ struct PrayerTimerCard: View {
         lastMinutes > 0 && !Self.presets.contains(lastMinutes)
     }
 
-    private func durationRow(spacing: CGFloat, diameter: CGFloat) -> some View {
-        HStack(spacing: spacing) {
-            ForEach(Self.presets, id: \.self) { minutes in
-                Button { onStartPreset(minutes) } label: {
-                    durationLabel(minutes, diameter: diameter)
-                }
-                .buttonStyle(ModernCircleButtonStyle(tint: tint, diameter: diameter))
-                .accessibilityLabel("Start \(minutes) minutes")
-            }
+    /// Presets, your last duration (when it isn't a preset), and Custom in one row of capsules,
+    /// under a single "minutes" label.
+    private var presetsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Start a session · minutes")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
-            if showsLastDuration {
-                // Keeps your usual length alongside the standard presets.
-                Button { onStartPreset(lastMinutes) } label: {
-                    durationLabel(lastMinutes, diameter: diameter)
+            HStack(spacing: 8) {
+                ForEach(Self.presets, id: \.self) { minutes in
+                    presetButton(minutes, accessibilityLabel: "Start \(minutes) minutes")
                 }
-                .buttonStyle(ModernCircleButtonStyle(tint: tint, diameter: diameter))
-                .accessibilityLabel("Start \(lastMinutes) minutes, your last duration")
-            }
 
-            Button(action: onOpenSetup) {
-                circleLabel(diameter: diameter) {
+                if showsLastDuration {
+                    // Keeps your usual length alongside the standard presets.
+                    presetButton(lastMinutes, accessibilityLabel: "Start \(lastMinutes) minutes, your last duration")
+                }
+
+                Button(action: onOpenSetup) {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: diameter * 0.3, weight: .bold))
-                        // Match the number's height so the caption lines up with the presets.
-                        .frame(height: diameter * 0.36)
-                } caption: {
-                    Text("More")
+                        .font(.headline)
                 }
+                .buttonStyle(PresetCapsuleStyle(tint: tint))
+                .accessibilityLabel("Custom timer duration")
             }
-            .buttonStyle(ModernCircleButtonStyle(tint: tint, diameter: diameter))
-            .accessibilityLabel("Custom timer duration")
         }
+        .padding(.top, 2)
     }
 
-    private func durationLabel(_ minutes: Int, diameter: CGFloat) -> some View {
-        circleLabel(diameter: diameter) {
+    private func presetButton(_ minutes: Int, accessibilityLabel: String) -> some View {
+        Button { onStartPreset(minutes) } label: {
             Text("\(minutes)")
-                .font(.system(size: diameter * 0.36, weight: .bold, design: .rounded))
+                .font(.headline.weight(.bold))
+                .fontDesign(.rounded)
                 .monospacedDigit()
-        } caption: {
-            Text("min")
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .buttonStyle(PresetCapsuleStyle(tint: tint))
+        .accessibilityLabel(accessibilityLabel)
     }
+}
 
-    /// A large value over a small uppercase caption, sized to sit inside a circle
-    /// of the given diameter with even breathing room on every side.
-    private func circleLabel<Value: View, Caption: View>(
-        diameter: CGFloat,
-        @ViewBuilder value: () -> Value,
-        @ViewBuilder caption: () -> Caption
-    ) -> some View {
-        VStack(spacing: 0) {
-            value()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            caption()
-                .font(.system(size: max(8, diameter * 0.17), weight: .semibold, design: .rounded))
-                .textCase(.uppercase)
-                .tracking(0.5)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .opacity(0.75)
-        }
-        // Keep text inside the circle's inscribed area rather than its bounding box.
-        .frame(width: diameter * 0.72)
+/// A compact, tinted capsule that shares the row's width evenly with its neighbors.
+private struct PresetCapsuleStyle: ButtonStyle {
+    let tint: Color
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(tint)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(tint.opacity(configuration.isPressed ? 0.24 : 0.14), in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.6)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: configuration.isPressed)
     }
 }
 
 // MARK: - Prayer list
 
-/// "Prayer List · 5 for today", opening the Prayer List. Its own view, so only it reads the
-/// topics.
-private struct PrayerListSummaryRow: View {
-    let tint: Color
+/// "5 topics for today · Prayer List ›", under the presets while Guided is chosen.
+private struct GuidedPrayerListLine: View {
+    let topics: [PrayerTopic]
     let action: () -> Void
 
-    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
-    @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
-
-    private var detail: String {
-        guard !activeTopics.isEmpty else { return "Add people and needs to pray for" }
-        let count = PrayerSessionBuilder.suggested(from: activeTopics).count
-        return "\(count) for today"
+    private var countText: String {
+        let count = PrayerSessionBuilder.suggested(from: topics).count
+        return count == 1 ? "1 topic for today" : "\(count) topics for today"
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            listButton
-
-            // Only meaningful once there are topics to pray through.
-            if !activeTopics.isEmpty {
-                Toggle(isOn: $guidedPresets) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Guided prayer")
-                            .font(.subheadline.weight(.semibold))
-                        Text(guidedPresets ? "Presets open your prayer topics" : "Presets start a plain timer")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .tint(tint)
-                .accessibilityIdentifier("prayerTimerCardGuidedToggle")
-            }
-        }
-        .animation(.snappy, value: activeTopics.isEmpty)
-    }
-
-    private var listButton: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: "list.bullet.rectangle")
-                    .foregroundStyle(tint)
-                Text("Prayer List")
-                    .font(.subheadline.weight(.semibold))
+            HStack(spacing: 4) {
+                Text(countText)
+                    .foregroundStyle(.secondary)
                 Text("·")
-                    .foregroundStyle(.secondary)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
+                Group {
+                    Text("Prayer List")
+                        .fontWeight(.semibold)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(.indigo)
             }
+            .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .center)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens your prayer list")
         .accessibilityIdentifier("prayerTimerCardPrayerListRow")
+    }
+}
+
+/// "Pray through a list of topics · Set up ›", in Prayer mode before there are any topics.
+private struct PrayerListInvitationLine: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text("Pray through a list of topics")
+                    .foregroundStyle(.secondary)
+                Text("·")
+                    .foregroundStyle(.tertiary)
+                Group {
+                    Text("Set up")
+                        .fontWeight(.semibold)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(.indigo)
+            }
+            .font(.footnote)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Set up a prayer list to pray through")
+        .accessibilityHint("Opens your prayer list")
+        .accessibilityIdentifier("prayerTimerCardPrayerListInvitation")
+    }
+}
+
+// MARK: - Guided opening verse
+
+/// The verse a guided session opens with: the first topic's, without naming the topic, since
+/// Home can be seen over a shoulder. Falls back to Psalm 46:10.
+private struct GuidedOpeningVerse: View {
+    let topics: [PrayerTopic]
+    let tint: Color
+
+    private var passage: PrayerPassage? {
+        guard let topic = PrayerSessionLauncher.firstGuidedTopic(from: topics),
+              let reference = PrayerScriptureCatalog.shared.reference(for: topic) else { return nil }
+        return PrayerPassageText.passage(for: reference, in: BibleData.books)
+    }
+
+    var body: some View {
+        let passage = passage
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Up first")
+                .font(.caption.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.5)
+                .foregroundStyle(tint)
+            Text("\u{201C}\(passage?.text ?? "Be still, and know that I am God.")\u{201D}")
+                .font(.callout.italic())
+                .lineLimit(2)
+            Text(passage.map { "\($0.reference) \(BibleRepository.shared.activeTranslation.abbreviation)" } ?? "Psalm 46:10")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Up first: \(passage?.text ?? "Be still, and know that I am God."), \(passage?.reference ?? "Psalm 46:10")")
     }
 }
 
@@ -544,4 +621,88 @@ private struct PrayerMeditationVerse: View {
             .accessibilityElement(children: .contain)
         }
     }
+}
+
+#Preview("Idle, with prayer topics") {
+    let container = try! ModelContainer(
+        for: PrayerList.self, PrayerTopic.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    )
+    ["Mom's surgery", "My spouse", "Pastor Mike"].forEach {
+        container.mainContext.insert(PrayerTopic(title: $0))
+    }
+    UserDefaults.standard.set(true, forKey: AppStorageKey.guidedPrayerPresets)
+    UserDefaults.standard.set(PrayerTimerKind.prayer.rawValue, forKey: PrayerTimerKind.preferenceKey)
+    UserDefaults.standard.set(7, forKey: PrayerTimerController.lastMinutesKey)
+
+    return ScrollView {
+        PrayerTimerCard(
+            isTimerRunning: false,
+            isPaused: false,
+            remainingSeconds: 0,
+            totalSeconds: 0,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            verseOfDay: nil,
+            canUndoStop: false,
+            onOpenSetup: {},
+            onStartPreset: { _ in },
+            onTogglePause: {},
+            onAddOne: {},
+            onAddFive: {},
+            onStop: {},
+            onUndoStop: {},
+            onOpenPrayerList: {}
+        )
+        .padding()
+    }
+    .modelContainer(container)
+}
+
+#Preview("Running") {
+    ScrollView {
+        PrayerTimerCard(
+            isTimerRunning: true,
+            isPaused: false,
+            remainingSeconds: 438,
+            totalSeconds: 600,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            verseOfDay: nil,
+            canUndoStop: false,
+            onOpenSetup: {},
+            onStartPreset: { _ in },
+            onTogglePause: {},
+            onAddOne: {},
+            onAddFive: {},
+            onStop: {},
+            onUndoStop: {},
+            onReturnToPrayer: {}
+        )
+        .padding()
+    }
+    .modelContainer(for: [PrayerList.self, PrayerTopic.self], inMemory: true)
+}
+
+#Preview("Idle, no prayer topics") {
+    UserDefaults.standard.set(PrayerTimerKind.prayer.rawValue, forKey: PrayerTimerKind.preferenceKey)
+    return ScrollView {
+        PrayerTimerCard(
+            isTimerRunning: false,
+            isPaused: false,
+            remainingSeconds: 0,
+            totalSeconds: 0,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            verseOfDay: nil,
+            canUndoStop: false,
+            onOpenSetup: {},
+            onStartPreset: { _ in },
+            onTogglePause: {},
+            onAddOne: {},
+            onAddFive: {},
+            onStop: {},
+            onUndoStop: {},
+            onOpenPrayerList: {}
+        )
+        .padding()
+    }
+    .modelContainer(for: [PrayerList.self, PrayerTopic.self], inMemory: true)
 }

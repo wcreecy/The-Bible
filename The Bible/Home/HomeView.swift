@@ -241,8 +241,8 @@ struct HomeView: View {
             .sheet(isPresented: $showPrayerStudySheet, onDismiss: {
                 PrayerSessionPresenter.shared.presentQueued()
             }) {
-                PrayerStudyTimerSetupView(onStart: { minutes in
-                    PrayerSessionLauncher.startFromSetup(minutes: minutes, context: modelContext)
+                PrayerStudyTimerSetupView(onStart: { choice in
+                    PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                     showPrayerStudySheet = false
                 })
                 .presentationDetents([.medium, .large])

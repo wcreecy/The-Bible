@@ -116,6 +116,20 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     }
 }
 
+extension PrayerScriptureCatalog {
+    /// The reference a topic's page shows next time it's prayed for. The prayer screen and the
+    /// timer card's preview both use this, so they always agree.
+    @MainActor
+    func reference(for topic: PrayerTopic, rotation: Int? = nil) -> String? {
+        let category = effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
+        return verseReference(
+            attached: topic.verseReferences,
+            category: category,
+            rotation: rotation ?? topic.prayedCount
+        )
+    }
+}
+
 /// A verse or passage ready to show: its reference and its text in the active translation.
 struct PrayerPassage: Hashable {
     let reference: String
