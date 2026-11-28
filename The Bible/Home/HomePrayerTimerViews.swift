@@ -37,8 +37,67 @@ struct HomePrayerTimerCard: View {
             onStop: { timerController.stop() },
             onUndoStop: { timerController.undoStop() },
             onOpenPrayerList: onOpenPrayerList,
-            onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil
+            onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil,
+            // The banner above every screen shows the running timer; the card stays compact.
+            onOpenTimer: {
+                Haptics.selection()
+                PrayerTimerBannerState.shared.showsTimer = true
+            }
         )
+    }
+}
+
+/// The app-wide timer banner's state: whether its full timer sheet is open, and the Verse of
+/// the Day for that sheet, which Home keeps current.
+@MainActor
+@Observable
+final class PrayerTimerBannerState {
+    static let shared = PrayerTimerBannerState()
+
+    var showsTimer = false
+    var verseOfDay: HomeVerseRef?
+
+    private init() {}
+}
+
+/// The running timer's banner, above every tab. Tapping it opens the full timer.
+struct AppPrayerTimerBanner: View {
+    let isWide: Bool
+
+    private var timer: PrayerTimerController { .shared }
+
+    var body: some View {
+        if timer.isRunning {
+            ActivePrayerTimerBanner(
+                kind: timer.kind,
+                isPaused: timer.isPaused,
+                remainingSeconds: timer.remainingSeconds
+            ) {
+                Haptics.selection()
+                PrayerTimerBannerState.shared.showsTimer = true
+            }
+            .padding(.horizontal, isWide ? 24 : 16)
+            .padding(.vertical, 8)
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+}
+
+/// Presents the full timer from the banner, and the finish alert, on whatever tab is showing.
+struct AppPrayerTimerPresentations: ViewModifier {
+    @Bindable private var state = PrayerTimerBannerState.shared
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $state.showsTimer, onDismiss: {
+                PrayerSessionPresenter.shared.presentQueued()
+            }) {
+                PrayerTimerDetailSheet(
+                    timerController: .shared,
+                    verseOfDay: state.verseOfDay
+                )
+            }
+            .modifier(PrayerTimerFinishedAlert(timerController: .shared))
     }
 }
 

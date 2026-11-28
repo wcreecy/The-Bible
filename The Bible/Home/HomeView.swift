@@ -7,7 +7,6 @@ import Foundation
 // controls, and minimal-home actions live in HomeDashboardChrome.swift.
 struct HomeView: View {
     @State private var showPrayerStudySheet: Bool = false
-    @State private var showPrayerTimerSheet: Bool = false
 
     private var timerController = PrayerTimerController.shared
     @Environment(\.modelContext) private var modelContext
@@ -100,12 +99,6 @@ struct HomeView: View {
 
     // Bind Live Activities setting directly so Home tracks Settings in real time.
     @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled: Bool = true
-
-    /// Standard Live Activities move to the Dynamic Island after the app leaves the
-    /// foreground. Keep the same timer visible in Home while the app is active.
-    private var shouldShowPrayerTimerBanner: Bool {
-        timerController.isRunning && (isPad || !liveActivitiesEnabled || scenePhase == .active)
-    }
 
     @State private var layout = HomeLayoutModel()
     /// Edit Home mode on the iPad dashboard: cards are arranged in place.
@@ -217,11 +210,6 @@ struct HomeView: View {
             }
         }
         .background(AppBackgroundView(tab: .home))
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if shouldShowPrayerTimerBanner {
-                prayerTimerBanner
-            }
-        }
         .accessibilityIdentifier("homeView")
         .navigationTitle("")
         .toolbar { homeToolbar }
@@ -247,15 +235,10 @@ struct HomeView: View {
                 })
                 .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showPrayerTimerSheet, onDismiss: {
-                PrayerSessionPresenter.shared.presentQueued()
-            }) {
-                PrayerTimerDetailSheet(
-                    timerController: timerController,
-                    verseOfDay: votdVM.verse
-                )
+            // The timer banner's full timer, opened from any tab, shows this Verse of the Day.
+            .onChange(of: votdVM.verse.map { "\($0.bookName) \($0.chapterNumber):\($0.verseNumber)" }, initial: true) {
+                PrayerTimerBannerState.shared.verseOfDay = votdVM.verse
             }
-            .modifier(PrayerTimerFinishedAlert(timerController: timerController))
     }
 
     @ToolbarContentBuilder
@@ -277,19 +260,6 @@ struct HomeView: View {
                 }
             }
         }
-    }
-
-    private var prayerTimerBanner: some View {
-        ActivePrayerTimerBanner(
-            kind: timerController.kind,
-            isPaused: timerController.isPaused,
-            remainingSeconds: timerController.remainingSeconds
-        ) {
-            Haptics.selection()
-            showPrayerTimerSheet = true
-        }
-        .padding(.horizontal, isPad ? 24 : 16)
-        .padding(.vertical, 8)
     }
 
     // MARK: - Content

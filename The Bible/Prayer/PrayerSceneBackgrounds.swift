@@ -11,6 +11,20 @@ enum PrayerScene: String, CaseIterable, Identifiable {
     case water
 
     var id: String { rawValue }
+
+    /// A scene for a new session, chosen at random but never the one shown last time.
+    @MainActor
+    static func forNewSession() -> PrayerScene {
+        let defaults = UserDefaults.standard
+        let last = defaults.string(forKey: AppStorageKey.prayerSessionLastScene).flatMap(PrayerScene.init(rawValue:))
+        let scene = allCases.filter { $0 != last }.randomElement() ?? .dunes
+        defaults.set(scene.rawValue, forKey: AppStorageKey.prayerSessionLastScene)
+        return scene
+    }
+
+    /// Where the moon hangs, as a fraction of the screen. The water scene's moonlit path
+    /// lines up beneath it.
+    static let moonPosition = UnitPoint(x: 0.72, y: 0.2)
 }
 
 /// A prayer scene: the shared night sky, then the scene's foreground.
@@ -66,6 +80,8 @@ private struct PrayerNightSky: View {
                 }
             }
 
+            TwinklingStars()
+
             if glowsFromBelow {
                 RadialGradient(
                     colors: [Color(red: 0.45, green: 0.55, blue: 0.8).opacity(0.28), .clear],
@@ -73,6 +89,58 @@ private struct PrayerNightSky: View {
                     startRadius: 0,
                     endRadius: 520
                 )
+            }
+
+            // Moonlight around the moon.
+            RadialGradient(
+                colors: [Color(red: 0.75, green: 0.8, blue: 1).opacity(0.2), .clear],
+                center: PrayerScene.moonPosition,
+                startRadius: 0,
+                endRadius: 260
+            )
+
+            GeometryReader { proxy in
+                CrescentMoon()
+                    .frame(width: 46, height: 46)
+                    .position(
+                        x: proxy.size.width * PrayerScene.moonPosition.x,
+                        y: proxy.size.height * PrayerScene.moonPosition.y
+                    )
+            }
+        }
+    }
+}
+
+/// A few brighter stars that slowly brighten and dim, each at its own pace. They hold still
+/// when Reduce Motion is on.
+private struct TwinklingStars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { timeline in
+            Canvas { context, size in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                var generator = SeededRandom(seed: 1_5_5)
+                for _ in 0..<16 {
+                    let x = Double.random(in: 0...size.width, using: &generator)
+                    let y = pow(Double.random(in: 0...1, using: &generator), 1.4) * size.height * 0.62
+                    let radius = Double.random(in: 1.1...1.9, using: &generator)
+                    let period = Double.random(in: 3.5...8, using: &generator)
+                    let phase = Double.random(in: 0...(2 * .pi), using: &generator)
+                    let wave = reduceMotion ? 0.6 : 0.5 + 0.5 * sin(time * 2 * .pi / period + phase)
+                    let opacity = 0.2 + 0.75 * wave
+
+                    // A soft halo, then the star.
+                    let halo = radius * 3.2
+                    context.fill(
+                        Path(ellipseIn: CGRect(x: x - halo, y: y - halo, width: halo * 2, height: halo * 2)),
+                        with: .color(.white.opacity(opacity * 0.12))
+                    )
+                    context.fill(
+                        Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
+                        with: .color(.white.opacity(opacity))
+                    )
+                }
             }
         }
     }
@@ -181,11 +249,14 @@ private struct Tent: View {
             }
             .fill(Color(red: 1, green: 0.78, blue: 0.45).opacity(0.9))
 
-            // The tent pole above the peak.
-            Rectangle()
-                .fill(Color(red: 0.08, green: 0.07, blue: 0.14))
-                .frame(width: 2, height: 8)
-                .offset(y: -38)
+            // The tent poles crossing at the peak.
+            Path { path in
+                path.move(to: CGPoint(x: 25, y: -3))
+                path.addLine(to: CGPoint(x: 31, y: 6))
+                path.move(to: CGPoint(x: 33, y: -3))
+                path.addLine(to: CGPoint(x: 27, y: 6))
+            }
+            .stroke(Color(red: 0.08, green: 0.07, blue: 0.14), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         }
         .frame(width: 58, height: 40)
     }
@@ -202,7 +273,7 @@ private struct HillsScene: View {
                     .init(x: 0, y: 0.62), .init(x: 0.28, y: 0.84), .init(x: 0.55, y: 0.66),
                     .init(x: 0.82, y: 0.9), .init(x: 1, y: 0.72)
                 ])
-                .fill(Color(red: 0.12, green: 0.18, blue: 0.27))
+                .fill(Color(red: 0.15, green: 0.22, blue: 0.32))
                 .frame(height: 280)
 
                 // Mist resting between the hills.
@@ -239,27 +310,34 @@ private struct HillsScene: View {
     }
 }
 
-/// A lone olive tree: a short, leaning trunk and a broad, uneven crown.
+/// A lone olive tree: a short, twisting trunk that forks into a broad, uneven crown.
 private struct OliveTree: View {
     private let color = Color(red: 0.06, green: 0.09, blue: 0.15)
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: .topLeading) {
+            // The trunk, leaning and forking into two limbs.
             Path { path in
-                path.move(to: CGPoint(x: 31, y: 64))
-                path.addQuadCurve(to: CGPoint(x: 36, y: 34), control: CGPoint(x: 28, y: 48))
-                path.addLine(to: CGPoint(x: 41, y: 34))
-                path.addQuadCurve(to: CGPoint(x: 39, y: 64), control: CGPoint(x: 36, y: 50))
+                path.move(to: CGPoint(x: 33, y: 64))
+                path.addQuadCurve(to: CGPoint(x: 30, y: 40), control: CGPoint(x: 28, y: 54))
+                path.addQuadCurve(to: CGPoint(x: 22, y: 30), control: CGPoint(x: 27, y: 34))
+                path.addLine(to: CGPoint(x: 26, y: 28))
+                path.addQuadCurve(to: CGPoint(x: 35, y: 36), control: CGPoint(x: 31, y: 31))
+                path.addQuadCurve(to: CGPoint(x: 46, y: 27), control: CGPoint(x: 40, y: 30))
+                path.addLine(to: CGPoint(x: 49, y: 30))
+                path.addQuadCurve(to: CGPoint(x: 38, y: 42), control: CGPoint(x: 41, y: 35))
+                path.addQuadCurve(to: CGPoint(x: 39, y: 64), control: CGPoint(x: 37, y: 54))
                 path.closeSubpath()
             }
             .fill(color)
 
-            // The crown, from overlapping rounds.
-            ZStack {
-                Ellipse().frame(width: 40, height: 24).offset(x: -12, y: -38)
-                Ellipse().frame(width: 44, height: 28).offset(x: 8, y: -44)
-                Ellipse().frame(width: 34, height: 20).offset(x: 20, y: -32)
-                Ellipse().frame(width: 30, height: 18).offset(x: -2, y: -52)
+            // The crown: wide, low clusters of leaves over the limbs.
+            Group {
+                Ellipse().frame(width: 34, height: 18).position(x: 18, y: 26)
+                Ellipse().frame(width: 40, height: 22).position(x: 34, y: 18)
+                Ellipse().frame(width: 32, height: 17).position(x: 52, y: 24)
+                Ellipse().frame(width: 26, height: 14).position(x: 26, y: 13)
+                Ellipse().frame(width: 24, height: 13).position(x: 46, y: 12)
             }
             .foregroundStyle(color)
         }
@@ -273,22 +351,10 @@ private struct WaterScene: View {
     var body: some View {
         GeometryReader { proxy in
             let horizon = proxy.size.height * 0.74
-            let moonX = proxy.size.width * 0.72
-            let moonY = proxy.size.height * 0.2
+            // The sky draws the moon; its light falls on the water beneath it.
+            let moonX = proxy.size.width * PrayerScene.moonPosition.x
 
             ZStack(alignment: .topLeading) {
-                // Moonlight in the sky.
-                RadialGradient(
-                    colors: [Color(red: 0.75, green: 0.8, blue: 1).opacity(0.22), .clear],
-                    center: UnitPoint(x: moonX / proxy.size.width, y: moonY / proxy.size.height),
-                    startRadius: 0,
-                    endRadius: 260
-                )
-
-                CrescentMoon()
-                    .frame(width: 46, height: 46)
-                    .position(x: moonX, y: moonY)
-
                 // A far shore, low on the horizon.
                 SmoothRidge(points: [
                     .init(x: 0, y: 0.3), .init(x: 0.18, y: 0.75), .init(x: 0.4, y: 0.4),
@@ -307,18 +373,37 @@ private struct WaterScene: View {
                 .frame(width: proxy.size.width, height: proxy.size.height - horizon)
                 .offset(y: horizon)
 
-                // The moon's path across the water.
+                // A soft column of moonlight on the water.
+                // Fades out on every side, with no visible edge.
+                Rectangle()
+                    .fill(EllipticalGradient(
+                        colors: [Color(red: 0.85, green: 0.88, blue: 1).opacity(0.14), .clear],
+                        center: .top,
+                        startRadiusFraction: 0,
+                        endRadiusFraction: 0.5
+                    ))
+                    .frame(width: 220, height: (proxy.size.height - horizon) * 1.6)
+                    .blur(radius: 18)
+                    .position(x: moonX, y: horizon + (proxy.size.height - horizon) * 0.8)
+                    .mask(alignment: .top) {
+                        // Only on the water, below the horizon.
+                        Rectangle().padding(.top, horizon)
+                    }
+
+                // Glints where the moon catches small waves: scattered, brighter near the
+                // horizon, spreading wider toward the viewer.
                 Canvas { context, size in
                     var generator = SeededRandom(seed: 6_19)
                     let depth = size.height - horizon
-                    for row in 0..<26 {
-                        let progress = Double(row) / 26
-                        let y = horizon + 6 + progress * depth * 0.9
-                        let width = 10 + progress * 70 * Double.random(in: 0.5...1, using: &generator)
-                        let x = moonX - width / 2 + Double.random(in: -14...14, using: &generator) * progress
-                        let opacity = (1 - progress) * 0.5 + 0.08
-                        let rect = CGRect(x: x, y: y, width: width, height: 1.6)
-                        context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(.white.opacity(opacity)))
+                    for _ in 0..<90 {
+                        let progress = pow(Double.random(in: 0...1, using: &generator), 1.3)
+                        let y = horizon + 3 + progress * depth * 0.92
+                        let spread = 8 + progress * 60
+                        let x = moonX + Double.random(in: -spread...spread, using: &generator)
+                        let width = Double.random(in: 4...(10 + progress * 22), using: &generator)
+                        let opacity = (1 - progress) * Double.random(in: 0.25...0.7, using: &generator) + 0.04
+                        let rect = CGRect(x: x - width / 2, y: y, width: width, height: 1.3)
+                        context.fill(Path(roundedRect: rect, cornerRadius: 0.65), with: .color(.white.opacity(opacity)))
                     }
                 }
             }
@@ -337,6 +422,26 @@ private struct CrescentMoon: View {
                 .fill(Color(red: 0.98, green: 0.96, blue: 0.86))
                 .shadow(color: Color(red: 1, green: 0.95, blue: 0.8).opacity(0.6), radius: 10)
         }
+    }
+}
+
+// MARK: - Random
+
+/// Repeatable random numbers, so stars and glints stay put between launches.
+struct SeededRandom: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        // SplitMix64.
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
     }
 }
 

@@ -52,6 +52,9 @@ struct PrayerTimerCard: View {
     var onOpenPrayerList: (() -> Void)?
     /// Reopens a guided session closed while its timer runs; the button is left out when nil.
     var onReturnToPrayer: (() -> Void)?
+    /// Opens the full timer. When set, a running timer shows as a compact line instead of the
+    /// large ring, since the banner above every screen already shows it.
+    var onOpenTimer: (() -> Void)?
 
     /// Indigo, like the Prayer & Study card in Stats and the prayer screen's night sky.
     private let tint = Color.indigo
@@ -97,7 +100,11 @@ struct PrayerTimerCard: View {
             tint: tint
         ) {
             if isTimerRunning {
-                runningContent
+                if let onOpenTimer {
+                    compactRunningContent(onOpenTimer: onOpenTimer)
+                } else {
+                    runningContent
+                }
             } else {
                 idleContent
             }
@@ -112,6 +119,55 @@ struct PrayerTimerCard: View {
     private var progress: Double {
         guard totalSeconds > 0 else { return 0 }
         return min(1, max(0, Double(remainingSeconds) / Double(totalSeconds)))
+    }
+
+    /// The running timer in brief: its state and time, opening the full timer when tapped.
+    private func compactRunningContent(onOpenTimer: @escaping () -> Void) -> some View {
+        VStack(spacing: 12) {
+            Button(action: onOpenTimer) {
+                HStack(spacing: 12) {
+                    Image(systemName: isPaused ? "pause.circle.fill" : "timer")
+                        .font(.title3)
+                        .foregroundStyle(tint)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(isPaused ? "Paused" : "In progress")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Tap to pause, stop, or add time")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Text(formattedTime(remainingSeconds))
+                        .font(.title3.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(tint)
+                        .contentTransition(.numericText(countsDown: true))
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(12)
+                .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Timer \(isPaused ? "paused" : "in progress"), \(timeAccessibilityLabel)")
+            .accessibilityHint("Opens the timer controls")
+            .accessibilityIdentifier("prayerTimerCardOpenTimer")
+
+            if let onReturnToPrayer {
+                Button(action: onReturnToPrayer) {
+                    Label("Return to Prayer", systemImage: "list.bullet.rectangle.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(tint)
+                .controlSize(.large)
+                .accessibilityIdentifier("prayerTimerCardReturnToPrayer")
+            }
+        }
     }
 
     private var runningContent: some View {
@@ -701,6 +757,31 @@ private struct PrayerMeditationVerse: View {
             onStop: {},
             onUndoStop: {},
             onOpenPrayerList: {}
+        )
+        .padding()
+    }
+    .modelContainer(for: [PrayerList.self, PrayerTopic.self], inMemory: true)
+}
+
+#Preview("Running, on Home") {
+    ScrollView {
+        PrayerTimerCard(
+            isTimerRunning: true,
+            isPaused: false,
+            remainingSeconds: 438,
+            totalSeconds: 600,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            verseOfDay: nil,
+            canUndoStop: false,
+            onOpenSetup: {},
+            onStartPreset: { _ in },
+            onTogglePause: {},
+            onAddOne: {},
+            onAddFive: {},
+            onStop: {},
+            onUndoStop: {},
+            onReturnToPrayer: {},
+            onOpenTimer: {}
         )
         .padding()
     }

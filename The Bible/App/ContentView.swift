@@ -130,8 +130,14 @@ struct ContentView: View {
     var body: some View {
         tabs
         .safeAreaInset(edge: .top, spacing: 0) {
-            StoreFallbackBanner(mode: persistenceStoreMode)
+            VStack(spacing: 0) {
+                StoreFallbackBanner(mode: persistenceStoreMode)
+                // The running timer stays in view on every tab; tapping it opens the full timer.
+                AppPrayerTimerBanner(isWide: usesWideLayout)
+            }
+            .animation(.snappy, value: PrayerTimerController.shared.isRunning)
         }
+        .modifier(AppPrayerTimerPresentations())
         .background(AppBackgroundView(tab: selectedTab))
         // Apply your preferred color scheme even on the Settings tab so it updates in place.
         .preferredColorScheme(preferredScheme)

@@ -39,6 +39,8 @@ struct PrayerSessionView: View {
     @State private var screenSleepTask: Task<Void, Never>?
     /// The page to return to when reopening a session, scrolled to once pages have a size.
     @State private var pendingScrollPage: String?
+    /// The night scene behind this session, chosen as it begins.
+    @State private var scene: PrayerScene = .dunes
 
     /// How long a topic's page stays on screen before it counts as prayed for.
     private static let prayedDwell: Duration = .seconds(4)
@@ -95,7 +97,7 @@ struct PrayerSessionView: View {
 
     var body: some View {
         ZStack {
-            PrayerSessionBackground()
+            PrayerSceneBackground(scene: scene)
                 .ignoresSafeArea()
 
             switch phase {
@@ -609,7 +611,9 @@ struct PrayerSessionView: View {
             startedAt = resume.startedAt
             startedWithTimer = resume.startedWithTimer
             pendingScrollPage = resume.currentPage
+            scene = resume.scene
         } else {
+            scene = PrayerScene.forNewSession()
             rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
             startedAt = Date()
             startedWithTimer = showsTimer
@@ -630,7 +634,8 @@ struct PrayerSessionView: View {
             answeredIDs: answeredIDs,
             rotations: rotations,
             startedAt: startedAt,
-            startedWithTimer: startedWithTimer
+            startedWithTimer: startedWithTimer,
+            scene: scene
         )
         PrayerSessionPresenter.shared.keepForReturn(kept)
         dismiss()
@@ -732,105 +737,6 @@ struct PrayerSessionView: View {
         }
         modelContext.saveLoggingErrors()
         dismiss()
-    }
-}
-
-// MARK: - Background
-
-/// A night sky over dark mountains, drawn rather than bundled as an image.
-struct PrayerSessionBackground: View {
-    var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.01, green: 0.02, blue: 0.07),
-                    Color(red: 0.04, green: 0.07, blue: 0.16),
-                    Color(red: 0.10, green: 0.14, blue: 0.26)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            Canvas { context, size in
-                var generator = SeededRandom(seed: 46_10)
-                for _ in 0..<140 {
-                    let x = Double.random(in: 0...size.width, using: &generator)
-                    // Most stars sit in the upper sky.
-                    let y = pow(Double.random(in: 0...1, using: &generator), 1.6) * size.height * 0.8
-                    let radius = Double.random(in: 0.4...1.5, using: &generator)
-                    let opacity = Double.random(in: 0.15...0.85, using: &generator)
-                    let rect = CGRect(x: x, y: y, width: radius * 2, height: radius * 2)
-                    context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(opacity)))
-                }
-            }
-
-            RadialGradient(
-                colors: [Color(red: 0.45, green: 0.55, blue: 0.8).opacity(0.28), .clear],
-                center: .bottom,
-                startRadius: 0,
-                endRadius: 520
-            )
-
-            VStack {
-                Spacer()
-                ZStack(alignment: .bottom) {
-                    MountainRange(peaks: [0.35, 0.7, 0.45, 0.9, 0.55, 0.75, 0.4])
-                        .fill(Color(red: 0.12, green: 0.16, blue: 0.27))
-                        .frame(height: 220)
-                    MountainRange(peaks: [0.55, 0.3, 0.65, 0.4, 0.8, 0.35])
-                        .fill(Color(red: 0.05, green: 0.07, blue: 0.13))
-                        .frame(height: 150)
-                }
-            }
-
-            // Keeps white text readable over the lightest parts.
-            Color.black.opacity(0.15)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// A ridge line through the given peak heights (fractions of the height), filled below.
-private struct MountainRange: Shape {
-    let peaks: [Double]
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        let step = rect.width / Double(max(1, peaks.count - 1))
-        for (index, peak) in peaks.enumerated() {
-            let point = CGPoint(x: rect.minX + Double(index) * step, y: rect.maxY - rect.height * peak)
-            if index == 0 {
-                path.addLine(to: point)
-            } else {
-                // A valley between each pair of peaks.
-                let previousX = rect.minX + Double(index - 1) * step
-                let valley = CGPoint(x: (previousX + point.x) / 2, y: rect.maxY - rect.height * (min(peak, peaks[index - 1]) * 0.55))
-                path.addLine(to: valley)
-                path.addLine(to: point)
-            }
-        }
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Repeatable random numbers, so the stars stay put between launches.
-private struct SeededRandom: RandomNumberGenerator {
-    private var state: UInt64
-
-    init(seed: UInt64) {
-        state = seed
-    }
-
-    mutating func next() -> UInt64 {
-        // SplitMix64.
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
     }
 }
 
