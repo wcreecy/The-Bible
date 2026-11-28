@@ -54,6 +54,34 @@ nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Se
     }
 }
 
+/// How a list's topics come up in "Suggested for Today".
+nonisolated enum PrayerListSuggestion: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// The list shares the day's few suggestions with the other lists.
+    case fewEachDay
+    /// Every topic in the list is suggested every day.
+    case everyDay
+    /// The list is prayed through only when chosen. Pinned and dated topics still come up.
+    case whenChosen
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .fewEachDay: "A Few Each Day"
+        case .everyDay: "Every Topic, Every Day"
+        case .whenChosen: "Only When Chosen"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .fewEachDay: "sparkles"
+        case .everyDay: "sun.max"
+        case .whenChosen: "hand.tap"
+        }
+    }
+}
+
 /// A named group of prayer topics, such as "Family" or "Church".
 ///
 /// Synced through the CloudKit-backed store, so every property has a default and the
@@ -65,6 +93,7 @@ final class PrayerList {
     var name: String = ""
     var sortOrder: Int = 0
     var createdAt: Date?
+    var suggestionRawValue: String = PrayerListSuggestion.fewEachDay.rawValue
 
     @Relationship(deleteRule: .cascade, inverse: \PrayerTopic.list)
     var topics: [PrayerTopic]?
@@ -75,10 +104,15 @@ final class PrayerList {
         self.createdAt = Date()
     }
 
-    /// Topics not yet answered, in the list's order.
+    var suggestion: PrayerListSuggestion {
+        get { PrayerListSuggestion(rawValue: suggestionRawValue) ?? .fewEachDay }
+        set { suggestionRawValue = newValue.rawValue }
+    }
+
+    /// Topics still being prayed for (not answered or archived), in the list's order.
     var activeTopics: [PrayerTopic] {
         (topics ?? [])
-            .filter { !$0.isAnswered }
+            .filter(\.isActive)
             .sorted(by: PrayerTopic.listOrder)
     }
 }
@@ -99,6 +133,8 @@ final class PrayerTopic {
     var eventDate: Date?
     var answeredAt: Date?
     var answerNote: String = ""
+    /// When the person stopped praying for this without it being answered.
+    var archivedAt: Date?
     var lastPrayedAt: Date?
     var prayedCount: Int = 0
     /// When this topic was prayed for, oldest first, for Stats. Kept to the last
@@ -127,6 +163,9 @@ final class PrayerTopic {
     }
 
     var isAnswered: Bool { answeredAt != nil }
+    var isArchived: Bool { archivedAt != nil }
+    /// Still being prayed for: neither answered nor archived.
+    var isActive: Bool { !isAnswered && !isArchived }
 
     /// The most prayed-for times kept, about a year of daily prayer.
     static let prayedHistoryLimit = 400
@@ -156,7 +195,20 @@ final class PrayerTopic {
     func markAnswered(at date: Date = .now, note: String = "") {
         answeredAt = date
         answerNote = note
+        archivedAt = nil
         updatedAt = date
+    }
+
+    /// Stops praying for this topic, keeping its history.
+    func archive(at date: Date = .now) {
+        archivedAt = date
+        isPinned = false
+        updatedAt = date
+    }
+
+    func unarchive() {
+        archivedAt = nil
+        updatedAt = Date()
     }
 
     func markUnanswered() {

@@ -10,6 +10,8 @@ struct PrayerTopicEditorView: View {
 
     /// The topic being edited; nil to add one.
     let topic: PrayerTopic?
+    /// Offers "Pray for This Now". Off inside a prayer session, which is already open.
+    let showsPrayNow: Bool
 
     @State private var title: String
     @State private var notes: String
@@ -21,6 +23,9 @@ struct PrayerTopicEditorView: View {
     @State private var eventDate: Date
     @State private var isAnswered: Bool
     @State private var answerNote: String
+    @State private var isArchived: Bool
+    /// A list made here, added to the store only when the topic is saved with it.
+    @State private var newList: PrayerList?
     @State private var showsVersePicker = false
     @State private var newListName = ""
     @State private var isAddingList = false
@@ -31,8 +36,17 @@ struct PrayerTopicEditorView: View {
     ///   - topic: The topic to edit, or nil to add one.
     ///   - list: The list a new topic goes in.
     ///   - verseReference: A verse a new topic starts with, such as from "Pray This Verse".
-    init(topic: PrayerTopic? = nil, list: PrayerList? = nil, title: String = "", verseReference: String? = nil) {
+    ///   - showsPrayNow: Offers "Pray for This Now" for an existing topic. The caller presents
+    ///     the queued session when this sheet is dismissed.
+    init(
+        topic: PrayerTopic? = nil,
+        list: PrayerList? = nil,
+        title: String = "",
+        verseReference: String? = nil,
+        showsPrayNow: Bool = false
+    ) {
         self.topic = topic
+        self.showsPrayNow = showsPrayNow
         _title = State(initialValue: topic?.title ?? title)
         _notes = State(initialValue: topic?.notes ?? "")
         _category = State(initialValue: topic?.category ?? .general)
@@ -43,6 +57,7 @@ struct PrayerTopicEditorView: View {
         _eventDate = State(initialValue: topic?.eventDate ?? Date())
         _isAnswered = State(initialValue: topic?.isAnswered ?? false)
         _answerNote = State(initialValue: topic?.answerNote ?? "")
+        _isArchived = State(initialValue: topic?.isArchived ?? false)
     }
 
     private var trimmedTitle: String {
@@ -57,6 +72,15 @@ struct PrayerTopicEditorView: View {
 
     var body: some View {
         Form {
+            if showsPrayNow, let topic, topic.isActive {
+                Section {
+                    Button("Pray for This Now", systemImage: "hands.sparkles") {
+                        save(thenPray: true)
+                    }
+                    .disabled(trimmedTitle.isEmpty)
+                }
+            }
+
             Section {
                 TextField("What would you like to pray for?", text: $title, axis: .vertical)
                     .font(.headline)
@@ -79,11 +103,14 @@ struct PrayerTopicEditorView: View {
 
             Section {
                 Picker("List", selection: $listID) {
-                    if lists.isEmpty {
+                    if lists.isEmpty && newList == nil {
                         Text("Personal").tag(String?.none)
                     }
                     ForEach(lists) { list in
                         Text(list.name).tag(Optional(list.identifier))
+                    }
+                    if let newList {
+                        Text(newList.name).tag(Optional(newList.identifier))
                     }
                 }
                 Button("New List…", systemImage: "plus") {
@@ -138,6 +165,16 @@ struct PrayerTopicEditorView: View {
                     Text("Answered prayers move to Answered Prayers, so you can remember what God has done.")
                 }
 
+                if !isAnswered {
+                    Section {
+                        Toggle(isOn: $isArchived) {
+                            Label("Archived", systemImage: "archivebox")
+                        }
+                    } footer: {
+                        Text("Stop praying for this without marking it answered. Its history is kept, and you can pray for it again anytime.")
+                    }
+                }
+
                 historySection(topic)
 
                 Section {
@@ -154,7 +191,7 @@ struct PrayerTopicEditorView: View {
                 Button("Cancel", role: .cancel) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", role: .confirm, action: save)
+                Button("Save", role: .confirm) { save() }
                     .disabled(trimmedTitle.isEmpty)
                     .accessibilityIdentifier("prayerTopicSaveButton")
             }
@@ -228,16 +265,19 @@ struct PrayerTopicEditorView: View {
 
     // MARK: Saving
 
+    /// Makes a list for this topic. It's kept out of the store until Save, so Cancel leaves
+    /// no empty list behind.
     private func addList() {
         let name = newListName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
         let list = PrayerList(name: name, sortOrder: (lists.map(\.sortOrder).max() ?? -1) + 1)
-        modelContext.insert(list)
-        modelContext.saveLoggingErrors()
+        newList = list
         listID = list.identifier
     }
 
-    private func save() {
+    /// Saves, then (with `thenPray`) queues a session for this topic for the caller to present
+    /// once this sheet is gone.
+    private func save(thenPray: Bool = false) {
         guard !trimmedTitle.isEmpty else { return }
         ModelContextPersistence.perform(
             in: modelContext,
@@ -254,6 +294,13 @@ struct PrayerTopicEditorView: View {
                 target.isPinned = isPinned
                 target.eventDate = hasEventDate ? eventDate : nil
                 target.list = resolvedList()
+                if isArchived != target.isArchived {
+                    if isArchived {
+                        target.archive()
+                    } else {
+                        target.unarchive()
+                    }
+                }
                 if isAnswered != target.isAnswered || (isAnswered && answerNote != target.answerNote) {
                     if isAnswered {
                         target.markAnswered(at: target.answeredAt ?? Date(), note: answerNote.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -269,6 +316,9 @@ struct PrayerTopicEditorView: View {
             },
             onSuccess: {
                 Haptics.success()
+                if thenPray, let topic {
+                    PrayerSessionPresenter.shared.queue(PrayerSessionPlan(topics: [topic]))
+                }
                 dismiss()
             },
             onFailure: { persistenceFailure = $0 }
@@ -277,6 +327,10 @@ struct PrayerTopicEditorView: View {
 
     /// The chosen list. Someone with no lists yet gets a "Personal" list for their first topic.
     private func resolvedList() -> PrayerList? {
+        if let newList, listID == newList.identifier {
+            modelContext.insert(newList)
+            return newList
+        }
         if let listID, let list = lists.first(where: { $0.identifier == listID }) {
             return list
         }

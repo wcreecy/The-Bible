@@ -17,7 +17,7 @@ struct PrayThroughPicker: View {
     @State private var showsListPicker = false
     @State private var showsNewTopic = false
 
-    private var activeTopics: [PrayerTopic] { topics.filter { !$0.isAnswered } }
+    private var activeTopics: [PrayerTopic] { topics.filter(\.isActive) }
 
     /// The topics the current choice would pray through.
     private var chosenCount: Int {
@@ -34,15 +34,22 @@ struct PrayThroughPicker: View {
             } else {
                 option(.suggested, title: "Suggested for Today", systemImage: "sparkles")
 
-                option(.lists, title: "Choose Lists", systemImage: "list.bullet")
+                option(.lists, title: "Choose Lists", systemImage: "list.bullet", detail: chosenListsDetail)
 
-                option(.topics, title: "Choose Topics", systemImage: "checklist")
+                option(.topics, title: "Choose Topics", systemImage: "checklist", detail: chosenTopicsDetail)
 
                 if allowsTimerOnly {
                     option(.timerOnly, title: "Just Timer", systemImage: "timer")
                 }
 
                 if selection.mode != .timerOnly {
+                    if fallsBack {
+                        Label(fallbackMessage, systemImage: "info.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                            .padding(.top, 2)
+                            .accessibilityIdentifier("prayThrough.fallbackNotice")
+                    }
                     Text(summary)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -69,6 +76,38 @@ struct PrayThroughPicker: View {
         .onAppear(perform: chooseDefaultListIfNeeded)
     }
 
+    /// Whether the list or topic choice has nothing left today, so the suggestions are used.
+    private var fallsBack: Bool {
+        PrayerSessionBuilder.fallsBackToSuggestions(for: selection, from: topics)
+    }
+
+    private var fallbackMessage: String {
+        let nothingChosen = selection.mode == .lists ? selection.listIDs.isEmpty : selection.topicIDs.isEmpty
+        if nothingChosen {
+            return selection.mode == .lists
+                ? "No lists chosen, so today's suggestions are used instead."
+                : "No topics chosen, so today's suggestions are used instead."
+        }
+        return "Nothing chosen is left to pray for today, so today's suggestions are used instead."
+    }
+
+    /// The chosen lists' names, under "Choose Lists" while it's selected.
+    private var chosenListsDetail: String? {
+        guard selection.mode == .lists else { return nil }
+        let names = lists.filter { selection.listIDs.contains($0.identifier) }.map(\.name)
+        return names.isEmpty ? nil : names.formatted(.list(type: .and))
+    }
+
+    /// The chosen topics' titles, under "Choose Topics" while it's selected.
+    private var chosenTopicsDetail: String? {
+        guard selection.mode == .topics else { return nil }
+        let titles = activeTopics
+            .filter { selection.topicIDs.contains($0.identifier) }
+            .sorted(by: PrayerTopic.listOrder)
+            .map(\.title)
+        return titles.isEmpty ? nil : titles.formatted(.list(type: .and))
+    }
+
     /// "5 topics · about 8 min". A guide only; the pace is the person's own.
     private var summary: String {
         let count = chosenCount
@@ -89,7 +128,7 @@ struct PrayThroughPicker: View {
         }
     }
 
-    private func option(_ mode: PrayThroughMode, title: String, systemImage: String) -> some View {
+    private func option(_ mode: PrayThroughMode, title: String, systemImage: String, detail: String? = nil) -> some View {
         Button {
             Haptics.selection()
             withAnimation(.snappy) { selection.mode = mode }
@@ -104,9 +143,22 @@ struct PrayThroughPicker: View {
                 Image(systemName: selection.mode == mode ? "largecircle.fill.circle" : "circle")
                     .foregroundStyle(selection.mode == mode ? Color.accentColor : .secondary)
                     .frame(width: 24)
-                Label(title, systemImage: systemImage)
-                    .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(title, systemImage: systemImage)
+                        .foregroundStyle(.primary)
+                    if let detail {
+                        Text(detail)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                }
                 Spacer()
+                if detail != nil {
+                    Text("Change")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                }
             }
             .padding(.vertical, 5)
             .contentShape(Rectangle())
@@ -185,7 +237,7 @@ struct PrayerTopicPickerView: View {
     @Query private var topics: [PrayerTopic]
 
     private var unlisted: [PrayerTopic] {
-        topics.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerTopic.listOrder)
+        topics.filter { $0.list == nil && $0.isActive }.sorted(by: PrayerTopic.listOrder)
     }
 
     var body: some View {
@@ -213,7 +265,7 @@ struct PrayerTopicPickerView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button(selectedIDs.isEmpty ? "Select All" : "Clear") {
                     if selectedIDs.isEmpty {
-                        selectedIDs = topics.filter { !$0.isAnswered }.map(\.identifier)
+                        selectedIDs = topics.filter(\.isActive).map(\.identifier)
                     } else {
                         selectedIDs = []
                     }

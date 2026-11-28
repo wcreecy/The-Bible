@@ -56,22 +56,8 @@ enum PrayerSessionBuilder {
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [PrayerTopic] {
-        // "Skip Today" leaves a topic out of every kind of session until tomorrow.
-        let active = all.filter { !$0.isAnswered && !$0.isSkipped(at: now) }
-        let chosen: [PrayerTopic]
-        switch selection.mode {
-        case .suggested, .timerOnly:
-            return suggested(from: active, now: now, calendar: calendar)
-        case .lists:
-            let ids = Set(selection.listIDs)
-            chosen = active.filter { topic in
-                topic.list.map { ids.contains($0.identifier) } ?? false
-            }
-        case .topics:
-            let ids = Set(selection.topicIDs)
-            chosen = active.filter { ids.contains($0.identifier) }
-        }
-        guard !chosen.isEmpty else {
+        let active = available(all, now: now)
+        guard let chosen = chosen(for: selection, from: active), !chosen.isEmpty else {
             return suggested(from: active, now: now, calendar: calendar)
         }
         let chosenIDs = Set(chosen.map(\.identifier))
@@ -79,14 +65,49 @@ enum PrayerSessionBuilder {
         return byNeed(pinned + chosen)
     }
 
+    /// Whether a list or topic choice matches nothing to pray for today, so the session
+    /// would pray through the suggestions instead.
+    static func fallsBackToSuggestions(
+        for selection: PrayThroughSelection,
+        from all: [PrayerTopic],
+        now: Date = .now
+    ) -> Bool {
+        guard let chosen = chosen(for: selection, from: available(all, now: now)) else { return false }
+        return chosen.isEmpty
+    }
+
+    /// Topics that can be prayed for now: active, and not skipped for today.
+    private static func available(_ topics: [PrayerTopic], now: Date) -> [PrayerTopic] {
+        // "Skip Today" leaves a topic out of every kind of session until tomorrow.
+        topics.filter { $0.isActive && !$0.isSkipped(at: now) }
+    }
+
+    /// The topics a list or topic choice names; nil for the modes that don't choose.
+    private static func chosen(for selection: PrayThroughSelection, from active: [PrayerTopic]) -> [PrayerTopic]? {
+        switch selection.mode {
+        case .suggested, .timerOnly:
+            return nil
+        case .lists:
+            let ids = Set(selection.listIDs)
+            return active.filter { topic in
+                topic.list.map { ids.contains($0.identifier) } ?? false
+            }
+        case .topics:
+            let ids = Set(selection.topicIDs)
+            return active.filter { ids.contains($0.identifier) }
+        }
+    }
+
     /// Pinned topics, then ones with an event in the next few days (soonest first), then
-    /// the least recently prayed for, up to `suggestedCount` of those last ones.
+    /// every topic in lists set to "Every Day", then up to `suggestedCount` of the rest,
+    /// taken in turn from each list so one long list doesn't crowd out the others. Lists
+    /// set to "Only When Chosen" add only their pinned and dated topics.
     static func suggested(
         from topics: [PrayerTopic],
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [PrayerTopic] {
-        let active = topics.filter { !$0.isAnswered && !$0.isSkipped(at: now) }
+        let active = available(topics, now: now)
         let pinned = byNeed(active.filter(\.isPinned))
 
         // From yesterday (an event just past may still need prayer) through a few days out.
@@ -100,26 +121,61 @@ enum PrayerSessionBuilder {
             }
             .sorted { ($0.eventDate ?? .distantFuture) < ($1.eventDate ?? .distantFuture) }
 
-        let taken = Set((pinned + upcoming).map(\.identifier))
-        let rest = byNeed(active.filter { !taken.contains($0.identifier) })
+        var taken = Set((pinned + upcoming).map(\.identifier))
+        let everyDay = byNeed(active.filter { topic in
+            !taken.contains(topic.identifier) && topic.list?.suggestion == .everyDay
+        })
+        taken.formUnion(everyDay.map(\.identifier))
+
+        let rest = active.filter { topic in
+            !taken.contains(topic.identifier) && (topic.list?.suggestion ?? .fewEachDay) == .fewEachDay
+        }
         let fillCount = max(0, suggestedCount - pinned.count - upcoming.count)
-        return pinned + upcoming + rest.prefix(fillCount)
+        return pinned + upcoming + everyDay + takingTurns(rest, count: fillCount)
+    }
+
+    /// Up to `count` topics, one from each list in turn. The list whose most-needed topic
+    /// has waited longest goes first, so over the days every list gets its share.
+    private static func takingTurns(_ topics: [PrayerTopic], count: Int) -> [PrayerTopic] {
+        guard count > 0 else { return [] }
+        // Topics without a list share a group of their own.
+        let groups = Dictionary(grouping: topics) { $0.list?.identifier ?? "" }
+            .values
+            .map(byNeed)
+            .sorted { lhs, rhs in
+                if needsPrayerSooner(lhs[0], than: rhs[0]) { return true }
+                if needsPrayerSooner(rhs[0], than: lhs[0]) { return false }
+                // Equally waiting: the Prayer List's order, so the result doesn't vary.
+                return (lhs[0].list?.sortOrder ?? .max) < (rhs[0].list?.sortOrder ?? .max)
+            }
+        var picked: [PrayerTopic] = []
+        var round = 0
+        while picked.count < count {
+            let turn = groups.compactMap { round < $0.count ? $0[round] : nil }
+            guard !turn.isEmpty else { break }
+            picked += turn.prefix(count - picked.count)
+            round += 1
+        }
+        return picked
     }
 
     /// Never prayed for first (oldest first), then least recently prayed for. Pinned first.
     static func byNeed(_ topics: [PrayerTopic]) -> [PrayerTopic] {
-        topics.sorted { lhs, rhs in
-            if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
-            switch (lhs.lastPrayedAt, rhs.lastPrayedAt) {
-            case (nil, nil):
-                return (lhs.createdAt ?? .distantPast) < (rhs.createdAt ?? .distantPast)
-            case (nil, _?):
-                return true
-            case (_?, nil):
-                return false
-            case let (left?, right?):
-                return left < right
-            }
+        topics.sorted(by: needsPrayerSooner)
+    }
+
+    /// The order `byNeed` sorts in.
+    private static func needsPrayerSooner(_ lhs: PrayerTopic, than rhs: PrayerTopic) -> Bool {
+        if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
+        switch (lhs.lastPrayedAt, rhs.lastPrayedAt) {
+        case (nil, nil):
+            return (lhs.createdAt ?? .distantPast) < (rhs.createdAt ?? .distantPast)
+        case (nil, _?):
+            return true
+        case (_?, nil):
+            return false
+        case let (left?, right?):
+            return left < right
         }
     }
 }

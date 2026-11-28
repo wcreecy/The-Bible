@@ -19,7 +19,7 @@ struct PrayerStudyTimerSetupView: View {
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
-    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
 
     private var offersGuided: Bool { !activeTopics.isEmpty }
 

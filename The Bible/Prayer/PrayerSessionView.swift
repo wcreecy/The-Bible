@@ -283,16 +283,17 @@ struct PrayerSessionView: View {
                 .font(.largeTitle.bold())
                 .fixedSize(horizontal: false, vertical: true)
 
+            // The prompt leads the prayer; the person's own notes sit beneath it.
             if let prompt = catalog.prompt(for: category) {
                 Text(prompt)
-                    .font(.body)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if !topic.notes.isEmpty {
                 Text(topic.notes)
-                    .font(.title3.bold())
+                    .font(.body)
                     .foregroundStyle(.white.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -461,6 +462,9 @@ struct PrayerSessionView: View {
                     }
                     Button("Skip Today", systemImage: "moon.zzz") {
                         skip(topic, untilTomorrow: true)
+                    }
+                    Button("Archive", systemImage: "archivebox") {
+                        archive(topic)
                     }
                 }
             }
@@ -733,12 +737,22 @@ struct PrayerSessionView: View {
         }
     }
 
+    /// Stops praying for the topic, keeping its history, and takes it out of this session.
+    private func archive(_ topic: PrayerTopic) {
+        Haptics.selection()
+        topic.archive()
+        modelContext.saveLoggingErrors()
+        withAnimation(.snappy) {
+            topics.removeAll { $0.identifier == topic.identifier }
+        }
+    }
+
     /// Topics added from the menu join the session just before the closing.
     private func addNewTopics() {
         let known = Set(topics.map(\.identifier))
         let startedAt = startedAt
         let descriptor = FetchDescriptor<PrayerTopic>(
-            predicate: #Predicate { $0.answeredAt == nil },
+            predicate: #Predicate { $0.answeredAt == nil && $0.archivedAt == nil },
             sortBy: [SortDescriptor(\.createdAt)]
         )
         let added = ((try? modelContext.fetch(descriptor)) ?? []).filter {

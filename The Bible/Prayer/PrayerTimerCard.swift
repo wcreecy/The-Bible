@@ -66,7 +66,7 @@ struct PrayerTimerCard: View {
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     /// Whether presets open the prayer screen; shown as "Guided" in the picker.
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
-    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil }) private var activeTopics: [PrayerTopic]
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
 
     private var kind: PrayerTimerKind {
         PrayerTimerKind(rawValue: kindRaw) ?? .prayer

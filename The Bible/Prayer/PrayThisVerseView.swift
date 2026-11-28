@@ -21,7 +21,7 @@ struct PrayThisVerseView: View {
     }
 
     private var unlisted: [PrayerTopic] {
-        topics.filter { $0.list == nil && !$0.isAnswered }.sorted(by: PrayerTopic.listOrder)
+        topics.filter { $0.list == nil && $0.isActive }.sorted(by: PrayerTopic.listOrder)
     }
 
     var body: some View {
