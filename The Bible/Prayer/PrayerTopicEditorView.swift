@@ -1,0 +1,311 @@
+import SwiftData
+import SwiftUI
+
+/// Adds or edits a prayer topic: its words, list, category, verses, and date.
+struct PrayerTopicEditorView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
+    private var lists: [PrayerList]
+
+    /// The topic being edited; nil to add one.
+    let topic: PrayerTopic?
+
+    @State private var title: String
+    @State private var notes: String
+    @State private var category: PrayerCategory
+    @State private var listID: String?
+    @State private var verseReferences: [String]
+    @State private var isPinned: Bool
+    @State private var hasEventDate: Bool
+    @State private var eventDate: Date
+    @State private var isAnswered: Bool
+    @State private var answerNote: String
+    @State private var newVerse = ""
+    @State private var verseError: String?
+    @State private var newListName = ""
+    @State private var isAddingList = false
+    @State private var isConfirmingDelete = false
+    @State private var persistenceFailure: PersistenceFailure?
+
+    /// - Parameters:
+    ///   - topic: The topic to edit, or nil to add one.
+    ///   - list: The list a new topic goes in.
+    ///   - verseReference: A verse a new topic starts with, such as from "Pray This Verse".
+    init(topic: PrayerTopic? = nil, list: PrayerList? = nil, title: String = "", verseReference: String? = nil) {
+        self.topic = topic
+        _title = State(initialValue: topic?.title ?? title)
+        _notes = State(initialValue: topic?.notes ?? "")
+        _category = State(initialValue: topic?.category ?? .general)
+        _listID = State(initialValue: topic?.list?.identifier ?? list?.identifier)
+        _verseReferences = State(initialValue: topic?.verseReferences ?? verseReference.map { [$0] } ?? [])
+        _isPinned = State(initialValue: topic?.isPinned ?? false)
+        _hasEventDate = State(initialValue: topic?.eventDate != nil)
+        _eventDate = State(initialValue: topic?.eventDate ?? Date())
+        _isAnswered = State(initialValue: topic?.isAnswered ?? false)
+        _answerNote = State(initialValue: topic?.answerNote ?? "")
+    }
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Offered while the category is General and the words suggest another.
+    private var suggestedCategory: PrayerCategory? {
+        guard category == .general else { return nil }
+        return PrayerScriptureCatalog.shared.inferredCategory(for: title + " " + notes)
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("What would you like to pray for?", text: $title, axis: .vertical)
+                    .font(.headline)
+                    .accessibilityIdentifier("prayerTopicTitleField")
+                TextField("Notes (optional)", text: $notes, axis: .vertical)
+                    .lineLimit(2...8)
+            }
+
+            Section {
+                Picker("List", selection: $listID) {
+                    if lists.isEmpty {
+                        Text("Personal").tag(String?.none)
+                    }
+                    ForEach(lists) { list in
+                        Text(list.name).tag(Optional(list.identifier))
+                    }
+                }
+                Button("New List…", systemImage: "plus") {
+                    newListName = ""
+                    isAddingList = true
+                }
+
+                Picker("Category", selection: $category) {
+                    ForEach(PrayerCategory.allCases) { category in
+                        Label(category.title, systemImage: category.systemImage).tag(category)
+                    }
+                }
+                if let suggestedCategory {
+                    Button {
+                        category = suggestedCategory
+                    } label: {
+                        Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
+                    }
+                }
+            } footer: {
+                Text("The category chooses the verses shown with this topic when you haven't added any.")
+            }
+
+            versesSection
+
+            Section {
+                Toggle(isOn: $isPinned) {
+                    Label("Pray for This Every Session", systemImage: "pin")
+                }
+                Toggle(isOn: $hasEventDate.animation()) {
+                    Label("Add a Date", systemImage: "calendar")
+                }
+                if hasEventDate {
+                    DatePicker("Date", selection: $eventDate, displayedComponents: .date)
+                }
+            } footer: {
+                Text(hasEventDate
+                     ? "This topic is suggested in the days around this date."
+                     : "For something happening on a certain day, such as a surgery or an interview.")
+            }
+
+            if let topic {
+                Section {
+                    Toggle(isOn: $isAnswered.animation()) {
+                        Label("Answered", systemImage: "checkmark.seal")
+                    }
+                    if isAnswered {
+                        TextField("How was it answered? (optional)", text: $answerNote, axis: .vertical)
+                            .lineLimit(2...6)
+                    }
+                } footer: {
+                    Text("Answered prayers move to Answered Prayers, so you can remember what God has done.")
+                }
+
+                historySection(topic)
+
+                Section {
+                    Button("Delete Topic", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
+                }
+            }
+        }
+        .navigationTitle(topic == nil ? "New Topic" : "Edit Topic")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel", role: .cancel) { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save", role: .confirm, action: save)
+                    .disabled(trimmedTitle.isEmpty)
+                    .accessibilityIdentifier("prayerTopicSaveButton")
+            }
+        }
+        .alert("New List", isPresented: $isAddingList) {
+            TextField("Name", text: $newListName)
+            Button("Add", action: addList)
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Delete this topic?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("Delete Topic", role: .destructive, action: delete)
+        }
+        .onAppear {
+            // A new topic starts in the first list unless one was given.
+            if listID == nil { listID = lists.first?.identifier }
+        }
+        .persistenceFailureAlert(failure: $persistenceFailure)
+    }
+
+    // MARK: Verses
+
+    private var versesSection: some View {
+        Section {
+            ForEach(verseReferences, id: \.self) { reference in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(reference)
+                        .font(.subheadline.weight(.semibold))
+                    if let passage = PrayerPassageText.passage(for: reference, in: BibleData.books) {
+                        Text(passage.text)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(3)
+                    }
+                }
+            }
+            .onDelete { verseReferences.remove(atOffsets: $0) }
+
+            HStack {
+                TextField("Add a verse, like John 3:16", text: $newVerse)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit(addVerse)
+                Button("Add", action: addVerse)
+                    .disabled(newVerse.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if let verseError {
+                Text(verseError)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+        } header: {
+            Text("Verses")
+        } footer: {
+            Text(verseReferences.isEmpty
+                 ? "Without verses of your own, the prayer screen shows a verse for the category."
+                 : "The prayer screen shows one of these each time, in turn.")
+        }
+    }
+
+    private func addVerse() {
+        let typed = newVerse.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !typed.isEmpty else { return }
+        guard let reference = PassageReferenceParser.parse(typed),
+              PrayerPassageText.passage(for: typed, in: BibleData.books) != nil else {
+            verseError = "That verse wasn't found. Try a reference like Philippians 4:6–7."
+            return
+        }
+        verseError = nil
+        if !verseReferences.contains(reference.displayTitle) {
+            verseReferences.append(reference.displayTitle)
+        }
+        newVerse = ""
+    }
+
+    // MARK: History
+
+    private func historySection(_ topic: PrayerTopic) -> some View {
+        Section("History") {
+            LabeledContent("Prayed For", value: topic.prayedCount == 1 ? "1 time" : "\(topic.prayedCount) times")
+            if let lastPrayedAt = topic.lastPrayedAt {
+                LabeledContent("Last Prayed", value: lastPrayedAt.formatted(date: .abbreviated, time: .omitted))
+            }
+            if let createdAt = topic.createdAt {
+                LabeledContent("Added", value: createdAt.formatted(date: .abbreviated, time: .omitted))
+            }
+        }
+    }
+
+    // MARK: Saving
+
+    private func addList() {
+        let name = newListName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        let list = PrayerList(name: name, sortOrder: (lists.map(\.sortOrder).max() ?? -1) + 1)
+        modelContext.insert(list)
+        modelContext.saveLoggingErrors()
+        listID = list.identifier
+    }
+
+    private func save() {
+        guard !trimmedTitle.isEmpty else { return }
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                let target = topic ?? {
+                    let created = PrayerTopic(title: trimmedTitle)
+                    modelContext.insert(created)
+                    return created
+                }()
+                target.title = trimmedTitle
+                target.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                target.category = category
+                target.verseReferences = verseReferences
+                target.isPinned = isPinned
+                target.eventDate = hasEventDate ? eventDate : nil
+                target.list = resolvedList()
+                if isAnswered != target.isAnswered || (isAnswered && answerNote != target.answerNote) {
+                    if isAnswered {
+                        target.markAnswered(at: target.answeredAt ?? Date(), note: answerNote.trimmingCharacters(in: .whitespacesAndNewlines))
+                    } else {
+                        target.markUnanswered()
+                    }
+                }
+                if topic == nil {
+                    target.sortOrder = ((target.list?.topics ?? []).map(\.sortOrder).max() ?? -1) + 1
+                }
+                target.updatedAt = Date()
+                try modelContext.save()
+            },
+            onSuccess: {
+                Haptics.success()
+                dismiss()
+            },
+            onFailure: { persistenceFailure = $0 }
+        )
+    }
+
+    /// The chosen list. Someone with no lists yet gets a "Personal" list for their first topic.
+    private func resolvedList() -> PrayerList? {
+        if let listID, let list = lists.first(where: { $0.identifier == listID }) {
+            return list
+        }
+        if let first = lists.first { return first }
+        let personal = PrayerList(name: "Personal")
+        modelContext.insert(personal)
+        return personal
+    }
+
+    private func delete() {
+        guard let topic else { return }
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                modelContext.delete(topic)
+                try modelContext.save()
+            },
+            onSuccess: {
+                Haptics.selection()
+                dismiss()
+            },
+            onFailure: { persistenceFailure = $0 }
+        )
+    }
+}
