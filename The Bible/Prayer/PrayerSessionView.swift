@@ -16,9 +16,9 @@ struct PrayerSessionView: View {
     private let catalog = PrayerScriptureCatalog.shared
 
     @State private var topics: [PrayerTopic] = []
-    /// Each topic's verse turn when the session began, so a verse doesn't change while
-    /// it's on screen as the topic is counted.
-    @State private var rotations: [String: Int] = [:]
+    /// Each topic's verse, dealt as the session begins so a verse doesn't change while it's
+    /// on screen as the topic is counted, keyed by topic identifier.
+    @State private var verses: [String: String] = [:]
     @State private var currentPage: String?
     @State private var prayedIDs: Set<String> = []
     @State private var answeredIDs: Set<String> = []
@@ -154,7 +154,10 @@ struct PrayerSessionView: View {
                 withAnimation(.easeOut) { showsTimeUp = false }
             }
         }
-        .sheet(item: $sheet, onDismiss: addNewTopics) { sheet in
+        .sheet(item: $sheet, onDismiss: {
+            addNewTopics()
+            redealEditedTopics()
+        }) { sheet in
             sheetContent(sheet)
         }
         .confirmationDialog("End your prayer time?", isPresented: $isConfirmingEnd, titleVisibility: .visible) {
@@ -273,7 +276,7 @@ struct PrayerSessionView: View {
 
     private func topicPage(_ topic: PrayerTopic, index: Int) -> some View {
         let category = catalog.effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
-        let reference = catalog.reference(for: topic, rotation: rotations[topic.identifier])
+        let reference = verses[topic.identifier]
         let listName = topic.list?.name ?? "Prayer"
 
         return VStack(alignment: .leading, spacing: 24) {
@@ -642,7 +645,7 @@ struct PrayerSessionView: View {
         guard topics.isEmpty else { return }
         topics = plan.topics
         if let resume = plan.resume {
-            rotations = resume.rotations
+            verses = resume.verses
             prayedIDs = resume.prayedIDs
             answeredIDs = resume.answeredIDs
             startedAt = resume.startedAt
@@ -653,8 +656,8 @@ struct PrayerSessionView: View {
         } else {
             scene = PrayerScene.forDay(of: Date())
             timeOfDay = PrayerTimeOfDay.at(Date())
-            rotations = Dictionary(uniqueKeysWithValues: plan.topics.map { ($0.identifier, $0.prayedCount) })
             startedAt = Date()
+            verses = catalog.dealVerses(for: plan.topics, on: startedAt, taken: openingAndClosingVerses)
             startedWithTimer = showsTimer
         }
         if !showsTimer {
@@ -671,7 +674,7 @@ struct PrayerSessionView: View {
             currentPage: currentPage,
             prayedIDs: prayedIDs,
             answeredIDs: answeredIDs,
-            rotations: rotations,
+            verses: verses,
             startedAt: startedAt,
             startedWithTimer: startedWithTimer,
             scene: scene,
@@ -747,6 +750,31 @@ struct PrayerSessionView: View {
         }
     }
 
+    /// Deals again for topics edited during the session whose verse no longer fits, such as
+    /// one given a verse of its own or moved to another category.
+    private func redealEditedTopics() {
+        let changed = topics.filter { topic in
+            guard let verse = verses[topic.identifier] else { return true }
+            if !topic.verseReferences.isEmpty {
+                return !topic.verseReferences.contains(verse)
+            }
+            let category = catalog.effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
+            return !(catalog.entry(for: category)?.verses.contains(verse) ?? false)
+        }
+        guard !changed.isEmpty else { return }
+        let changedIDs = Set(changed.map(\.identifier))
+        let kept = verses.filter { !changedIDs.contains($0.key) }.values
+        let taken = openingAndClosingVerses.union(kept)
+        verses.merge(catalog.dealVerses(for: changed, on: startedAt, taken: taken)) { _, redealt in redealt }
+    }
+
+    /// The welcome and closing verses, which topic pages don't repeat.
+    private var openingAndClosingVerses: Set<String> {
+        let welcome = catalog.welcome(on: startedAt, timeOfDay: timeOfDay.rawValue)?.reference
+        let closing = catalog.closingReference(on: startedAt)
+        return Set([welcome, closing].compactMap { $0 })
+    }
+
     /// Topics added from the menu join the session just before the closing.
     private func addNewTopics() {
         let known = Set(topics.map(\.identifier))
@@ -759,9 +787,8 @@ struct PrayerSessionView: View {
             !known.contains($0.identifier) && ($0.createdAt ?? .distantPast) >= startedAt
         }
         guard !added.isEmpty else { return }
-        for topic in added {
-            rotations[topic.identifier] = topic.prayedCount
-        }
+        let taken = openingAndClosingVerses.union(verses.values)
+        verses.merge(catalog.dealVerses(for: added, on: startedAt, taken: taken)) { current, _ in current }
         topics += added
     }
 

@@ -35,73 +35,73 @@
       "id": "general",
       "prompt": "Bring this to God in your own words, and trust Him with it.",
       "keywords": [],
-      "verses": ["Philippians 4:6-7", "Matthew 7:7-8", "Jeremiah 33:3", "1 John 5:14-15", "Ephesians 6:18", "Hebrews 4:16"]
+      "verses": ["Philippians 4:6-7", "Matthew 7:7-8", "Jeremiah 33:3", "1 John 5:14-15", "Ephesians 6:18", "Hebrews 4:16", "Psalms 145:18", "Romans 8:26", "John 14:13-14", "Psalms 55:22", "Romans 8:28", "Psalms 37:4-5", "Isaiah 65:24", "Psalms 116:1-2"]
     },
     {
       "id": "health",
       "prompt": "Ask for healing and strength, and for wisdom and skill for everyone giving care.",
       "keywords": ["surgery", "surgeries", "cancer", "sick", "sickness", "ill", "illness", "healing", "heal", "health", "hospital", "doctor", "doctors", "diagnosis", "treatment", "chemo", "recovery", "recovering", "pain", "injury", "injured", "covid", "flu", "pregnancy", "pregnant", "baby", "therapy", "medical"],
-      "verses": ["Jeremiah 17:14", "Psalms 103:2-3", "James 5:15", "Isaiah 41:10", "Psalms 41:3", "3 John 1:2"]
+      "verses": ["Jeremiah 17:14", "Psalms 103:2-3", "James 5:15", "Isaiah 41:10", "Psalms 41:3", "3 John 1:2", "Isaiah 40:29", "Psalms 30:2", "Psalms 73:26", "2 Corinthians 12:9", "Isaiah 53:5", "Proverbs 4:20-22", "Malachi 4:2", "Jeremiah 30:17"]
     },
     {
       "id": "family",
       "prompt": "Pray for love, unity, and faith to grow in this home.",
       "keywords": ["family", "mom", "mother", "dad", "father", "parents", "son", "daughter", "kids", "children", "child", "wife", "husband", "spouse", "marriage", "brother", "sister", "grandma", "grandpa", "grandmother", "grandfather", "home"],
-      "verses": ["Joshua 24:15", "Psalms 127:1", "Deuteronomy 6:6-7", "Isaiah 54:13", "Psalms 103:17", "Colossians 3:13-14"]
+      "verses": ["Joshua 24:15", "Psalms 127:1", "Deuteronomy 6:6-7", "Isaiah 54:13", "Psalms 103:17", "Colossians 3:13-14", "Proverbs 22:6", "Psalms 128:1", "1 Corinthians 13:4", "Acts 16:31", "Psalms 112:1-2", "Proverbs 14:26", "1 Peter 4:8", "Romans 12:10"]
     },
     {
       "id": "guidance",
       "prompt": "Ask for wisdom and a clear next step, and for a heart ready to follow.",
       "keywords": ["decision", "decide", "direction", "guidance", "wisdom", "choice", "move", "moving", "college", "school", "future", "calling", "plans", "clarity"],
-      "verses": ["Proverbs 3:5-6", "James 1:5", "Psalms 32:8", "Psalms 119:105", "Isaiah 30:21", "Psalms 25:4-5"]
+      "verses": ["Proverbs 3:5-6", "James 1:5", "Psalms 32:8", "Psalms 119:105", "Isaiah 30:21", "Psalms 25:4-5", "Proverbs 16:9", "Psalms 37:23", "Isaiah 58:11", "Jeremiah 29:11", "Psalms 143:8", "Romans 12:2", "Proverbs 2:6", "John 16:13"]
     },
     {
       "id": "provision",
       "prompt": "Ask God to provide, and to bless the work of these hands.",
       "keywords": ["job", "work", "career", "interview", "boss", "business", "money", "finances", "financial", "bills", "debt", "rent", "provision", "income", "unemployed", "promotion"],
-      "verses": ["Philippians 4:19", "Matthew 6:31-33", "Colossians 3:23-24", "2 Corinthians 9:8", "Proverbs 16:3", "Psalms 90:17"]
+      "verses": ["Philippians 4:19", "Matthew 6:31-33", "Colossians 3:23-24", "2 Corinthians 9:8", "Proverbs 16:3", "Psalms 90:17", "Psalms 23:1", "Psalms 37:25", "Matthew 6:26", "Deuteronomy 8:18", "Psalms 34:10", "Proverbs 3:9-10", "Hebrews 13:5", "Psalms 84:11"]
     },
     {
       "id": "peace",
       "prompt": "Hand over each worry, one at a time, and ask for His peace in its place.",
       "keywords": ["anxiety", "anxious", "worry", "worried", "stress", "stressed", "fear", "afraid", "panic", "peace", "overwhelmed", "nervous", "depression", "depressed"],
-      "verses": ["1 Peter 5:7", "John 14:27", "Isaiah 26:3", "Matthew 6:34", "Psalms 94:19", "2 Thessalonians 3:16"]
+      "verses": ["1 Peter 5:7", "John 14:27", "Isaiah 26:3", "Matthew 6:34", "Psalms 94:19", "2 Thessalonians 3:16", "Psalms 56:3", "Isaiah 41:13", "Psalms 23:4", "2 Timothy 1:7", "Joshua 1:9", "John 16:33", "Psalms 27:1", "Isaiah 43:1"]
     },
     {
       "id": "comfort",
       "prompt": "Ask the God of all comfort to be near to the brokenhearted.",
       "keywords": ["grief", "grieving", "loss", "death", "died", "funeral", "mourning", "heartbroken", "comfort", "miscarriage", "divorce", "lonely", "loneliness"],
-      "verses": ["Psalms 34:18", "Matthew 5:4", "2 Corinthians 1:3-4", "Psalms 147:3", "Revelation 21:4", "John 11:25-26"]
+      "verses": ["Psalms 34:18", "Matthew 5:4", "2 Corinthians 1:3-4", "Psalms 147:3", "Revelation 21:4", "John 11:25-26", "1 Thessalonians 4:13-14", "Psalms 30:5", "Romans 8:38-39", "Lamentations 3:32", "John 14:1", "Isaiah 66:13", "Psalms 119:50", "Deuteronomy 31:8"]
     },
     {
       "id": "faith",
       "prompt": "Pray for a heart open to God, and for faith to take root and grow.",
       "keywords": ["salvation", "saved", "faith", "believe", "unbeliever", "unsaved", "jesus", "doubt", "doubts", "prodigal", "backslidden"],
-      "verses": ["2 Peter 3:9", "John 3:16", "1 Timothy 2:3-4", "Ezekiel 36:26", "Romans 10:13", "Luke 15:7"]
+      "verses": ["2 Peter 3:9", "John 3:16", "1 Timothy 2:3-4", "Ezekiel 36:26", "Romans 10:13", "Luke 15:7", "Ephesians 2:8-9", "Romans 10:9", "Hebrews 11:6", "Mark 9:24", "Luke 19:10", "2 Corinthians 5:17", "Romans 5:8", "Philippians 1:6"]
     },
     {
       "id": "forgiveness",
       "prompt": "Be honest with God, receive His forgiveness, and ask for a clean heart.",
       "keywords": ["forgive", "forgiveness", "confess", "confession", "sin", "sins", "repent", "repentance", "temptation", "addiction", "guilt", "shame", "anger", "bitterness"],
-      "verses": ["1 John 1:9", "Psalms 51:10", "Psalms 103:12", "Isaiah 1:18", "Ephesians 4:32", "Colossians 3:13"]
+      "verses": ["1 John 1:9", "Psalms 51:10", "Psalms 103:12", "Isaiah 1:18", "Ephesians 4:32", "Colossians 3:13", "Psalms 32:5", "1 Corinthians 10:13", "Micah 7:18-19", "Romans 8:1", "Psalms 139:23-24", "Proverbs 28:13", "Acts 3:19", "Matthew 6:14"]
     },
     {
       "id": "thanksgiving",
       "prompt": "Thank God for what He has done, and name the ways you've seen His goodness.",
       "keywords": ["thank", "thanks", "thankful", "grateful", "gratitude", "praise", "blessing", "blessed", "answered", "celebrate"],
-      "verses": ["1 Thessalonians 5:16-18", "Psalms 100:4-5", "Psalms 107:1", "James 1:17", "Colossians 3:17", "Psalms 9:1"]
+      "verses": ["1 Thessalonians 5:16-18", "Psalms 100:4-5", "Psalms 107:1", "James 1:17", "Colossians 3:17", "Psalms 9:1", "Psalms 103:1", "Psalms 136:1", "Psalms 95:2", "Ephesians 5:20", "Psalms 28:7", "2 Corinthians 9:15", "Psalms 126:3", "Psalms 34:1"]
     },
     {
       "id": "church",
       "prompt": "Pray for unity, faithful leaders, and a church that loves its neighbors well.",
       "keywords": ["church", "pastor", "pastors", "ministry", "missionary", "missionaries", "missions", "small group", "bible study", "youth group", "leaders", "elders", "worship", "outreach"],
-      "verses": ["Matthew 9:37-38", "Ephesians 4:2-3", "Hebrews 10:24-25", "Romans 15:5-6", "Colossians 4:2-3", "Acts 2:42"]
+      "verses": ["Matthew 9:37-38", "Ephesians 4:2-3", "Hebrews 10:24-25", "Romans 15:5-6", "Colossians 4:2-3", "Acts 2:42", "Matthew 16:18", "1 Corinthians 12:27", "Ephesians 4:11-12", "John 13:34-35", "1 Peter 5:2-3", "Matthew 28:19-20", "Psalms 133:1", "2 Thessalonians 3:1"]
     },
     {
       "id": "protection",
       "prompt": "Ask God to watch over their going and coming, and to keep them safe.",
       "keywords": ["travel", "traveling", "trip", "flight", "deployment", "deployed", "military", "safety", "safe", "protection", "protect", "driving", "storm"],
-      "verses": ["Psalms 121:7-8", "Psalms 91:1-2", "Psalms 4:8", "Isaiah 43:2", "2 Thessalonians 3:3", "Proverbs 18:10"]
+      "verses": ["Psalms 121:7-8", "Psalms 91:1-2", "Psalms 4:8", "Isaiah 43:2", "2 Thessalonians 3:3", "Proverbs 18:10", "Psalms 91:11", "Psalms 32:7", "Deuteronomy 31:6", "Psalms 121:3", "Psalms 34:7", "Isaiah 54:17", "Psalms 139:9-10", "Psalms 18:2"]
     }
   ]
 }

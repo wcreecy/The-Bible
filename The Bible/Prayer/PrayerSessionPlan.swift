@@ -192,7 +192,8 @@ struct PrayerSessionPlan: Identifiable {
         var currentPage: String?
         var prayedIDs: Set<String>
         var answeredIDs: Set<String>
-        var rotations: [String: Int]
+        /// Each topic's verse, by topic identifier.
+        var verses: [String: String]
         var startedAt: Date
         var startedWithTimer: Bool
         /// The same scene, in the same light, comes back with the session.

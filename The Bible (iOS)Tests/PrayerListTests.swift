@@ -337,14 +337,67 @@ struct PrayerScriptureCatalogTests {
         #expect(catalog.effectiveCategory(category: .family, title: "Surgery", notes: "") == .family)
     }
 
+    private func request(
+        _ id: String,
+        _ category: PrayerCategory,
+        attached: [String] = [],
+        prayedCount: Int = 0
+    ) -> PrayerScriptureCatalog.VerseRequest {
+        .init(id: id, attached: attached, category: category, prayedCount: prayedCount)
+    }
+
+    @Test func everyCategoryHasAtLeastTwelveDistinctVerses() {
+        for entry in catalog.categories {
+            #expect(entry.verses.count >= 12, "Only \(entry.verses.count) verses for \(entry.id)")
+            #expect(Set(entry.verses).count == entry.verses.count, "Repeated verse in \(entry.id)")
+        }
+    }
+
     @Test func attachedVersesComeFirstAndRotate() {
         let attached = ["John 3:16", "Romans 8:28"]
-        #expect(catalog.verseReference(attached: attached, category: .health, rotation: 0) == "John 3:16")
-        #expect(catalog.verseReference(attached: attached, category: .health, rotation: 3) == "Romans 8:28")
+        let first = catalog.dealVerses([request("a", .health, attached: attached, prayedCount: 0)], day: 100)
+        let later = catalog.dealVerses([request("a", .health, attached: attached, prayedCount: 3)], day: 100)
+        #expect(first["a"] == "John 3:16")
+        #expect(later["a"] == "Romans 8:28")
+    }
 
-        let first = catalog.verseReference(attached: [], category: .health, rotation: 0)
-        let second = catalog.verseReference(attached: [], category: .health, rotation: 1)
-        #expect(first != nil && first != second)
+    @Test func topicsInOneCategoryGetDifferentVersesInASession() {
+        let requests = (0..<12).map { request("family-\($0)", .family) }
+        let dealt = catalog.dealVerses(requests, day: 12_345)
+        #expect(dealt.count == 12)
+        #expect(Set(dealt.values).count == 12)
+        #expect(dealt.values.allSatisfy { catalog.entry(for: .family)?.verses.contains($0) == true })
+    }
+
+    @Test func dealingSkipsVersesAlreadyOnScreen() {
+        let verses = catalog.entry(for: .peace)?.verses ?? []
+        let taken = Set(verses.dropLast())
+        let dealt = catalog.dealVerses([request("a", .peace)], day: 7, taken: taken)
+        #expect(dealt["a"] == verses.last)
+    }
+
+    @Test func aCategoryThatRunsOutWrapsAround() {
+        let count = catalog.entry(for: .church)?.verses.count ?? 0
+        let requests = (0..<(count + 2)).map { request("church-\($0)", .church) }
+        let dealt = catalog.dealVerses(requests, day: 3)
+        #expect(dealt.count == count + 2)
+        #expect(Set(dealt.values).count == count)
+    }
+
+    @Test func theDealIsRepeatableAndChangesByDay() {
+        let requests = [request("a", .health), request("b", .health)]
+        #expect(catalog.dealVerses(requests, day: 500) == catalog.dealVerses(requests, day: 500))
+        #expect(catalog.dealVerses(requests, day: 500)["a"] != catalog.dealVerses(requests, day: 501)["a"])
+    }
+
+    @Test func aDailyTopicSeesEveryVerseBeforeOneRepeats() {
+        let count = catalog.entry(for: .guidance)?.verses.count ?? 0
+        // The first day of a cycle of `count` days.
+        let firstDay = count * 40
+        let seen = (firstDay..<(firstDay + count)).compactMap { day in
+            catalog.dealVerses([request("a", .guidance)], day: day)["a"]
+        }
+        #expect(Set(seen).count == count)
     }
 
     @MainActor

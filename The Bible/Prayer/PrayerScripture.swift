@@ -74,12 +74,68 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
         return inferredCategory(for: title + " " + notes) ?? .general
     }
 
-    /// The reference shown with a topic. Attached verses come first; otherwise the
-    /// category's verses. `rotation` (the times prayed) moves to the next verse each time.
-    func verseReference(attached: [String], category: PrayerCategory, rotation: Int) -> String? {
-        let candidates = attached.isEmpty ? (entry(for: category)?.verses ?? []) : attached
-        guard !candidates.isEmpty else { return nil }
-        return candidates[Self.index(rotation, count: candidates.count)]
+    /// One topic waiting for its verse in `dealVerses`.
+    struct VerseRequest: Sendable {
+        let id: String
+        /// Verses the person added to the topic; these are used instead of the category's.
+        let attached: [String]
+        let category: PrayerCategory
+        /// Moves attached verses along one each time the topic is prayed for.
+        let prayedCount: Int
+    }
+
+    /// Chooses each topic's verse for a session, keyed by request ID.
+    ///
+    /// Topics with verses of their own show those in turn. The rest are dealt from their
+    /// category like cards: no verse is shown twice in a session (or alongside one in
+    /// `taken`, such as the welcome verse) until a category runs out. Each category's deck is
+    /// shuffled anew every cycle of days and dealt from a spot that moves one a day, so a
+    /// topic prayed for daily sees every verse in its category before any comes back.
+    func dealVerses(_ requests: [VerseRequest], day: Int, taken: Set<String> = []) -> [String: String] {
+        var used = taken
+        var dealt: [String: String] = [:]
+        // How many topics each category has dealt to so far.
+        var positions: [PrayerCategory: Int] = [:]
+
+        for request in requests {
+            if !request.attached.isEmpty {
+                let reference = request.attached[Self.index(request.prayedCount, count: request.attached.count)]
+                dealt[request.id] = reference
+                used.insert(reference)
+                continue
+            }
+            let category = entry(for: request.category) != nil ? request.category : .general
+            let verses = entry(for: category)?.verses ?? []
+            guard !verses.isEmpty else { continue }
+
+            let deck = Self.deck(verses, category: category, cycle: day / verses.count)
+            let position = positions[category, default: 0]
+            positions[category] = position + 1
+            let start = day % verses.count + position
+            // The next unused verse from this topic's spot, or its own spot once all are used.
+            let reference = (0..<deck.count)
+                .lazy
+                .map { deck[Self.index(start + $0, count: deck.count)] }
+                .first { !used.contains($0) }
+                ?? deck[Self.index(start, count: deck.count)]
+            dealt[request.id] = reference
+            used.insert(reference)
+        }
+        return dealt
+    }
+
+    /// `verses` in a shuffled order that's the same for a category and cycle on every device
+    /// and launch, so a reopened session and the person's other devices agree.
+    private static func deck(_ verses: [String], category: PrayerCategory, cycle: Int) -> [String] {
+        var generator = SeededGenerator(seed: stableHash(category.rawValue) &+ UInt64(bitPattern: Int64(cycle)))
+        return verses.shuffled(using: &generator)
+    }
+
+    /// FNV-1a. `String.hashValue` changes every launch, so it can't seed a repeatable shuffle.
+    private static func stableHash(_ text: String) -> UInt64 {
+        text.utf8.reduce(0xcbf2_9ce4_8422_2325) { hash, byte in
+            (hash ^ UInt64(byte)) &* 0x100_0000_01b3
+        }
     }
 
     func prompt(for category: PrayerCategory) -> String? {
@@ -133,17 +189,43 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     }
 }
 
+/// SplitMix64: a small generator that gives the same numbers for the same seed.
+nonisolated struct SeededGenerator: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9e37_79b9_7f4a_7c15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
+        z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
+        return z ^ (z >> 31)
+    }
+}
+
 extension PrayerScriptureCatalog {
-    /// The reference a topic's page shows next time it's prayed for. The prayer screen and the
-    /// timer card's preview both use this, so they always agree.
+    /// Each topic's verse for a session starting at `date`, keyed by topic identifier, in
+    /// the order the topics are shown. `taken` holds verses already on screen, such as the
+    /// welcome and closing verses or the verses of topics already in the session.
     @MainActor
-    func reference(for topic: PrayerTopic, rotation: Int? = nil) -> String? {
-        let category = effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes)
-        return verseReference(
-            attached: topic.verseReferences,
-            category: category,
-            rotation: rotation ?? topic.prayedCount
-        )
+    func dealVerses(
+        for topics: [PrayerTopic],
+        on date: Date,
+        taken: Set<String> = [],
+        calendar: Calendar = .current
+    ) -> [String: String] {
+        let requests = topics.map { topic in
+            VerseRequest(
+                id: topic.identifier,
+                attached: topic.verseReferences,
+                category: effectiveCategory(category: topic.category, title: topic.title, notes: topic.notes),
+                prayedCount: topic.prayedCount
+            )
+        }
+        return dealVerses(requests, day: Self.localDayNumber(date, calendar: calendar), taken: taken)
     }
 }
 
