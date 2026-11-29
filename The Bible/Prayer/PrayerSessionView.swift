@@ -255,7 +255,7 @@ struct PrayerSessionView: View {
     }
 
     private var welcomePage: some View {
-        let opening = catalog.welcome(on: startedAt, timeOfDay: timeOfDay.rawValue)
+        let opening = catalog.welcome(on: startedAt)
         return VStack(alignment: .leading, spacing: 28) {
             eyebrow("Welcome")
             Text(opening?.line ?? "This is your time to be still.")
@@ -770,7 +770,7 @@ struct PrayerSessionView: View {
 
     /// The welcome and closing verses, which topic pages don't repeat.
     private var openingAndClosingVerses: Set<String> {
-        let welcome = catalog.welcome(on: startedAt, timeOfDay: timeOfDay.rawValue)?.reference
+        let welcome = catalog.welcome(on: startedAt)?.reference
         let closing = catalog.closingReference(on: startedAt)
         return Set([welcome, closing].compactMap { $0 })
     }

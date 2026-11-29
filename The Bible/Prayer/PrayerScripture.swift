@@ -9,8 +9,6 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     struct Opening: Decodable, Sendable, Hashable {
         let line: String
         let reference: String
-        /// The times of day it's shown ("dawn", "day", "dusk", "night"); any time when absent.
-        let times: [String]?
     }
 
     struct CategoryEntry: Decodable, Sendable {
@@ -142,18 +140,12 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
         entry(for: category)?.prompt ?? entry(for: .general)?.prompt
     }
 
-    /// The opening for a day and time of day, the same one all day. Where there are openings
-    /// written for the time (a morning verse at dawn, an evening one at dusk), days alternate
-    /// between those and the general ones, so both are seen often.
-    func welcome(on date: Date, timeOfDay: String? = nil, calendar: Calendar = .current) -> Opening? {
-        let day = Self.dayNumber(date, calendar: calendar)
-        let general = welcome.filter { $0.times == nil }
-        let forTime = timeOfDay.map { time in welcome.filter { $0.times?.contains(time) == true } } ?? []
-        let useTimeVerses = !forTime.isEmpty && (general.isEmpty || day % 2 == 0)
-        let candidates = useTimeVerses ? forTime : (general.isEmpty ? welcome : general)
-        guard !candidates.isEmpty else { return nil }
-        // Halving the day keeps each list moving one verse per appearance.
-        return candidates[Self.index(forTime.isEmpty ? day : day / 2, count: candidates.count)]
+    /// The day's verse about prayer, shown on the home timer card and on the welcome page of a
+    /// session begun that day. It's the same all day, from midnight to midnight, and the
+    /// verses take turns, one a day.
+    func welcome(on date: Date, calendar: Calendar = .current) -> Opening? {
+        guard !welcome.isEmpty else { return nil }
+        return welcome[Self.index(Self.dayNumber(date, calendar: calendar), count: welcome.count)]
     }
 
     /// The closing blessing shown on a given day.

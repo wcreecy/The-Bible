@@ -514,16 +514,21 @@ struct PrayerTimeOfDayTests {
         #expect(PrayerScene.forDay(of: at(day: 31, hour: 9), calendar: calendar) == today)
     }
 
-    @Test func welcomeAlternatesBetweenTimeAndGeneralVerses() {
+    @Test func welcomeVerseStaysAllDayAndRotatesDaily() {
         let catalog = PrayerScriptureCatalog.load(bundle: .main)
+        #expect(catalog.welcome.count == 14)
         let start = calendar.date(from: DateComponents(year: 2026, month: 11, day: 1))!
-        let openings = (0..<10).compactMap { offset in
-            catalog.welcome(on: calendar.date(byAdding: .day, value: offset, to: start)!, timeOfDay: "dawn", calendar: calendar)
+
+        // Every hour of one day gets the same verse.
+        let hours = (0..<24).compactMap { hour in
+            catalog.welcome(on: calendar.date(byAdding: .hour, value: hour, to: start)!, calendar: calendar)
         }
-        #expect(openings.count == 10)
-        #expect(openings.contains { $0.times?.contains("dawn") == true })
-        #expect(openings.contains { $0.times == nil })
-        // Never an opening meant for another time of day.
-        #expect(!openings.contains { $0.times != nil && $0.times?.contains("dawn") == false })
+        #expect(Set(hours).count == 1)
+
+        // Fourteen days in a row show all fourteen.
+        let days = (0..<14).compactMap { offset in
+            catalog.welcome(on: calendar.date(byAdding: .day, value: offset, to: start)!, calendar: calendar)
+        }
+        #expect(Set(days).count == 14)
     }
 }
