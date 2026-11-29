@@ -37,6 +37,7 @@ struct HomePrayerTimerCard: View {
             onStop: { timerController.stop() },
             onUndoStop: { timerController.undoStop() },
             onOpenPrayerList: onOpenPrayerList,
+            onBeginGuided: { PrayerSessionLauncher.beginGuided(context: modelContext) },
             onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil,
             // The banner above every screen shows the running timer; the card stays compact.
             onOpenTimer: {
@@ -189,6 +190,12 @@ struct PrayerTimerDetailSheet: View {
                     onAddFive: { timerController.addFive() },
                     onStop: { timerController.stop() },
                     onUndoStop: { timerController.undoStop() },
+                    onBeginGuided: {
+                        // The prayer screen opens over the app once this sheet is gone.
+                        if PrayerSessionLauncher.beginGuided(context: modelContext, deferred: true) {
+                            dismiss()
+                        }
+                    },
                     onReturnToPrayer: canReturnToPrayer ? {
                         // The prayer screen opens over the app once this sheet is gone.
                         PrayerSessionPresenter.shared.returnToSession(deferred: true)

@@ -326,11 +326,23 @@ enum PrayerSessionLauncher {
         return selection
     }
 
-    /// The topic a guided preset would open with, for the timer card's preview.
-    static func firstGuidedTopic(from topics: [PrayerTopic]) -> PrayerTopic? {
-        var selection = presetSelection
+    /// What a guided session prays through: the saved choice, with "Just Timer" read as the
+    /// suggestions, since a guided session always has topics.
+    static func guidedSelection(from saved: PrayThroughSelection) -> PrayThroughSelection {
+        var selection = saved
         if selection.mode == .timerOnly { selection.mode = .suggested }
-        return PrayerSessionBuilder.topics(for: selection, from: topics).first
+        return selection
+    }
+
+    static func guidedSelection() -> PrayThroughSelection {
+        guidedSelection(from: .saved)
+    }
+
+    /// Opens the prayer screen for the saved choice with no timer, from the timer card's Begin.
+    @discardableResult
+    static func beginGuided(context: ModelContext, deferred: Bool = false) -> Bool {
+        PrayerSessionPresenter.shared.discardResumable()
+        return begin(selection: guidedSelection(), context: context, deferred: deferred)
     }
 
     /// Starts what the setup sheet chose. A guided choice prays through the saved "Pray through"

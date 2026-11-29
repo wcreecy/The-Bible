@@ -211,6 +211,23 @@ struct PrayerSessionView: View {
         )))
         .scrollPosition(id: $currentPage, anchor: .center)
         .ignoresSafeArea()
+        // Content fades out as it passes under the top buttons, so they stay readable over
+        // moving text. A page at rest starts below the fade, so nothing is dimmed.
+        .mask(alignment: .top) {
+            VStack(spacing: 0) {
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0.4),
+                        .init(color: .black, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: topBarBottom + 14)
+                Rectangle()
+            }
+            .ignoresSafeArea()
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
             pageHeight = height
             // A reopened session goes straight back to the page it was left on.

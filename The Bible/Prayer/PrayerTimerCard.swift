@@ -51,6 +51,8 @@ struct PrayerTimerCard: View {
     let onUndoStop: () -> Void
     /// Opens the Prayer List; the row is left out when nil.
     var onOpenPrayerList: (() -> Void)?
+    /// Opens a guided session with no timer. When nil, Guided starts from the presets instead.
+    var onBeginGuided: (() -> Void)?
     /// Reopens a guided session closed while its timer runs; the button is left out when nil.
     var onReturnToPrayer: (() -> Void)?
     /// Opens the full timer. When set, a running timer shows as a compact line instead of the
@@ -67,6 +69,8 @@ struct PrayerTimerCard: View {
     /// Whether presets open the prayer screen; shown as "Guided" in the picker.
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
+    /// The saved "Pray through" choice, read here so Guided's summary follows changes to it.
+    @AppStorage(AppStorageKey.prayThroughSelection) private var prayThroughData: Data?
 
     private var kind: PrayerTimerKind {
         PrayerTimerKind(rawValue: kindRaw) ?? .prayer
@@ -77,6 +81,12 @@ struct PrayerTimerCard: View {
     /// The card's one choice of what a preset starts; see `PrayerTimerMode`.
     private var currentMode: PrayerTimerMode {
         PrayerTimerMode.resolve(kind: kind, guidedEnabled: guidedPresets, offersGuided: offersGuided)
+    }
+
+    /// What Guided prays through, matching what Begin and the timer menu will open.
+    private var guidedSelection: PrayThroughSelection {
+        let saved = prayThroughData.flatMap { try? JSONDecoder().decode(PrayThroughSelection.self, from: $0) }
+        return PrayerSessionLauncher.guidedSelection(from: saved ?? PrayThroughSelection())
     }
 
     private var mode: Binding<PrayerTimerMode> {
@@ -307,7 +317,26 @@ struct PrayerTimerCard: View {
             .pickerStyle(.segmented)
             .accessibilityIdentifier("prayerTimerCardModePicker")
 
-            presetsSection
+            if currentMode == .guided {
+                // What Guided prays through, linking to the Prayer List where it's chosen.
+                let sessionTopics = PrayerSessionBuilder.topics(for: guidedSelection, from: activeTopics)
+                GuidedPrayThroughSummary(
+                    mode: guidedSelection.mode,
+                    topicCount: sessionTopics.count,
+                    fallsBack: PrayerSessionBuilder.fallsBackToSuggestions(for: guidedSelection, from: activeTopics),
+                    tint: tint,
+                    onOpenPrayerList: onOpenPrayerList
+                )
+                .transition(.opacity)
+
+                if let onBeginGuided {
+                    guidedStartSection(onBegin: onBeginGuided, canBegin: !sessionTopics.isEmpty)
+                } else {
+                    presetsSection
+                }
+            } else {
+                presetsSection
+            }
 
             if canUndoStop {
                 HStack {
@@ -327,11 +356,7 @@ struct PrayerTimerCard: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
-            // What Guided prays through, and the way to change it.
-            if currentMode == .guided, let onOpenPrayerList {
-                GuidedPrayerListLine(topics: activeTopics, action: onOpenPrayerList)
-                    .transition(.opacity)
-            } else if currentMode == .prayer, !offersGuided, let onOpenPrayerList {
+            if currentMode == .prayer, !offersGuided, let onOpenPrayerList {
                 // Guided appears once there are topics; until then, point the way to them.
                 PrayerListInvitationLine(action: onOpenPrayerList)
                     .transition(.opacity)
@@ -345,6 +370,53 @@ struct PrayerTimerCard: View {
                 PrayerStatsSummaryRow(kind: currentMode.kind, tint: tint)
             }
         }
+    }
+
+    /// Guided's start: Begin prays with no timer, the default; a timer is in the menu beside it.
+    /// Side by side at regular size, stacked at accessibility sizes so neither is squeezed.
+    private func guidedStartSection(onBegin: @escaping () -> Void, canBegin: Bool) -> some View {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+
+        return layout {
+            Button(action: onBegin) {
+                // The card's title and picker already say Guided.
+                Label("Begin", systemImage: "play.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(tint)
+            .disabled(!canBegin)
+            .accessibilityLabel("Begin guided prayer")
+            .accessibilityIdentifier("prayerTimerCardBeginGuided")
+
+            Menu {
+                Section("Pray with a timer") {
+                    if showsLastDuration {
+                        Button("\(lastMinutes) minutes · last time") { onStartPreset(lastMinutes) }
+                    }
+                    ForEach(Self.presets, id: \.self) { minutes in
+                        Button("\(minutes) minutes") { onStartPreset(minutes) }
+                    }
+                    Button("Custom…", action: onOpenSetup)
+                }
+            } label: {
+                // Side by side, Timer keeps to its own width so Begin takes the larger share.
+                Label("Timer", systemImage: "timer")
+                    .font(.headline)
+                    .padding(.horizontal, isStacked ? 0 : 14)
+                    .frame(maxWidth: isStacked ? .infinity : nil)
+            }
+            .buttonStyle(.glass)
+            .tint(tint)
+            .disabled(!canBegin)
+            .accessibilityLabel("Pray with a timer")
+            .accessibilityIdentifier("prayerTimerCardAddTimer")
+        }
+        .padding(.top, 2)
     }
 
     private var showsLastDuration: Bool {
@@ -420,39 +492,121 @@ private struct PresetCapsuleStyle: ButtonStyle {
 
 // MARK: - Prayer list
 
-/// "5 topics for today · Prayer List ›", under the presets while Guided is chosen.
-private struct GuidedPrayerListLine: View {
-    let topics: [PrayerTopic]
-    let action: () -> Void
+/// What a guided session will pray through, while Guided is chosen: where the topics come
+/// from and how many there are. No titles or list names, which may be private; tapping it
+/// opens the Prayer List, where the choice is made.
+private struct GuidedPrayThroughSummary: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let mode: PrayThroughMode
+    /// How many topics the session will open.
+    let topicCount: Int
+    /// The chosen lists or topics have nothing left today, so the suggestions are used.
+    let fallsBack: Bool
+    let tint: Color
+    /// Opens the Prayer List; the summary isn't a link when nil.
+    let onOpenPrayerList: (() -> Void)?
+
+    private var source: String {
+        guard !fallsBack else { return "Suggested for today" }
+        switch mode {
+        case .suggested, .timerOnly: return "Suggested for today"
+        case .lists: return "Lists you chose"
+        case .topics: return "Topics you chose"
+        }
+    }
 
     private var countText: String {
-        let count = PrayerSessionBuilder.suggested(from: topics).count
-        return count == 1 ? "1 topic for today" : "\(count) topics for today"
+        switch topicCount {
+        case 0: "Nothing left to pray for today"
+        case 1: "1 topic"
+        default: "\(topicCount) topics"
+        }
+    }
+
+    private var fallbackNote: String? {
+        guard fallsBack else { return nil }
+        return mode == .lists
+            ? "Nothing left in your chosen lists today"
+            : "Nothing left in your chosen topics today"
     }
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Text(countText)
-                    .foregroundStyle(.secondary)
-                Text("·")
-                    .foregroundStyle(.tertiary)
-                Group {
-                    Text("Prayer List")
-                        .fontWeight(.semibold)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.bold))
-                }
-                .foregroundStyle(.indigo)
+        if let onOpenPrayerList {
+            Button(action: onOpenPrayerList) {
+                content(showsLink: true)
             }
-            .font(.footnote)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Opens your prayer list")
+            .accessibilityIdentifier("prayerTimerCardPrayerListRow")
+        } else {
+            content(showsLink: false)
+                .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens your prayer list")
-        .accessibilityIdentifier("prayerTimerCardPrayerListRow")
+    }
+
+    private var prayerListLink: some View {
+        HStack(spacing: 4) {
+            Text("Prayer List")
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.bold))
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(tint)
+    }
+
+    private func content(showsLink: Bool) -> some View {
+        // At accessibility sizes the pieces stack and wrap instead of squeezing onto one line.
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Praying through")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                if showsLink, !isLarge {
+                    Spacer(minLength: 8)
+                    prayerListLink
+                }
+            }
+
+            if isLarge {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(source)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(countText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    if showsLink {
+                        // Last, after what it describes, rather than squeezed beside the label.
+                        prayerListLink
+                            .padding(.top, 2)
+                    }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(source)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("·")
+                        .foregroundStyle(.tertiary)
+                    Text(countText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            }
+
+            if let fallbackNote {
+                Label(fallbackNote, systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -705,7 +859,8 @@ private struct PrayerMeditationVerse: View {
             onAddFive: {},
             onStop: {},
             onUndoStop: {},
-            onOpenPrayerList: {}
+            onOpenPrayerList: {},
+            onBeginGuided: {}
         )
         .padding()
     }
