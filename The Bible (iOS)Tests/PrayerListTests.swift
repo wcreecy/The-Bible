@@ -346,6 +346,12 @@ struct PrayerScriptureCatalogTests {
         .init(id: id, attached: attached, category: category, prayedCount: prayedCount)
     }
 
+    @Test func notesSplitIntoPointsGroupedByBlankLines() {
+        let notes = "  Spiritual wellness\nSafety at school \n\n\nLine 8\n   \nLine 9\n"
+        #expect(PrayerNotePoints.groups(from: notes) == [["Spiritual wellness", "Safety at school"], ["Line 8"], ["Line 9"]])
+        #expect(PrayerNotePoints.groups(from: " \n\n").isEmpty)
+    }
+
     @Test func everyCategoryHasAtLeastTwelveDistinctVerses() {
         for entry in catalog.categories {
             #expect(entry.verses.count >= 12, "Only \(entry.verses.count) verses for \(entry.id)")

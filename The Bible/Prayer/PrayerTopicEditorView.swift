@@ -98,7 +98,7 @@ struct PrayerTopicEditorView: View {
                     }
                     .accessibilityLabel("Notes (optional)")
             } footer: {
-                Text("Add a blank line between notes to make them easier to read during Guided Prayer.")
+                Text("Put each prayer point on its own line.")
             }
 
             Section {

@@ -43,6 +43,9 @@ struct PrayerSessionView: View {
     @State private var scene: PrayerScene = .dunes
     @State private var timeOfDay: PrayerTimeOfDay = .night
 
+    /// Where the top bar (close, timer, and menu) ends, measured from the top of the screen.
+    @State private var topBarBottom: CGFloat = 0
+
     /// How long a topic's page stays on screen before it counts as prayed for.
     private static let prayedDwell: Duration = .seconds(4)
 
@@ -112,6 +115,9 @@ struct PrayerSessionView: View {
         .overlay(alignment: .top) {
             if phase == .praying {
                 topBar
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { maxY in
+                        topBarBottom = maxY
+                    }
             }
         }
         .overlay(alignment: .bottom) {
@@ -181,7 +187,9 @@ struct PrayerSessionView: View {
                         pageNavigation(for: page, proxy: proxy)
                     }
                         .padding(.horizontal, 28)
-                        .padding(.top, 96)
+                        // Clear of the top bar, so a page taller than the screen doesn't start
+                        // under its buttons.
+                        .padding(.top, max(96, topBarBottom + 20))
                         .padding(.bottom, 56)
                         .frame(maxWidth: 640, alignment: .leading)
                         .frame(maxWidth: .infinity)
@@ -286,19 +294,19 @@ struct PrayerSessionView: View {
                 .font(.largeTitle.bold())
                 .fixedSize(horizontal: false, vertical: true)
 
-            // The prompt leads the prayer; the person's own notes sit beneath it.
+            // The person's notes are what they came to pray through, so they lead the page and
+            // the category's prompt becomes a quiet suggestion. Without notes, the prompt is
+            // the only guidance, so it stays large.
+            let hasNotes = !PrayerNotePoints.groups(from: topic.notes).isEmpty
             if let prompt = catalog.prompt(for: category) {
                 Text(prompt)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .font(hasNotes ? .callout : .title3.weight(.semibold))
+                    .foregroundStyle(.white.opacity(hasNotes ? 0.65 : 0.85))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if !topic.notes.isEmpty {
-                Text(topic.notes)
-                    .font(.body)
-                    .foregroundStyle(.white.opacity(0.75))
-                    .fixedSize(horizontal: false, vertical: true)
+            if hasNotes {
+                PrayerNotePointsView(notes: topic.notes)
             }
 
             if let reference {
