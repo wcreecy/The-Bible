@@ -22,6 +22,7 @@ struct PrayerListView: View {
     @FocusState private var quickAddFocus: String?
     @State private var showsSetup = false
     @State private var showsReorderLists = false
+    @State private var reorderingList: PrayerList?
     @State private var persistenceFailure: PersistenceFailure?
 
     /// The topic editor to show: a new topic (optionally in a list) or an existing one.
@@ -108,6 +109,12 @@ struct PrayerListView: View {
         .sheet(isPresented: $showsReorderLists) {
             NavigationStack {
                 PrayerListOrderView()
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $reorderingList) { list in
+            NavigationStack {
+                PrayerTopicOrderView(list: list)
             }
             .presentationDetents([.medium, .large])
         }
@@ -261,6 +268,11 @@ struct PrayerListView: View {
                         Label("In Today's Suggestions", systemImage: "sparkles")
                     }
                     .pickerStyle(.menu)
+                    if list.activeTopics.count > 1 {
+                        Button("Reorder Topics", systemImage: "arrow.up.arrow.down") {
+                            reorderingList = list
+                        }
+                    }
                     if lists.count > 1 {
                         Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
                             showsReorderLists = true
@@ -297,6 +309,8 @@ struct PrayerListView: View {
                 }
                 .tint(.indigo)
             }
+            nextSessionButton(for: topic)
+                .tint(.teal)
             Button("Answered", systemImage: "checkmark") {
                 update { topic.markAnswered() }
             }
@@ -306,7 +320,7 @@ struct PrayerListView: View {
             // Pin comes first so a full swipe can't delete; Delete asks first. No destructive
             // role, which would remove the row before the person confirms.
             Button(topic.isPinned ? "Unpin" : "Pin", systemImage: topic.isPinned ? "pin.slash" : "pin") {
-                update { topic.isPinned.toggle() }
+                update { topic.frequency = topic.isPinned ? .rotation : .everySession }
             }
             .tint(.orange)
             Button("Archive", systemImage: "archivebox") {
@@ -324,8 +338,17 @@ struct PrayerListView: View {
                     PrayerSessionLauncher.begin(with: topic)
                 }
             }
+            nextSessionButton(for: topic)
+            if !topic.isPinned {
+                Button(
+                    topic.archivesWhenPrayed ? "Keep Praying for This" : "Pray Once, Then Archive",
+                    systemImage: topic.archivesWhenPrayed ? "arrow.trianglehead.2.clockwise" : "1.circle"
+                ) {
+                    update { topic.frequency = topic.archivesWhenPrayed ? .rotation : .once }
+                }
+            }
             Button(topic.isPinned ? "Unpin" : "Pray for Every Session", systemImage: topic.isPinned ? "pin.slash" : "pin") {
-                update { topic.isPinned.toggle() }
+                update { topic.frequency = topic.isPinned ? .rotation : .everySession }
             }
             Button("Mark Answered", systemImage: "checkmark.seal") {
                 update { topic.markAnswered() }
@@ -341,6 +364,20 @@ struct PrayerListView: View {
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) {
                 deletingTopic = topic
+            }
+        }
+    }
+
+    /// Marks the topic for the next session, or takes the mark off. Pinned and once-only
+    /// topics are in the next session already.
+    @ViewBuilder
+    private func nextSessionButton(for topic: PrayerTopic) -> some View {
+        if topic.frequency == .rotation || topic.frequency == .nextSession {
+            Button(
+                topic.isForNextSession ? "Not Next Session" : "Pray Next Session",
+                systemImage: topic.isForNextSession ? "bookmark.slash" : "bookmark"
+            ) {
+                update { topic.frequency = topic.isForNextSession ? .rotation : .nextSession }
             }
         }
     }
@@ -510,6 +547,60 @@ struct PrayerListOrderView: View {
     }
 }
 
+/// Drag to reorder one list's topics; prayer sessions pray through them in this order.
+struct PrayerTopicOrderView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    let list: PrayerList
+
+    @State private var persistenceFailure: PersistenceFailure?
+
+    var body: some View {
+        let topics = list.activeTopics
+        List {
+            ForEach(Array(topics.enumerated()), id: \.element.persistentModelID) { index, topic in
+                HStack(spacing: 12) {
+                    Text("\(index + 1)")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .frame(minWidth: 24)
+                    Text(topic.title)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(index + 1), \(topic.title)")
+            }
+            .onMove(perform: move)
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Reorder \(list.name)")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done", role: .confirm) { dismiss() }
+            }
+        }
+        .persistenceFailureAlert(failure: $persistenceFailure)
+    }
+
+    private func move(from source: IndexSet, to destination: Int) {
+        var ordered = list.activeTopics
+        ordered.move(fromOffsets: source, toOffset: destination)
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                // Numbering every topic also repairs topics that share a position.
+                for (index, topic) in ordered.enumerated() {
+                    topic.sortOrder = index
+                }
+                try modelContext.save()
+            },
+            onSuccess: { Haptics.selection() },
+            onFailure: { persistenceFailure = $0 }
+        )
+    }
+}
+
 /// Deletes a list and its active topics. Answered and archived topics are kept, out of any
 /// list, so their history is never lost.
 enum PrayerListDeletion {
@@ -553,6 +644,22 @@ struct PrayerTopicRow: View {
                 }
                 if topic.isSkipped() {
                     Label("Skipped today", systemImage: "moon.zzz")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if topic.archivesWhenPrayed && !topic.isPinned {
+                    Label("Pray once", systemImage: "1.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.teal)
+                } else if topic.isForNextSession && !topic.isPinned {
+                    Label("Next session", systemImage: "bookmark.fill")
+                        .font(.caption)
+                        .foregroundStyle(.teal)
+                }
+                // Next-session topics go back to their days afterward; the others don't use them.
+                if topic.frequency == .rotation || topic.frequency == .nextSession,
+                   let days = PrayerWeekdayPicker.summary(of: topic.prayerWeekdays) {
+                    Label(days, systemImage: "repeat")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

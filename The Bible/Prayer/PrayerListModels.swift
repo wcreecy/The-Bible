@@ -3,18 +3,67 @@ import SwiftData
 
 /// What a prayer topic is about. Picks the verses and prompt a topic is shown with when
 /// it has no verses of its own.
+/// How often a topic comes up in prayer sessions. Ordered as the editor's menu shows them:
+/// the ongoing choices, then the one-time ones. Not stored, so the order can change freely.
+nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
+    /// Taking turns with the other topics in the suggestions.
+    case rotation
+    /// In every session.
+    case everySession
+    /// In the next session, then back to taking turns.
+    case nextSession
+    /// In the next session, then archived.
+    case once
+
+    var id: String { rawValue }
+
+    static let ongoing: [PrayerFrequency] = [.rotation, .everySession]
+    static let oneTime: [PrayerFrequency] = [.nextSession, .once]
+
+    var title: String {
+        switch self {
+        case .rotation: "Usual Rotation"
+        case .nextSession: "Next Session"
+        case .everySession: "Every Session"
+        case .once: "Once, Then Archive"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .rotation: "arrow.trianglehead.2.clockwise"
+        case .nextSession: "bookmark"
+        case .everySession: "pin"
+        case .once: "1.circle"
+        }
+    }
+
+    /// What the choice does, for the editor's footer.
+    var explanation: String {
+        switch self {
+        case .rotation: "Comes up in turn with your other topics, and in every session on the days you choose."
+        case .nextSession: "Part of your next prayer session, then back to the usual rotation."
+        case .everySession: "Part of every prayer session, whatever you pray through."
+        case .once: "Part of your next prayer session, then moved to Archived. Its history is kept."
+        }
+    }
+}
+
 nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Sendable {
     case general
     case health
     case family
+    case love
     case guidance
     case provision
     case peace
+    case strength
     case comfort
     case faith
     case forgiveness
     case thanksgiving
     case church
+    case nation
     case protection
 
     var id: String { rawValue }
@@ -24,14 +73,17 @@ nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Se
         case .general: "General"
         case .health: "Health & Healing"
         case .family: "Family"
+        case .love: "Love & Relationships"
         case .guidance: "Guidance & Wisdom"
         case .provision: "Work & Provision"
         case .peace: "Anxiety & Peace"
+        case .strength: "Strength & Endurance"
         case .comfort: "Grief & Comfort"
         case .faith: "Faith & Salvation"
         case .forgiveness: "Confession & Forgiveness"
         case .thanksgiving: "Thanksgiving"
         case .church: "Church & Ministry"
+        case .nation: "Nation & Leaders"
         case .protection: "Protection & Travel"
         }
     }
@@ -41,14 +93,17 @@ nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Se
         case .general: "hands.sparkles"
         case .health: "cross.case"
         case .family: "house"
+        case .love: "heart.circle"
         case .guidance: "signpost.right"
         case .provision: "briefcase"
         case .peace: "leaf"
+        case .strength: "mountain.2"
         case .comfort: "heart"
         case .faith: "flame"
         case .forgiveness: "arrow.uturn.backward.circle"
         case .thanksgiving: "sun.max"
         case .church: "building.columns"
+        case .nation: "globe.americas"
         case .protection: "shield"
         }
     }
@@ -129,6 +184,12 @@ final class PrayerTopic {
     var verseReferences: [String] = []
     /// Pinned topics are part of every session.
     var isPinned: Bool = false
+    /// Part of the next session, whatever it prays through; cleared once it's prayed for.
+    var isForNextSession: Bool = false
+    /// "Pray Once": part of the next session, then archived once it's prayed for.
+    var archivesWhenPrayed: Bool = false
+    /// Weekdays (`Calendar` numbering, 1 is Sunday) the topic is part of every session.
+    var prayerWeekdays: [Int] = []
     /// A day the topic is tied to, such as a surgery. It's suggested as the day nears.
     var eventDate: Date?
     var answeredAt: Date?
@@ -162,6 +223,32 @@ final class PrayerTopic {
         set { categoryRawValue = newValue.rawValue }
     }
 
+    /// How often the topic comes up, as one choice over the fields that store it.
+    var frequency: PrayerFrequency {
+        get {
+            if isPinned { return .everySession }
+            if archivesWhenPrayed { return .once }
+            if isForNextSession { return .nextSession }
+            return .rotation
+        }
+        set {
+            isPinned = newValue == .everySession
+            archivesWhenPrayed = newValue == .once
+            isForNextSession = newValue == .nextSession
+        }
+    }
+
+    /// Whether `date` falls on one of the topic's weekdays.
+    func isPrayerDay(_ date: Date, calendar: Calendar = .current) -> Bool {
+        !prayerWeekdays.isEmpty && prayerWeekdays.contains(calendar.component(.weekday, from: date))
+    }
+
+    /// Part of every kind of session on `date`, beyond what a list, topic, or suggestion
+    /// choice picks.
+    func isAlwaysIncluded(on date: Date = .now, calendar: Calendar = .current) -> Bool {
+        frequency != .rotation || isPrayerDay(date, calendar: calendar)
+    }
+
     var isAnswered: Bool { answeredAt != nil }
     var isArchived: Bool { archivedAt != nil }
     /// Still being prayed for: neither answered nor archived.
@@ -174,6 +261,10 @@ final class PrayerTopic {
     func markPrayed(at date: Date = .now) {
         lastPrayedAt = date
         prayedCount += 1
+        isForNextSession = false
+        if archivesWhenPrayed {
+            archive(at: date)
+        }
         prayedDates.append(date)
         if prayedDates.count > Self.prayedHistoryLimit {
             prayedDates.removeFirst(prayedDates.count - Self.prayedHistoryLimit)
@@ -196,6 +287,7 @@ final class PrayerTopic {
         answeredAt = date
         answerNote = note
         archivedAt = nil
+        archivesWhenPrayed = false
         updatedAt = date
     }
 
@@ -203,6 +295,9 @@ final class PrayerTopic {
     func archive(at date: Date = .now) {
         archivedAt = date
         isPinned = false
+        isForNextSession = false
+        // Brought back from Archived, it's an ordinary topic again.
+        archivesWhenPrayed = false
         updatedAt = date
     }
 

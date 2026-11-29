@@ -6,6 +6,8 @@ import SwiftData
 nonisolated enum PrayThroughMode: String, Codable, CaseIterable, Identifiable, Sendable {
     /// A short set chosen for today: pinned, coming up soon, then least recently prayed for.
     case suggested
+    /// Every active topic, in every list.
+    case all
     /// Every active topic in the chosen lists.
     case lists
     /// Hand-picked topics.
@@ -40,16 +42,18 @@ nonisolated struct PrayThroughSelection: Codable, Equatable, Sendable {
     }
 }
 
-/// Chooses which topics a session shows, and in what order.
+/// Chooses which topics a session shows, and in what order. Need decides which topics are
+/// picked; the Prayer List screen decides the order they're shown in.
 enum PrayerSessionBuilder {
     /// How many topics "Suggested for today" picks, beyond pinned and upcoming ones.
     static let suggestedCount = 5
     /// How many days ahead a topic's event date brings it into the suggestions.
     static let upcomingDays = 3
 
-    /// The topics for `selection`. Pinned topics are always included. A list or topic
-    /// choice that no longer matches anything (deleted, or all answered) falls back to the
-    /// suggestions, so a session is never empty while there's something to pray for.
+    /// The topics for `selection`. Topics that are always included (`isAlwaysIncluded`) are
+    /// added. A list or topic choice that no longer matches anything (deleted, or all
+    /// answered) falls back to the suggestions, so a session is never empty while there's
+    /// something to pray for.
     static func topics(
         for selection: PrayThroughSelection,
         from all: [PrayerTopic],
@@ -61,8 +65,26 @@ enum PrayerSessionBuilder {
             return suggested(from: active, now: now, calendar: calendar)
         }
         let chosenIDs = Set(chosen.map(\.identifier))
-        let pinned = active.filter { $0.isPinned && !chosenIDs.contains($0.identifier) }
-        return byNeed(pinned + chosen)
+        let always = active.filter { $0.isAlwaysIncluded(on: now, calendar: calendar) && !chosenIDs.contains($0.identifier) }
+        return inListOrder(always + chosen)
+    }
+
+    /// The order the Prayer List screen shows: grouped by list in the lists' order, topics
+    /// without a list last, and each list's topics in their own order.
+    static func inListOrder(_ topics: [PrayerTopic]) -> [PrayerTopic] {
+        topics.sorted { lhs, rhs in
+            switch (lhs.list, rhs.list) {
+            case let (left?, right?) where left.identifier != right.identifier:
+                if left.sortOrder != right.sortOrder { return left.sortOrder < right.sortOrder }
+                return (left.createdAt ?? .distantPast) < (right.createdAt ?? .distantPast)
+            case (_?, nil):
+                return true
+            case (nil, _?):
+                return false
+            default:
+                return PrayerTopic.listOrder(lhs, rhs)
+            }
+        }
     }
 
     /// Whether a list or topic choice matches nothing to pray for today, so the session
@@ -87,6 +109,8 @@ enum PrayerSessionBuilder {
         switch selection.mode {
         case .suggested, .timerOnly:
             return nil
+        case .all:
+            return active
         case .lists:
             let ids = Set(selection.listIDs)
             return active.filter { topic in
@@ -98,17 +122,18 @@ enum PrayerSessionBuilder {
         }
     }
 
-    /// Pinned topics, then ones with an event in the next few days (soonest first), then
-    /// every topic in lists set to "Every Day", then up to `suggestedCount` of the rest,
-    /// taken in turn from each list so one long list doesn't crowd out the others. Lists
-    /// set to "Only When Chosen" add only their pinned and dated topics.
+    /// Topics that are always included today, ones with an event in the next few days, every
+    /// topic in lists set to "Every Day", and up to `suggestedCount` of the rest, taken in
+    /// turn from each list so one long list doesn't crowd out the others. Lists set to "Only
+    /// When Chosen" add only their always-included and dated topics. Shown in the Prayer List
+    /// screen's order.
     static func suggested(
         from topics: [PrayerTopic],
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [PrayerTopic] {
         let active = available(topics, now: now)
-        let pinned = byNeed(active.filter(\.isPinned))
+        let pinned = byNeed(active.filter { $0.isAlwaysIncluded(on: now, calendar: calendar) })
 
         // From yesterday (an event just past may still need prayer) through a few days out.
         let today = calendar.startOfDay(for: now)
@@ -116,7 +141,7 @@ enum PrayerSessionBuilder {
         let windowEnd = calendar.date(byAdding: .day, value: upcomingDays + 1, to: today) ?? today
         let upcoming = active
             .filter { topic in
-                guard !topic.isPinned, let date = topic.eventDate else { return false }
+                guard !topic.isAlwaysIncluded(on: now, calendar: calendar), let date = topic.eventDate else { return false }
                 return date >= windowStart && date < windowEnd
             }
             .sorted { ($0.eventDate ?? .distantFuture) < ($1.eventDate ?? .distantFuture) }
@@ -131,7 +156,7 @@ enum PrayerSessionBuilder {
             !taken.contains(topic.identifier) && (topic.list?.suggestion ?? .fewEachDay) == .fewEachDay
         }
         let fillCount = max(0, suggestedCount - pinned.count - upcoming.count)
-        return pinned + upcoming + everyDay + takingTurns(rest, count: fillCount)
+        return inListOrder(pinned + upcoming + everyDay + takingTurns(rest, count: fillCount))
     }
 
     /// Up to `count` topics, one from each list in turn. The list whose most-needed topic

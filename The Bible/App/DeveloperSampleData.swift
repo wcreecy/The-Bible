@@ -48,7 +48,7 @@ enum DeveloperSampleData {
         let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
         surgery.eventDate = Calendar.current.date(byAdding: .day, value: 2, to: Date())
         let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
-        spouse.isPinned = true
+        spouse.frequency = .everySession
         let kids = PrayerTopic(title: "The kids' faith", category: .faith, list: family)
         kids.verseReferences = ["Proverbs 22:6"]
         let pastor = PrayerTopic(title: "Pastor Mike", notes: "Wisdom for the new building plans.", list: church)
@@ -62,6 +62,10 @@ enum DeveloperSampleData {
             }
         }
         answered.markAnswered(at: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), note: "She made it home safely.")
+        // After the history above, which would otherwise archive the Pray Once topic.
+        interview.frequency = .once
+        missions.frequency = .nextSession
+        pastor.prayerWeekdays = [1]
 
         for (index, topic) in [surgery, spouse, kids, pastor, missions, interview, answered].enumerated() {
             topic.sortOrder = index

@@ -510,6 +510,7 @@ private struct GuidedPrayThroughSummary: View {
         guard !fallsBack else { return "Suggested for today" }
         switch mode {
         case .suggested, .timerOnly: return "Suggested for today"
+        case .all: return "All topics"
         case .lists: return "Lists you chose"
         case .topics: return "Topics you chose"
         }

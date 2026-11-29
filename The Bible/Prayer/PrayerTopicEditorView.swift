@@ -18,7 +18,8 @@ struct PrayerTopicEditorView: View {
     @State private var category: PrayerCategory
     @State private var listID: String?
     @State private var verseReferences: [String]
-    @State private var isPinned: Bool
+    @State private var frequency: PrayerFrequency
+    @State private var weekdays: Set<Int>
     @State private var hasEventDate: Bool
     @State private var eventDate: Date
     @State private var isAnswered: Bool
@@ -52,7 +53,8 @@ struct PrayerTopicEditorView: View {
         _category = State(initialValue: topic?.category ?? .general)
         _listID = State(initialValue: topic?.list?.identifier ?? list?.identifier)
         _verseReferences = State(initialValue: topic?.verseReferences ?? verseReference.map { [$0] } ?? [])
-        _isPinned = State(initialValue: topic?.isPinned ?? false)
+        _frequency = State(initialValue: topic?.frequency ?? .rotation)
+        _weekdays = State(initialValue: Set(topic?.prayerWeekdays ?? []))
         _hasEventDate = State(initialValue: topic?.eventDate != nil)
         _eventDate = State(initialValue: topic?.eventDate ?? Date())
         _isAnswered = State(initialValue: topic?.isAnswered ?? false)
@@ -134,12 +136,32 @@ struct PrayerTopicEditorView: View {
                 Text("The category chooses the verses shown with this topic when you haven't added any.")
             }
 
-            versesSection
+            Section {
+                Picker(selection: $frequency.animation()) {
+                    // Sections draw a divider between the ongoing and one-time choices.
+                    ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
+                        Section {
+                            ForEach(group) { frequency in
+                                Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
+                            }
+                        }
+                    }
+                } label: {
+                    Label("Pray", systemImage: "hands.sparkles")
+                }
+                .pickerStyle(.menu)
+                // The other choices already decide when it comes up. Days chosen earlier are
+                // kept, so a next-session topic goes back to them afterward.
+                if frequency == .rotation {
+                    PrayerWeekdayPicker(weekdays: $weekdays)
+                }
+            } header: {
+                Text("When to Pray")
+            } footer: {
+                Text(frequency.explanation)
+            }
 
             Section {
-                Toggle(isOn: $isPinned) {
-                    Label("Pray for This Every Session", systemImage: "pin")
-                }
                 Toggle(isOn: $hasEventDate.animation()) {
                     Label("Add a Date", systemImage: "calendar")
                 }
@@ -151,6 +173,8 @@ struct PrayerTopicEditorView: View {
                      ? "This topic is suggested in the days around this date."
                      : "For something happening on a certain day, such as a surgery or an interview.")
             }
+
+            versesSection
 
             if let topic {
                 Section {
@@ -291,7 +315,8 @@ struct PrayerTopicEditorView: View {
                 target.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
                 target.category = category
                 target.verseReferences = verseReferences
-                target.isPinned = isPinned
+                target.frequency = frequency
+                target.prayerWeekdays = weekdays.sorted()
                 target.eventDate = hasEventDate ? eventDate : nil
                 target.list = resolvedList()
                 if isArchived != target.isArchived {
@@ -354,5 +379,69 @@ struct PrayerTopicEditorView: View {
             },
             onFailure: { persistenceFailure = $0 }
         )
+    }
+}
+
+/// The week's days as toggles, starting on the locale's first weekday.
+struct PrayerWeekdayPicker: View {
+    @Binding var weekdays: Set<Int>
+    private let calendar = Calendar.current
+
+    /// `Calendar` weekday numbers in display order.
+    private var orderedDays: [Int] { Self.orderedDays(in: calendar) }
+
+    private static func orderedDays(in calendar: Calendar) -> [Int] {
+        (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
+    }
+
+    /// "Sundays", "Mon, Wed, Fri", or "Every day"; nil for no days.
+    static func summary(of weekdays: [Int], calendar: Calendar = .current) -> String? {
+        let days = Set(weekdays)
+        switch days.count {
+        case 0:
+            return nil
+        case 7:
+            return String(localized: "Every day")
+        case 1:
+            guard let day = days.first, (1...7).contains(day) else { return nil }
+            return String(localized: "\(calendar.weekdaySymbols[day - 1])s")
+        default:
+            return orderedDays(in: calendar)
+                .filter(days.contains)
+                .map { calendar.shortWeekdaySymbols[$0 - 1] }
+                .formatted(.list(type: .and, width: .narrow))
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Also Every Session On")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ForEach(orderedDays, id: \.self) { day in
+                    let isOn = weekdays.contains(day)
+                    Button {
+                        if isOn { weekdays.remove(day) } else { weekdays.insert(day) }
+                        Haptics.selection()
+                    } label: {
+                        Text(calendar.veryShortWeekdaySymbols[day - 1])
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .background(isOn ? Color.accentColor : Color(.tertiarySystemFill), in: .circle)
+                            .foregroundStyle(isOn ? Color.white : Color.primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(calendar.weekdaySymbols[day - 1])
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            if weekdays.isEmpty {
+                Text("No set days: comes up in turn.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }

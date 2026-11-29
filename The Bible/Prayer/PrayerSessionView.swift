@@ -22,6 +22,8 @@ struct PrayerSessionView: View {
     @State private var currentPage: String?
     @State private var prayedIDs: Set<String> = []
     @State private var answeredIDs: Set<String> = []
+    /// Pray Once topics archived in this session that the person chose to keep praying for.
+    @State private var keptIDs: Set<String> = []
     @State private var books: [Book] = []
     @State private var phase: Phase = .praying
     @State private var showsTimeUp = false
@@ -399,10 +401,11 @@ struct PrayerSessionView: View {
             badge("Prayed", systemImage: "checkmark")
                 .hidden()
                 .accessibilityHidden(true)
-            if isAnswered || isPrayed || topic.isPinned {
+            let reason = inclusionBadge(for: topic, isPrayed: isPrayed)
+            if isAnswered || isPrayed || reason != nil {
                 HStack(spacing: 8) {
-                    if topic.isPinned {
-                        badge("Every Session", systemImage: "pin.fill")
+                    if let reason, !isAnswered {
+                        badge(reason.title, systemImage: reason.systemImage)
                     }
                     if isAnswered {
                         badge("Answered", systemImage: "checkmark.seal.fill", tint: .green)
@@ -413,6 +416,21 @@ struct PrayerSessionView: View {
                 .transition(.opacity)
             }
         }
+    }
+
+    /// Why the topic is in this session, when it's more than its turn coming up.
+    private func inclusionBadge(for topic: PrayerTopic, isPrayed: Bool) -> (title: String, systemImage: String)? {
+        if topic.isPinned { return ("Every Session", "pin.fill") }
+        if topic.archivesWhenPrayed { return ("Pray Once", "1.circle.fill") }
+        // Praying for a Pray Once topic archived it.
+        if isPrayed && topic.isArchived { return ("Archived", "archivebox.fill") }
+        if topic.isForNextSession { return ("Next Session", "bookmark.fill") }
+        let calendar = Calendar.current
+        if topic.isPrayerDay(startedAt, calendar: calendar),
+           let day = PrayerWeekdayPicker.summary(of: [calendar.component(.weekday, from: startedAt)], calendar: calendar) {
+            return (day, "repeat")
+        }
+        return nil
     }
 
     private func badge(_ title: String, systemImage: String, tint: Color = .white) -> some View {
@@ -548,6 +566,9 @@ struct PrayerSessionView: View {
 
     private var summaryView: some View {
         let prayed = topics.filter { prayedIDs.contains($0.identifier) }
+        let archived = prayed.filter { topic in
+            (topic.isArchived || keptIDs.contains(topic.identifier)) && !answeredIDs.contains(topic.identifier)
+        }
         let minutes = Int(Date().timeIntervalSince(startedAt) / 60)
 
         return ScrollView {
@@ -589,6 +610,26 @@ struct PrayerSessionView: View {
                     .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
 
+                if !archived.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(archived.count == 1 ? "1 topic archived" : "\(archived.count) topics archived")
+                            .font(.headline)
+                        Text("You chose to pray for these once. Keep any you'd like to pray for again.")
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+
+                    VStack(spacing: 0) {
+                        ForEach(archived) { topic in
+                            keepPrayingRow(topic)
+                            if topic.identifier != archived.last?.identifier {
+                                Divider().overlay(.white.opacity(0.15))
+                            }
+                        }
+                    }
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+
                 Button {
                     closeSummary()
                 } label: {
@@ -606,6 +647,39 @@ struct PrayerSessionView: View {
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    /// Brings an archived Pray Once topic back to the list, or archives it again.
+    private func keepPrayingRow(_ topic: PrayerTopic) -> some View {
+        let isKept = keptIDs.contains(topic.identifier)
+        return HStack(spacing: 12) {
+            Image(systemName: isKept ? "arrow.trianglehead.2.clockwise" : "archivebox")
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.5))
+                .accessibilityHidden(true)
+            Text(topic.title)
+                .font(.body)
+                .multilineTextAlignment(.leading)
+            Spacer()
+            Button(isKept ? "Kept" : "Keep Praying") {
+                Haptics.selection()
+                if isKept {
+                    topic.archive()
+                    keptIDs.remove(topic.identifier)
+                } else {
+                    topic.unarchive()
+                    keptIDs.insert(topic.identifier)
+                }
+                modelContext.saveLoggingErrors()
+            }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.bordered)
+            .tint(.white)
+            .accessibilityValue(isKept ? "Back on your list" : "Archived")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
     }
 
     private func answeredToggleRow(_ topic: PrayerTopic) -> some View {

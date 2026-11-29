@@ -32,24 +32,44 @@ struct PrayerSessionBuilderTests {
         createdDaysAgo: Int = 10,
         prayedDaysAgo: Int? = nil,
         in context: ModelContext,
-        list: PrayerList? = nil
+        list: PrayerList? = nil,
+        position: Int = 0
     ) -> PrayerTopic {
         let topic = PrayerTopic(title: title, list: list)
+        topic.sortOrder = position
         topic.createdAt = now.addingTimeInterval(TimeInterval(-createdDaysAgo * 86_400))
         topic.lastPrayedAt = prayedDaysAgo.map { now.addingTimeInterval(TimeInterval(-$0 * 86_400)) }
         context.insert(topic)
         return topic
     }
 
-    @Test func suggestionsPutNeverPrayedFirstThenLeastRecent() throws {
+    @Test func suggestionsPickNeverPrayedThenLeastRecent() throws {
         let context = try makeContext()
-        let recent = topic("Recent", prayedDaysAgo: 1, in: context)
-        let stale = topic("Stale", prayedDaysAgo: 9, in: context)
-        let never = topic("Never", in: context)
+        let recent = (0..<4).map { topic("Recent \($0)", prayedDaysAgo: 1, in: context, position: $0) }
+        let stale = topic("Stale", prayedDaysAgo: 9, in: context, position: 4)
+        let never = topic("Never", in: context, position: 5)
 
-        let titles = PrayerSessionBuilder.suggested(from: [recent, stale, never], now: now, calendar: calendar).map(\.title)
+        let titles = PrayerSessionBuilder.suggested(from: recent + [stale, never], now: now, calendar: calendar).map(\.title)
 
-        #expect(titles == ["Never", "Stale", "Recent"])
+        #expect(titles.count == PrayerSessionBuilder.suggestedCount)
+        #expect(titles.contains("Never") && titles.contains("Stale"))
+    }
+
+    @Test func sessionsFollowThePrayerListOrder() throws {
+        let context = try makeContext()
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        context.insert(church)
+        context.insert(family)
+        let pastor = topic("Pastor", prayedDaysAgo: 30, in: context, list: church)
+        let dad = topic("Dad", in: context, list: family, position: 1)
+        let mom = topic("Mom", prayedDaysAgo: 1, in: context, list: family, position: 0)
+        mom.isPinned = true
+        let other = topic("Other", in: context)
+
+        let titles = PrayerSessionBuilder.inListOrder([other, pastor, dad, mom]).map(\.title)
+
+        #expect(titles == ["Mom", "Dad", "Pastor", "Other"])
     }
 
     @Test func suggestionsAlwaysIncludePinnedAndUpcomingBeyondTheLimit() throws {
@@ -65,7 +85,8 @@ struct PrayerSessionBuilderTests {
 
         let suggested = PrayerSessionBuilder.suggested(from: topics, now: now, calendar: calendar)
 
-        #expect(suggested.prefix(2).map(\.title) == ["Pinned", "Surgery"])
+        #expect(suggested.contains { $0.title == "Pinned" })
+        #expect(suggested.contains { $0.title == "Surgery" })
         #expect(suggested.count == PrayerSessionBuilder.suggestedCount)
         #expect(!suggested.contains { $0.title == "Far off" })
     }
@@ -83,8 +104,8 @@ struct PrayerSessionBuilderTests {
 
     @Test func listSelectionIncludesPinnedFromOtherLists() throws {
         let context = try makeContext()
-        let family = PrayerList(name: "Family")
-        let church = PrayerList(name: "Church")
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
         context.insert(family)
         context.insert(church)
         let mom = topic("Mom", in: context, list: family)
@@ -96,7 +117,103 @@ struct PrayerSessionBuilderTests {
         selection.listIDs = [family.identifier]
         let titles = PrayerSessionBuilder.topics(for: selection, from: [mom, pastor, spouse], now: now, calendar: calendar).map(\.title)
 
-        #expect(titles == ["Spouse", "Mom"])
+        #expect(titles == ["Mom", "Spouse"])
+    }
+
+    @Test func nextSessionTopicJoinsAnySessionUntilPrayedFor() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        context.insert(family)
+        context.insert(church)
+        let mom = topic("Mom", in: context, list: family)
+        let pastor = topic("Pastor", prayedDaysAgo: 0, in: context, list: church)
+        pastor.isForNextSession = true
+        // Enough long-waiting topics that the suggestions wouldn't otherwise reach Pastor.
+        let others = (0..<6).map { topic("Other \($0)", in: context, position: $0) }
+
+        var selection = PrayThroughSelection(mode: .lists)
+        selection.listIDs = [family.identifier]
+        #expect(PrayerSessionBuilder.topics(for: selection, from: [mom, pastor], now: now, calendar: calendar).map(\.title) == ["Mom", "Pastor"])
+        #expect(PrayerSessionBuilder.suggested(from: [mom, pastor] + others, now: now, calendar: calendar).contains { $0.title == "Pastor" })
+
+        pastor.markPrayed(at: now)
+        #expect(!pastor.isForNextSession)
+        #expect(pastor.isActive)
+        #expect(PrayerSessionBuilder.topics(for: selection, from: [mom, pastor], now: now, calendar: calendar).map(\.title) == ["Mom"])
+    }
+
+    @Test func prayOnceTopicJoinsTheNextSessionThenArchives() throws {
+        let context = try makeContext()
+        let interview = topic("Interview", prayedDaysAgo: 0, in: context)
+        interview.archivesWhenPrayed = true
+        let others = (0..<6).map { topic("Other \($0)", in: context, position: $0) }
+
+        #expect(PrayerSessionBuilder.suggested(from: [interview] + others, now: now, calendar: calendar).contains { $0.title == "Interview" })
+
+        interview.markPrayed(at: now)
+        #expect(interview.isArchived)
+        #expect(!interview.archivesWhenPrayed)
+        #expect(interview.prayedCount == 1)
+
+        // Answered in the session: it goes to Answered Prayers, not Archived.
+        let job = topic("Job", in: context)
+        job.archivesWhenPrayed = true
+        job.markPrayed(at: now)
+        job.markAnswered(at: now)
+        #expect(job.isAnswered && !job.isArchived)
+    }
+
+    @Test func weekdayTopicIsInEverySessionOnItsDaysOnly() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        context.insert(family)
+        context.insert(church)
+        let mom = topic("Mom", in: context, list: family)
+        let pastor = topic("Pastor", prayedDaysAgo: 0, in: context, list: church)
+        let today = calendar.component(.weekday, from: now)
+        pastor.prayerWeekdays = [today]
+
+        var selection = PrayThroughSelection(mode: .lists)
+        selection.listIDs = [family.identifier]
+        #expect(PrayerSessionBuilder.topics(for: selection, from: [mom, pastor], now: now, calendar: calendar).map(\.title) == ["Mom", "Pastor"])
+
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
+        #expect(PrayerSessionBuilder.topics(for: selection, from: [mom, pastor], now: tomorrow, calendar: calendar).map(\.title) == ["Mom"])
+    }
+
+    @Test func frequencyIsOneChoiceOverItsFields() throws {
+        let context = try makeContext()
+        let mom = topic("Mom", in: context)
+        #expect(mom.frequency == .rotation)
+
+        mom.frequency = .once
+        #expect(mom.archivesWhenPrayed && !mom.isPinned && !mom.isForNextSession)
+        mom.frequency = .everySession
+        #expect(mom.isPinned && !mom.archivesWhenPrayed)
+        mom.frequency = .nextSession
+        #expect(mom.isForNextSession && !mom.isPinned)
+        mom.markPrayed(at: now)
+        #expect(mom.frequency == .rotation)
+    }
+
+    @Test func allTopicsPraysThroughEveryActiveTopicInListOrder() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        context.insert(family)
+        context.insert(church)
+        let pastor = topic("Pastor", prayedDaysAgo: 0, in: context, list: church)
+        let mom = topic("Mom", prayedDaysAgo: 0, in: context, list: family)
+        let other = topic("Other", in: context)
+        let answered = topic("Answered", in: context, list: family)
+        answered.markAnswered(at: now)
+        let extras = (0..<6).map { topic("Extra \($0)", prayedDaysAgo: 1, in: context, list: church, position: $0 + 1) }
+
+        let titles = PrayerSessionBuilder.topics(for: PrayThroughSelection(mode: .all), from: [pastor, mom, other, answered] + extras, now: now, calendar: calendar).map(\.title)
+
+        #expect(titles == ["Mom", "Pastor"] + extras.map(\.title) + ["Other"])
     }
 
     @Test func selectionThatMatchesNothingFallsBackToSuggestions() throws {
@@ -132,12 +249,12 @@ struct PrayerSessionBuilderTests {
         context.insert(church)
         context.insert(family)
         // Church's topics have all waited longer, but Family still gets its turns.
-        let churchTopics = (0..<6).map { topic("Church \($0)", prayedDaysAgo: 20 - $0, in: context, list: church) }
-        let familyTopics = (0..<2).map { topic("Family \($0)", prayedDaysAgo: 5 - $0, in: context, list: family) }
+        let churchTopics = (0..<6).map { topic("Church \($0)", prayedDaysAgo: 20 - $0, in: context, list: church, position: $0) }
+        let familyTopics = (0..<2).map { topic("Family \($0)", prayedDaysAgo: 5 - $0, in: context, list: family, position: $0) }
 
         let titles = PrayerSessionBuilder.suggested(from: churchTopics + familyTopics, now: now, calendar: calendar).map(\.title)
 
-        #expect(titles == ["Church 0", "Family 0", "Church 1", "Family 1", "Church 2"])
+        #expect(titles == ["Church 0", "Church 1", "Church 2", "Family 0", "Family 1"])
     }
 
     @Test func listSuggestionSettingsAreHonored() throws {
@@ -156,7 +273,7 @@ struct PrayerSessionBuilderTests {
 
         let titles = PrayerSessionBuilder.suggested(from: dailyTopics + [hidden, pinned, other], now: now, calendar: calendar).map(\.title)
 
-        #expect(titles.first == "Pinned")
+        #expect(titles.contains("Pinned"))
         #expect(dailyTopics.allSatisfy { titles.contains($0.title) })
         #expect(titles.contains("Other"))
         #expect(!titles.contains("Hidden"))
@@ -198,7 +315,7 @@ struct PrayerSessionBuilderTests {
 
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))!
         #expect(!skipped.isSkipped(at: tomorrow))
-        #expect(PrayerSessionBuilder.suggested(from: [skipped, open], now: tomorrow, calendar: calendar).first?.title == "Skipped")
+        #expect(PrayerSessionBuilder.suggested(from: [skipped, open], now: tomorrow, calendar: calendar).contains { $0.title == "Skipped" })
     }
 
     @Test func deletingAListKeepsItsAnsweredAndArchivedTopics() throws {
@@ -329,6 +446,11 @@ struct PrayerScriptureCatalogTests {
         #expect(catalog.inferredCategory(for: "Mom's surgery on Tuesday") == .health)
         #expect(catalog.inferredCategory(for: "Jake's job interview") == .provision)
         #expect(catalog.inferredCategory(for: "Safe travel for the Smiths") == .protection)
+        #expect(catalog.inferredCategory(for: "Reconcile with my friend Sam") == .love)
+        #expect(catalog.inferredCategory(for: "Weary and discouraged at work") == .strength)
+        #expect(catalog.inferredCategory(for: "Our country's election") == .nation)
+        // A word shared with Church goes to Church, which comes first in the catalog.
+        #expect(catalog.inferredCategory(for: "Missionaries around the world") == .church)
         #expect(catalog.inferredCategory(for: "Something unrelated") == nil)
     }
 

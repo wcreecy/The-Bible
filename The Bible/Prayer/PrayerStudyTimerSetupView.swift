@@ -58,12 +58,16 @@ struct PrayerStudyTimerSetupView: View {
         return "\(mode.title) Timer"
     }
 
+    /// The line under the title.
+    private var subtitle: String {
+        if isGuided { return "Choose what to pray through, then begin." }
+        return mode == .study ? "Choose how long to study." : "Choose how long to pray."
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .center, spacing: 20) {
-                Text(title)
-                    .font(.title2)
-                    .bold()
+            VStack(alignment: .leading, spacing: 28) {
+                header
 
                 if fixedMode == nil {
                     Picker("Timer type", selection: modeBinding) {
@@ -86,65 +90,18 @@ struct PrayerStudyTimerSetupView: View {
                 }
 
                 if mode == .guided {
-                    PrayThroughPicker(selection: $selection, allowsTimerOnly: false, showsEstimatedTime: usesTimer)
+                    PrayThroughPicker(selection: $selection, allowsTimerOnly: false)
                 }
 
-                if isGuided {
-                    Toggle(isOn: $usesTimer.animation()) {
-                        Label("Use a Timer", systemImage: "timer")
-                    }
-                }
-
-                if showsDuration {
-                    VStack(spacing: 16) {
-                        Text("Duration")
-                            .font(.headline)
-
-                        Picker("Minutes", selection: $selectedMinutes) {
-                            ForEach(1...120, id: \.self) { m in
-                                Text("\(m) minute\(m == 1 ? "" : "s")").tag(m)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .frame(height: 160)
-
-                        Text("Selected: \(selectedMinutes) minute\(selectedMinutes == 1 ? "" : "s")")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                Button(action: start) {
-                    HStack {
-                        Spacer()
-                        if isGuided {
-                            Text(chosenTopicCount == 1 ? "Start Praying · 1 Topic" : "Start Praying · \(chosenTopicCount) Topics")
-                                .font(.headline.bold())
-                        } else {
-                            Text("Start Timer")
-                                .font(.headline.bold())
-                        }
-                        Spacer()
-                    }
-                }
-                .buttonStyle(GameProminentButtonStyle(tint: .indigo))
-                .controlSize(.large)
-                .accessibilityIdentifier("prayerTimerSetupStartButton")
+                timerSection
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
         }
-        .overlay(alignment: .topTrailing) {
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(10)
-                    .background(.quaternary, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close")
-            .padding()
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            startBar
         }
         .animation(.snappy, value: mode)
         .sheet(isPresented: $showsTimerSettings) {
@@ -169,6 +126,97 @@ struct PrayerStudyTimerSetupView: View {
         }
     }
 
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.title.bold())
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(.quaternary, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
+        }
+    }
+
+    /// The timer: optional for a guided session, the whole point otherwise.
+    private var timerSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Timer")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .padding(.leading, 4)
+
+            VStack(spacing: 0) {
+                if isGuided {
+                    Toggle(isOn: $usesTimer.animation()) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Use a Timer")
+                                .font(.body.weight(.semibold))
+                            Text(usesTimer ? "Ends after the time you choose" : "Pray at your own pace")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                }
+
+                if showsDuration {
+                    if isGuided {
+                        Divider().padding(.leading, 14)
+                    }
+                    Picker("Minutes", selection: $selectedMinutes) {
+                        ForEach(1...120, id: \.self) { m in
+                            Text("\(m) minute\(m == 1 ? "" : "s")").tag(m)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(height: 150)
+                    .padding(.horizontal, 8)
+                }
+            }
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    /// Start, kept in reach at the bottom with what it will start just above it.
+    private var startBar: some View {
+        VStack(spacing: 10) {
+            if isGuided {
+                Text(PrayThroughPicker.summary(topicCount: chosenTopicCount, showsEstimatedTime: usesTimer))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+                    .accessibilityIdentifier("prayerTimerSetupSummary")
+            }
+            Button(action: start) {
+                Text(isGuided ? "Start Praying" : "Start Timer")
+                    .font(.headline.bold())
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(GameProminentButtonStyle(tint: .indigo))
+            .controlSize(.large)
+            .accessibilityIdentifier("prayerTimerSetupStartButton")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(.background)
+    }
+
     private func start() {
         if isGuided {
             PrayThroughSelection.saved = selection
@@ -176,4 +224,31 @@ struct PrayerStudyTimerSetupView: View {
         onStart(PrayerSetupChoice(minutes: showsDuration ? selectedMinutes : nil, isGuided: isGuided))
         dismiss()
     }
+}
+
+/// Sample lists and topics for the preview, kept for the preview's whole life.
+@MainActor
+private enum PrayerSetupPreviewData {
+    static let container: ModelContainer = {
+        let container = try! ModelContainer(
+            for: PrayerList.self, PrayerTopic.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        [family, church].forEach(container.mainContext.insert)
+        for (title, list) in [("Mom's surgery", family), ("My spouse", family), ("The kids' faith", family), ("Pastor Mike", church), ("Missionaries", church)] {
+            container.mainContext.insert(PrayerTopic(title: title, list: list))
+        }
+        return container
+    }()
+}
+
+#Preview {
+    Color.clear
+        .sheet(isPresented: .constant(true)) {
+            PrayerStudyTimerSetupView(fixedMode: .guided) { _ in }
+                .presentationDetents([.large])
+        }
+        .modelContainer(PrayerSetupPreviewData.container)
 }

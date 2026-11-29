@@ -7,7 +7,6 @@ struct PrayThroughPicker: View {
     @Binding var selection: PrayThroughSelection
     /// Offers "Just timer"; off where the prayer screen is the point, such as the Prayer List.
     var allowsTimerOnly = true
-    var showsEstimatedTime = true
 
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
@@ -19,41 +18,41 @@ struct PrayThroughPicker: View {
 
     private var activeTopics: [PrayerTopic] { topics.filter(\.isActive) }
 
-    /// The topics the current choice would pray through.
-    private var chosenCount: Int {
-        selection.mode == .timerOnly ? 0 : PrayerSessionBuilder.topics(for: selection, from: topics).count
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Pray Through")
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .padding(.leading, 4)
 
             if activeTopics.isEmpty {
                 emptyContent
             } else {
-                option(.suggested, title: "Suggested for Today", systemImage: "sparkles")
+                option(.suggested, title: "Suggested for Today", systemImage: "sparkles",
+                       description: "A few topics, chosen fresh each day")
 
-                option(.lists, title: "Choose Lists", systemImage: "list.bullet", detail: chosenListsDetail)
+                option(.all, title: "All Topics", systemImage: "square.stack",
+                       description: activeTopics.count == 1 ? "Your 1 topic" : "All \(activeTopics.count) topics on your list")
 
-                option(.topics, title: "Choose Topics", systemImage: "checklist", detail: chosenTopicsDetail)
+                option(.lists, title: "Choose Lists", systemImage: "list.bullet",
+                       description: chosenListsDetail ?? "Pray through one or more lists", opensPicker: true)
+
+                option(.topics, title: "Choose Topics", systemImage: "checklist",
+                       description: chosenTopicsDetail ?? "Pick exactly what to pray for", opensPicker: true)
 
                 if allowsTimerOnly {
-                    option(.timerOnly, title: "Just Timer", systemImage: "timer")
+                    option(.timerOnly, title: "Just Timer", systemImage: "timer",
+                           description: "Pray on your own, without the prayer screen")
                 }
 
-                if selection.mode != .timerOnly {
-                    if fallsBack {
-                        Label(fallbackMessage, systemImage: "info.circle")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                            .padding(.top, 2)
-                            .accessibilityIdentifier("prayThrough.fallbackNotice")
-                    }
-                    Text(summary)
+                if selection.mode != .timerOnly && fallsBack {
+                    Label(fallbackMessage, systemImage: "info.circle")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 4)
                         .padding(.top, 2)
+                        .accessibilityIdentifier("prayThrough.fallbackNotice")
                 }
             }
         }
@@ -108,9 +107,9 @@ struct PrayThroughPicker: View {
         return titles.isEmpty ? nil : titles.formatted(.list(type: .and))
     }
 
-    /// "5 topics · about 8 min". A guide only; the pace is the person's own.
-    private var summary: String {
-        let count = chosenCount
+    /// "5 topics · about 8 min", for the caller to show by its Start button. A guide only;
+    /// the pace is the person's own.
+    static func summary(topicCount count: Int, showsEstimatedTime: Bool) -> String {
         let minutes = max(1, Int((Double(count) * 1.5).rounded()))
         let topics = count == 1 ? "1 topic" : "\(count) topics"
         return showsEstimatedTime ? "\(topics) · about \(minutes) min" : topics
@@ -128,8 +127,15 @@ struct PrayThroughPicker: View {
         }
     }
 
-    private func option(_ mode: PrayThroughMode, title: String, systemImage: String, detail: String? = nil) -> some View {
-        Button {
+    private func option(
+        _ mode: PrayThroughMode,
+        title: String,
+        systemImage: String,
+        description: String,
+        opensPicker: Bool = false
+    ) -> some View {
+        let isSelected = selection.mode == mode
+        return Button {
             Haptics.selection()
             withAnimation(.snappy) { selection.mode = mode }
             chooseDefaultListIfNeeded()
@@ -139,32 +145,59 @@ struct PrayThroughPicker: View {
                 showsTopicPicker = true
             }
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: selection.mode == mode ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selection.mode == mode ? Color.accentColor : .secondary)
-                    .frame(width: 24)
-                VStack(alignment: .leading, spacing: 2) {
-                    Label(title, systemImage: systemImage)
+            HStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(isSelected ? Color.white : Color.accentColor)
+                    .frame(width: 40, height: 40)
+                    .background(
+                        isSelected ? Color.accentColor : Color.accentColor.opacity(0.12),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
-                    if let detail {
-                        Text(detail)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
+                    Text(description)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
-                Spacer()
-                if detail != nil {
+                Spacer(minLength: 8)
+                if isSelected && opensPicker {
                     Text("Change")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
+                } else if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                } else if opensPicker {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
             }
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(
+                isSelected ? Color.accentColor.opacity(0.08) : Color(.secondarySystemBackground),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 1.5)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selection.mode == mode ? .isSelected : [])
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(opensPicker ? "Opens a list to choose from" : "")
         .accessibilityIdentifier("prayThrough.\(mode.rawValue)")
     }
 
@@ -197,11 +230,12 @@ private struct PrayerListPickerView: View {
                         selectedIDs.append(list.identifier)
                     }
                 } label: {
+                    // The count follows the name, as in the Prayer List's section headers.
+                    let count = list.activeTopics.count
                     HStack {
-                        Text(list.name)
+                        Text("\(list.name) (\(count))")
+                            .accessibilityLabel("\(list.name), \(count == 1 ? "1 topic" : "\(count) topics")")
                         Spacer()
-                        Text("\(list.activeTopics.count)")
-                            .foregroundStyle(.secondary)
                         Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(isOn ? Color.accentColor : .secondary)
                             .imageScale(.large)
