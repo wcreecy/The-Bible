@@ -251,4 +251,22 @@ struct WordleGameViewModelTests {
         #expect(results["2026-11-18"]?.won == false)
         #expect(results.count == 2)
     }
+
+    @Test
+    func aSavedDailySharesTheSameTextAsTheEndOfTheRound() {
+        let result = WordleDailyResult(
+            won: true, guesses: 3, elapsed: 60, word: "GRACE",
+            guessWords: ["CRANE", "GRAPE", "GRACE"], hardMode: true
+        )
+        let rows = ["CRANE", "GRAPE", "GRACE"].map { WordleRules.evaluate(guess: $0, against: "GRACE") }
+        let atTheEnd = WordleShare.text(dayKey: "2026-11-29", won: true, rows: rows, hardMode: true, verseHintUsed: false, colorBlind: false)
+
+        let later = WordleShare.dailyText(dayKey: "2026-11-29", result: result, colorBlind: false)
+
+        #expect(later == atTheEnd)
+        #expect(later?.hasPrefix("WORD Daily 2026-11-29 3/6 (Hard)") == true)
+        #expect(later?.contains("GRACE") == false)
+        // Saved before the guesses were kept: nothing to rebuild the grid from.
+        #expect(WordleShare.dailyText(dayKey: "2026-11-19", result: WordleDailyResult(won: true, guesses: 4, elapsed: 95, word: "GRACE"), colorBlind: false) == nil)
+    }
 }

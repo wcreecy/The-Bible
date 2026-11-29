@@ -282,3 +282,45 @@ struct WordleWordPicker {
         return selectedWord
     }
 }
+
+/// The spoiler-free text a WORD result is shared as, from the end of a round or later from
+/// the start screen.
+enum WordleShare {
+    /// "WORD Daily 2026-11-29 4/6 (Hard)" and an emoji grid of the guesses.
+    static func text(
+        dayKey: String?,
+        won: Bool,
+        rows: [[WordleKeyState]],
+        hardMode: Bool,
+        verseHintUsed: Bool,
+        colorBlind: Bool
+    ) -> String {
+        let title = if let dayKey {
+            String(localized: "WORD Daily \(dayKey)")
+        } else {
+            String(localized: "WORD Practice")
+        }
+        let scoreText = won ? "\(rows.count)/6" : "X/6"
+        var notes: [String] = []
+        if hardMode { notes.append(String(localized: "Hard")) }
+        if verseHintUsed { notes.append(String(localized: "Verse hint")) }
+        let details = notes.isEmpty ? "" : " (\(notes.formatted(.list(type: .and))))"
+        return "\(title) \(scoreText)\(details)\n\n\(grid(rows, colorBlind: colorBlind))"
+    }
+
+    /// The guesses as colored squares, one row per guess.
+    static func grid(_ rows: [[WordleKeyState]], colorBlind: Bool) -> String {
+        rows.map { row in
+            row.map { $0.emoji(colorBlind: colorBlind) }.joined()
+        }.joined(separator: "\n")
+    }
+
+    /// A saved Daily's share text, rebuilt from its guesses; nil for a result saved before
+    /// the guesses were kept.
+    static func dailyText(dayKey: String, result: WordleDailyResult, colorBlind: Bool) -> String? {
+        guard let words = result.guessWords, !words.isEmpty else { return nil }
+        let rows = words.map { WordleRules.evaluate(guess: $0, against: result.word) }
+        // The Daily has no verse hint, so results are fair to share.
+        return text(dayKey: dayKey, won: result.won, rows: rows, hardMode: result.hardMode ?? false, verseHintUsed: false, colorBlind: colorBlind)
+    }
+}

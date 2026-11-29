@@ -710,7 +710,14 @@ final class WordleGameViewModel {
             let defaults = UserDefaults.standard
             let key = AppStorageKey.wordleDailyResultMap
             var map = Self.dailyResults(defaults: defaults)
-            map[roundDayKey] = WordleDailyResult(won: win, guesses: rowIndex, elapsed: elapsedSeconds, word: target)
+            map[roundDayKey] = WordleDailyResult(
+                won: win,
+                guesses: rowIndex,
+                elapsed: elapsedSeconds,
+                word: target,
+                guessWords: Array(guesses.prefix(rowIndex)),
+                hardMode: roundHardMode
+            )
             if let data = try? JSONEncoder().encode(map) {
                 defaults.set(data, forKey: key)
                 // Mirror to iCloud KVS so other devices see the same-day result
@@ -777,4 +784,9 @@ struct WordleDailyResult: Codable, Equatable {
     let guesses: Int
     let elapsed: Int
     let word: String
+    /// The guesses, so the result can be shared again from the start screen. Missing from
+    /// results saved before that.
+    var guessWords: [String]? = nil
+    /// Missing from results saved before sharing from the start screen.
+    var hardMode: Bool? = nil
 }

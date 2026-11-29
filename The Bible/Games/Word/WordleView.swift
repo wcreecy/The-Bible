@@ -413,6 +413,14 @@ struct WordleView: View {
                     .foregroundStyle(.red)
                     .padding(12)
                     .background(Color.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                    // Shares the finished Daily, as from the end of the round.
+                    if let text = todayDailyShareText {
+                        AppLinkShareButton(title: "Share Result", text: text) {
+                            Label("Share Today's Result", systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(ModernPillButtonStyle(tint: .mint))
+                    }
                 }
             } facts: {
                 // Game type, difficulty, and how many puzzles can be played today.
@@ -813,24 +821,26 @@ struct WordleView: View {
 
     /// Spoiler-free result summary with an emoji grid of the guesses.
     private var shareText: String {
-        let title = if let dayKey = vm.roundDayKey {
-            String(localized: "WORD Daily \(dayKey)")
-        } else {
-            String(localized: "WORD Practice")
-        }
-        let scoreText = vm.didWin ? "\(vm.rowIndex)/6" : "X/6"
-        var notes: [String] = []
-        if vm.roundHardMode { notes.append(String(localized: "Hard")) }
-        if vm.verseHintUsed { notes.append(String(localized: "Verse hint")) }
-        let details = notes.isEmpty ? "" : " (\(notes.formatted(.list(type: .and))))"
-        return "\(title) \(scoreText)\(details)\n\n\(shareGrid)"
+        WordleShare.text(
+            dayKey: vm.roundDayKey,
+            won: vm.didWin,
+            rows: Array(vm.evaluations.prefix(vm.rowIndex)),
+            hardMode: vm.roundHardMode,
+            verseHintUsed: vm.verseHintUsed,
+            colorBlind: vm.colorBlindModeEnabled
+        )
     }
 
     /// The guesses as colored squares, one row per guess.
     private var shareGrid: String {
-        vm.evaluations.prefix(vm.rowIndex).map { row in
-            row.map { $0.emoji(colorBlind: vm.colorBlindModeEnabled) }.joined()
-        }.joined(separator: "\n")
+        WordleShare.grid(Array(vm.evaluations.prefix(vm.rowIndex)), colorBlind: vm.colorBlindModeEnabled)
+    }
+
+    /// Today's finished Daily, shared again from the start screen; nil if it was finished
+    /// before its guesses were kept.
+    private var todayDailyShareText: String? {
+        guard let result = WordleGameViewModel.dailyResults()[todayKey] else { return nil }
+        return WordleShare.dailyText(dayKey: todayKey, result: result, colorBlind: vm.colorBlindModeEnabled)
     }
 
   private func formatElapsed(_ s: Int) -> String {
