@@ -392,18 +392,26 @@ struct PrayerSessionView: View {
     private func statusBadges(for topic: PrayerTopic) -> some View {
         let isAnswered = answeredIDs.contains(topic.identifier) || topic.isAnswered
         let isPrayed = prayedIDs.contains(topic.identifier)
-        if isAnswered || isPrayed || topic.isPinned {
-            HStack(spacing: 8) {
-                if topic.isPinned {
-                    badge("Every Session", systemImage: "pin.fill")
+        // The row's room is kept from the start, so "Prayed" appearing after the dwell doesn't
+        // make the page taller. A page that grew past the screen would snap differently when
+        // scrolled back to.
+        ZStack(alignment: .leading) {
+            badge("Prayed", systemImage: "checkmark")
+                .hidden()
+                .accessibilityHidden(true)
+            if isAnswered || isPrayed || topic.isPinned {
+                HStack(spacing: 8) {
+                    if topic.isPinned {
+                        badge("Every Session", systemImage: "pin.fill")
+                    }
+                    if isAnswered {
+                        badge("Answered", systemImage: "checkmark.seal.fill", tint: .green)
+                    } else if isPrayed {
+                        badge("Prayed", systemImage: "checkmark")
+                    }
                 }
-                if isAnswered {
-                    badge("Answered", systemImage: "checkmark.seal.fill", tint: .green)
-                } else if isPrayed {
-                    badge("Prayed", systemImage: "checkmark")
-                }
+                .transition(.opacity)
             }
-            .transition(.opacity)
         }
     }
 

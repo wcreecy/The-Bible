@@ -78,6 +78,14 @@ nonisolated enum PrayerPageSnapper {
 struct PrayerPageSnapping: ScrollTargetBehavior {
     let pages: [PrayerPageSnapper.Page]
 
+    /// Uses the shorter, firmer momentum of paging rather than a free scroll's long glide, so a
+    /// page turn settles crisply and a light flick doesn't carry as far.
+    func properties(context: PropertiesContext) -> Properties {
+        var properties = Properties()
+        properties.limitsScrolls = true
+        return properties
+    }
+
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         target.rect.origin.y = PrayerPageSnapper.target(
             start: context.originalTarget.rect.minY,
