@@ -24,6 +24,11 @@ struct PrayerSessionView: View {
     @State private var answeredIDs: Set<String> = []
     /// Pray Once topics archived in this session that the person chose to keep praying for.
     @State private var keptIDs: Set<String> = []
+    /// Topic pages the person reached, marked or not.
+    @State private var viewedIDs: Set<String> = []
+    /// Topics viewed but not marked that the summary will mark prayed on Done; all of them
+    /// to start, unchecked one by one.
+    @State private var confirmedIDs: Set<String> = []
     @State private var books: [Book] = []
     @State private var phase: Phase = .praying
     @State private var showsTimeUp = false
@@ -137,6 +142,9 @@ struct PrayerSessionView: View {
         .onDisappear(perform: end)
         .task(id: currentPage) {
             noteActivity()
+            if let currentTopic {
+                viewedIDs.insert(currentTopic.identifier)
+            }
         }
         // Untimed time counts only on the prayer pages, in the foreground, with no timer running.
         .onChange(of: showsTimer) { _, isTimerRunning in
@@ -577,9 +585,14 @@ struct PrayerSessionView: View {
     // MARK: Summary
 
     private var summaryView: some View {
-        let prayed = topics.filter { prayedIDs.contains($0.identifier) }
-        let archived = prayed.filter { topic in
-            (topic.isArchived || keptIDs.contains(topic.identifier)) && !answeredIDs.contains(topic.identifier)
+        let unmarked = plan.isStarter ? [] : PrayerSessionWrapUp.unmarked(topics, viewed: viewedIDs, prayed: prayedIDs)
+        let prayedOrConfirmed = prayedIDs.union(confirmedIDs)
+        let prayed = topics.filter { prayedOrConfirmed.contains($0.identifier) }
+        // Only topics already marked: a confirmed Pray Once topic is archived on Done.
+        let archived = topics.filter { topic in
+            prayedIDs.contains(topic.identifier)
+                && (topic.isArchived || keptIDs.contains(topic.identifier))
+                && !answeredIDs.contains(topic.identifier)
         }
         let minutes = Int(Date().timeIntervalSince(startedAt) / 60)
 
@@ -600,6 +613,29 @@ struct PrayerSessionView: View {
                             .font(.title3)
                             .foregroundStyle(.white.opacity(0.7))
                     }
+                }
+
+                if !unmarked.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Did you pray for these?")
+                            .font(.headline)
+                        Text(unmarked.contains(where: \.archivesWhenPrayed)
+                             ? "Checked topics count as prayed for, so the next ones on your list come up next time. Pray Once topics you check are archived."
+                             : "Checked topics count as prayed for, so the next ones on your list come up next time.")
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+
+                    VStack(spacing: 0) {
+                        ForEach(unmarked) { topic in
+                            confirmPrayedRow(topic)
+                            if topic.identifier != unmarked.last?.identifier {
+                                Divider().overlay(.white.opacity(0.15))
+                            }
+                        }
+                    }
+                    .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .accessibilityIdentifier("prayerSessionConfirmList")
                 }
 
                 if !prayed.isEmpty && !plan.isStarter {
@@ -659,6 +695,38 @@ struct PrayerSessionView: View {
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    /// A viewed topic that wasn't marked, checked to count it as prayed for on Done.
+    private func confirmPrayedRow(_ topic: PrayerTopic) -> some View {
+        let isOn = confirmedIDs.contains(topic.identifier)
+        return Button {
+            Haptics.selection()
+            if isOn {
+                confirmedIDs.remove(topic.identifier)
+                // Not prayed for after all, so it can't be answered here either.
+                answeredIDs.remove(topic.identifier)
+            } else {
+                confirmedIDs.insert(topic.identifier)
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isOn ? .white : .white.opacity(0.5))
+                Text(topic.title)
+                    .font(.body)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(topic.title)
+        .accessibilityValue(isOn ? "Prayed for" : "Not prayed for")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// Brings an archived Pray Once topic back to the list, or archives it again.
@@ -767,6 +835,8 @@ struct PrayerSessionView: View {
             verses = resume.verses
             prayedIDs = resume.prayedIDs
             answeredIDs = resume.answeredIDs
+            keptIDs = resume.keptIDs
+            viewedIDs = resume.viewedIDs
             startedAt = resume.startedAt
             startedWithTimer = resume.startedWithTimer
             pendingScrollPage = resume.currentPage
@@ -793,6 +863,8 @@ struct PrayerSessionView: View {
             currentPage: currentPage,
             prayedIDs: prayedIDs,
             answeredIDs: answeredIDs,
+            keptIDs: keptIDs,
+            viewedIDs: viewedIDs,
             verses: verses,
             startedAt: startedAt,
             startedWithTimer: startedWithTimer,
@@ -851,15 +923,26 @@ struct PrayerSessionView: View {
         )
     }
 
+    /// Saves like "Prayed · Next": the badges change only once the save succeeds, and a failed
+    /// save says so.
     private func markAnswered(_ topic: PrayerTopic) {
-        Haptics.success()
-        if !prayedIDs.contains(topic.identifier) {
-            topic.markPrayed()
-            prayedIDs.insert(topic.identifier)
-        }
-        topic.markAnswered()
-        modelContext.saveLoggingErrors()
-        withAnimation { _ = answeredIDs.insert(topic.identifier) }
+        let wasPrayed = prayedIDs.contains(topic.identifier)
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                if !wasPrayed { topic.markPrayed() }
+                topic.markAnswered()
+                try modelContext.save()
+            },
+            onSuccess: {
+                Haptics.success()
+                withAnimation {
+                    _ = prayedIDs.insert(topic.identifier)
+                    _ = answeredIDs.insert(topic.identifier)
+                }
+            },
+            onFailure: { persistenceFailure = $0 }
+        )
     }
 
     /// Takes the topic out of this session. "Skip Today" also keeps it out of sessions until
@@ -935,21 +1018,56 @@ struct PrayerSessionView: View {
         if showsTimer {
             timer.stop(allowsUndo: false)
         }
-        if prayedIDs.isEmpty {
+        guard PrayerSessionWrapUp.showsSummary(prayed: prayedIDs, viewed: viewedIDs) else {
+            // Closed before reaching a topic: nothing to wrap up.
             dismiss()
-        } else {
-            // Praying is over; the summary isn't counted.
-            clock.pause()
-            withAnimation(.easeInOut) { phase = .summary }
+            return
         }
+        // Everything viewed starts checked, so confirming the session is one tap.
+        if !plan.isStarter {
+            confirmedIDs = Set(PrayerSessionWrapUp.unmarked(topics, viewed: viewedIDs, prayed: prayedIDs).map(\.identifier))
+        }
+        // Praying is over; the summary isn't counted.
+        clock.pause()
+        withAnimation(.easeInOut) { phase = .summary }
     }
 
     private func closeSummary() {
-        for topic in topics where answeredIDs.contains(topic.identifier) && !topic.isAnswered {
-            topic.markAnswered()
+        guard !plan.isStarter else {
+            dismiss()
+            return
         }
-        modelContext.saveLoggingErrors()
-        dismiss()
+        let confirmed = topics.filter { confirmedIDs.contains($0.identifier) && !prayedIDs.contains($0.identifier) }
+        let answered = topics.filter { answeredIDs.contains($0.identifier) && !$0.isAnswered }
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                confirmed.forEach { $0.markPrayed() }
+                answered.forEach { $0.markAnswered() }
+                try modelContext.save()
+            },
+            onSuccess: {
+                prayedIDs.formUnion(confirmed.map(\.identifier))
+                confirmedIDs.removeAll()
+                dismiss()
+            },
+            onFailure: { persistenceFailure = $0 }
+        )
+    }
+}
+
+/// How a session ends. Rotation moves on only for topics counted as prayed for, so the
+/// summary asks about any page the person reached without marking it.
+enum PrayerSessionWrapUp {
+    /// Topics whose page was reached but that weren't marked, in session order.
+    static func unmarked(_ topics: [PrayerTopic], viewed: Set<String>, prayed: Set<String>) -> [PrayerTopic] {
+        topics.filter { viewed.contains($0.identifier) && !prayed.contains($0.identifier) }
+    }
+
+    /// Whether ending shows the summary: anything was marked, or any topic page was reached.
+    /// Closing from the welcome page just closes.
+    static func showsSummary(prayed: Set<String>, viewed: Set<String>) -> Bool {
+        !prayed.isEmpty || !viewed.isEmpty
     }
 }
 

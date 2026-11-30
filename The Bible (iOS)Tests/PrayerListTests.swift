@@ -72,7 +72,7 @@ struct PrayerSessionBuilderTests {
         #expect(titles == ["Mom", "Dad", "Pastor", "Other"])
     }
 
-    @Test func suggestionsAlwaysIncludePinnedAndUpcomingBeyondTheLimit() throws {
+    @Test func everySessionTopicsAreAddedBeyondTheFiveAndUpcomingCountsTowardIt() throws {
         let context = try makeContext()
         var topics = (0..<8).map { topic("Topic \($0)", prayedDaysAgo: $0 + 1, in: context) }
         let pinned = topic("Pinned", prayedDaysAgo: 0, in: context)
@@ -87,8 +87,128 @@ struct PrayerSessionBuilderTests {
 
         #expect(suggested.contains { $0.title == "Pinned" })
         #expect(suggested.contains { $0.title == "Surgery" })
-        #expect(suggested.count == PrayerSessionBuilder.suggestedCount)
+        #expect(suggested.count == PrayerSessionBuilder.suggestedCount + 1)
         #expect(!suggested.contains { $0.title == "Far off" })
+    }
+
+    @Test func scheduledPrioritiesShareTheFiveAndLeaveTwoForRotation() throws {
+        let context = try makeContext()
+        let scheduled = (0..<5).map { index in
+            let request = topic("Next \(index)", in: context, position: index)
+            request.isForNextSession = true
+            return request
+        }
+        let rotation = (0..<4).map { topic("Rotation \($0)", in: context, position: 10 + $0) }
+        let picked = PrayerSessionBuilder.suggested(from: scheduled + rotation, now: now, calendar: calendar)
+        #expect(picked.count == PrayerSessionBuilder.suggestedCount)
+        #expect(picked.filter(\.isForNextSession).count == PrayerSessionBuilder.suggestedCount - PrayerSessionBuilder.rotationSlots)
+        #expect(picked.filter { !$0.isForNextSession }.count == PrayerSessionBuilder.rotationSlots)
+    }
+
+    @Test func prioritiesFillTheFiveWhenNothingIsWaitingItsTurn() throws {
+        let context = try makeContext()
+        let scheduled = (0..<7).map { index in
+            let request = topic("Next \(index)", in: context, position: index)
+            request.isForNextSession = true
+            return request
+        }
+        let picked = PrayerSessionBuilder.suggested(from: scheduled, now: now, calendar: calendar)
+        #expect(picked.count == PrayerSessionBuilder.suggestedCount)
+    }
+
+    @Test func everyDayListTopicsGrowTheSuggestionsLikeEverySession() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        family.suggestion = .everyDay
+        context.insert(family)
+        let familyTopics = (0..<4).map { topic("Family \($0)", in: context, list: family, position: $0) }
+        let rotation = (0..<8).map { topic("Rotation \($0)", in: context, position: 10 + $0) }
+        let picked = PrayerSessionBuilder.suggested(from: familyTopics + rotation, now: now, calendar: calendar)
+        #expect(picked.count == PrayerSessionBuilder.maxSuggestedCount)
+        #expect(familyTopics.allSatisfy { family in picked.contains { $0.identifier == family.identifier } })
+    }
+
+    /// Three Every Session topics plus the app's 5 make 8; a fourth takes one of the app's
+    /// places, so it's still 8.
+    @Test(arguments: [(0, 5), (1, 6), (3, 8), (4, 8), (6, 8)])
+    func everySessionTopicsGrowTheSuggestionsUpToEight(everySession: Int, expected: Int) throws {
+        let context = try makeContext()
+        let pinned = (0..<everySession).map { index in
+            let request = topic("Pinned \(index)", in: context, position: index)
+            request.frequency = .everySession
+            return request
+        }
+        let rotation = (0..<10).map { topic("Rotation \($0)", in: context, position: 20 + $0) }
+        let picked = PrayerSessionBuilder.suggested(from: pinned + rotation, now: now, calendar: calendar)
+        #expect(picked.count == expected)
+        #expect(picked.filter(\.isPinned).count == everySession)
+    }
+
+    @Test func eightOrMoreEverySessionTopicsAreAllIncludedWithNoPicks() throws {
+        let context = try makeContext()
+        let pinned = (0..<9).map { index in
+            let request = topic("Pinned \(index)", in: context, position: index)
+            request.frequency = .everySession
+            return request
+        }
+        let rotation = (0..<5).map { topic("Rotation \($0)", in: context, position: 20 + $0) }
+        let picked = PrayerSessionBuilder.suggested(from: pinned + rotation, now: now, calendar: calendar)
+        #expect(picked.count == 9)
+        #expect(picked.allSatisfy { $0.isPinned })
+    }
+
+    @Test func summaryAsksOnlyAboutViewedTopicsThatWerentMarked() throws {
+        let context = try makeContext()
+        let marked = topic("Marked", in: context)
+        let viewed = topic("Viewed", in: context)
+        let unseen = topic("Unseen", in: context)
+        let unmarked = PrayerSessionWrapUp.unmarked(
+            [marked, viewed, unseen],
+            viewed: [marked.identifier, viewed.identifier],
+            prayed: [marked.identifier]
+        )
+        #expect(unmarked.map(\.title) == ["Viewed"])
+    }
+
+    @Test func summaryShowsOnceATopicIsReachedEvenWithNothingMarked() {
+        #expect(!PrayerSessionWrapUp.showsSummary(prayed: [], viewed: []))
+        #expect(PrayerSessionWrapUp.showsSummary(prayed: [], viewed: ["a"]))
+        #expect(PrayerSessionWrapUp.showsSummary(prayed: ["a"], viewed: []))
+    }
+
+    @Test func eightAlwaysSuggestedTopicsFillTheSession() throws {
+        let context = try makeContext()
+        let pinned = (0..<7).map { index in
+            let request = topic("Pinned \(index)", in: context, position: index)
+            request.frequency = .everySession
+            return request
+        }
+        let other = topic("Other", in: context, position: 20)
+        #expect(!PrayerSessionBuilder.alwaysSuggestedFillsSession(pinned + [other], now: now))
+        other.frequency = .everySession
+        #expect(PrayerSessionBuilder.alwaysSuggestedFillsSession(pinned + [other], now: now))
+    }
+
+    @Test func rotationWalksDownTheListInOrderThenStartsOver() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        context.insert(family)
+        // Added in the reverse of their list order, so creation date can't be what decides.
+        let topics = (0..<12).map { index in
+            topic("Family \(index)", createdDaysAgo: index, in: context, list: family, position: index)
+        }
+        var day = now
+        var seen: [[String]] = []
+        for _ in 0..<3 {
+            let picked = PrayerSessionBuilder.suggested(from: topics, now: day, calendar: calendar)
+            seen.append(picked.map(\.title))
+            picked.forEach { $0.markPrayed(at: day) }
+            day = day.addingTimeInterval(86_400)
+        }
+        #expect(seen[0] == (0..<5).map { "Family \($0)" })
+        #expect(seen[1] == (5..<10).map { "Family \($0)" })
+        // The last two, then back to the top of the list.
+        #expect(seen[2] == ["Family 0", "Family 1", "Family 2", "Family 10", "Family 11"])
     }
 
     @Test func prioritiesLeaveTwoRotationSlotsAcrossLists() throws {

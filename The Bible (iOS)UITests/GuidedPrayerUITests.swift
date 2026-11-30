@@ -80,14 +80,15 @@ final class GuidedPrayerUITests: XCTestCase {
     /// Scrolls Home to the timer card and opens the guided setup sheet from Begin.
     @MainActor
     private func openSetupFromHomeCard() throws {
-        let begin = app.buttons["prayerTimerCardBeginGuided"]
-        var swipes = 0
-        while !(begin.exists && begin.isHittable) && swipes < 12 {
+        XCTAssertTrue(app.otherElements["homeView"].waitForExistence(timeout: 10))
+        // By label: on iPad, Home's dashboard gives its cards' controls its own identifier.
+        let begin = app.buttons["Begin guided prayer"].firstMatch
+        for _ in 0..<15 where !(begin.exists && begin.isHittable) {
             app.swipeUp()
-            swipes += 1
         }
-        guard begin.isHittable else {
-            throw XCTSkip("The Guided Prayer card isn't on Home in this configuration.")
+        if !(begin.exists && begin.isHittable) {
+            add(XCTAttachment(string: app.debugDescription))
+            XCTFail("The Guided Prayer card's Begin button isn't reachable on Home.")
         }
         begin.tap()
     }

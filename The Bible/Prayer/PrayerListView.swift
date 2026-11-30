@@ -288,13 +288,20 @@ struct PrayerListView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("prayerListStartButton")
+        } footer: {
+            if PrayerSessionBuilder.alwaysSuggestedFillsSession(activeTopics) {
+                Text("Suggested sessions now include only your Every Session topics and Every Day lists, so no other topics take their turn. Set some to Usual Rotation to bring the rest back.")
+                    .accessibilityIdentifier("prayerListCrowdedNotice")
+            }
         }
     }
 
     private func listSection(_ list: PrayerList) -> some View {
         Section {
             let active = matching(list.activeTopics)
-            ForEach(active) { topicRow($0) }
+            // The handle shows only where a drag can move something.
+            let canReorder = searchText.isEmpty && active.count > 1
+            ForEach(active) { topicRow($0, showsDragHandle: canReorder) }
                 .onMove { moveTopics(in: list, from: $0, to: $1) }
                 .moveDisabled(!searchText.isEmpty)
             if searchText.isEmpty {
@@ -351,11 +358,22 @@ struct PrayerListView: View {
         }
     }
 
-    private func topicRow(_ topic: PrayerTopic) -> some View {
+    /// - Parameter showsDragHandle: Shows the reorder handle, a hint that the row can be held
+    ///   and dragged. The whole row drags; the handle is only the sign of it.
+    private func topicRow(_ topic: PrayerTopic, showsDragHandle: Bool = false) -> some View {
         Button {
             editor = EditorTarget(topic: topic)
         } label: {
-            PrayerTopicRow(topic: topic)
+            HStack(spacing: 12) {
+                PrayerTopicRow(topic: topic)
+                if showsDragHandle {
+                    Image(systemName: "line.3.horizontal")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.tertiary)
+                        // VoiceOver reorders with "Reorder Topics" in the list's menu.
+                        .accessibilityHidden(true)
+                }
+            }
         }
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {

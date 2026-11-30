@@ -7,6 +7,8 @@ struct PrayerTopicEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\PrayerList.sortOrder), SortDescriptor(\PrayerList.createdAt)])
     private var lists: [PrayerList]
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil })
+    private var activeTopics: [PrayerTopic]
 
     /// The topic being edited; nil to add one.
     let topic: PrayerTopic?
@@ -88,6 +90,14 @@ struct PrayerTopicEditorView: View {
 
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Whether choosing Every Session here leaves suggested sessions with nothing taking its
+    /// turn. Shown only while the choice is being made, not for topics already set that way.
+    private var fillsSuggestions: Bool {
+        guard frequency == .everySession, topic?.isPinned != true else { return false }
+        let others = PrayerSessionBuilder.alwaysSuggested(activeTopics).filter { $0.identifier != topic?.identifier }
+        return PrayerSessionBuilder.pickCount(besides: others.count + 1) == 0
     }
 
     /// Offered while the category is General and the words suggest another.
@@ -189,7 +199,16 @@ struct PrayerTopicEditorView: View {
                 } header: {
                     Text("When to Pray")
                 } footer: {
-                    Text(frequency.explanation)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(frequency.explanation)
+                        if fillsSuggestions {
+                            Label(
+                                "With this one, suggested sessions include only your Every Session topics and Every Day lists, so no other topics take their turn.",
+                                systemImage: "exclamationmark.circle"
+                            )
+                            .foregroundStyle(.orange)
+                        }
+                    }
                 }
 
                 Section {
