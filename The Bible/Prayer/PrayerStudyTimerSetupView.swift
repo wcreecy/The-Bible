@@ -18,6 +18,7 @@ struct PrayerStudyTimerSetupView: View {
     @State private var usesTimer = false
     @State private var excludedTopicIDs: Set<String> = []
     @State private var usesStarterSession = false
+    @State private var showsReminders = false
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
@@ -141,6 +142,9 @@ struct PrayerStudyTimerSetupView: View {
             startBar
         }
         .animation(.snappy, value: mode)
+        .sheet(isPresented: $showsReminders) {
+            PrayerRemindersSheet()
+        }
         .sheet(isPresented: $showsTimerSettings) {
             NavigationStack {
                 SettingsTimerDetailView()
@@ -178,6 +182,21 @@ struct PrayerStudyTimerSetupView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            // Prayer, not study: reminders start a prayer.
+            if mode != .study {
+                Button {
+                    showsReminders = true
+                } label: {
+                    Image(systemName: "bell")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                        .background(.quaternary, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Prayer Reminders")
+                .accessibilityIdentifier("prayerSetupRemindersButton")
+            }
             Button {
                 dismiss()
             } label: {

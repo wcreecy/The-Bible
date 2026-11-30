@@ -78,7 +78,7 @@ enum PrayerSessionBuilder {
     /// The order the Prayer List screen shows: grouped by list in the lists' order, topics
     /// without a list last, and each list's topics in their own order.
     static func inListOrder(_ topics: [PrayerTopic]) -> [PrayerTopic] {
-        topics.sorted(by: comesFirstInList)
+        topics.sorted { comesFirstInList($0, $1) }
     }
 
     /// The order `inListOrder` sorts in.
@@ -289,6 +289,19 @@ final class PrayerSessionPresenter {
 
     var activeSession: PrayerSessionPlan?
     private(set) var queuedSession: PrayerSessionPlan?
+    /// Guided setup to show over the app, such as from a reminder with nothing to pray
+    /// through today.
+    var setupRequest: SetupRequest?
+
+    struct SetupRequest: Identifiable {
+        let id = UUID()
+        /// The timer's length to start with; nil to pray without one.
+        var minutes: Int?
+    }
+
+    func requestSetup(minutes: Int?) {
+        setupRequest = SetupRequest(minutes: minutes)
+    }
     /// A session closed while its timer kept running, for the timer card's Return to Prayer.
     private(set) var resumableSession: PrayerSessionPlan?
 

@@ -22,7 +22,7 @@ struct PrayerRemindersView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("No prayer reminders yet")
                             .font(.headline)
-                        Text("Choose a time, and tapping the reminder starts a guided prayer or a prayer timer, straight away.")
+                        Text("Choose a time. Tapping the reminder starts a guided prayer or a prayer timer straight away.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -214,7 +214,7 @@ struct PrayerReminderEditorView: View {
                     weekdays: $draft.weekdays,
                     title: "Remind me on",
                     noDaysHint: "Choose at least one day.",
-                    daysHint: ""
+                    daysHint: nil
                 )
             }
 
@@ -262,6 +262,13 @@ struct PrayerReminderEditorView: View {
                     Button("Delete Reminder", role: .destructive) {
                         isConfirmingDelete = true
                     }
+                    // Attached here so it appears beside the button, not under Save.
+                    .confirmationDialog("Delete this reminder?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                        Button("Delete Reminder", role: .destructive) {
+                            onDelete()
+                            dismiss()
+                        }
+                    }
                 }
             }
         }
@@ -281,12 +288,6 @@ struct PrayerReminderEditorView: View {
                 }
                 .disabled(draft.weekdays.isEmpty)
                 .accessibilityIdentifier("prayerReminderSaveButton")
-            }
-        }
-        .confirmationDialog("Delete this reminder?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("Delete Reminder", role: .destructive) {
-                onDelete()
-                dismiss()
             }
         }
         .alert("Alarms Are Off", isPresented: $showsAlarmPermissionAlert) {

@@ -175,6 +175,15 @@ struct ContentView: View {
         .fullScreenCover(item: $prayerSessions.activeSession) { plan in
             PrayerSessionView(plan: plan)
         }
+        // A prayer reminder with nothing to pray through today opens setup instead.
+        .sheet(item: $prayerSessions.setupRequest, onDismiss: {
+            PrayerSessionPresenter.shared.presentQueued()
+        }) { request in
+            PrayerStudyTimerSetupView(fixedMode: .guided, initialMinutes: request.minutes) { choice in
+                PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+            }
+            .presentationDetents([.large])
+        }
         // CloudKit imports can deliver a favorite or note for a verse that already has
         // one from this device; resolve those duplicates after each import settles.
         .onNotification(.NSPersistentStoreRemoteChange) {
@@ -278,6 +287,8 @@ struct ContentView: View {
             showMore(.favorites)
         case .prayerList:
             showMore(.prayerList)
+        case .prayerReminder(let id, let kind):
+            PrayerReminderLauncher.start(reminderID: id, kind: kind, context: modelContext)
         case .settings:
             showMore(.settings)
         case .stats(let page):

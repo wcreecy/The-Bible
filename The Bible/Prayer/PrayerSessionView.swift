@@ -819,8 +819,7 @@ struct PrayerSessionView: View {
                     }
             }
         case .reminder:
-            NavigationStack { PrayerReminderSettingsView() }
-                .presentationDetents([.medium])
+            PrayerRemindersSheet()
         case .passage(let reference):
             ScripturePassageSheet(reference: reference)
         }

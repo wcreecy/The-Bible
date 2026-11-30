@@ -13,7 +13,13 @@ struct SettingsTimerSection: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         ) {
-            LabeledContent {
+            HStack(spacing: 10) {
+                Label("Timer Sound", systemImage: "speaker.wave.2")
+                    .lineLimit(1)
+                    .layoutPriority(1)
+
+                Spacer(minLength: 12)
+
                 HStack(spacing: 10) {
                     Picker("", selection: Binding<String>(
                         get: { timerSoundSelection },
@@ -24,6 +30,8 @@ struct SettingsTimerSection: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .accessibilityIdentifier("timerSoundPicker")
 
                     Button {
@@ -38,10 +46,6 @@ struct SettingsTimerSection: View {
                     .accessibilityLabel("Play Preview")
                     .accessibilityHint("Plays the selected timer sound")
                 }
-            } label: {
-                Label("Timer Sound", systemImage: "speaker.wave.2")
-                    .lineLimit(1)
-                    .layoutPriority(1)
             }
         }
         .headerProminence(.increased)

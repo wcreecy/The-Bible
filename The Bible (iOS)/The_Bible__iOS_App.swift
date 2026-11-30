@@ -20,6 +20,7 @@ final class BibleAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        Task { @MainActor in await PrayerReminderScheduler.registerCategories() }
         // Before any screen reads saved verse text, remove markup saved by older versions.
         StoredVerseTextCleaner.cleanSavedTextIfNeeded()
         return true
@@ -46,6 +47,30 @@ final class BibleAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
                 AppRouter.shared.open(.tab(.home))
             }
         } else if destination == PrayerReminderScheduler.destination {
+            let reminderID = (request.content.userInfo[PrayerReminderScheduler.reminderIDKey] as? String)
+                .flatMap(UUID.init(uuidString:))
+            let action = response.actionIdentifier
+            Task { @MainActor in
+                guard let reminderID else {
+                    AppRouter.shared.open(.prayerList)
+                    return
+                }
+                switch action {
+                case PrayerReminderScheduler.snoozeAction:
+                    await PrayerReminderScheduler.snooze(reminderID: reminderID)
+                case PrayerReminderScheduler.startGuidedAction:
+                    AppRouter.shared.open(.prayerReminder(id: reminderID, kind: .guided))
+                case PrayerReminderScheduler.startTimerAction:
+                    AppRouter.shared.open(.prayerReminder(id: reminderID, kind: .prayer))
+                case UNNotificationDismissActionIdentifier:
+                    break
+                default:
+                    // Tapping the reminder starts what it's set to, straight away.
+                    AppRouter.shared.open(.prayerReminder(id: reminderID, kind: nil))
+                }
+            }
+        } else if destination == PrayerReminderScheduler.legacyDestination {
+            // An earlier version's reminder, delivered before this one replaced it.
             Task { @MainActor in
                 AppRouter.shared.open(.prayerList)
             }
@@ -293,12 +318,15 @@ struct The_Bible__iOS_App: App {
                         Task { await cloudKitManager.refresh() }
                         Task { await StreakReminderScheduler.refresh() }
                         Task { await ReadingPlanReminderScheduler.refresh() }
+                        Task { await PrayerReminderScheduler.refresh() }
                         ReadingPlanWidgetMirror.update(from: .shared)
                     case .background:
                         // iCloudSyncCoordinator pushes its own keys when the app enters the background.
                         // Drops today's reminder if reading in this session met the goal.
                         Task { await StreakReminderScheduler.refresh() }
                         Task { await ReadingPlanReminderScheduler.refresh() }
+                        // Skips today's prayer reminders once today's prayer is recorded.
+                        Task { await PrayerReminderScheduler.refresh() }
                     default:
                         break
                     }

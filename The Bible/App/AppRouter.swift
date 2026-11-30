@@ -25,8 +25,11 @@ final class AppRouter {
     enum Destination: Equatable {
         case tab(AppTab)
         case favorites
-        /// The Prayer List in the More tab, such as from a prayer reminder.
+        /// The Prayer List in the More tab, such as from an earlier version's prayer reminder.
         case prayerList
+        /// Starts what a prayer reminder is for. `kind` is a long-press button's choice; nil
+        /// starts the reminder's own.
+        case prayerReminder(id: UUID, kind: PrayerReminder.Kind?)
         case settings
         case stats(StatsPage)
         /// Opens the reader at a verse, switching to the Bible tab.
@@ -64,7 +67,7 @@ final class AppRouter {
             case .readingPlanDay: nil
             case .readingPlanBuilder: .home
             case .readingPlanInBible: .bible
-            case .verseOfDayNotification, .scripturePreview: nil
+            case .verseOfDayNotification, .scripturePreview, .prayerReminder: nil
             }
         }
     }

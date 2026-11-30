@@ -437,17 +437,20 @@ struct PrayerTopicEditorView: View {
 /// The week's days as toggles, starting on the locale's first weekday.
 struct PrayerWeekdayPicker: View {
     @Binding var weekdays: Set<Int>
+    var title: LocalizedStringKey = "Prioritize on these days"
+    var noDaysHint: LocalizedStringKey? = "No set days: comes up in turn."
+    var daysHint: LocalizedStringKey? = "Included on these days; may also come up in rotation on other days."
     private let calendar = Calendar.current
 
     /// `Calendar` weekday numbers in display order.
     private var orderedDays: [Int] { Self.orderedDays(in: calendar) }
 
-    private static func orderedDays(in calendar: Calendar) -> [Int] {
+    nonisolated private static func orderedDays(in calendar: Calendar) -> [Int] {
         (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
     }
 
     /// "Sundays", "Mon, Wed, Fri", or "Every day"; nil for no days.
-    static func summary(of weekdays: [Int], calendar: Calendar = .current) -> String? {
+    nonisolated static func summary(of weekdays: [Int], calendar: Calendar = .current) -> String? {
         let days = Set(weekdays)
         switch days.count {
         case 0:
@@ -467,7 +470,7 @@ struct PrayerWeekdayPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Prioritize on these days")
+            Text(title)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             HStack(spacing: 6) {
@@ -488,12 +491,8 @@ struct PrayerWeekdayPicker: View {
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            if weekdays.isEmpty {
-                Text("No set days: comes up in turn.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Included on these days; may also come up in rotation on other days.")
+            if let hint = weekdays.isEmpty ? noDaysHint : daysHint {
+                Text(hint)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

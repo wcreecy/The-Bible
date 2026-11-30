@@ -32,6 +32,7 @@ struct PrayerListView: View {
 
     @State private var searchText = ""
     @State private var showsBulkEntry = false
+    @State private var showsReminders = false
     @State private var editor: EditorTarget?
     @State private var listNameDraft = ""
     @State private var renamingList: PrayerList?
@@ -142,6 +143,9 @@ struct PrayerListView: View {
                         listNameDraft = ""
                         isAddingList = true
                     }
+                    Button("Prayer Reminders", systemImage: "bell") {
+                        showsReminders = true
+                    }
                     if lists.count > 1 {
                         Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
                             showsReorderLists = true
@@ -153,6 +157,9 @@ struct PrayerListView: View {
         }
         .sheet(isPresented: $showsBulkEntry) {
             NavigationStack { PrayerBulkEntryView() }
+        }
+        .sheet(isPresented: $showsReminders) {
+            PrayerRemindersSheet()
         }
         .sheet(isPresented: $showsReorderLists) {
             NavigationStack {

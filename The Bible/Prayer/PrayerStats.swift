@@ -237,6 +237,12 @@ final class PrayerStatsStore {
 
     // MARK: - Summary
 
+    /// Whether enough prayer was recorded on `date`'s day to count toward the streak, the
+    /// same bar prayer reminders use to skip a day already prayed.
+    func hasPrayed(on date: Date = Date()) -> Bool {
+        dailySeconds()[BibleStatsStore.isoDateString(date, calendar: calendar), default: 0] >= Self.minimumStreakSeconds
+    }
+
     func summary(now: Date = Date()) -> PrayerStatsSummary {
         let totals = dailySeconds()
         let cal = calendar

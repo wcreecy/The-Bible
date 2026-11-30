@@ -58,7 +58,7 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
         if ringsAsAlarm {
             parts.append(String(localized: "Alarm"))
         }
-        return parts.formatted(.list(type: .and, width: .narrow)).replacingOccurrences(of: ", ", with: " · ")
+        return parts.joined(separator: " · ")
     }
 
     /// "Every day", "Weekdays", "Weekends", or the chosen days.
@@ -220,7 +220,7 @@ enum PrayerReminderScheduler {
     private static let alarmIDsKey = "prayerReminderAlarmIDs"
 
     /// The long-press buttons. Call once at launch.
-    static func registerCategories() {
+    static func registerCategories() async {
         let startGuided = UNNotificationAction(
             identifier: startGuidedAction,
             title: String(localized: "Start Guided Prayer"),
@@ -244,11 +244,10 @@ enum PrayerReminderScheduler {
             actions: [startGuided, startTimer, snooze],
             intentIdentifiers: []
         )
+        // Keeps any other feature's categories.
         let center = UNUserNotificationCenter.current()
-        center.getNotificationCategories { existing in
-            let others = existing.filter { $0.identifier != categoryIdentifier }
-            center.setNotificationCategories(others.union([category]))
-        }
+        let others = await center.notificationCategories().filter { $0.identifier != categoryIdentifier }
+        center.setNotificationCategories(others.union([category]))
     }
 
     static func refresh(now: Date = .now) async {

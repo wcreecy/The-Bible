@@ -38,12 +38,12 @@ struct SettingsNotificationsSection: View {
         }
 
         Section {
-            PrayerReminderRows()
+            PrayerRemindersLinkRow()
         } header: {
-            Text("Prayer List")
+            Text("Prayer")
                 .foregroundStyle(.primary)
         } footer: {
-            Text("A daily reminder that opens your prayer list. It never shows what you're praying for.")
+            Text("Reminders that start a guided prayer or a prayer timer when tapped. They never show what you're praying for.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
