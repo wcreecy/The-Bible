@@ -91,6 +91,145 @@ struct PrayerSessionBuilderTests {
         #expect(!suggested.contains { $0.title == "Far off" })
     }
 
+    @Test func prioritiesLeaveTwoRotationSlotsAcrossLists() throws {
+        let context = try makeContext()
+        let family = PrayerList(name: "Family", sortOrder: 0)
+        let church = PrayerList(name: "Church", sortOrder: 1)
+        context.insert(family)
+        context.insert(church)
+        let priorities = (0..<6).map { index in
+            let request = topic("Priority \(index)", in: context)
+            request.frequency = .everySession
+            return request
+        }
+        let familyRequest = topic("Family request", in: context, list: family)
+        let churchRequest = topic("Church request", in: context, list: church)
+        let picked = PrayerSessionBuilder.suggested(
+            from: priorities + [familyRequest, churchRequest], now: now, calendar: calendar
+        )
+        #expect(picked.count == 8)
+        #expect(picked.contains { $0.identifier == familyRequest.identifier })
+        #expect(picked.contains { $0.identifier == churchRequest.identifier })
+    }
+
+    @Test func excludingAutomaticAdditionsOnlyAffectsThisSession() throws {
+        let context = try makeContext()
+        let chosen = topic("Chosen", in: context)
+        let priority = topic("Priority", in: context)
+        priority.frequency = .everySession
+        let selection = PrayThroughSelection(mode: .topics, topicIDs: [chosen.identifier])
+        let picked = PrayerSessionBuilder.topics(
+            for: selection, from: [chosen, priority], now: now,
+            excluding: [priority.identifier]
+        )
+        #expect(picked.map(\.identifier) == [chosen.identifier])
+        #expect(priority.isPinned)
+        #expect(PrayerSessionBuilder.topics(for: selection, from: [chosen, priority], now: now).count == 2)
+    }
+
+    @Test func excludingEverythingDoesNotRefillTheSession() throws {
+        let context = try makeContext()
+        let request = topic("Request", in: context)
+        let picked = PrayerSessionBuilder.topics(
+            for: PrayThroughSelection(), from: [request], now: now,
+            excluding: [request.identifier]
+        )
+        #expect(picked.isEmpty)
+        #expect(request.prayedCount == 0)
+        #expect(request.isActive)
+    }
+
+    @Test func skippedRequestsCanLeaveNoEligibleSession() throws {
+        let context = try makeContext()
+        let request = topic("Request", in: context)
+        request.skipToday(now: now, calendar: calendar)
+        #expect(PrayerSessionBuilder.topics(for: PrayThroughSelection(), from: [request], now: now).isEmpty)
+    }
+
+    @Test func starterPromptsAreTemporaryAndDoNotCreatePrayerLists() throws {
+        let context = try makeContext()
+        let plan = PrayerSessionPlan.starter()
+        #expect(plan.isStarter)
+        #expect(plan.topics.map(\.category) == [.thanksgiving, .forgiveness, .love, .general])
+        #expect(plan.topics.allSatisfy { $0.modelContext == nil && $0.prayedCount == 0 })
+        #expect(try context.fetchCount(FetchDescriptor<PrayerTopic>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<PrayerList>()) == 0)
+    }
+
+    @Test func starterChoiceWinsEvenWhenRequestsExist() throws {
+        let context = try makeContext()
+        let request = topic("Request", in: context)
+        let choice = PrayerSetupChoice(minutes: nil, isGuided: true, usesStarterSession: true)
+        let plan = PrayerSessionPlan.plan(for: choice, selection: PrayThroughSelection(), from: [request], now: now, calendar: calendar)
+        #expect(plan?.isStarter == true)
+        #expect(plan?.topics.count == 4)
+    }
+
+    @Test func excludingEveryRequestLeavesNoPlanUntilTheStarterIsChosen() throws {
+        let context = try makeContext()
+        let request = topic("Request", in: context)
+        var choice = PrayerSetupChoice(minutes: nil, isGuided: true, excludedTopicIDs: [request.identifier])
+        #expect(PrayerSessionPlan.plan(for: choice, selection: PrayThroughSelection(), from: [request], now: now, calendar: calendar) == nil)
+        choice.usesStarterSession = true
+        #expect(PrayerSessionPlan.plan(for: choice, selection: PrayThroughSelection(), from: [request], now: now, calendar: calendar)?.isStarter == true)
+    }
+
+    @Test func setupPlanUsesRequestsMinusExclusions() throws {
+        let context = try makeContext()
+        let kept = topic("Kept", in: context)
+        let dropped = topic("Dropped", in: context)
+        let choice = PrayerSetupChoice(minutes: 10, isGuided: true, excludedTopicIDs: [dropped.identifier])
+        let plan = PrayerSessionPlan.plan(for: choice, selection: PrayThroughSelection(), from: [kept, dropped], now: now, calendar: calendar)
+        #expect(plan?.isStarter == false)
+        #expect(plan?.topics.map(\.identifier) == [kept.identifier])
+    }
+
+    @Test func quickAddDraftSurvivesUntilItIsCleared() {
+        var drafts = PrayerQuickAddDrafts()
+        drafts.setText("  Mom's surgery ", for: "family")
+        drafts.setText("Pastor", for: "church")
+        // Opening details, cancelling, or a failed save only reads the draft.
+        #expect(drafts.title(for: "family") == "Mom's surgery")
+        #expect(drafts.text(for: "family") == "  Mom's surgery ")
+        // A successful save clears only that list's draft.
+        drafts.clear(for: "family")
+        #expect(drafts.title(for: "family") == nil)
+        #expect(drafts.text(for: "church") == "Pastor")
+    }
+
+    @Test func blankQuickAddDraftHasNoTitle() {
+        var drafts = PrayerQuickAddDrafts()
+        drafts.setText(" \n ", for: "family")
+        #expect(drafts.title(for: "family") == nil)
+    }
+
+    @Test func editorOpensDetailsOnlyWhenSomethingIsSet() {
+        func opens(
+            category: PrayerCategory = .general,
+            frequency: PrayerFrequency = .rotation,
+            weekdays: [Int] = [],
+            eventDate: Date? = nil,
+            verses: [String] = []
+        ) -> Bool {
+            PrayerTopicEditorView.hasOptionalDetails(
+                category: category, frequency: frequency, weekdays: weekdays,
+                eventDate: eventDate, verseReferences: verses
+            )
+        }
+        #expect(!opens())
+        #expect(opens(category: .health))
+        #expect(opens(frequency: .everySession))
+        #expect(opens(weekdays: [2]))
+        #expect(opens(eventDate: now))
+        #expect(opens(verses: ["John 3:16"]))
+    }
+
+    @Test func bulkEntryPreservesRequestsAndIgnoresBlankLines() {
+        #expect(PrayerBulkEntry.titles(from: "  Mom's surgery\r\n\nWisdom for doctors\nMom's surgery  ")
+            == ["Mom's surgery", "Wisdom for doctors", "Mom's surgery"])
+        #expect(PrayerBulkEntry.titles(from: " \n\t\r\n").isEmpty)
+    }
+
     @Test func answeredTopicsAreNeverSuggested() throws {
         let context = try makeContext()
         let answered = topic("Answered", in: context)

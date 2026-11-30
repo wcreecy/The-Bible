@@ -109,7 +109,7 @@ nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Se
     }
 }
 
-/// How a list's topics come up in "Suggested for Today".
+/// How a list's topics come up in "Suggested for Your Next Session".
 nonisolated enum PrayerListSuggestion: String, CaseIterable, Identifiable, Codable, Sendable {
     /// The list shares the day's few suggestions with the other lists.
     case fewEachDay
@@ -124,7 +124,7 @@ nonisolated enum PrayerListSuggestion: String, CaseIterable, Identifiable, Codab
         switch self {
         case .fewEachDay: "A Few Each Day"
         case .everyDay: "Every Topic, Every Day"
-        case .whenChosen: "Only When Chosen"
+        case .whenChosen: "Only When Chosen, Except Priorities & Dates"
         }
     }
 

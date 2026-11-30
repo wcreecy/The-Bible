@@ -384,15 +384,8 @@ enum PrayerSessionLauncher {
             selection.mode = .suggested
         }
         if choice.isGuided {
-            let plan: PrayerSessionPlan
-            if choice.usesStarterSession {
-                plan = PrayerSessionPlan.starter()
-            } else {
-                let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
-                let topics = PrayerSessionBuilder.topics(for: selection, from: all, excluding: choice.excludedTopicIDs)
-                guard !topics.isEmpty else { return }
-                plan = PrayerSessionPlan(topics: topics)
-            }
+            let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
+            guard let plan = PrayerSessionPlan.plan(for: choice, selection: selection, from: all) else { return }
             PrayerSessionPresenter.shared.discardResumable()
             if let minutes = choice.minutes {
                 PrayerTimerController.shared.start(minutes: minutes, kind: .prayer)
@@ -432,6 +425,23 @@ extension PrayerTimerKind {
 }
 
 extension PrayerSessionPlan {
+    /// The guided session a setup choice starts: the starter prayer when chosen, even if the
+    /// person has requests, otherwise their requests minus this session's exclusions. Nil
+    /// when nothing is left to pray for.
+    static func plan(
+        for choice: PrayerSetupChoice,
+        selection: PrayThroughSelection,
+        from all: [PrayerTopic],
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> PrayerSessionPlan? {
+        if choice.usesStarterSession { return starter() }
+        let topics = PrayerSessionBuilder.topics(
+            for: selection, from: all, now: now, calendar: calendar, excluding: choice.excludedTopicIDs
+        )
+        return topics.isEmpty ? nil : PrayerSessionPlan(topics: topics)
+    }
+
     /// Temporary prompts: never inserted into the person's prayer list or topic history.
     static func starter() -> PrayerSessionPlan {
         let topics = [

@@ -1,6 +1,25 @@
 import SwiftData
 import SwiftUI
 
+/// Unsaved quick-add text by list identifier. Text is kept until `clear(for:)`, which callers
+/// use only after a successful save, so opening details, cancelling, or a failed save never
+/// loses what was typed.
+struct PrayerQuickAddDrafts: Equatable {
+    private var texts: [String: String] = [:]
+
+    func text(for listID: String) -> String { texts[listID, default: ""] }
+
+    mutating func setText(_ text: String, for listID: String) { texts[listID] = text }
+
+    mutating func clear(for listID: String) { texts[listID] = nil }
+
+    /// The trimmed draft, or nil when it's blank.
+    func title(for listID: String) -> String? {
+        let title = text(for: listID).trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? nil : title
+    }
+}
+
 /// Manages prayer lists and their topics, and starts a prayer session.
 struct PrayerListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -20,7 +39,7 @@ struct PrayerListView: View {
     @State private var deletingList: PrayerList?
     @State private var deletingTopic: PrayerTopic?
     /// Quick-add text by list identifier.
-    @State private var quickAddDrafts: [String: String] = [:]
+    @State private var quickAddDrafts = PrayerQuickAddDrafts()
     @FocusState private var quickAddFocus: String?
     @State private var showsSetup = false
     @State private var showsReorderLists = false
@@ -56,6 +75,9 @@ struct PrayerListView: View {
             } else {
                 if showsStartButton {
                     startSection
+                }
+                if !searchText.isEmpty && matching(activeTopics).isEmpty {
+                    ContentUnavailableView.search(text: searchText)
                 }
                 ForEach(visibleLists) { list in
                     listSection(list)
@@ -137,7 +159,7 @@ struct PrayerListView: View {
                     showsPrayNow: showsStartButton,
                     onSaved: {
                         if let id = target.quickAddListID {
-                            quickAddDrafts[id] = nil
+                            quickAddDrafts.clear(for: id)
                         }
                     }
                 )
@@ -420,10 +442,10 @@ struct PrayerListView: View {
     /// Type a topic and press Return to add it to `list`; the field stays ready for the next.
     private func quickAddRow(for list: PrayerList) -> some View {
         let draft = Binding(
-            get: { quickAddDrafts[list.identifier, default: ""] },
-            set: { quickAddDrafts[list.identifier] = $0 }
+            get: { quickAddDrafts.text(for: list.identifier) },
+            set: { quickAddDrafts.setText($0, for: list.identifier) }
         )
-        let hasDraft = !draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasDraft = quickAddDrafts.title(for: list.identifier) != nil
         return HStack(spacing: 12) {
             Image(systemName: "plus")
                 .foregroundStyle(.secondary)
@@ -470,15 +492,14 @@ struct PrayerListView: View {
 
     /// Adds the quick-add text as a topic, with the category its words suggest.
     private func quickAdd(to list: PrayerList) {
-        let title = quickAddDrafts[list.identifier, default: ""].trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else {
+        guard let title = quickAddDrafts.title(for: list.identifier) else {
             quickAddFocus = nil
             return
         }
         let category = PrayerScriptureCatalog.shared.inferredCategory(for: title) ?? .general
         let sortOrder = ((list.topics ?? []).map(\.sortOrder).max() ?? -1) + 1
         update(onSuccess: {
-            quickAddDrafts[list.identifier] = nil
+            quickAddDrafts.clear(for: list.identifier)
             quickAddFocus = list.identifier
         }) {
             let topic = PrayerTopic(title: title, category: category, list: list)

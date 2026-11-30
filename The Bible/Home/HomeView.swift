@@ -7,6 +7,7 @@ import Foundation
 // controls, and minimal-home actions live in HomeDashboardChrome.swift.
 struct HomeView: View {
     @State private var showPrayerStudySheet: Bool = false
+    @State private var prayerSetupMinutes: Int?
 
     private var timerController = PrayerTimerController.shared
     @Environment(\.modelContext) private var modelContext
@@ -229,8 +230,8 @@ struct HomeView: View {
             .sheet(isPresented: $showPrayerStudySheet, onDismiss: {
                 PrayerSessionPresenter.shared.presentQueued()
             }) {
-                PrayerStudyTimerSetupView(onStart: { choice in
-                    PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
+                PrayerStudyTimerSetupView(fixedMode: prayerSetupMinutes == nil ? nil : .guided, initialMinutes: prayerSetupMinutes, onStart: { choice in
+                    PrayerSessionLauncher.startFromSetup(choice, kind: prayerSetupMinutes == nil ? nil : .prayer, context: modelContext)
                     showPrayerStudySheet = false
                 })
                 .presentationDetents([.medium, .large])
@@ -358,6 +359,7 @@ struct HomeView: View {
                 verseOfDay: votdVM.verse,
                 onOpenSetup: {
                     Haptics.selection()
+                    prayerSetupMinutes = nil
                     showPrayerStudySheet = true
                 },
                 onOpenPrayerList: {
@@ -651,6 +653,11 @@ struct HomeView: View {
         } else {
             // The challenge is to pray, so it always starts a prayer session, opening the
             // prayer screen when the saved "Pray through" choice calls for it.
+            if PrayerSessionLauncher.guidedPresetsEnabled {
+                prayerSetupMinutes = minutes
+                showPrayerStudySheet = true
+                return
+            }
             PrayerSessionLauncher.startPreset(minutes: minutes, kind: .prayer, context: modelContext)
             verseActionToastSymbol = "timer"
             verseActionToastText = "Prayer timer started · \(minutes) min"

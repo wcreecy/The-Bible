@@ -13,7 +13,7 @@ struct PrayerTopicEditorView: View {
     /// Offers "Pray for This Now". Off inside a prayer session, which is already open.
     let showsPrayNow: Bool
     let onSaved: () -> Void
-    @State private var showsDetails = false
+    @State private var showsDetails: Bool
 
     @State private var title: String
     @State private var notes: String
@@ -64,6 +64,26 @@ struct PrayerTopicEditorView: View {
         _isAnswered = State(initialValue: topic?.isAnswered ?? false)
         _answerNote = State(initialValue: topic?.answerNote ?? "")
         _isArchived = State(initialValue: topic?.isArchived ?? false)
+        _showsDetails = State(initialValue: Self.hasOptionalDetails(
+            category: topic?.category ?? .general,
+            frequency: topic?.frequency ?? .rotation,
+            weekdays: topic?.prayerWeekdays ?? [],
+            eventDate: topic?.eventDate,
+            verseReferences: topic?.verseReferences ?? verseReference.map { [$0] } ?? []
+        ))
+    }
+
+    /// Whether anything under "Optional Details" is set, so the editor opens with it showing
+    /// instead of hiding choices the person already made.
+    static func hasOptionalDetails(
+        category: PrayerCategory,
+        frequency: PrayerFrequency,
+        weekdays: [Int],
+        eventDate: Date?,
+        verseReferences: [String]
+    ) -> Bool {
+        category != .general || frequency != .rotation || !weekdays.isEmpty
+            || eventDate != nil || !verseReferences.isEmpty
     }
 
     private var trimmedTitle: String {

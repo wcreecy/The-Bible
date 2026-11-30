@@ -18,7 +18,6 @@ struct PrayerStudyTimerSetupView: View {
     @State private var usesTimer = false
     @State private var excludedTopicIDs: Set<String> = []
     @State private var usesStarterSession = false
-    @State private var praysWithoutList = false
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
@@ -49,7 +48,7 @@ struct PrayerStudyTimerSetupView: View {
     }
 
     /// Whether Start opens the prayer screen.
-    private var isGuided: Bool { mode == .guided && !praysWithoutList }
+    private var isGuided: Bool { mode == .guided }
 
     private var showsDuration: Bool { !isGuided || usesTimer }
 
@@ -57,8 +56,17 @@ struct PrayerStudyTimerSetupView: View {
         PrayerSessionBuilder.topics(for: selection, from: activeTopics)
     }
 
+    private var choice: PrayerSetupChoice {
+        PrayerSetupChoice(
+            minutes: showsDuration ? selectedMinutes : nil,
+            isGuided: isGuided,
+            excludedTopicIDs: excludedTopicIDs,
+            usesStarterSession: usesStarterSession
+        )
+    }
+
     private var chosenTopicCount: Int {
-        usesStarterSession ? 4 : proposedTopics.filter { !excludedTopicIDs.contains($0.identifier) }.count
+        PrayerSessionPlan.plan(for: choice, selection: selection, from: activeTopics)?.topics.count ?? 0
     }
 
     private var title: String {
@@ -98,10 +106,13 @@ struct PrayerStudyTimerSetupView: View {
                 }
 
                 if mode == .guided {
-                    if activeTopics.isEmpty {
-                        Toggle("Try a Starter Prayer", isOn: $usesStarterSession)
-                        Text("Gratitude, confession, others, and personal needs. These prompts won't be added to your prayer list.")
-                            .font(.subheadline)
+                    // Offered with or without requests, so skipping or excluding everything
+                    // still leaves a way to pray.
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle("Pray Without a List", isOn: $usesStarterSession.animation())
+                            .accessibilityIdentifier("prayerSetupStarterToggle")
+                        Text("A starter prayer: gratitude, confession, others, and personal needs. These prompts won't be added to your prayer list.")
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                     if !usesStarterSession {
@@ -113,11 +124,10 @@ struct PrayerStudyTimerSetupView: View {
                         )
                     }
                     if chosenTopicCount == 0 && !usesStarterSession {
-                        Text("No requests are included. Choose other topics above, restore an excluded request, or pray without a list.")
+                        Text("No requests are included. Choose other topics above, restore an excluded request, or turn on Pray Without a List.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-                    Toggle("Pray Without a List", isOn: $praysWithoutList)
                 }
 
                 timerSection
@@ -255,12 +265,7 @@ struct PrayerStudyTimerSetupView: View {
         if isGuided && !usesStarterSession {
             PrayThroughSelection.saved = selection
         }
-        onStart(PrayerSetupChoice(
-            minutes: showsDuration ? selectedMinutes : nil,
-            isGuided: isGuided,
-            excludedTopicIDs: excludedTopicIDs,
-            usesStarterSession: usesStarterSession
-        ))
+        onStart(choice)
         dismiss()
     }
 }

@@ -69,7 +69,7 @@ struct PrayerBulkEntryView: View {
                 .disabled(PrayerBulkEntry.titles(from: text).isEmpty)
             }
         }
-        .navigationTitle("Add Multiple Requests")
+        .navigationTitle("Add Requests")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

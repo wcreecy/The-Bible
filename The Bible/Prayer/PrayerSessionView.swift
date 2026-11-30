@@ -406,7 +406,7 @@ struct PrayerSessionView: View {
     private func statusBadges(for topic: PrayerTopic) -> some View {
         let isAnswered = answeredIDs.contains(topic.identifier) || topic.isAnswered
         let isPrayed = prayedIDs.contains(topic.identifier)
-        // The row's room is kept from the start, so "Prayed" appearing after the dwell doesn't
+        // Keep the row's room from the start, so marking a topic prayed doesn't
         // make the page taller. A page that grew past the screen would snap differently when
         // scrolled back to.
         ZStack(alignment: .leading) {
