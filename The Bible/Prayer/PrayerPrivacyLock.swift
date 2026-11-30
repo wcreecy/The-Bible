@@ -11,13 +11,21 @@ final class PrayerPrivacyLock {
 
     private(set) var isUnlocked = false
     private(set) var isAuthenticating = false
+    private(set) var protectedScreenCount = 0
 
     var isLockEnabled: Bool {
         UserDefaults.standard.bool(forKey: AppStorageKey.locksPrayerList)
     }
 
     var canShowTitles: Bool {
-        !isLockEnabled && UserDefaults.standard.bool(forKey: AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces)
+        Self.shouldShowTitles(
+            lockEnabled: isLockEnabled,
+            titlesEnabled: UserDefaults.standard.bool(forKey: AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces)
+        )
+    }
+
+    static func shouldShowTitles(lockEnabled: Bool, titlesEnabled: Bool) -> Bool {
+        !lockEnabled && titlesEnabled
     }
 
     private init() {
@@ -26,7 +34,7 @@ final class PrayerPrivacyLock {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.relock()
             }
         }
@@ -34,6 +42,14 @@ final class PrayerPrivacyLock {
 
     func relock() {
         isUnlocked = false
+    }
+
+    func protectedScreenAppeared() {
+        protectedScreenCount += 1
+    }
+
+    func protectedScreenDisappeared() {
+        protectedScreenCount = max(0, protectedScreenCount - 1)
     }
 
     func enableLock() async -> Bool {
@@ -72,16 +88,17 @@ final class PrayerPrivacyLock {
 
 /// Protects a screen that reveals prayer titles. Authentication is offered once per appearance.
 struct PrayerPrivacyLockModifier: ViewModifier {
+    let isProtected: Bool
     @State private var privacyLock = PrayerPrivacyLock.shared
     @State private var didRequestUnlock = false
 
     func body(content: Content) -> some View {
         ZStack {
             content
-                .opacity(privacyLock.isLockEnabled && !privacyLock.isUnlocked ? 0 : 1)
-                .allowsHitTesting(!privacyLock.isLockEnabled || privacyLock.isUnlocked)
+                .opacity(isProtected && privacyLock.isLockEnabled && !privacyLock.isUnlocked ? 0 : 1)
+                .allowsHitTesting(!isProtected || !privacyLock.isLockEnabled || privacyLock.isUnlocked)
 
-            if privacyLock.isLockEnabled && !privacyLock.isUnlocked {
+            if isProtected && privacyLock.isLockEnabled && !privacyLock.isUnlocked {
                 ContentUnavailableView {
                     Label("Prayer List is locked", systemImage: "lock.fill")
                 } description: {
@@ -99,11 +116,17 @@ struct PrayerPrivacyLockModifier: ViewModifier {
                 }
             }
         }
+        .onAppear {
+            if isProtected { privacyLock.protectedScreenAppeared() }
+        }
+        .onDisappear {
+            if isProtected { privacyLock.protectedScreenDisappeared() }
+        }
     }
 }
 
 extension View {
-    func prayerPrivacyLock() -> some View {
-        modifier(PrayerPrivacyLockModifier())
+    func prayerPrivacyLock(when isProtected: Bool = true) -> some View {
+        modifier(PrayerPrivacyLockModifier(isProtected: isProtected))
     }
 }

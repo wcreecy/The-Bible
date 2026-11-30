@@ -116,6 +116,7 @@ struct PrayerListView: View {
             }
         }
         .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
+        .prayerPrivacyLock()
         .navigationTitle("Prayer List")
         .toolbar {
             if showsStartButton && !(topics.isEmpty && lists.isEmpty) && !isStartRowVisible {
@@ -1004,4 +1005,3 @@ private extension View {
         }
     }
 }
-

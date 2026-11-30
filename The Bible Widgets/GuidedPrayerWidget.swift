@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// What the app writes for this widget (`GuidedPrayerWidgetMirror.Snapshot` in the app).
-/// Only counts and dates: the widget never sees a request's title or a list's name.
+/// Titles are optional and exist only after the person explicitly opts in from the app.
 struct GuidedPrayerWidgetSnapshot: Codable, Equatable {
     struct Verse: Codable, Equatable {
         let day: Date
@@ -13,6 +13,7 @@ struct GuidedPrayerWidgetSnapshot: Codable, Equatable {
     let topicCount: Int
     let lastPrayedDay: Date?
     let inSessionUntil: Date?
+    let topicTitles: [String]?
     let verses: [Verse]
 }
 
@@ -86,6 +87,7 @@ struct GuidedPrayerWidgetEntryView: View {
     let entry: GuidedPrayerEntry
 
     private var isSmall: Bool { widgetFamily == .systemSmall }
+    private var isLarge: Bool { widgetFamily == .systemLarge || widgetFamily == .systemExtraLarge }
     private var backgroundStyle: WidgetBackgroundStyle {
         WidgetBackgroundStyle(rawValue: entry.backgroundStyleRaw) ?? .black
     }
@@ -98,10 +100,13 @@ struct GuidedPrayerWidgetEntryView: View {
         return "A moment to pray?"
     }
 
-    /// A gentle line under the headline. Only a count is ever shown, never what the requests are.
+    /// A gentle line under the headline. Request titles are opt-in and redacted on the Lock Screen.
     private var detail: String {
         if entry.isInSession { return "Tap to return" }
         if entry.hasPrayedToday { return "Come back whenever you like." }
+        if let titles = entry.snapshot?.topicTitles, !titles.isEmpty {
+            return titles.formatted(.list(type: .and, width: .short))
+        }
         guard let count = entry.snapshot?.topicCount else { return "Open the app to begin." }
         if count == 0 { return "Start with a short prayer." }
         return "\(count) \(count == 1 ? "request" : "requests") to pray through"
@@ -113,7 +118,7 @@ struct GuidedPrayerWidgetEntryView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: isLarge ? 12 : 6) {
             HStack(spacing: 6) {
                 Image(systemName: "hands.sparkles.fill")
                     .foregroundStyle(Color.indigo)
@@ -124,7 +129,7 @@ struct GuidedPrayerWidgetEntryView: View {
             }
             .font((isSmall ? Font.caption : .subheadline).weight(.semibold))
 
-            Spacer(minLength: 0)
+            Spacer(minLength: isLarge ? 4 : 0)
 
             HStack(spacing: 6) {
                 if entry.hasPrayedToday || entry.isInSession {
@@ -139,26 +144,71 @@ struct GuidedPrayerWidgetEntryView: View {
             }
             .font(isSmall ? .headline.weight(.bold) : .title3.weight(.bold))
 
-            Text(detail)
-                .font(isSmall ? .caption : .subheadline)
-                .foregroundStyle(secondaryTextColor)
-                .lineLimit(2)
+            GuidedPrayerWidgetDetail(
+                detail: detail,
+                isSmall: isSmall,
+                isLarge: isLarge,
+                isPrivate: entry.snapshot?.topicTitles?.isEmpty == false,
+                color: secondaryTextColor
+            )
 
             if !isSmall, let verse = entry.verse {
-                Text("“\(verse.line)” · \(verse.reference)")
-                    .font(.caption)
-                    .foregroundStyle(secondaryTextColor)
-                    .lineLimit(2)
-                    .padding(.top, 2)
+                GuidedPrayerWidgetVerse(
+                    line: verse.line,
+                    reference: verse.reference,
+                    isLarge: isLarge,
+                    color: secondaryTextColor
+                )
             }
         }
-        .padding(16)
+        .padding(isLarge ? 20 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(URL(string: "thebible://prayer"))
         .containerBackground(for: .widget) {
             WidgetBackgroundView(style: backgroundStyle)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct GuidedPrayerWidgetDetail: View {
+    let detail: String
+    let isSmall: Bool
+    let isLarge: Bool
+    let isPrivate: Bool
+    let color: Color
+
+    var body: some View {
+        Text(detail)
+            .font(isSmall ? .caption : .subheadline)
+            .foregroundStyle(color)
+            .lineLimit(isLarge ? 3 : 2)
+            .privacySensitive(isPrivate)
+    }
+}
+
+private struct GuidedPrayerWidgetVerse: View {
+    let line: String
+    let reference: String
+    let isLarge: Bool
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if isLarge {
+                Text("TODAY'S PRAYER")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(color.opacity(0.8))
+            }
+            Text("“\(line)”")
+                .font(isLarge ? .body : .caption)
+                .foregroundStyle(color)
+                .lineLimit(isLarge ? 4 : 2)
+            Text(reference)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(color.opacity(0.8))
+        }
+        .padding(.top, isLarge ? 4 : 2)
     }
 }
 
@@ -175,7 +225,7 @@ struct GuidedPrayerWidget: Widget {
         }
         .configurationDisplayName("Guided Prayer")
         .description("A gentle way to begin praying. Opens the guided prayer setup.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
 
@@ -184,6 +234,7 @@ private extension GuidedPrayerWidgetSnapshot {
         topicCount: 5,
         lastPrayedDay: nil,
         inSessionUntil: nil,
+        topicTitles: nil,
         verses: [Verse(day: Calendar.current.startOfDay(for: Date()), line: "Bring your needs to God and pray for one another.", reference: "James 5:16")]
     )
 }
@@ -196,6 +247,18 @@ private extension GuidedPrayerWidgetSnapshot {
 }
 
 #Preview("Guided Prayer – small", as: .systemSmall) {
+    GuidedPrayerWidget()
+} timeline: {
+    GuidedPrayerEntry(date: .now, snapshot: .sample, backgroundStyleRaw: "black")
+}
+
+#Preview("Guided Prayer – large", as: .systemLarge) {
+    GuidedPrayerWidget()
+} timeline: {
+    GuidedPrayerEntry(date: .now, snapshot: .sample, backgroundStyleRaw: "black")
+}
+
+#Preview("Guided Prayer – extra large", as: .systemExtraLarge) {
     GuidedPrayerWidget()
 } timeline: {
     GuidedPrayerEntry(date: .now, snapshot: .sample, backgroundStyleRaw: "black")

@@ -138,6 +138,7 @@ struct PrayerStudyTimerSetupView: View {
             .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .prayerPrivacyLock(when: isGuided)
         .safeAreaInset(edge: .bottom) {
             startBar
         }

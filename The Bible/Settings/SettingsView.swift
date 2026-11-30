@@ -8,6 +8,8 @@ struct SettingsView: View {
                 .listRowBackground(HeroCardListRowBackground())
             SettingsReadingAndPrayerLinksSection()
                 .listRowBackground(HeroCardListRowBackground())
+            SettingsPrayerPrivacySection()
+                .listRowBackground(HeroCardListRowBackground())
             SettingsNotificationsAndPermissionsSection()
                 .listRowBackground(HeroCardListRowBackground())
             SettingsDataManagementLinksSection()

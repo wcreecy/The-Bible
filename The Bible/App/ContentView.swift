@@ -28,6 +28,7 @@ struct ContentView: View {
     @State private var wordChallenge: WordChallenge?
     @State private var morePath: [MoreDestination] = []
     @State private var prayerSessions = PrayerSessionPresenter.shared
+    @State private var prayerPrivacyLock = PrayerPrivacyLock.shared
 
     @State private var selectedTab: AppTab = .home
     @State private var tabViewRecoveryID = 0
@@ -149,6 +150,14 @@ struct ContentView: View {
             }
         }
         .background(AppBackgroundView(tab: selectedTab))
+        .overlay {
+            if scenePhase != .active && (prayerPrivacyLock.isLockEnabled && !prayerPrivacyLock.isUnlocked || prayerPrivacyLock.protectedScreenCount > 0) {
+                Rectangle()
+                    .fill(.regularMaterial)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+            }
+        }
         // Apply your preferred color scheme even on the Settings tab so it updates in place.
         .preferredColorScheme(preferredScheme)
         .onAppear { handleAppear() }

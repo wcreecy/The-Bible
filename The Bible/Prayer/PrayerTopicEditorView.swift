@@ -36,6 +36,7 @@ struct PrayerTopicEditorView: View {
     @State private var isAddingList = false
     @State private var isConfirmingDelete = false
     @State private var persistenceFailure: PersistenceFailure?
+    @State private var assignedReminderIDs: Set<UUID>
 
     /// - Parameters:
     ///   - topic: The topic to edit, or nil to add one.
@@ -73,6 +74,9 @@ struct PrayerTopicEditorView: View {
             eventDate: topic?.eventDate,
             verseReferences: topic?.verseReferences ?? verseReference.map { [$0] } ?? []
         ))
+        _assignedReminderIDs = State(initialValue: topic.map {
+            PrayerReminderStore.shared.assignedReminderIDs(for: $0.identifier)
+        } ?? [])
     }
 
     /// Whether anything under "Optional Details" is set, so the editor opens with it showing
@@ -152,6 +156,16 @@ struct PrayerTopicEditorView: View {
                 Button("New List…", systemImage: "plus") {
                     newListName = ""
                     isAddingList = true
+                }
+            }
+
+            if !PrayerReminderStore.shared.reminders.isEmpty {
+                Section {
+                    PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("Selected reminders open this prayer topic. Assigning one uses its private selected-topic focus.")
                 }
             }
 
@@ -243,14 +257,19 @@ struct PrayerTopicEditorView: View {
                 if !isAnswered {
                     Section {
                         Toggle(isOn: $isArchived) {
-                            Label("Archived", systemImage: "archivebox")
+                            Label("Archive", systemImage: "archivebox")
                         }
                     } footer: {
                         Text("Stop praying for this without marking it answered. Its history is kept, and you can pray for it again anytime.")
                     }
                 }
 
-                historySection(topic)
+                PrayerTopicHistoryCard(
+                    prayedCount: topic.prayedCount,
+                    prayedThisMonthCount: topic.prayedTimes(inMonthOf: .now),
+                    lastPrayedAt: topic.lastPrayedAt,
+                    createdAt: topic.createdAt
+                )
 
                 Section {
                     Button("Delete Topic", role: .destructive) {
@@ -322,22 +341,6 @@ struct PrayerTopicEditorView: View {
         }
     }
 
-    // MARK: History
-
-    private func historySection(_ topic: PrayerTopic) -> some View {
-        Section("History") {
-            LabeledContent("Prayed For", value: topic.prayedCount == 1 ? "1 time" : "\(topic.prayedCount) times")
-            let thisMonth = topic.prayedTimes(inMonthOf: .now)
-            LabeledContent("This Month", value: thisMonth == 1 ? "1 time" : "\(thisMonth) times")
-            if let lastPrayedAt = topic.lastPrayedAt {
-                LabeledContent("Last Prayed", value: lastPrayedAt.formatted(date: .abbreviated, time: .omitted))
-            }
-            if let createdAt = topic.createdAt {
-                LabeledContent("Added", value: createdAt.formatted(date: .abbreviated, time: .omitted))
-            }
-        }
-    }
-
     // MARK: Saving
 
     /// Makes a list for this topic. It's kept out of the store until Save, so Cancel leaves
@@ -389,6 +392,7 @@ struct PrayerTopicEditorView: View {
                 }
                 target.updatedAt = Date()
                 try modelContext.save()
+                PrayerReminderStore.shared.assign(topicID: target.identifier, to: assignedReminderIDs)
             },
             onSuccess: {
                 Haptics.success()
@@ -431,6 +435,72 @@ struct PrayerTopicEditorView: View {
             },
             onFailure: { persistenceFailure = $0 }
         )
+    }
+}
+
+/// Keeps the topic's activity details available without competing with editing controls.
+private struct PrayerTopicHistoryCard: View {
+    let prayedCount: Int
+    let prayedThisMonthCount: Int
+    let lastPrayedAt: Date?
+    let createdAt: Date?
+    @State private var isExpanded = false
+
+    var body: some View {
+        Section {
+            DisclosureGroup(isExpanded: $isExpanded) {
+                LabeledContent(
+                    "Prayed For",
+                    value: prayedCount == 1 ? "1 time" : "\(prayedCount) times"
+                )
+                LabeledContent(
+                    "This Month",
+                    value: prayedThisMonthCount == 1 ? "1 time" : "\(prayedThisMonthCount) times"
+                )
+                if let lastPrayedAt {
+                    LabeledContent(
+                        "Last Prayed",
+                        value: lastPrayedAt.formatted(date: .abbreviated, time: .omitted)
+                    )
+                }
+                if let createdAt {
+                    LabeledContent(
+                        "Added",
+                        value: createdAt.formatted(date: .abbreviated, time: .omitted)
+                    )
+                }
+            } label: {
+                Label("History", systemImage: "clock.arrow.circlepath")
+            }
+        }
+    }
+}
+
+/// Selects the reminder schedules that should include this one prayer topic.
+private struct PrayerTopicReminderAssignments: View {
+    @State private var store = PrayerReminderStore.shared
+    @Binding var selectedIDs: Set<UUID>
+
+    var body: some View {
+        ForEach(store.reminders) { reminder in
+            Toggle(isOn: Binding(
+                get: { selectedIDs.contains(reminder.id) },
+                set: { isSelected in
+                    if isSelected {
+                        selectedIDs.insert(reminder.id)
+                    } else {
+                        selectedIDs.remove(reminder.id)
+                    }
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(reminder.displayName)
+                    Text(reminder.scheduleSummary)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
     }
 }
 

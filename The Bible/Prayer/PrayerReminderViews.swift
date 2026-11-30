@@ -22,7 +22,7 @@ struct PrayerRemindersView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("No prayer reminders yet")
                             .font(.headline)
-                        Text("Choose a time. Tapping the reminder starts a guided prayer or a prayer timer straight away.")
+                        Text("Create named schedules for the times you want to pray. Tapping one starts a guided prayer or a prayer timer straight away.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -71,11 +71,10 @@ struct PrayerRemindersView: View {
                 editing = EditorTarget(reminder: reminder, isNew: false)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(timeText(reminder))
-                        .font(.title2.weight(.semibold))
-                        .monospacedDigit()
+                    Text(reminder.displayName)
+                        .font(.headline)
                         .foregroundStyle(reminder.isEnabled ? .primary : .secondary)
-                    Text(reminder.summary)
+                    Text("\(timeText(reminder)) · \(reminder.summary)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -206,16 +205,103 @@ struct PrayerReminderEditorView: View {
         )
     }
 
+    private var nameBinding: Binding<String> {
+        Binding(
+            get: { draft.name ?? "" },
+            set: { draft.name = $0 }
+        )
+    }
+
+    private var frequencyBinding: Binding<PrayerReminder.Frequency> {
+        Binding(
+            get: { draft.resolvedFrequency },
+            set: { draft.frequency = $0 }
+        )
+    }
+
+    private var usesSavedPrayerFocus: Binding<Bool> {
+        Binding(
+            get: { draft.prayerFocus == nil },
+            set: { usesSavedFocus in
+                draft.prayerFocus = usesSavedFocus ? nil : PrayThroughSelection()
+            }
+        )
+    }
+
+    private var prayerFocusBinding: Binding<PrayThroughSelection> {
+        Binding(
+            get: { draft.prayerFocus ?? PrayThroughSelection() },
+            set: { draft.prayerFocus = $0 }
+        )
+    }
+
     var body: some View {
         Form {
             Section {
+                TextField("Name", text: nameBinding, prompt: Text(draft.suggestedName))
                 DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
-                PrayerWeekdayPicker(
-                    weekdays: $draft.weekdays,
-                    title: "Remind me on",
-                    noDaysHint: "Choose at least one day.",
-                    daysHint: nil
-                )
+            } header: {
+                Text("Schedule")
+            } footer: {
+                Text("Give it a name so schedules such as Morning Prayer and Lunch Prayer are easy to recognize.")
+            }
+
+            if draft.kind == .guided {
+                Section {
+                    Toggle("Use Saved Prayer Focus", isOn: usesSavedPrayerFocus)
+
+                    if draft.prayerFocus != nil {
+                        PrayThroughPicker(selection: prayerFocusBinding, allowsTimerOnly: false)
+                    }
+                } header: {
+                    Text("Prayer Focus")
+                } footer: {
+                    Text(draft.prayerFocus == nil
+                         ? "Uses your saved Pray Through choice. Turn this off to choose requests for this reminder only."
+                         : "This reminder's private prayer focus is used only after the app is opened and unlocked.")
+                }
+            }
+
+            Section {
+                Picker("Repeats", selection: frequencyBinding) {
+                    ForEach(PrayerReminder.Frequency.allCases) { frequency in
+                        Text(frequency.title).tag(frequency)
+                    }
+                }
+
+                if draft.resolvedFrequency == .weekly {
+                    PrayerWeekdayPicker(
+                        weekdays: $draft.weekdays,
+                        title: "On these days",
+                        noDaysHint: "Choose at least one day.",
+                        daysHint: nil
+                    )
+                }
+
+                if draft.resolvedFrequency == .monthly {
+                    Picker("Which", selection: Binding(
+                        get: { draft.monthlyOrdinal ?? 3 },
+                        set: { draft.monthlyOrdinal = $0 }
+                    )) {
+                        Text("First").tag(1)
+                        Text("Second").tag(2)
+                        Text("Third").tag(3)
+                        Text("Fourth").tag(4)
+                        Text("Last").tag(5)
+                    }
+                    Picker("Day", selection: Binding(
+                        get: { draft.monthlyWeekday ?? 6 },
+                        set: { draft.monthlyWeekday = $0 }
+                    )) {
+                        ForEach(1...7, id: \.self) { weekday in
+                            Text(Calendar.current.weekdaySymbols[weekday - 1]).tag(weekday)
+                        }
+                    }
+                }
+            } footer: {
+                Text(draft.resolvedFrequency == .monthly
+                     ? "\(PrayerReminder.monthlySummary(ordinal: draft.monthlyOrdinal ?? 3, weekday: draft.monthlyWeekday ?? 6))."
+                     : "Choose how often this reminder repeats.")
             }
 
             Section {
@@ -274,6 +360,7 @@ struct PrayerReminderEditorView: View {
         }
         .navigationTitle(isNew ? "New Reminder" : "Edit Reminder")
         .navigationBarTitleDisplayMode(.inline)
+        .prayerPrivacyLock()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", role: .cancel) { dismiss() }
@@ -286,7 +373,7 @@ struct PrayerReminderEditorView: View {
                     onSave(saved)
                     dismiss()
                 }
-                .disabled(draft.weekdays.isEmpty)
+                .disabled(draft.resolvedFrequency == .weekly && draft.weekdays.isEmpty)
                 .accessibilityIdentifier("prayerReminderSaveButton")
             }
         }

@@ -68,6 +68,7 @@ struct PrayThisVerseView: View {
             }
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
+        .prayerPrivacyLock()
     }
 
     private func row(_ topic: PrayerTopic) -> some View {

@@ -144,6 +144,7 @@ struct PrayerSessionView: View {
             }
         }
         .foregroundStyle(.white)
+        .prayerPrivacyLock()
         .environment(\.colorScheme, .dark)
         .statusBarHidden(phase == .praying)
         .task {

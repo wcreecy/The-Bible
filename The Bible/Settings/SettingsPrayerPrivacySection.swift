@@ -7,11 +7,32 @@ struct SettingsPrayerPrivacySection: View {
     @State private var privacyLock = PrayerPrivacyLock.shared
 
     var body: some View {
-        Section("Prayer") {
-            Toggle("Lock Prayer List", isOn: lockBinding)
+        Section {
+            Toggle(isOn: lockBinding) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Lock Prayer List")
+                    Text("Require Face ID, Touch ID, or your device passcode to view prayer requests as there could be sensitive info shown.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
                 .accessibilityIdentifier("lockPrayerListToggle")
 
-            Toggle("Show Request Titles on Home & Widgets", isOn: $showsTitles)
+            Toggle(isOn: $showsTitles) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        Text("Show Request Titles on Home & Widgets")
+                        if locksPrayerList {
+                            Image(systemName: "lock.fill")
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    Text(titleSharingDescription)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
                 .disabled(locksPrayerList)
                 .accessibilityIdentifier("showPrayerTitlesToggle")
                 .onChange(of: locksPrayerList) { _, locked in
@@ -19,6 +40,8 @@ struct SettingsPrayerPrivacySection: View {
                         showsTitles = false
                     }
                 }
+        } header: {
+            Text("Prayer")
         } footer: {
             Text(locksPrayerList
                  ? "Request titles stay hidden on Home and widgets while your Prayer List is locked."
@@ -37,5 +60,12 @@ struct SettingsPrayerPrivacySection: View {
                 }
             }
         )
+    }
+
+    private var titleSharingDescription: String {
+        if locksPrayerList {
+            return "Turn off Lock Prayer List to show request titles on glanceable surfaces."
+        }
+        return "Show selected prayer request titles on your Home card and Guided Prayer widget. There could be sensitive info."
     }
 }

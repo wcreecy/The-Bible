@@ -89,6 +89,8 @@ enum AppStorageKey {
     static let liveActivitiesEnabled = "liveActivitiesEnabled"
     static let healthKitMindfulMinutesEnabled = "healthKitMindfulMinutesEnabled"
     static let didRequestNotifications = "didRequestNotifications"
+    static let locksPrayerList = "locksPrayerList"
+    static let showsPrayerTitlesOnGlanceableSurfaces = "showsPrayerTitlesOnGlanceableSurfaces"
 
     // Games
     static let debugAutoWinEnabled = "debugAutoWinEnabled"

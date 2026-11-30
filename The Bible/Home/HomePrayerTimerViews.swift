@@ -7,6 +7,8 @@ import SwiftUI
 /// Keeps the timer's one-second observation scoped to this card instead of Home's full body.
 struct HomePrayerTimerCard: View {
     @Environment(\.modelContext) private var modelContext
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
+    @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsPrayerTitles = false
     private var sessions: PrayerSessionPresenter { .shared }
     @State private var guidedReview: GuidedPrayerReviewRequest?
 
@@ -21,7 +23,8 @@ struct HomePrayerTimerCard: View {
     let onOpenPrayerList: () -> Void
 
     var body: some View {
-        PrayerTimerCard(
+        VStack(alignment: .leading, spacing: 8) {
+            PrayerTimerCard(
             isTimerRunning: timerController.isRunning,
             isPaused: timerController.isPaused,
             remainingSeconds: timerController.remainingSeconds,
@@ -46,7 +49,15 @@ struct HomePrayerTimerCard: View {
                 Haptics.selection()
                 PrayerTimerBannerState.shared.showsTimer = true
             }
-        )
+            )
+            if PrayerPrivacyLock.shared.canShowTitles, !activeTopics.isEmpty {
+                Text(prayerTitleSummary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .privacySensitive()
+            }
+        }
         .sheet(item: $guidedReview, onDismiss: {
             PrayerSessionPresenter.shared.presentQueued()
         }) { request in
@@ -55,6 +66,13 @@ struct HomePrayerTimerCard: View {
             }
             .presentationDetents([.large])
         }
+    }
+
+    private var prayerTitleSummary: String {
+        let titles = activeTopics.prefix(3).map(\.title)
+        let remaining = activeTopics.count - titles.count
+        let list = titles.formatted(.list(type: .and, width: .short))
+        return remaining > 0 ? "Next: \(list), and \(remaining) more" : "Next: \(list)"
     }
 }
 

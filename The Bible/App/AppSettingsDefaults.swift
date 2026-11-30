@@ -29,6 +29,8 @@ enum AppSettingsDefaults {
             "verseOfDayPaused": false,
             "liveActivitiesEnabled": true,
             "healthKitMindfulMinutesEnabled": false,
+            AppStorageKey.locksPrayerList: false,
+            AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces: false,
             AppStorageKey.contextualTipsEnabled: true,
             AppStorageKey.readerFontSize: 17.0,
             AppStorageKey.readerShowsFullReferences: false,

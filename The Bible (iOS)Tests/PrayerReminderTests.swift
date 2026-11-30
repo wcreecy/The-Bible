@@ -56,6 +56,18 @@ struct PrayerReminderTests {
         #expect(PrayerReminderPlanner.plan(for: reminder(weekdays: []), now: monday(hour: 6), calendar: calendar).isEmpty)
     }
 
+    @Test func monthlyThirdFridayCreatesFutureDatedReminders() {
+        var monthly = reminder()
+        monthly.frequency = .monthly
+        monthly.monthlyOrdinal = 3
+        monthly.monthlyWeekday = 6
+
+        let plan = PrayerReminderPlanner.plan(for: monthly, now: monday(hour: 6), calendar: calendar)
+
+        #expect(plan.repeatingWeekdays.isEmpty)
+        #expect(plan.oneOffDates.first == calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 7)))
+    }
+
     // MARK: Store
 
     @Test func theOldDailyReminderCarriesOverAsAGuidedReminder() {
@@ -119,6 +131,39 @@ struct PrayerReminderTests {
         evening.minutes = 5
         evening.ringsAsAlarm = true
         #expect(evening.summary == "Every day · Prayer Timer · 5 min · Alarm")
+    }
+
+    @Test func namedMonthlyReminderHasANaturalSummary() {
+        var monthly = reminder()
+        monthly.name = "Lunch Prayer"
+        monthly.frequency = .monthly
+        monthly.monthlyOrdinal = 3
+        monthly.monthlyWeekday = 6
+
+        #expect(monthly.displayName == "Lunch Prayer")
+        #expect(monthly.summary.hasPrefix("Every Third Friday"))
+    }
+
+    @Test func prayerFocusIsSavedWithItsReminder() {
+        let defaults = makeDefaults()
+        let store = PrayerReminderStore(defaults: defaults)
+        var focused = reminder()
+        focused.prayerFocus = PrayThroughSelection(mode: .topics, topicIDs: ["family", "work"])
+
+        store.save(focused)
+
+        #expect(PrayerReminderStore(defaults: defaults).reminder(withID: focused.id)?.prayerFocus == focused.prayerFocus)
+    }
+
+    @Test func topicAssignmentUsesTheReminderSpecificFocus() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        let morning = reminder()
+        store.save(morning)
+
+        store.assign(topicID: "family", to: [morning.id])
+
+        #expect(store.assignedReminderIDs(for: "family") == [morning.id])
+        #expect(store.reminder(withID: morning.id)?.prayerFocus?.topicIDs == ["family"])
     }
 
     @Test func theNotificationNeverNamesATopic() {

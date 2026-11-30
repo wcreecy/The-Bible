@@ -17,6 +17,8 @@
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>The Bible uses alarms to clearly alert you when your prayer or study timer finishes.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>The Bible uses Face ID to protect your private prayer list.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

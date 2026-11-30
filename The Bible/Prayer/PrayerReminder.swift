@@ -14,6 +14,24 @@ import AlarmKit
 
 /// One prayer reminder.
 nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
+    enum Frequency: String, Codable, CaseIterable, Identifiable, Sendable {
+        case daily
+        case weekdays
+        case weekly
+        case monthly
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .daily: String(localized: "Every day")
+            case .weekdays: String(localized: "Weekdays")
+            case .weekly: String(localized: "Selected days")
+            case .monthly: String(localized: "Monthly")
+            }
+        }
+    }
+
     /// What tapping the reminder starts.
     enum Kind: String, Codable, CaseIterable, Identifiable, Sendable {
         /// The prayer screen, praying through the saved "Pray Through" choice.
@@ -37,6 +55,16 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
     var isEnabled = true
     var hour = 7
     var minute = 0
+    /// A person-facing name, such as "Morning Prayer". Nil preserves reminders saved before names.
+    var name: String?
+    /// Nil preserves the previous selected-weekdays behavior for existing reminders.
+    var frequency: Frequency?
+    /// `1...4` is the numbered weekday; `5` means the last weekday of the month.
+    var monthlyOrdinal: Int?
+    /// `Calendar` weekday number for a monthly reminder, 1 is Sunday.
+    var monthlyWeekday: Int?
+    /// A private guided-prayer choice for this schedule. Nil means use the person's saved choice.
+    var prayerFocus: PrayThroughSelection?
     /// `Calendar` weekday numbers, 1 is Sunday.
     var weekdays: Set<Int> = Set(1...7)
     var kind: Kind = .guided
@@ -49,9 +77,25 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
     /// The timer's length, for starting a prayer timer.
     var timerMinutes: Int { minutes ?? Self.defaultMinutes }
 
+    var resolvedFrequency: Frequency { frequency ?? .weekly }
+
+    var displayName: String {
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? suggestedName : trimmed
+    }
+
+    var suggestedName: String {
+        switch hour {
+        case 5..<12: String(localized: "Morning Prayer")
+        case 12..<17: String(localized: "Afternoon Prayer")
+        case 17..<22: String(localized: "Evening Prayer")
+        default: String(localized: "Prayer Reminder")
+        }
+    }
+
     /// "Weekdays · Guided Prayer · 10 min", under the time in the list.
     var summary: String {
-        var parts = [PrayerReminder.daysSummary(weekdays), kind.title]
+        var parts = [scheduleSummary, kind.title]
         if let minutes {
             parts.append(String(localized: "\(minutes) min"))
         }
@@ -59,6 +103,27 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
             parts.append(String(localized: "Alarm"))
         }
         return parts.joined(separator: " · ")
+    }
+
+    var scheduleSummary: String {
+        switch resolvedFrequency {
+        case .daily: String(localized: "Every day")
+        case .weekdays: String(localized: "Weekdays")
+        case .weekly: Self.daysSummary(weekdays)
+        case .monthly: Self.monthlySummary(ordinal: monthlyOrdinal ?? 3, weekday: monthlyWeekday ?? 6)
+        }
+    }
+
+    static func monthlySummary(ordinal: Int, weekday: Int, calendar: Calendar = .current) -> String {
+        let weekdayName = calendar.weekdaySymbols[max(1, min(7, weekday)) - 1]
+        let ordinalName: String = switch ordinal {
+        case 1: String(localized: "First")
+        case 2: String(localized: "Second")
+        case 3: String(localized: "Third")
+        case 4: String(localized: "Fourth")
+        default: String(localized: "Last")
+        }
+        return String(localized: "Every \(ordinalName) \(weekdayName)")
     }
 
     /// "Every day", "Weekdays", "Weekends", or the chosen days.
@@ -145,6 +210,44 @@ final class PrayerReminderStore {
         changed()
     }
 
+    /// Keeps a topic's reminder assignments in the reminder's private selected-topic focus.
+    func assign(topicID: String, to reminderIDs: Set<UUID>) {
+        var changedReminder = false
+        for index in reminders.indices {
+            var reminder = reminders[index]
+            var focus = reminder.prayerFocus
+            let isAssigned = reminderIDs.contains(reminder.id)
+            let currentlyAssigned = focus?.mode == .topics && focus?.topicIDs.contains(topicID) == true
+
+            if isAssigned && !currentlyAssigned {
+                var updated = focus ?? PrayThroughSelection()
+                updated.mode = .topics
+                if !updated.topicIDs.contains(topicID) {
+                    updated.topicIDs.append(topicID)
+                }
+                reminder.prayerFocus = updated
+                reminders[index] = reminder
+                changedReminder = true
+            } else if !isAssigned && currentlyAssigned {
+                focus?.topicIDs.removeAll { $0 == topicID }
+                if focus?.topicIDs.isEmpty == true {
+                    focus = nil
+                }
+                reminder.prayerFocus = focus
+                reminders[index] = reminder
+                changedReminder = true
+            }
+        }
+        if changedReminder { changed() }
+    }
+
+    func assignedReminderIDs(for topicID: String) -> Set<UUID> {
+        Set(reminders.compactMap { reminder in
+            reminder.prayerFocus?.mode == .topics && reminder.prayerFocus?.topicIDs.contains(topicID) == true
+                ? reminder.id : nil
+        })
+    }
+
     private func changed() {
         persist()
         Task {
@@ -178,8 +281,42 @@ nonisolated enum PrayerReminderPlanner {
         now: Date,
         calendar: Calendar
     ) -> Plan {
-        guard reminder.isEnabled, !reminder.weekdays.isEmpty else { return Plan() }
-        return Plan(repeatingWeekdays: reminder.weekdays)
+        guard reminder.isEnabled else { return Plan() }
+        switch reminder.resolvedFrequency {
+        case .daily:
+            return Plan(repeatingWeekdays: Set(1...7))
+        case .weekdays:
+            return Plan(repeatingWeekdays: Set(2...6))
+        case .weekly:
+            guard !reminder.weekdays.isEmpty else { return Plan() }
+            return Plan(repeatingWeekdays: reminder.weekdays)
+        case .monthly:
+            return Plan(oneOffDates: monthlyDates(for: reminder, now: now, calendar: calendar))
+        }
+    }
+
+    /// Five upcoming monthly reminders leave room for the app's other repeating notifications.
+    private static func monthlyDates(for reminder: PrayerReminder, now: Date, calendar: Calendar) -> [Date] {
+        let ordinal = reminder.monthlyOrdinal ?? 3
+        let weekday = reminder.monthlyWeekday ?? 6
+        guard let firstMonth = calendar.dateInterval(of: .month, for: now)?.start else { return [] }
+
+        return (0..<13).compactMap { offset in
+            guard let month = calendar.date(byAdding: .month, value: offset, to: firstMonth) else { return nil }
+            var components = DateComponents()
+            components.weekday = weekday
+            components.weekdayOrdinal = ordinal == 5 ? -1 : ordinal
+            guard let date = calendar.nextDate(
+                after: month.addingTimeInterval(-1),
+                matching: components,
+                matchingPolicy: .nextTimePreservingSmallerComponents,
+                direction: .forward
+            ), calendar.isDate(date, equalTo: month, toGranularity: .month),
+            let fireDate = reminder.fireDate(on: date, calendar: calendar), fireDate > now else { return nil }
+            return fireDate
+        }
+        .prefix(5)
+        .map { $0 }
     }
 }
 
@@ -465,7 +602,9 @@ enum PrayerReminderLauncher {
         switch kind ?? reminder.kind {
         case .guided:
             let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
-            let topics = PrayerSessionBuilder.topics(for: PrayerSessionLauncher.guidedSelection(), from: all)
+            let selection = reminder.prayerFocus.map(PrayerSessionLauncher.guidedSelection(from:))
+                ?? PrayerSessionLauncher.guidedSelection()
+            let topics = PrayerSessionBuilder.topics(for: selection, from: all)
             guard !topics.isEmpty else {
                 // Nothing to pray through today: setup, with Pray Without a List offered.
                 sessions.requestSetup(minutes: reminder.minutes)

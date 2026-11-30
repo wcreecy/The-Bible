@@ -3,8 +3,8 @@ import SwiftUI
 import WidgetKit
 
 /// Copies what the Guided Prayer widget shows into the app group, since the widget can't read
-/// the app's data. Only counts and dates are written, never a topic's title or a list's name,
-/// so the Home Screen doesn't reveal what anyone is praying about.
+/// the app's data. Titles are written only after the person explicitly opts in, and never while
+/// the prayer list is locked.
 @MainActor
 enum GuidedPrayerWidgetMirror {
     static let key = "guidedPrayerWidget"
@@ -32,10 +32,12 @@ enum GuidedPrayerWidgetMirror {
         let lastPrayedDay: Date?
         /// Set while a session is open; the widget stops saying "In session" after this.
         let inSessionUntil: Date?
+        /// Optional request titles, present only when glanceable titles are explicitly enabled.
+        let topicTitles: [String]?
         let verses: [Verse]
     }
 
-    static func update(topicCount: Int, isInSession: Bool, now: Date = Date()) {
+    static func update(topicCount: Int, topicTitles: [String]? = nil, isInSession: Bool, now: Date = Date()) {
         guard let shared = UserDefaults(suiteName: "group.bible.app") else { return }
         let previous = shared.data(forKey: key).flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
 
@@ -49,6 +51,7 @@ enum GuidedPrayerWidgetMirror {
             topicCount: topicCount,
             lastPrayedDay: lastPrayedDay(),
             inSessionUntil: sessionEnd,
+            topicTitles: topicTitles,
             verses: verses(from: now)
         )
         guard snapshot != previous, let data = try? JSONEncoder().encode(snapshot) else { return }
@@ -100,6 +103,9 @@ struct GuidedPrayerWidgetSync: ViewModifier {
     }
 
     private func refresh() {
-        GuidedPrayerWidgetMirror.update(topicCount: activeTopics.count, isInSession: isInSession)
+        let titles = PrayerPrivacyLock.shared.canShowTitles
+            ? Array(activeTopics.prefix(3).map(\.title))
+            : nil
+        GuidedPrayerWidgetMirror.update(topicCount: activeTopics.count, topicTitles: titles, isInSession: isInSession)
     }
 }
