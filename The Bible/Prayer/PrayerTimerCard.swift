@@ -543,8 +543,8 @@ private struct GuidedPrayThroughSummary: View {
     private var fallbackNote: String? {
         guard fallsBack else { return nil }
         return mode == .lists
-            ? "Nothing left in your chosen lists today"
-            : "Nothing left in your chosen topics today"
+            ? "nothing left in your chosen lists today"
+            : "nothing left in your chosen topics today"
     }
 
     var body: some View {
@@ -562,68 +562,56 @@ private struct GuidedPrayThroughSummary: View {
         }
     }
 
-    private var prayerListLink: some View {
-        HStack(spacing: 4) {
-            Text("Prayer List")
-            Image(systemName: "chevron.right")
-                .font(.caption2.weight(.bold))
+    /// The same symbols as the "Pray Through" choices in setup.
+    private var sourceImage: String {
+        guard !fallsBack else { return "sparkles" }
+        switch mode {
+        case .suggested, .timerOnly: return "sparkles"
+        case .all: return "square.stack"
+        case .lists: return "list.bullet"
+        case .topics: return "checklist"
         }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(tint)
     }
 
+    /// The source and its count in a tinted row, like the running timer's row, so it reads as
+    /// one tappable thing rather than loose lines of text.
     private func content(showsLink: Bool) -> some View {
-        // At accessibility sizes the pieces stack and wrap instead of squeezing onto one line.
+        // At accessibility sizes the icon tile is dropped so the words have the width.
         let isLarge = dynamicTypeSize.isAccessibilitySize
 
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Praying through")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                if showsLink, !isLarge {
-                    Spacer(minLength: 8)
-                    prayerListLink
-                }
+        return HStack(spacing: 12) {
+            if !isLarge {
+                Image(systemName: sourceImage)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 36, height: 36)
+                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityHidden(true)
             }
 
-            if isLarge {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(source)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(countText)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    if showsLink {
-                        // Last, after what it describes, rather than squeezed beside the label.
-                        prayerListLink
-                            .padding(.top, 2)
-                    }
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(source)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text("·")
-                        .foregroundStyle(.tertiary)
-                    Text(countText)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-            }
-
-            if let fallbackNote {
-                Label(fallbackNote, systemImage: "info.circle")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(source)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(fallbackNote.map { "\(countText) · \($0)" } ?? countText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if showsLink {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
+        .padding(10)
+        .background(
+            tint.opacity(0.08),
+            in: RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous))
     }
 }
 
