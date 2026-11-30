@@ -35,42 +35,25 @@ struct PrayerReminderTests {
 
     @Test func everyChosenDayRepeatsWeekly() {
         let plan = PrayerReminderPlanner.plan(
-            for: reminder(weekdays: [2, 4, 6]), now: monday(hour: 6), calendar: calendar, prayedToday: false
+            for: reminder(weekdays: [2, 4, 6]), now: monday(hour: 6), calendar: calendar
         )
         #expect(plan.repeatingWeekdays == [2, 4, 6])
         #expect(plan.oneOffDates.isEmpty)
     }
 
-    @Test func prayingBeforeTheReminderSkipsTodayButNotNextWeek() {
+    @Test func prayingDoesNotSuppressALaterReminderOnTheSameDay() {
         let plan = PrayerReminderPlanner.plan(
-            for: reminder(hour: 7), now: monday(hour: 6), calendar: calendar, prayedToday: true
-        )
-        // Monday (2) is left out of the repeats and comes back as next Monday at 7.
-        #expect(plan.repeatingWeekdays == Set(1...7).subtracting([2]))
-        #expect(plan.oneOffDates == [calendar.date(byAdding: .day, value: 7, to: monday(hour: 7))!])
-    }
-
-    @Test func prayingAfterTheReminderTimeChangesNothing() {
-        let plan = PrayerReminderPlanner.plan(
-            for: reminder(hour: 7), now: monday(hour: 9), calendar: calendar, prayedToday: true
+            for: reminder(hour: 18), now: monday(hour: 9), calendar: calendar
         )
         #expect(plan.repeatingWeekdays == Set(1...7))
-        #expect(plan.oneOffDates.isEmpty)
-    }
-
-    @Test func prayingOnADayWithoutTheReminderChangesNothing() {
-        let plan = PrayerReminderPlanner.plan(
-            for: reminder(hour: 7, weekdays: [1, 7]), now: monday(hour: 6), calendar: calendar, prayedToday: true
-        )
-        #expect(plan.repeatingWeekdays == [1, 7])
         #expect(plan.oneOffDates.isEmpty)
     }
 
     @Test func offOrDaylessRemindersAreNotScheduled() {
         var off = reminder()
         off.isEnabled = false
-        #expect(PrayerReminderPlanner.plan(for: off, now: monday(hour: 6), calendar: calendar, prayedToday: false).isEmpty)
-        #expect(PrayerReminderPlanner.plan(for: reminder(weekdays: []), now: monday(hour: 6), calendar: calendar, prayedToday: false).isEmpty)
+        #expect(PrayerReminderPlanner.plan(for: off, now: monday(hour: 6), calendar: calendar).isEmpty)
+        #expect(PrayerReminderPlanner.plan(for: reminder(weekdays: []), now: monday(hour: 6), calendar: calendar).isEmpty)
     }
 
     // MARK: Store

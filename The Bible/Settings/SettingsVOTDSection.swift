@@ -207,7 +207,10 @@ struct SettingsVOTDSection: View {
     }
 
     private func updateNotificationSchedule() {
-        Task { await VOTDNotificationScheduler.applySavedSettings() }
+        Task {
+            await PrayerReminderScheduler.refresh()
+            await VOTDNotificationScheduler.applySavedSettings()
+        }
     }
 
     private func openSystemSettings() {
@@ -280,6 +283,7 @@ struct VOTDNotificationToggle: View {
                 } else {
                     notificationsEnabled = false
                     VOTDNotificationScheduler.cancel()
+                    Task { await PrayerReminderScheduler.refresh() }
                 }
             }
         )
@@ -291,6 +295,7 @@ struct VOTDNotificationToggle: View {
         notificationsEnabled = allowed
 
         if allowed {
+            await PrayerReminderScheduler.refresh()
             await VOTDNotificationScheduler.applySavedSettings()
         } else {
             showsNotificationPermissionAlert = true
@@ -401,7 +406,7 @@ enum VOTDNotificationScheduler {
             content.title = notificationTitles(forHour: time.hour).randomElement() ?? "Verse of the Day"
             content.body = String(localized: "Verse of the Day")
             content.sound = .default
-            content.badge = 1
+            content.badge = LocalNotificationBadge.count(for: time.hour, minute: time.minute)
             content.userInfo = ["destination": "verseOfDay"]
 
             var components = DateComponents()

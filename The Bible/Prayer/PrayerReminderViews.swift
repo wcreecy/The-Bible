@@ -34,7 +34,7 @@ struct PrayerRemindersView: View {
                         row(reminder)
                     }
                 } footer: {
-                    Text("Skipped on days you've already prayed. Reminders never show what you're praying for.")
+                    Text("Each reminder can run at a different time on the same day. Reminders never show what you're praying for.")
                 }
             }
 

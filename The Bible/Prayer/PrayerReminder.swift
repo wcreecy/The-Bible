@@ -147,7 +147,10 @@ final class PrayerReminderStore {
 
     private func changed() {
         persist()
-        Task { await PrayerReminderScheduler.refresh() }
+        Task {
+            await PrayerReminderScheduler.refresh()
+            await VOTDNotificationScheduler.applySavedSettings()
+        }
     }
 
     private func persist() {
@@ -158,14 +161,13 @@ final class PrayerReminderStore {
 
 // MARK: - Planning
 
-/// When a reminder goes off. Each chosen day repeats weekly, so reminders keep coming even
-/// if the app isn't opened for weeks. On a day already prayed, today's reminder is left out:
-/// that day repeats again from next week, as a one-off until the app next refreshes.
+/// When a reminder goes off. Each chosen day repeats weekly, so every configured reminder
+/// continues to fire even when another prayer reminder has already been completed that day.
 nonisolated enum PrayerReminderPlanner {
     struct Plan: Equatable {
         /// Weekdays (1 is Sunday) that repeat every week at the reminder's time.
         var repeatingWeekdays: Set<Int> = []
-        /// One-off times: next week's reminder for a weekday skipped today.
+        /// One-off times reserved for a future scheduling exception.
         var oneOffDates: [Date] = []
 
         var isEmpty: Bool { repeatingWeekdays.isEmpty && oneOffDates.isEmpty }
@@ -174,24 +176,10 @@ nonisolated enum PrayerReminderPlanner {
     static func plan(
         for reminder: PrayerReminder,
         now: Date,
-        calendar: Calendar,
-        prayedToday: Bool
+        calendar: Calendar
     ) -> Plan {
         guard reminder.isEnabled, !reminder.weekdays.isEmpty else { return Plan() }
-        var plan = Plan(repeatingWeekdays: reminder.weekdays)
-
-        let today = calendar.component(.weekday, from: now)
-        guard prayedToday,
-              reminder.weekdays.contains(today),
-              let todayFire = reminder.fireDate(on: now, calendar: calendar),
-              todayFire > now,
-              let nextWeek = calendar.date(byAdding: .day, value: 7, to: todayFire) else {
-            return plan
-        }
-        // Already prayed today, so today's is skipped; the same day next week still rings.
-        plan.repeatingWeekdays.remove(today)
-        plan.oneOffDates = [nextWeek]
-        return plan
+        return Plan(repeatingWeekdays: reminder.weekdays)
     }
 }
 
@@ -199,7 +187,7 @@ nonisolated enum PrayerReminderPlanner {
 
 /// Schedules every reminder as notifications, or as AlarmKit alarms for those set to ring.
 /// The app calls `refresh()` when reminders change and whenever it becomes active or moves
-/// to the background, so a day already prayed is skipped.
+/// to the background, so new or edited reminders are reflected promptly.
 @MainActor
 enum PrayerReminderScheduler {
     /// `userInfo["destination"]` for reminders.
@@ -263,12 +251,11 @@ enum PrayerReminderScheduler {
         guard !reminders.isEmpty else { return }
 
         let calendar = Calendar.autoupdatingCurrent
-        let prayedToday = PrayerStatsStore.shared.hasPrayed(on: now)
         let canNotify = await isNotificationAuthorized()
         let canRing = PrayerTimerAlarmScheduler.authorizationStatus() == .authorized
 
         for reminder in reminders {
-            let plan = PrayerReminderPlanner.plan(for: reminder, now: now, calendar: calendar, prayedToday: prayedToday)
+            let plan = PrayerReminderPlanner.plan(for: reminder, now: now, calendar: calendar)
             guard !plan.isEmpty else { continue }
             // An alarm that can't be scheduled still reminds, as a notification.
             if reminder.ringsAsAlarm && canRing, await scheduleAlarms(for: reminder, plan: plan) {
@@ -302,6 +289,7 @@ enum PrayerReminderScheduler {
             content.body = String(localized: "Tap to start a \(reminder.timerMinutes)-minute prayer timer.")
         }
         content.sound = .default
+        content.badge = LocalNotificationBadge.count(for: reminder.hour, minute: reminder.minute)
         content.categoryIdentifier = categoryIdentifier
         content.userInfo = ["destination": destination, reminderIDKey: reminder.id.uuidString]
         return content
