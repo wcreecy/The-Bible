@@ -1,10 +1,7 @@
 import SwiftUI
 
 struct SettingsResetDataSection: View {
-    @State private var showingResetQuizAlert: Bool = false
-    @State private var showingResetReadingAlert: Bool = false
     @State private var pendingReset: AppActivityCategory?
-    @State private var resetConfirmationText: String = ""
 
     var body: some View {
         Section(
@@ -14,56 +11,29 @@ struct SettingsResetDataSection: View {
                 .foregroundStyle(.secondary)
         ) {
             Button(role: .destructive) {
-                showingResetQuizAlert = true
+                pendingReset = .games
             } label: {
                 Label("Reset All Game Stats", systemImage: "trash")
             }
-            .alert("Reset All Game Stats?", isPresented: $showingResetQuizAlert) {
-                Button("Cancel", role: .cancel) {}
-                Button("Reset", role: .destructive) {
-                    requestTypedConfirmation(for: .games)
-                }
-            } message: {
-                Text("This will remove all game-related data: all-time counters, daily activity, streaks, accuracy trends, per-game charts, and last played. This cannot be undone. Continue?")
-            }
 
             Button(role: .destructive) {
-                showingResetReadingAlert = true
+                pendingReset = .reading
             } label: {
                 Label("Reset All Reading Stats", systemImage: "trash")
             }
-            .alert("Reset All Reading Stats?", isPresented: $showingResetReadingAlert) {
-                Button("Cancel", role: .cancel) {}
-                Button("Reset", role: .destructive) {
-                    requestTypedConfirmation(for: .reading)
-                }
-            } message: {
-                Text("All reading statistics, progress, sessions, and study time will be removed. This cannot be undone. Do you want to continue?")
-            }
         }
         .headerProminence(.increased)
-        .alert("Final Confirmation", item: $pendingReset) { category in
-            TextField("Type reset", text: $resetConfirmationText)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-
-            Button("Cancel", role: .cancel) {
-                resetConfirmationText = ""
-            }
-
-            Button("Reset Permanently", role: .destructive) {
+        // Holding a button takes the place of the alerts and the typed word.
+        .sheet(item: $pendingReset) { category in
+            HoldToConfirmSheet(
+                title: category.confirmationTitle,
+                message: category.confirmationMessage,
+                buttonTitle: "Hold to Reset",
+                confirmTitle: category.confirmTitle,
+                holdDuration: 5
+            ) {
                 performReset(category)
             }
-            .disabled(resetConfirmationText != "reset")
-        } message: { category in
-            Text("To permanently delete all \(category.displayName), type reset below.")
-        }
-    }
-
-    private func requestTypedConfirmation(for category: AppActivityCategory) {
-        resetConfirmationText = ""
-        Task { @MainActor in
-            pendingReset = category
         }
     }
 
@@ -81,7 +51,6 @@ struct SettingsResetDataSection: View {
 
         // Reading time comes from reading stats and game time from the game ledger,
         // so each reset above also clears the matching Your Stats card totals.
-        resetConfirmationText = ""
         Haptics.success()
     }
 }
@@ -96,6 +65,30 @@ private enum AppActivityCategory: Identifiable {
         switch self {
         case .reading: "reading and study statistics"
         case .games: "game statistics"
+        }
+    }
+
+    var confirmationTitle: String {
+        switch self {
+        case .reading: "Reset All Reading Stats?"
+        case .games: "Reset All Game Stats?"
+        }
+    }
+
+    /// The destructive choice when confirming without holding.
+    var confirmTitle: String {
+        switch self {
+        case .reading: "Reset Reading Stats"
+        case .games: "Reset Game Stats"
+        }
+    }
+
+    var confirmationMessage: String {
+        switch self {
+        case .reading:
+            "All reading statistics, progress, sessions, and study time will be removed, along with prayer and study timer time on every device."
+        case .games:
+            "All game data will be removed: all-time counters, daily activity, streaks, accuracy trends, per-game charts, and last played."
         }
     }
 }

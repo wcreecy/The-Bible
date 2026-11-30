@@ -252,7 +252,7 @@ struct HoldToStartButton: View {
 }
 
 /// A timer in the run loop's common modes, which still fires while a finger is down.
-private func commonModeTimer(_ interval: TimeInterval, repeats: Bool, _ fire: @escaping @MainActor () -> Void) -> Timer {
+func commonModeTimer(_ interval: TimeInterval, repeats: Bool, _ fire: @escaping @MainActor () -> Void) -> Timer {
     let timer = Timer(timeInterval: interval, repeats: repeats) { _ in
         MainActor.assumeIsolated { fire() }
     }
@@ -261,7 +261,7 @@ private func commonModeTimer(_ interval: TimeInterval, repeats: Bool, _ fire: @e
 }
 
 /// Reports a finger landing, moving, and lifting, with no delay before the first.
-private struct TouchTracker: UIViewRepresentable {
+struct TouchTracker: UIViewRepresentable {
     var isEnabled: Bool
     var onBegan: (CGPoint) -> Void
     var onMoved: (CGPoint) -> Void

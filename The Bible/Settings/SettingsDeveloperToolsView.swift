@@ -26,7 +26,8 @@ struct SettingsDeveloperToolsView: View {
     @State private var showingSettingsResetConfirmation = false
     @State private var showingSettingsResetCompletion = false
     @State private var isConfirmingDeleteAll = false
-    @State private var deleteAllConfirmationText = ""
+    @State private var isShowingHoldTest = false
+    @State private var holdTestSeconds = 3
     @State private var dailyWordScheduleDocument: DailyWordScheduleDocument?
     @State private var isShowingDailyWordScheduleRegeneration = false
 
@@ -68,20 +69,29 @@ struct SettingsDeveloperToolsView: View {
                 regenerateAndExportDailyWordSchedule(startingOn: startDate)
             }
         }
-        .alert("Delete All Data?", isPresented: $isConfirmingDeleteAll) {
-            TextField("Type delete", text: $deleteAllConfirmationText)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button("Cancel", role: .cancel) {
-                deleteAllConfirmationText = ""
-            }
-            Button("Delete Everything", role: .destructive) {
-                deleteAllConfirmationText = ""
+        // Holding a button, with fire, takes the place of typing "delete".
+        .sheet(isPresented: $isConfirmingDeleteAll) {
+            HoldToConfirmSheet(
+                title: "Delete All Data?",
+                message: "This permanently deletes all notes, favorites, highlights, bookmarks, saved Scripture connections, reading progress, and reading and game stats, and resets every setting. Because iCloud sync is on, the deletions also reach your other devices.",
+                buttonTitle: "Hold to Delete",
+                confirmTitle: "Delete Everything",
+                holdDuration: 5
+            ) {
                 deleteAllData()
             }
-            .disabled(deleteAllConfirmationText != "delete")
-        } message: {
-            Text("This permanently deletes all notes, favorites, highlights, bookmarks, saved Scripture connections, reading progress, and reading and game stats, and resets every setting. Because iCloud sync is on, the deletions also reach your other devices. Type delete to continue.")
+        }
+        // Practice only: the same sheet and fire, with nothing behind it.
+        .sheet(isPresented: $isShowingHoldTest) {
+            HoldToConfirmSheet(
+                title: "Test the Hold Effect",
+                message: "Practice only. Nothing is erased when the fire fills.",
+                buttonTitle: "Hold to Test",
+                confirmTitle: "Finish Test",
+                holdDuration: TimeInterval(holdTestSeconds)
+            ) {
+                show("Hold test complete. Nothing was erased.")
+            }
         }
         .task {
             refreshLibraryCounts()
@@ -209,7 +219,6 @@ struct SettingsDeveloperToolsView: View {
             }
 
             Button(role: .destructive) {
-                deleteAllConfirmationText = ""
                 isConfirmingDeleteAll = true
             } label: {
                 Label {
@@ -224,6 +233,26 @@ struct SettingsDeveloperToolsView: View {
                 }
             }
             .accessibilityIdentifier("deleteAllDeveloperDataButton")
+
+            // For trying the hold-to-confirm fire without erasing anything.
+            ForEach([3, 5], id: \.self) { seconds in
+                Button {
+                    holdTestSeconds = seconds
+                    isShowingHoldTest = true
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Test Hold Effect (\(seconds) seconds)")
+                            Text("Try the fire button. Nothing is erased.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "flame")
+                    }
+                }
+                .accessibilityIdentifier("testHoldEffect\(seconds)Button")
+            }
         } header: {
             Label("Data & Resets", systemImage: "externaldrive")
         } footer: {
