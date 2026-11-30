@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 
 /// A button that starts only after being held. Water rises through the button over
-/// `holdDuration` while ripples spread from the touch point; when it's full, one larger ripple
-/// leaves the button and then `action` runs. Letting go early drains the water and does nothing.
+/// `holdDuration` while ripples spread from the touch point. Once it's full, the button is armed
+/// and says to release: letting go then sends one larger ripple out of the button and runs
+/// `action`. Letting go before it's full, or sliding off, drains the water and does nothing.
 ///
 /// To scale it back to just the rising water, set `showsRipples` to false.
 ///
@@ -11,7 +12,10 @@ import UIKit
 /// isn't possible with them. With Reduce Motion on, the water rises flat, without waves or ripples.
 struct HoldToStartButton: View {
     let title: String
+    /// What the button says once the water is full and letting go will start.
+    var releaseTitle = "Release to Start"
     var tint: Color = .indigo
+    /// How long the water takes to fill.
     var holdDuration: TimeInterval = 1.0
     var showsRipples = true
     let action: () -> Void
@@ -27,7 +31,14 @@ struct HoldToStartButton: View {
     @State private var completion: (origin: CGPoint?, start: Date)?
     @State private var touchPoint: CGPoint?
     @State private var hasStarted = false
-    @State private var hapticsTask: Task<Void, Never>?
+    /// The water is full, so letting go starts.
+    @State private var isArmed = false
+    @State private var size: CGSize = .zero
+    // Run-loop timers in the common modes, so they keep firing while a finger is down.
+    @State private var tickTimer: Timer?
+    @State private var holdTimer: Timer?
+    @State private var launchTimer: Timer?
+    @State private var drainTimer: Timer?
 
     private let drainDuration: TimeInterval = 0.35
     private let completionDuration: TimeInterval = 0.7
@@ -42,11 +53,10 @@ struct HoldToStartButton: View {
     var body: some View {
         TimelineView(.animation(paused: !isAnimating)) { context in
             let now = context.date
-            HStack(spacing: 10) {
-                ring(level: level(at: now))
-                Text(title)
-                    .font(.headline.bold())
-            }
+            Text(isArmed ? releaseTitle : title)
+                .font(.headline.bold())
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.15), value: isArmed)
             .foregroundStyle(.white)
             .padding(.vertical, 12)
             .padding(.horizontal, 18)
@@ -59,86 +69,112 @@ struct HoldToStartButton: View {
                 .allowsHitTesting(false)
             }
             .glassEffect(
-                .regular
-                    .tint((isEnabled ? tint : .gray).opacity(holdStart != nil ? 0.8 : 1.0))
-                    .interactive(isEnabled),
+                .regular.tint((isEnabled ? tint : .gray).opacity(holdStart != nil ? 0.8 : 1.0)),
                 in: .rect(cornerRadius: cornerRadius)
             )
         }
         .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .scaleEffect(holdStart != nil && !hasStarted ? 0.98 : 1.0)
         .animation(.spring(response: 0.25, dampingFraction: 0.8), value: holdStart != nil)
-        // Only to learn where the finger landed; the long press decides when to start.
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    if touchPoint == nil { touchPoint = value.startLocation }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        // A UIKit recognizer that begins the instant a finger lands. SwiftUI's own gestures
+        // reached this button late inside the sheet.
+        .overlay {
+            TouchTracker(
+                isEnabled: isEnabled && !hasStarted,
+                onBegan: { point in
+                    touchPoint = point
+                    beginHold()
+                },
+                onMoved: { point in
+                    // The finger slid off the button.
+                    if holdStart != nil, isOutside(point) { cancelHold() }
+                },
+                onEnded: { finished in
+                    defer { touchPoint = nil }
+                    guard !hasStarted, holdStart != nil else { return }
+                    // Lifting a full button starts; anything else, including a touch the system
+                    // took over, abandons the hold.
+                    if finished, isArmed { complete() } else { cancelHold() }
                 }
-                .onEnded { _ in touchPoint = nil }
-        )
-        .onLongPressGesture(minimumDuration: holdDuration, maximumDistance: 40) {
-            complete()
-        } onPressingChanged: { pressing in
-            guard isEnabled, !hasStarted else { return }
-            pressing ? beginHold() : cancelHold()
+            )
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityHint("Press and hold, or double-tap with VoiceOver")
+        .accessibilityHint("Press and hold until full, then release. With VoiceOver, double-tap.")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction {
             guard isEnabled, !hasStarted else { return }
             hasStarted = true
             action()
         }
-        .onDisappear { hapticsTask?.cancel() }
+        .onDisappear { invalidateTimers() }
     }
 
     // MARK: - Hold
 
     private func beginHold() {
+        guard isEnabled, !hasStarted else { return }
+        invalidateTimers()
         drain = nil
-        holdStart = Date()
+        isArmed = false
+        let start = Date()
+        holdStart = start
         Haptics.selection()
+        // Full after `holdDuration` of continuous touch; the person then chooses when to release.
+        holdTimer = commonModeTimer(holdDuration, repeats: false) { arm() }
         // A soft tick that grows stronger as the water rises.
-        hapticsTask?.cancel()
-        hapticsTask = Task { @MainActor in
-            let generator = UIImpactFeedbackGenerator(style: .soft)
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(110))
-                guard !Task.isCancelled, let start = holdStart else { return }
-                let progress = min(1, Date().timeIntervalSince(start) / holdDuration)
-                generator.impactOccurred(intensity: 0.2 + 0.6 * progress)
-            }
+        let generator = UIImpactFeedbackGenerator(style: .soft)
+        let duration = holdDuration
+        tickTimer = commonModeTimer(0.11, repeats: true) {
+            let progress = min(1, Date().timeIntervalSince(start) / duration)
+            generator.impactOccurred(intensity: 0.2 + 0.6 * progress)
         }
     }
 
     private func cancelHold() {
-        hapticsTask?.cancel()
+        tickTimer?.invalidate()
+        holdTimer?.invalidate()
         let now = Date()
         // Drain from wherever the water had reached.
         let from = level(at: now)
         holdStart = nil
+        isArmed = false
         guard from > 0 else { return }
         drain = (from, now)
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(drainDuration))
+        drainTimer = commonModeTimer(drainDuration, repeats: false) {
             // A new hold may have started in the meantime.
             if holdStart == nil { drain = nil }
         }
     }
 
+    /// The water is full: tell the person, by feel and by the title, that letting go starts.
+    private func arm() {
+        guard holdStart != nil, !hasStarted else { return }
+        isArmed = true
+        tickTimer?.invalidate()
+        UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+    }
+
     private func complete() {
         guard isEnabled, !hasStarted else { return }
         hasStarted = true
-        hapticsTask?.cancel()
+        tickTimer?.invalidate()
+        holdTimer?.invalidate()
         completion = (touchPoint, Date())
         Haptics.success()
         // Let the finishing ripple play before the sheet closes.
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(completionDelay))
-            action()
-        }
+        launchTimer = commonModeTimer(completionDelay, repeats: false) { action() }
+    }
+
+    private func invalidateTimers() {
+        [tickTimer, holdTimer, launchTimer, drainTimer].forEach { $0?.invalidate() }
+    }
+
+    /// Whether a point is well off the button, so the hold counts as abandoned.
+    private func isOutside(_ point: CGPoint) -> Bool {
+        let slop: CGFloat = 40
+        return point.x < -slop || point.y < -slop || point.x > size.width + slop || point.y > size.height + slop
     }
 
     /// How full the button is, from 0 to 1.
@@ -155,18 +191,6 @@ struct HoldToStartButton: View {
     }
 
     // MARK: - Drawing
-
-    /// A track with the fill drawn over it, starting at the top.
-    private func ring(level: Double) -> some View {
-        ZStack {
-            Circle().stroke(.white.opacity(0.3), lineWidth: 3)
-            Circle()
-                .trim(from: 0, to: level)
-                .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: 22, height: 22)
-    }
 
     private func draw(into graphics: inout GraphicsContext, size: CGSize, now: Date) {
         let level = level(at: now)
@@ -224,6 +248,58 @@ struct HoldToStartButton: View {
         guard radius > 0, opacity > 0 else { return }
         let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
         graphics.stroke(Path(ellipseIn: rect), with: .color(.white.opacity(opacity)), lineWidth: width)
+    }
+}
+
+/// A timer in the run loop's common modes, which still fires while a finger is down.
+private func commonModeTimer(_ interval: TimeInterval, repeats: Bool, _ fire: @escaping @MainActor () -> Void) -> Timer {
+    let timer = Timer(timeInterval: interval, repeats: repeats) { _ in
+        MainActor.assumeIsolated { fire() }
+    }
+    RunLoop.main.add(timer, forMode: .common)
+    return timer
+}
+
+/// Reports a finger landing, moving, and lifting, with no delay before the first.
+private struct TouchTracker: UIViewRepresentable {
+    var isEnabled: Bool
+    var onBegan: (CGPoint) -> Void
+    var onMoved: (CGPoint) -> Void
+    /// `true` when the finger lifted, `false` when the touch was cancelled.
+    var onEnded: (Bool) -> Void
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        let recognizer = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handle(_:)))
+        recognizer.minimumPressDuration = 0
+        recognizer.allowableMovement = .greatestFiniteMagnitude
+        view.addGestureRecognizer(recognizer)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.parent = self
+        view.gestureRecognizers?.forEach { $0.isEnabled = isEnabled }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var parent: TouchTracker
+        init(_ parent: TouchTracker) { self.parent = parent }
+
+        @objc func handle(_ recognizer: UILongPressGestureRecognizer) {
+            let point = recognizer.location(in: recognizer.view)
+            switch recognizer.state {
+            case .began: parent.onBegan(point)
+            case .changed: parent.onMoved(point)
+            case .ended: parent.onEnded(true)
+            case .cancelled, .failed: parent.onEnded(false)
+            default: break
+            }
+        }
     }
 }
 

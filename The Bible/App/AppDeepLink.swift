@@ -11,6 +11,8 @@ enum AppDeepLink: Equatable {
     case readingPlan(id: String?, opensReading: Bool)
     /// `thebible://word?c=CODE`: a WORD puzzle a friend sent to solve.
     case wordChallenge(WordChallenge)
+    /// `thebible://prayer`: the guided prayer setup sheet, or the session already under way.
+    case guidedPrayer
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "thebible" else { return nil }
@@ -18,6 +20,11 @@ enum AppDeepLink: Equatable {
 
         if host == "home" {
             self = .home
+            return
+        }
+
+        if host == "prayer" {
+            self = .guidedPrayer
             return
         }
 

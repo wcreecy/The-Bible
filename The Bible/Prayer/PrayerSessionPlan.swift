@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftData
+import SwiftUI
 
 /// What a prayer session prays through.
 nonisolated enum PrayThroughMode: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -289,6 +290,15 @@ final class PrayerSessionPresenter {
 
     var activeSession: PrayerSessionPlan?
     private(set) var queuedSession: PrayerSessionPlan?
+    /// While a queued session waits for its sheet to close: the scene that session will open
+    /// on. The app shows it behind the sheet, so closing the sheet doesn't reveal the screen
+    /// underneath for a moment before the session appears.
+    private(set) var handoff: Handoff?
+
+    struct Handoff: Equatable {
+        let scene: PrayerScene
+        let timeOfDay: PrayerTimeOfDay
+    }
     /// Guided setup to show over the app, such as from a reminder with nothing to pray
     /// through today.
     var setupRequest: SetupRequest?
@@ -339,11 +349,41 @@ final class PrayerSessionPresenter {
     /// Keeps `plan` until `presentQueued()`, for a caller inside a sheet.
     func queue(_ plan: PrayerSessionPlan) {
         queuedSession = plan
+        // The scene the session will choose for itself, or the one it left off on.
+        withAnimation(.easeIn(duration: 0.25)) {
+            handoff = Handoff(
+                scene: plan.resume?.scene ?? PrayerScene.forDay(of: Date()),
+                timeOfDay: plan.resume?.timeOfDay ?? PrayerTimeOfDay.at(Date())
+            )
+        }
     }
 
     func presentQueued() {
-        guard let queuedSession else { return }
-        present(queuedSession)
+        guard let queuedSession else {
+            handoff = nil
+            return
+        }
+        // The session opens over the same scene, so it appears in place instead of sliding up.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            present(queuedSession)
+        }
+        // Normally the session clears this when it appears; this keeps the scene from
+        // staying on screen if the session never does.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            handoff = nil
+        }
+    }
+
+    /// The session is on screen and covers the scene shown while the sheet closed.
+    func sessionDidAppear() {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            handoff = nil
+        }
     }
 }
 

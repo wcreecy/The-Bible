@@ -29,7 +29,7 @@ final class GuidedPrayerUITests: XCTestCase {
             starterToggle.switches.firstMatch.tap()
         }
         XCTAssertEqual(app.staticTexts["prayerTimerSetupSummary"].label, "4 topics")
-        app.buttons["prayerTimerSetupStartButton"].tap()
+        app.buttons["prayerTimerSetupStartButton"].press(forDuration: 1.5)
 
         // Welcome, then the first topic.
         let next = app.buttons["Next"].firstMatch
@@ -67,7 +67,7 @@ final class GuidedPrayerUITests: XCTestCase {
         if starterToggle.value as? String != "1" {
             starterToggle.switches.firstMatch.tap()
         }
-        app.buttons["prayerTimerSetupStartButton"].tap()
+        app.buttons["prayerTimerSetupStartButton"].press(forDuration: 1.5)
 
         let close = app.buttons["End prayer time"]
         XCTAssertTrue(close.waitForExistence(timeout: 8))

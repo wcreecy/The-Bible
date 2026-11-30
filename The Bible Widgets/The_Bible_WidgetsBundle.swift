@@ -49,6 +49,7 @@ struct The_Bible_WidgetsBundle: WidgetBundle {
         LastReadWidget()
         ReadingPlanWidget()
         PinnedVerseWidget()        // <- existing pinned verse widget
+        GuidedPrayerWidget()
         PrayerTimerLiveActivity()
     }
 }

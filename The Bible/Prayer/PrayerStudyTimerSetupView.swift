@@ -263,15 +263,21 @@ struct PrayerStudyTimerSetupView: View {
                     .contentTransition(.numericText())
                     .accessibilityIdentifier("prayerTimerSetupSummary")
             }
-            Button(action: start) {
-                Text(isGuided ? "Start Praying" : "Start Timer")
-                    .font(.headline.bold())
-                    .frame(maxWidth: .infinity)
+            if isGuided {
+                // Held rather than tapped, so beginning to pray is a deliberate moment.
+                HoldToStartButton(title: "Hold to Start Praying", releaseTitle: "Release to Start Praying", action: start)
+                    .disabled(chosenTopicCount == 0)
+                    .accessibilityIdentifier("prayerTimerSetupStartButton")
+            } else {
+                Button(action: start) {
+                    Text("Start Timer")
+                        .font(.headline.bold())
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(GameProminentButtonStyle(tint: .indigo))
+                .controlSize(.large)
+                .accessibilityIdentifier("prayerTimerSetupStartButton")
             }
-            .buttonStyle(GameProminentButtonStyle(tint: .indigo))
-            .controlSize(.large)
-            .disabled(isGuided && chosenTopicCount == 0)
-            .accessibilityIdentifier("prayerTimerSetupStartButton")
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)

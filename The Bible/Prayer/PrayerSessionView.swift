@@ -53,6 +53,11 @@ struct PrayerSessionView: View {
     /// Where the top bar (close, timer, and menu) ends, measured from the top of the screen.
     @State private var topBarBottom: CGFloat = 0
 
+    /// After the Start Praying sheet, the scene is shown alone for a moment before the text
+    /// fades in. Sessions started any other way show their text right away.
+    @State private var showsContent = PrayerSessionPresenter.shared.handoff == nil || UITestSupport.isActive
+    private let sceneOnlyDuration: Duration = .seconds(0.9)
+
     @State private var persistenceFailure: PersistenceFailure?
 
     private enum Phase {
@@ -110,13 +115,17 @@ struct PrayerSessionView: View {
             PrayerSceneBackground(scene: scene, time: timeOfDay)
                 .ignoresSafeArea()
 
-            switch phase {
-            case .praying:
-                pagesView
-            case .summary:
-                summaryView
-                    .transition(.opacity)
+            Group {
+                switch phase {
+                case .praying:
+                    pagesView
+                case .summary:
+                    summaryView
+                        .transition(.opacity)
+                }
             }
+            .opacity(showsContent ? 1 : 0)
+            .allowsHitTesting(showsContent)
         }
         .overlay(alignment: .top) {
             if phase == .praying {
@@ -124,6 +133,8 @@ struct PrayerSessionView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { maxY in
                         topBarBottom = maxY
                     }
+                    .opacity(showsContent ? 1 : 0)
+                    .allowsHitTesting(showsContent)
             }
         }
         .overlay(alignment: .bottom) {
@@ -139,6 +150,14 @@ struct PrayerSessionView: View {
             books = await BibleRepository.shared.loadAllBooks()
         }
         .onAppear(perform: begin)
+        .onAppear {
+            PrayerSessionPresenter.shared.sessionDidAppear()
+            guard !showsContent else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: sceneOnlyDuration)
+                withAnimation(.easeIn(duration: 0.9)) { showsContent = true }
+            }
+        }
         .onDisappear(perform: end)
         .task(id: currentPage) {
             noteActivity()

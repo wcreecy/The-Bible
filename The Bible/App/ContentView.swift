@@ -138,6 +138,16 @@ struct ContentView: View {
             .animation(.snappy, value: PrayerTimerController.shared.isRunning)
         }
         .modifier(AppPrayerTimerPresentations())
+        .modifier(GuidedPrayerWidgetSync())
+        // Behind a closing Start Praying sheet, so the screen under it isn't seen before the
+        // prayer screen opens.
+        .overlay {
+            if let handoff = prayerSessions.handoff {
+                PrayerSceneBackground(scene: handoff.scene, time: handoff.timeOfDay)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
+        }
         .background(AppBackgroundView(tab: selectedTab))
         // Apply your preferred color scheme even on the Settings tab so it updates in place.
         .preferredColorScheme(preferredScheme)
@@ -391,6 +401,13 @@ struct ContentView: View {
             }
         case let .wordChallenge(challenge):
             wordChallenge = challenge
+        case .guidedPrayer:
+            // The widget says "In session" while one is open, so return to it.
+            if prayerSessions.activeSession == nil, prayerSessions.resumableSession != nil {
+                prayerSessions.returnToSession()
+            } else if prayerSessions.activeSession == nil {
+                prayerSessions.requestSetup(minutes: nil)
+            }
         case nil:
             break
         }

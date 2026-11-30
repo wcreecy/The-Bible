@@ -10,6 +10,12 @@ struct AppDeepLinkTests {
     }
 
     @Test
+    func prayerLinkOpensGuidedPrayer() throws {
+        let url = try #require(URL(string: "thebible://prayer"))
+        #expect(AppDeepLink(url: url) == .guidedPrayer)
+    }
+
+    @Test
     func openLinkCarriesTheVerse() throws {
         let url = try #require(URL(string: "thebible://open?book=John&chapter=3&verse=16"))
         #expect(AppDeepLink(url: url) == .open(book: "John", chapter: 3, verse: 16))
