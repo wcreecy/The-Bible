@@ -48,8 +48,7 @@ struct PrayerSessionView: View {
     /// Where the top bar (close, timer, and menu) ends, measured from the top of the screen.
     @State private var topBarBottom: CGFloat = 0
 
-    /// How long a topic's page stays on screen before it counts as prayed for.
-    private static let prayedDwell: Duration = .seconds(4)
+    @State private var persistenceFailure: PersistenceFailure?
 
     private enum Phase {
         case praying
@@ -138,7 +137,6 @@ struct PrayerSessionView: View {
         .onDisappear(perform: end)
         .task(id: currentPage) {
             noteActivity()
-            await countCurrentTopicAfterDwell()
         }
         // Untimed time counts only on the prayer pages, in the foreground, with no timer running.
         .onChange(of: showsTimer) { _, isTimerRunning in
@@ -168,6 +166,7 @@ struct PrayerSessionView: View {
         }) { sheet in
             sheetContent(sheet)
         }
+        .persistenceFailureAlert(failure: $persistenceFailure)
         .confirmationDialog("End your prayer time?", isPresented: $isConfirmingEnd, titleVisibility: .visible) {
             Button("End Prayer Time") { finish() }
             Button("Close and Keep Timer Running") { closeKeepingTimer() }
@@ -256,16 +255,29 @@ struct PrayerSessionView: View {
             }
             Spacer()
             if index + 1 < pageIDs.count {
-                Button {
-                    withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
-                } label: {
-                    Label("Next", systemImage: "chevron.down")
+                if case .topic(let topic, _) = page {
+                    Button("Skip") {
+                        withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
+                    }
+                    .accessibilityIdentifier("prayerSessionSkipButton")
+                    Button("Prayed · Next") {
+                        markPrayed(topic) {
+                            withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
+                        }
+                    }
+                    .accessibilityIdentifier("prayerSessionPrayedNextButton")
+                } else {
+                    Button {
+                        withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
+                    } label: {
+                        Label("Next", systemImage: "chevron.down")
+                    }
                 }
             }
         }
         .font(.footnote.weight(.medium))
         .buttonStyle(.glass)
-        .controlSize(.small)
+        .controlSize(.regular)
         .frame(maxWidth: .infinity)
     }
 
@@ -501,7 +513,7 @@ struct PrayerSessionView: View {
 
     private var sessionMenu: some View {
         Menu {
-            if let topic = currentTopic {
+            if let topic = currentTopic, !plan.isStarter {
                 Section(topic.title) {
                     if !(answeredIDs.contains(topic.identifier) || topic.isAnswered) {
                         Button("Mark Answered", systemImage: "checkmark.seal") {
@@ -590,7 +602,7 @@ struct PrayerSessionView: View {
                     }
                 }
 
-                if !prayed.isEmpty {
+                if !prayed.isEmpty && !plan.isStarter {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Were any of these answered?")
                             .font(.headline)
@@ -776,7 +788,7 @@ struct PrayerSessionView: View {
 
     /// Closes the screen but keeps the session, so the timer card can bring it back.
     private func closeKeepingTimer() {
-        var kept = PrayerSessionPlan(topics: topics)
+        var kept = PrayerSessionPlan(topics: topics, isStarter: plan.isStarter)
         kept.resume = PrayerSessionPlan.Resume(
             currentPage: currentPage,
             prayedIDs: prayedIDs,
@@ -813,14 +825,30 @@ struct PrayerSessionView: View {
         }
     }
 
-    /// A topic counts as prayed for once its page has stayed on screen a few seconds.
-    private func countCurrentTopicAfterDwell() async {
-        guard let topic = currentTopic, !prayedIDs.contains(topic.identifier) else { return }
-        try? await Task.sleep(for: Self.prayedDwell)
-        guard !Task.isCancelled, currentPage == topic.identifier else { return }
-        topic.markPrayed()
-        modelContext.saveLoggingErrors()
-        withAnimation(.easeIn) { _ = prayedIDs.insert(topic.identifier) }
+    /// Only an explicit completion changes history, rotation, or one-time archival.
+    private func markPrayed(_ topic: PrayerTopic, onSuccess: @escaping () -> Void) {
+        guard !prayedIDs.contains(topic.identifier) else {
+            onSuccess()
+            return
+        }
+        if plan.isStarter {
+            prayedIDs.insert(topic.identifier)
+            onSuccess()
+            return
+        }
+        ModelContextPersistence.perform(
+            in: modelContext,
+            operation: {
+                topic.markPrayed()
+                try modelContext.save()
+            },
+            onSuccess: {
+                prayedIDs.insert(topic.identifier)
+                Haptics.selection()
+                onSuccess()
+            },
+            onFailure: { persistenceFailure = $0 }
+        )
     }
 
     private func markAnswered(_ topic: PrayerTopic) {
@@ -884,6 +912,7 @@ struct PrayerSessionView: View {
 
     /// Topics added from the menu join the session just before the closing.
     private func addNewTopics() {
+        guard !plan.isStarter else { return }
         let known = Set(topics.map(\.identifier))
         let startedAt = startedAt
         let descriptor = FetchDescriptor<PrayerTopic>(

@@ -8,6 +8,7 @@ import SwiftUI
 struct HomePrayerTimerCard: View {
     @Environment(\.modelContext) private var modelContext
     private var sessions: PrayerSessionPresenter { .shared }
+    @State private var guidedReview: GuidedPrayerReviewRequest?
 
     /// A guided session was closed while its timer kept running.
     private var canReturnToPrayer: Bool {
@@ -38,6 +39,7 @@ struct HomePrayerTimerCard: View {
             onUndoStop: { timerController.undoStop() },
             onOpenPrayerList: onOpenPrayerList,
             onBeginGuided: { PrayerSessionLauncher.beginGuided(context: modelContext) },
+            onReviewGuided: { guidedReview = GuidedPrayerReviewRequest(minutes: $0) },
             onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil,
             // The banner above every screen shows the running timer; the card stays compact.
             onOpenTimer: {
@@ -45,7 +47,20 @@ struct HomePrayerTimerCard: View {
                 PrayerTimerBannerState.shared.showsTimer = true
             }
         )
+        .sheet(item: $guidedReview, onDismiss: {
+            PrayerSessionPresenter.shared.presentQueued()
+        }) { request in
+            PrayerStudyTimerSetupView(fixedMode: .guided, initialMinutes: request.minutes) { choice in
+                PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+            }
+            .presentationDetents([.large])
+        }
     }
+}
+
+private struct GuidedPrayerReviewRequest: Identifiable {
+    let id = UUID()
+    var minutes: Int?
 }
 
 /// The app-wide timer banner's state: whether its full timer sheet is open, and the Verse of
@@ -166,6 +181,7 @@ struct PrayerTimerDetailSheet: View {
     let timerController: PrayerTimerController
     let verseOfDay: HomeVerseRef?
     @State private var showSetup = false
+    @State private var setupMinutes: Int?
 
     var body: some View {
         NavigationStack {
@@ -178,7 +194,10 @@ struct PrayerTimerDetailSheet: View {
                     formattedTime: { TimeFormatters.compactClock($0) },
                     verseOfDay: verseOfDay,
                     canUndoStop: timerController.undoableStop != nil,
-                    onOpenSetup: { showSetup = true },
+                    onOpenSetup: {
+                        setupMinutes = nil
+                        showSetup = true
+                    },
                     onStartPreset: { minutes in
                         // A prayer screen opens over the app once this sheet is gone.
                         if PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext, deferred: true) {
@@ -195,6 +214,10 @@ struct PrayerTimerDetailSheet: View {
                         if PrayerSessionLauncher.beginGuided(context: modelContext, deferred: true) {
                             dismiss()
                         }
+                    },
+                    onReviewGuided: { minutes in
+                        setupMinutes = minutes
+                        showSetup = true
                     },
                     onReturnToPrayer: canReturnToPrayer ? {
                         // The prayer screen opens over the app once this sheet is gone.
@@ -219,7 +242,7 @@ struct PrayerTimerDetailSheet: View {
                 dismiss()
             }
         }) {
-            PrayerStudyTimerSetupView(onStart: { choice in
+            PrayerStudyTimerSetupView(initialMinutes: setupMinutes, onStart: { choice in
                 PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                 showSetup = false
             })

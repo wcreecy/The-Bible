@@ -53,6 +53,8 @@ struct PrayerTimerCard: View {
     var onOpenPrayerList: (() -> Void)?
     /// Opens a guided session with no timer. When nil, Guided starts from the presets instead.
     var onBeginGuided: (() -> Void)?
+    /// Reviews the exact requests before starting, with an optional preset duration.
+    var onReviewGuided: ((Int?) -> Void)?
     /// Reopens a guided session closed while its timer runs; the button is left out when nil.
     var onReturnToPrayer: (() -> Void)?
     /// Opens the full timer. When set, a running timer shows as a compact line instead of the
@@ -76,7 +78,7 @@ struct PrayerTimerCard: View {
         PrayerTimerKind(rawValue: kindRaw) ?? .prayer
     }
 
-    private var offersGuided: Bool { !activeTopics.isEmpty }
+    private var offersGuided: Bool { true }
 
     /// The card's one choice of what a preset starts; see `PrayerTimerMode`.
     private var currentMode: PrayerTimerMode {
@@ -329,8 +331,8 @@ struct PrayerTimerCard: View {
                 )
                 .transition(.opacity)
 
-                if let onBeginGuided {
-                    guidedStartSection(onBegin: onBeginGuided, canBegin: !sessionTopics.isEmpty)
+                if onBeginGuided != nil || onReviewGuided != nil {
+                    guidedStartSection(onBegin: { reviewGuided(minutes: nil) }, canBegin: true)
                 } else {
                     presetsSection
                 }
@@ -356,7 +358,7 @@ struct PrayerTimerCard: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
-            if currentMode == .prayer, !offersGuided, let onOpenPrayerList {
+            if currentMode == .prayer, activeTopics.isEmpty, let onOpenPrayerList {
                 // Guided appears once there are topics; until then, point the way to them.
                 PrayerListInvitationLine(action: onOpenPrayerList)
                     .transition(.opacity)
@@ -396,10 +398,10 @@ struct PrayerTimerCard: View {
             Menu {
                 Section("Pray with a timer") {
                     if showsLastDuration {
-                        Button("\(lastMinutes) minutes · last time") { onStartPreset(lastMinutes) }
+                        Button("\(lastMinutes) minutes · last time") { reviewGuided(minutes: lastMinutes) }
                     }
                     ForEach(Self.presets, id: \.self) { minutes in
-                        Button("\(minutes) minutes") { onStartPreset(minutes) }
+                        Button("\(minutes) minutes") { reviewGuided(minutes: minutes) }
                     }
                     Button("Custom…", action: onOpenSetup)
                 }
@@ -417,6 +419,14 @@ struct PrayerTimerCard: View {
             .accessibilityIdentifier("prayerTimerCardAddTimer")
         }
         .padding(.top, 2)
+    }
+
+    private func reviewGuided(minutes: Int?) {
+        if let onReviewGuided {
+            onReviewGuided(minutes)
+        } else {
+            onOpenSetup()
+        }
     }
 
     private var showsLastDuration: Bool {
@@ -462,7 +472,13 @@ struct PrayerTimerCard: View {
     }
 
     private func presetButton(_ minutes: Int, accessibilityLabel: String) -> some View {
-        Button { onStartPreset(minutes) } label: {
+        Button {
+            if currentMode == .guided {
+                reviewGuided(minutes: minutes)
+            } else {
+                onStartPreset(minutes)
+            }
+        } label: {
             Text("\(minutes)")
                 .font(.headline.weight(.bold))
                 .fontDesign(.rounded)
@@ -507,9 +523,9 @@ private struct GuidedPrayThroughSummary: View {
     let onOpenPrayerList: (() -> Void)?
 
     private var source: String {
-        guard !fallsBack else { return "Suggested for today" }
+        guard !fallsBack else { return "Suggested for your next session" }
         switch mode {
-        case .suggested, .timerOnly: return "Suggested for today"
+        case .suggested, .timerOnly: return "Suggested for your next session"
         case .all: return "All topics"
         case .lists: return "Lists you chose"
         case .topics: return "Topics you chose"
@@ -518,7 +534,7 @@ private struct GuidedPrayThroughSummary: View {
 
     private var countText: String {
         switch topicCount {
-        case 0: "Nothing left to pray for today"
+        case 0: "Choose requests or try a starter prayer"
         case 1: "1 topic"
         default: "\(topicCount) topics"
         }

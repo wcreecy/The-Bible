@@ -45,7 +45,7 @@ nonisolated struct PrayThroughSelection: Codable, Equatable, Sendable {
 /// Chooses which topics a session shows, and in what order. Need decides which topics are
 /// picked; the Prayer List screen decides the order they're shown in.
 enum PrayerSessionBuilder {
-    /// How many topics "Suggested for today" picks, beyond pinned and upcoming ones.
+    /// Target size for suggestions, with at least two rotation slots beyond priorities.
     static let suggestedCount = 5
     /// How many days ahead a topic's event date brings it into the suggestions.
     static let upcomingDays = 3
@@ -58,15 +58,16 @@ enum PrayerSessionBuilder {
         for selection: PrayThroughSelection,
         from all: [PrayerTopic],
         now: Date = .now,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        excluding excludedIDs: Set<String> = []
     ) -> [PrayerTopic] {
         let active = available(all, now: now)
         guard let chosen = chosen(for: selection, from: active), !chosen.isEmpty else {
-            return suggested(from: active, now: now, calendar: calendar)
+            return suggested(from: active, now: now, calendar: calendar).filter { !excludedIDs.contains($0.identifier) }
         }
         let chosenIDs = Set(chosen.map(\.identifier))
         let always = active.filter { $0.isAlwaysIncluded(on: now, calendar: calendar) && !chosenIDs.contains($0.identifier) }
-        return inListOrder(always + chosen)
+        return inListOrder(always + chosen).filter { !excludedIDs.contains($0.identifier) }
     }
 
     /// The order the Prayer List screen shows: grouped by list in the lists' order, topics
@@ -155,7 +156,8 @@ enum PrayerSessionBuilder {
         let rest = active.filter { topic in
             !taken.contains(topic.identifier) && (topic.list?.suggestion ?? .fewEachDay) == .fewEachDay
         }
-        let fillCount = max(0, suggestedCount - pinned.count - upcoming.count)
+        // Priority requests may expand the session, but never starve the rotation.
+        let fillCount = max(2, suggestedCount - pinned.count - upcoming.count - everyDay.count)
         return inListOrder(pinned + upcoming + everyDay + takingTurns(rest, count: fillCount))
     }
 
@@ -209,6 +211,7 @@ enum PrayerSessionBuilder {
 struct PrayerSessionPlan: Identifiable {
     let id = UUID()
     let topics: [PrayerTopic]
+    var isStarter = false
     /// Where a session left with its timer running picks up again; nil for a new session.
     var resume: Resume?
 
@@ -380,11 +383,23 @@ enum PrayerSessionLauncher {
         } else if selection.mode == .timerOnly {
             selection.mode = .suggested
         }
-        if let minutes = choice.minutes {
-            startTimer(minutes: minutes, kind: kind, selection: selection, context: context, deferred: true)
-        } else {
+        if choice.isGuided {
+            let plan: PrayerSessionPlan
+            if choice.usesStarterSession {
+                plan = PrayerSessionPlan.starter()
+            } else {
+                let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
+                let topics = PrayerSessionBuilder.topics(for: selection, from: all, excluding: choice.excludedTopicIDs)
+                guard !topics.isEmpty else { return }
+                plan = PrayerSessionPlan(topics: topics)
+            }
             PrayerSessionPresenter.shared.discardResumable()
-            begin(selection: selection, context: context, deferred: true)
+            if let minutes = choice.minutes {
+                PrayerTimerController.shared.start(minutes: minutes, kind: .prayer)
+            }
+            show(plan, deferred: true)
+        } else if let minutes = choice.minutes {
+            startTimer(minutes: minutes, kind: kind, selection: selection, context: context, deferred: true)
         }
     }
 
@@ -413,5 +428,18 @@ extension PrayerTimerKind {
     /// The kind chosen for the next session on the card or setup sheet.
     static var preferred: PrayerTimerKind {
         UserDefaults.standard.string(forKey: preferenceKey).flatMap(PrayerTimerKind.init(rawValue:)) ?? .prayer
+    }
+}
+
+extension PrayerSessionPlan {
+    /// Temporary prompts: never inserted into the person's prayer list or topic history.
+    static func starter() -> PrayerSessionPlan {
+        let topics = [
+            PrayerTopic(title: String(localized: "Gratitude"), notes: String(localized: "Name something you are thankful for today."), category: .thanksgiving),
+            PrayerTopic(title: String(localized: "Confession"), notes: String(localized: "Bring your mistakes to God and ask for forgiveness and a fresh start."), category: .forgiveness),
+            PrayerTopic(title: String(localized: "Others"), notes: String(localized: "Think of someone who needs care, encouragement, or help."), category: .love),
+            PrayerTopic(title: String(localized: "Personal Needs"), notes: String(localized: "Bring what is on your heart to God in your own words."), category: .general)
+        ]
+        return PrayerSessionPlan(topics: topics, isStarter: true)
     }
 }

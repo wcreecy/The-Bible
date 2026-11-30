@@ -7,6 +7,7 @@ struct PrayerStudyTimerSetupView: View {
     @Environment(\.dismiss) private var dismiss
     /// Locks the sheet to one mode and hides the picker, such as Guided from the Prayer List.
     var fixedMode: PrayerTimerMode?
+    var initialMinutes: Int?
     /// Called with what was chosen. The "Pray through" choice is saved first, so the caller
     /// can start the session from it.
     let onStart: (PrayerSetupChoice) -> Void
@@ -15,13 +16,16 @@ struct PrayerStudyTimerSetupView: View {
     @State private var showsTimerSettings = false
     @State private var selection = PrayThroughSelection.saved
     @State private var usesTimer = false
+    @State private var excludedTopicIDs: Set<String> = []
+    @State private var usesStarterSession = false
+    @State private var praysWithoutList = false
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
 
-    private var offersGuided: Bool { !activeTopics.isEmpty }
+    private var offersGuided: Bool { true }
 
     private var mode: PrayerTimerMode {
         fixedMode ?? PrayerTimerMode.resolve(
@@ -45,12 +49,16 @@ struct PrayerStudyTimerSetupView: View {
     }
 
     /// Whether Start opens the prayer screen.
-    private var isGuided: Bool { mode == .guided && offersGuided }
+    private var isGuided: Bool { mode == .guided && !praysWithoutList }
 
     private var showsDuration: Bool { !isGuided || usesTimer }
 
+    private var proposedTopics: [PrayerTopic] {
+        PrayerSessionBuilder.topics(for: selection, from: activeTopics)
+    }
+
     private var chosenTopicCount: Int {
-        PrayerSessionBuilder.topics(for: selection, from: activeTopics).count
+        usesStarterSession ? 4 : proposedTopics.filter { !excludedTopicIDs.contains($0.identifier) }.count
     }
 
     private var title: String {
@@ -90,7 +98,26 @@ struct PrayerStudyTimerSetupView: View {
                 }
 
                 if mode == .guided {
-                    PrayThroughPicker(selection: $selection, allowsTimerOnly: false)
+                    if activeTopics.isEmpty {
+                        Toggle("Try a Starter Prayer", isOn: $usesStarterSession)
+                        Text("Gratitude, confession, others, and personal needs. These prompts won't be added to your prayer list.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    if !usesStarterSession {
+                        PrayThroughPicker(selection: $selection, allowsTimerOnly: false)
+                        PrayerSessionReview(
+                            topics: proposedTopics,
+                            selection: selection,
+                            excludedIDs: $excludedTopicIDs
+                        )
+                    }
+                    if chosenTopicCount == 0 && !usesStarterSession {
+                        Text("No requests are included. Choose other topics above, restore an excluded request, or pray without a list.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    Toggle("Pray Without a List", isOn: $praysWithoutList)
                 }
 
                 timerSection
@@ -115,9 +142,14 @@ struct PrayerStudyTimerSetupView: View {
             }
         }
         .onAppear {
+            usesStarterSession = activeTopics.isEmpty
             // Start from the duration used last time.
             if (1...120).contains(lastMinutes) {
                 selectedMinutes = lastMinutes
+            }
+            if let initialMinutes {
+                selectedMinutes = initialMinutes
+                usesTimer = true
             }
             // "Just Timer" is now the Prayer mode, so Guided always prays through something.
             if selection.mode == .timerOnly {
@@ -209,6 +241,7 @@ struct PrayerStudyTimerSetupView: View {
             }
             .buttonStyle(GameProminentButtonStyle(tint: .indigo))
             .controlSize(.large)
+            .disabled(isGuided && chosenTopicCount == 0)
             .accessibilityIdentifier("prayerTimerSetupStartButton")
         }
         .padding(.horizontal, 20)
@@ -218,10 +251,16 @@ struct PrayerStudyTimerSetupView: View {
     }
 
     private func start() {
-        if isGuided {
+        guard !isGuided || chosenTopicCount > 0 else { return }
+        if isGuided && !usesStarterSession {
             PrayThroughSelection.saved = selection
         }
-        onStart(PrayerSetupChoice(minutes: showsDuration ? selectedMinutes : nil, isGuided: isGuided))
+        onStart(PrayerSetupChoice(
+            minutes: showsDuration ? selectedMinutes : nil,
+            isGuided: isGuided,
+            excludedTopicIDs: excludedTopicIDs,
+            usesStarterSession: usesStarterSession
+        ))
         dismiss()
     }
 }

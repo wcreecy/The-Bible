@@ -63,4 +63,6 @@ nonisolated enum PrayerTimerMode: String, CaseIterable, Identifiable, Hashable, 
 struct PrayerSetupChoice: Equatable {
     var minutes: Int?
     var isGuided: Bool
+    var excludedTopicIDs: Set<String> = []
+    var usesStarterSession = false
 }

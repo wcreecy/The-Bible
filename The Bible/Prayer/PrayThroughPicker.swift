@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Chooses what a prayer session prays through: today's suggestions, whole lists, hand-picked
+/// Chooses what a prayer session prays through: session suggestions, whole lists, hand-picked
 /// topics, or just the timer.
 struct PrayThroughPicker: View {
     @Binding var selection: PrayThroughSelection
@@ -29,8 +29,8 @@ struct PrayThroughPicker: View {
             if activeTopics.isEmpty {
                 emptyContent
             } else {
-                option(.suggested, title: "Suggested for Today", systemImage: "sparkles",
-                       description: "A few topics, chosen fresh each day")
+                option(.suggested, title: "Suggested for Your Next Session", systemImage: "sparkles",
+                       description: "Priorities and requests taking their turn")
 
                 option(.all, title: "All Topics", systemImage: "square.stack",
                        description: activeTopics.count == 1 ? "Your 1 topic" : "All \(activeTopics.count) topics on your list")
@@ -39,7 +39,7 @@ struct PrayThroughPicker: View {
                        description: chosenListsDetail ?? "Pray through one or more lists", opensPicker: true)
 
                 option(.topics, title: "Choose Topics", systemImage: "checklist",
-                       description: chosenTopicsDetail ?? "Pick exactly what to pray for", opensPicker: true)
+                       description: chosenTopicsDetail ?? "Pick requests, then review automatic additions", opensPicker: true)
 
                 if allowsTimerOnly {
                     option(.timerOnly, title: "Just Timer", systemImage: "timer",
@@ -84,10 +84,10 @@ struct PrayThroughPicker: View {
         let nothingChosen = selection.mode == .lists ? selection.listIDs.isEmpty : selection.topicIDs.isEmpty
         if nothingChosen {
             return selection.mode == .lists
-                ? "No lists chosen, so today's suggestions are used instead."
-                : "No topics chosen, so today's suggestions are used instead."
+                ? "No lists chosen, so session suggestions are used instead."
+                : "No topics chosen, so session suggestions are used instead."
         }
-        return "Nothing chosen is left to pray for today, so today's suggestions are used instead."
+        return "Nothing chosen is left to pray for today, so session suggestions are used instead."
     }
 
     /// The chosen lists' names, under "Choose Lists" while it's selected.

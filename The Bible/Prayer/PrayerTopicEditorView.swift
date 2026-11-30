@@ -12,6 +12,8 @@ struct PrayerTopicEditorView: View {
     let topic: PrayerTopic?
     /// Offers "Pray for This Now". Off inside a prayer session, which is already open.
     let showsPrayNow: Bool
+    let onSaved: () -> Void
+    @State private var showsDetails = false
 
     @State private var title: String
     @State private var notes: String
@@ -44,8 +46,10 @@ struct PrayerTopicEditorView: View {
         list: PrayerList? = nil,
         title: String = "",
         verseReference: String? = nil,
-        showsPrayNow: Bool = false
+        showsPrayNow: Bool = false,
+        onSaved: @escaping () -> Void = {}
     ) {
+        self.onSaved = onSaved
         self.topic = topic
         self.showsPrayNow = showsPrayNow
         _title = State(initialValue: topic?.title ?? title)
@@ -91,16 +95,16 @@ struct PrayerTopicEditorView: View {
                     .frame(minHeight: 100)
                     .overlay(alignment: .topLeading) {
                         if notes.isEmpty {
-                            Text("Notes (optional)")
+                            Text("Prayer points or notes")
                                 .foregroundStyle(.placeholder)
                                 .padding(.top, 8)
                                 .padding(.leading, 5)
                                 .allowsHitTesting(false)
                         }
                     }
-                    .accessibilityLabel("Notes (optional)")
+                    .accessibilityLabel("Prayer points or notes")
             } footer: {
-                Text("Put each prayer point on its own line.")
+                Text("Put each prayer point on its own line. For example: “Peace before surgery” and “Wisdom for the doctors.”")
             }
 
             Section {
@@ -119,62 +123,70 @@ struct PrayerTopicEditorView: View {
                     newListName = ""
                     isAddingList = true
                 }
-
-                Picker("Category", selection: $category) {
-                    ForEach(PrayerCategory.allCases) { category in
-                        Label(category.title, systemImage: category.systemImage).tag(category)
-                    }
-                }
-                if let suggestedCategory {
-                    Button {
-                        category = suggestedCategory
-                    } label: {
-                        Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
-                    }
-                }
-            } footer: {
-                Text("The category chooses the verses shown with this topic when you haven't added any.")
             }
 
             Section {
-                Picker(selection: $frequency.animation()) {
-                    // Sections draw a divider between the ongoing and one-time choices.
-                    ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
-                        Section {
-                            ForEach(group) { frequency in
-                                Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
-                            }
+                Toggle("Optional Details", isOn: $showsDetails)
+            }
+
+            if showsDetails {
+                Section {
+                    Picker("Category", selection: $category) {
+                        ForEach(PrayerCategory.allCases) { category in
+                            Label(category.title, systemImage: category.systemImage).tag(category)
                         }
                     }
-                } label: {
-                    Label("Pray", systemImage: "hands.sparkles")
+                    if let suggestedCategory {
+                        Button {
+                            category = suggestedCategory
+                        } label: {
+                            Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
+                        }
+                    }
+                } footer: {
+                    Text("The category chooses the verses shown with this topic when you haven't added any.")
                 }
-                .pickerStyle(.menu)
-                // The other choices already decide when it comes up. Days chosen earlier are
-                // kept, so a next-session topic goes back to them afterward.
-                if frequency == .rotation {
-                    PrayerWeekdayPicker(weekdays: $weekdays)
-                }
-            } header: {
-                Text("When to Pray")
-            } footer: {
-                Text(frequency.explanation)
-            }
 
-            Section {
-                Toggle(isOn: $hasEventDate.animation()) {
-                    Label("Add a Date", systemImage: "calendar")
+                Section {
+                    Picker(selection: $frequency.animation()) {
+                        // Sections draw a divider between the ongoing and one-time choices.
+                        ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
+                            Section {
+                                ForEach(group) { frequency in
+                                    Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Pray", systemImage: "hands.sparkles")
+                    }
+                    .pickerStyle(.menu)
+                    // The other choices already decide when it comes up. Days chosen earlier are
+                    // kept, so a next-session topic goes back to them afterward.
+                    if frequency == .rotation {
+                        PrayerWeekdayPicker(weekdays: $weekdays)
+                    }
+                } header: {
+                    Text("When to Pray")
+                } footer: {
+                    Text(frequency.explanation)
                 }
-                if hasEventDate {
-                    DatePicker("Date", selection: $eventDate, displayedComponents: .date)
-                }
-            } footer: {
-                Text(hasEventDate
-                     ? "This topic is suggested in the days around this date."
-                     : "For something happening on a certain day, such as a surgery or an interview.")
-            }
 
-            versesSection
+                Section {
+                    Toggle(isOn: $hasEventDate.animation()) {
+                        Label("Add a Date", systemImage: "calendar")
+                    }
+                    if hasEventDate {
+                        DatePicker("Date", selection: $eventDate, displayedComponents: .date)
+                    }
+                } footer: {
+                    Text(hasEventDate
+                         ? "This topic is suggested in the days around this date."
+                         : "For something happening on a certain day, such as a surgery or an interview.")
+                }
+
+                versesSection
+            }
 
             if let topic {
                 Section {
@@ -344,6 +356,7 @@ struct PrayerTopicEditorView: View {
                 if thenPray, let topic {
                     PrayerSessionPresenter.shared.queue(PrayerSessionPlan(topics: [topic]))
                 }
+                onSaved()
                 dismiss()
             },
             onFailure: { persistenceFailure = $0 }
@@ -415,7 +428,7 @@ struct PrayerWeekdayPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Also Every Session On")
+            Text("Prioritize on these days")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             HStack(spacing: 6) {
@@ -438,6 +451,10 @@ struct PrayerWeekdayPicker: View {
             }
             if weekdays.isEmpty {
                 Text("No set days: comes up in turn.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Included on these days; may also come up in rotation on other days.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

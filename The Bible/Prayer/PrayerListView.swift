@@ -11,6 +11,8 @@ struct PrayerListView: View {
     /// Shown in the prayer session, where the session is already open.
     var showsStartButton = true
 
+    @State private var searchText = ""
+    @State private var showsBulkEntry = false
     @State private var editor: EditorTarget?
     @State private var listNameDraft = ""
     @State private var renamingList: PrayerList?
@@ -31,6 +33,7 @@ struct PrayerListView: View {
         var topic: PrayerTopic?
         var list: PrayerList?
         var title = ""
+        var quickAddListID: String?
     }
 
     private var activeTopics: [PrayerTopic] { topics.filter(\.isActive) }
@@ -51,15 +54,15 @@ struct PrayerListView: View {
             if topics.isEmpty && lists.isEmpty {
                 emptyState
             } else {
-                if showsStartButton && !activeTopics.isEmpty {
+                if showsStartButton {
                     startSection
                 }
-                ForEach(lists) { list in
+                ForEach(visibleLists) { list in
                     listSection(list)
                 }
                 if !unlistedTopics.isEmpty {
                     Section("Other Topics") {
-                        ForEach(unlistedTopics) { topicRow($0) }
+                        ForEach(matching(unlistedTopics)) { topicRow($0) }
                     }
                 }
                 Section {
@@ -86,12 +89,16 @@ struct PrayerListView: View {
                 }
             }
         }
+        .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
         .navigationTitle("Prayer List")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
                     Button("New Topic", systemImage: "hands.sparkles") {
                         editor = EditorTarget()
+                    }
+                    Button("Paste Multiple Requests", systemImage: "doc.on.clipboard") {
+                        showsBulkEntry = true
                     }
                     Button("New List", systemImage: "list.bullet") {
                         listNameDraft = ""
@@ -105,6 +112,9 @@ struct PrayerListView: View {
                 }
                 .accessibilityIdentifier("prayerListAddMenu")
             }
+        }
+        .sheet(isPresented: $showsBulkEntry) {
+            NavigationStack { PrayerBulkEntryView() }
         }
         .sheet(isPresented: $showsReorderLists) {
             NavigationStack {
@@ -124,7 +134,12 @@ struct PrayerListView: View {
                     topic: target.topic,
                     list: target.list,
                     title: target.title,
-                    showsPrayNow: showsStartButton
+                    showsPrayNow: showsStartButton,
+                    onSaved: {
+                        if let id = target.quickAddListID {
+                            quickAddDrafts[id] = nil
+                        }
+                    }
                 )
             }
         }
@@ -181,6 +196,19 @@ struct PrayerListView: View {
         .persistenceFailureAlert(failure: $persistenceFailure)
     }
 
+    private func matching(_ candidates: [PrayerTopic]) -> [PrayerTopic] {
+        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return candidates }
+        return candidates.filter {
+            $0.title.localizedStandardContains(searchText)
+                || $0.notes.localizedStandardContains(searchText)
+                || ($0.list?.name.localizedStandardContains(searchText) ?? false)
+        }
+    }
+
+    private var visibleLists: [PrayerList] {
+        searchText.isEmpty ? lists : lists.filter { !matching($0.activeTopics).isEmpty }
+    }
+
     // MARK: Sections
 
     private var emptyState: some View {
@@ -195,6 +223,10 @@ struct PrayerListView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                if showsStartButton {
+                    Button("Try a Starter Prayer") { showsSetup = true }
+                        .buttonStyle(.bordered)
+                }
                 Button("Add a Topic", systemImage: "plus") {
                     editor = EditorTarget()
                 }
@@ -221,7 +253,7 @@ struct PrayerListView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Start Praying")
                             .font(.headline)
-                        Text(suggestedCount == 1 ? "1 suggested for today" : "\(suggestedCount) suggested for today")
+                        Text(suggestedCount == 1 ? "1 suggested for your next session" : "\(suggestedCount) suggested for your next session")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -239,11 +271,14 @@ struct PrayerListView: View {
 
     private func listSection(_ list: PrayerList) -> some View {
         Section {
-            let active = list.activeTopics
+            let active = matching(list.activeTopics)
             ForEach(active) { topicRow($0) }
                 .onMove { moveTopics(in: list, from: $0, to: $1) }
-            quickAddRow(for: list)
-                .moveDisabled(true)
+                .moveDisabled(!searchText.isEmpty)
+            if searchText.isEmpty {
+                quickAddRow(for: list)
+                    .moveDisabled(true)
+            }
         } header: {
             HStack {
                 Text("\(list.name) (\(list.activeTopics.count))")
@@ -265,7 +300,7 @@ struct PrayerListView: View {
                             Label(suggestion.title, systemImage: suggestion.systemImage).tag(suggestion)
                         }
                     } label: {
-                        Label("In Today's Suggestions", systemImage: "sparkles")
+                        Label("In Session Suggestions", systemImage: "sparkles")
                     }
                     .pickerStyle(.menu)
                     if list.activeTopics.count > 1 {
@@ -401,8 +436,7 @@ struct PrayerListView: View {
                 .accessibilityIdentifier("prayerListAddTopic-\(list.name)")
             if hasDraft {
                 Button("Add Details", systemImage: "square.and.pencil") {
-                    editor = EditorTarget(list: list, title: draft.wrappedValue)
-                    quickAddDrafts[list.identifier] = nil
+                    editor = EditorTarget(list: list, title: draft.wrappedValue, quickAddListID: list.identifier)
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
@@ -419,14 +453,17 @@ struct PrayerListView: View {
 
     // MARK: Changes
 
-    private func update(_ change: @escaping () -> Void) {
+    private func update(onSuccess: @escaping () -> Void = {}, _ change: @escaping () -> Void) {
         ModelContextPersistence.perform(
             in: modelContext,
             operation: {
                 change()
                 try modelContext.save()
             },
-            onSuccess: { Haptics.selection() },
+            onSuccess: {
+                Haptics.selection()
+                onSuccess()
+            },
             onFailure: { persistenceFailure = $0 }
         )
     }
@@ -440,14 +477,14 @@ struct PrayerListView: View {
         }
         let category = PrayerScriptureCatalog.shared.inferredCategory(for: title) ?? .general
         let sortOrder = ((list.topics ?? []).map(\.sortOrder).max() ?? -1) + 1
-        update {
+        update(onSuccess: {
+            quickAddDrafts[list.identifier] = nil
+            quickAddFocus = list.identifier
+        }) {
             let topic = PrayerTopic(title: title, category: category, list: list)
             topic.sortOrder = sortOrder
             modelContext.insert(topic)
         }
-        quickAddDrafts[list.identifier] = nil
-        // Keep the keyboard up for the next one.
-        quickAddFocus = list.identifier
     }
 
     private func moveTopics(in list: PrayerList, from source: IndexSet, to destination: Int) {
