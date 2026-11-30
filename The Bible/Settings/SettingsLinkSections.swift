@@ -102,10 +102,9 @@ struct SettingsReadingAndPrayerLinksSection: View {
     @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes = 30
     @AppStorage(AppStorageKey.verseOfDayScope) private var verseScopeRaw = "whole"
-    @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection = TimerSound.default.rawValue
 
     var body: some View {
-        Section("Reading & Prayer") {
+        Section("Bible & Daily Reading") {
             NavigationLink {
                 SettingsBibleReaderDetailView()
             } label: {
@@ -139,15 +138,6 @@ struct SettingsReadingAndPrayerLinksSection: View {
                 )
             }
 
-            NavigationLink {
-                SettingsTimerDetailView()
-            } label: {
-                SettingsNavigationRow(
-                    title: "Prayer & Study Timer",
-                    subtitle: prayerTimerSummary,
-                    systemImage: "timer"
-                )
-            }
         }
     }
 
@@ -168,6 +158,25 @@ struct SettingsReadingAndPrayerLinksSection: View {
         case "book": "A selected book"
         case "favorites": "Saved favorite verses"
         default: "Whole Bible"
+        }
+    }
+
+}
+
+struct SettingsPrayerLinksSection: View {
+    @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection = TimerSound.default.rawValue
+
+    var body: some View {
+        Section("Prayer & Study") {
+            NavigationLink {
+                SettingsTimerDetailView()
+            } label: {
+                SettingsNavigationRow(
+                    title: "Prayer & Study Timer",
+                    subtitle: prayerTimerSummary,
+                    systemImage: "timer"
+                )
+            }
         }
     }
 
@@ -387,7 +396,7 @@ struct SettingsDataManagementLinksSection: View {
     @State private var lastSyncActivity: Date?
 
     var body: some View {
-        Section("Data") {
+        Section("Data & Privacy") {
             NavigationLink {
                 SettingsiCloudDetailView()
             } label: {
@@ -407,6 +416,16 @@ struct SettingsDataManagementLinksSection: View {
                     subtitle: "Permanently reset game or reading statistics",
                     systemImage: "trash"
                 )
+            }
+
+            if let url = URL(string: "https://medium.com/@williamcreecy/privacy-policy-a46d78662bb7") {
+                SettingsExternalLinkRow(
+                    url: url,
+                    title: "Privacy Policy",
+                    subtitle: "How the app handles your data",
+                    systemImage: "lock.shield"
+                )
+                .accessibilityIdentifier("privacyPolicyLink")
             }
         }
         .task {

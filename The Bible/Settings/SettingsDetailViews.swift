@@ -9,6 +9,56 @@ struct SettingsAppearanceDetailView: View {
     }
 }
 
+struct SettingsPersonalizeAppDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Personalize App") {
+            SettingsAppLinksSection()
+        }
+    }
+}
+
+struct SettingsBibleAndDailyReadingDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Bible & Daily Reading") {
+            SettingsReadingAndPrayerLinksSection()
+        }
+    }
+}
+
+struct SettingsPrayerDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Prayer") {
+            SettingsPrayerLinksSection()
+            SettingsPrayerPrivacySection()
+        }
+    }
+}
+
+struct SettingsAlertsAndAccessDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Alerts & Access") {
+            SettingsNotificationsSection()
+            SettingsPermissionsSection()
+        }
+    }
+}
+
+struct SettingsDataAndPrivacyDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Data & Privacy") {
+            SettingsDataManagementLinksSection()
+        }
+    }
+}
+
+struct SettingsSupportAndAboutDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Support & About") {
+            SettingsAboutSection()
+        }
+    }
+}
+
 struct SettingsLaunchTabDetailView: View {
     var body: some View {
         SettingsDetailForm(title: "Launch Page") {

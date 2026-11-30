@@ -24,16 +24,6 @@ struct SettingsAboutSection: View {
                 .accessibilityIdentifier("rateAppLink")
             }
 
-            if let url = URL(string: "https://medium.com/@williamcreecy/privacy-policy-a46d78662bb7") {
-                SettingsExternalLinkRow(
-                    url: url,
-                    title: "Privacy Policy",
-                    subtitle: "How the app handles your data",
-                    systemImage: "lock.shield"
-                )
-                .accessibilityIdentifier("privacyPolicyLink")
-            }
-
             NavigationLink {
                 AcknowledgementsView()
             } label: {

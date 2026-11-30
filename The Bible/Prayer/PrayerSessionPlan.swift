@@ -140,7 +140,9 @@ enum PrayerSessionBuilder {
 
     /// Every Session topics and topics in "Every Day" lists: the ones suggested every time.
     static func alwaysSuggested(_ topics: [PrayerTopic], now: Date = .now) -> [PrayerTopic] {
-        available(topics, now: now).filter { $0.isPinned || $0.list?.suggestion == .everyDay }
+        available(topics, now: now).filter {
+            !$0.isOnlyWhenTriggered && ($0.isPinned || $0.list?.suggestion == .everyDay)
+        }
     }
 
     /// Whether the always-suggested topics fill the suggestions, so nothing takes its turn.
@@ -166,7 +168,9 @@ enum PrayerSessionBuilder {
         let everySession = active.filter(\.isPinned)
         var taken = Set(everySession.map(\.identifier))
         let everyDay = active.filter { topic in
-            !taken.contains(topic.identifier) && topic.list?.suggestion == .everyDay
+            !taken.contains(topic.identifier)
+                && !topic.isOnlyWhenTriggered
+                && topic.list?.suggestion == .everyDay
         }
         taken.formUnion(everyDay.map(\.identifier))
         let pickCount = pickCount(besides: everySession.count + everyDay.count)
@@ -190,7 +194,9 @@ enum PrayerSessionBuilder {
         taken.formUnion(upcoming.map(\.identifier))
 
         let rest = active.filter { topic in
-            !taken.contains(topic.identifier) && (topic.list?.suggestion ?? .fewEachDay) == .fewEachDay
+            !taken.contains(topic.identifier)
+                && !topic.isOnlyWhenTriggered
+                && (topic.list?.suggestion ?? .fewEachDay) == .fewEachDay
         }
         // Priorities never take the last `rotationSlots` places while there are requests
         // waiting their turn; extra priorities wait for a later session.

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// Adds or edits a prayer topic: its words, list, category, verses, and date.
 struct PrayerTopicEditorView: View {
@@ -15,7 +16,6 @@ struct PrayerTopicEditorView: View {
     /// Offers "Pray for This Now". Off inside a prayer session, which is already open.
     let showsPrayNow: Bool
     let onSaved: () -> Void
-    @State private var showsDetails: Bool
 
     @State private var title: String
     @State private var notes: String
@@ -31,12 +31,13 @@ struct PrayerTopicEditorView: View {
     @State private var isArchived: Bool
     /// A list made here, added to the store only when the topic is saved with it.
     @State private var newList: PrayerList?
-    @State private var showsVersePicker = false
     @State private var newListName = ""
     @State private var isAddingList = false
     @State private var isConfirmingDelete = false
     @State private var persistenceFailure: PersistenceFailure?
     @State private var assignedReminderIDs: Set<UUID>
+    /// Reminder drafts wait for this topic to save, so cancelling the topic creates no schedule.
+    @State private var pendingNewReminders: [PrayerReminder] = []
 
     /// - Parameters:
     ///   - topic: The topic to edit, or nil to add one.
@@ -67,29 +68,9 @@ struct PrayerTopicEditorView: View {
         _isAnswered = State(initialValue: topic?.isAnswered ?? false)
         _answerNote = State(initialValue: topic?.answerNote ?? "")
         _isArchived = State(initialValue: topic?.isArchived ?? false)
-        _showsDetails = State(initialValue: Self.hasOptionalDetails(
-            category: topic?.category ?? .general,
-            frequency: topic?.frequency ?? .rotation,
-            weekdays: topic?.prayerWeekdays ?? [],
-            eventDate: topic?.eventDate,
-            verseReferences: topic?.verseReferences ?? verseReference.map { [$0] } ?? []
-        ))
         _assignedReminderIDs = State(initialValue: topic.map {
             PrayerReminderStore.shared.assignedReminderIDs(for: $0.identifier)
         } ?? [])
-    }
-
-    /// Whether anything under "Optional Details" is set, so the editor opens with it showing
-    /// instead of hiding choices the person already made.
-    static func hasOptionalDetails(
-        category: PrayerCategory,
-        frequency: PrayerFrequency,
-        weekdays: [Int],
-        eventDate: Date?,
-        verseReferences: [String]
-    ) -> Bool {
-        category != .general || frequency != .rotation || !weekdays.isEmpty
-            || eventDate != nil || !verseReferences.isEmpty
     }
 
     private var trimmedTitle: String {
@@ -108,6 +89,32 @@ struct PrayerTopicEditorView: View {
     private var suggestedCategory: PrayerCategory? {
         guard category == .general else { return nil }
         return PrayerScriptureCatalog.shared.inferredCategory(for: title + " " + notes)
+    }
+
+    private var prayerPlanSummary: String {
+        var parts = [frequency.title]
+        if frequency == .rotation,
+           let weekdaySummary = PrayerWeekdayPicker.summary(of: Array(weekdays)) {
+            parts.append(weekdaySummary)
+        }
+        if hasEventDate {
+            parts.append(eventDate.formatted(date: .abbreviated, time: .omitted))
+        }
+        if !assignedReminderIDs.isEmpty {
+            parts.append(assignedReminderIDs.count == 1 ? "1 reminder" : "\(assignedReminderIDs.count) reminders")
+        }
+        return parts.formatted(.list(type: .and, width: .short))
+    }
+
+    private var prayerDetailsSummary: String {
+        var parts: [String] = []
+        if category != .general {
+            parts.append(category.title)
+        }
+        if !verseReferences.isEmpty {
+            parts.append(verseReferences.count == 1 ? "1 verse" : "\(verseReferences.count) verses")
+        }
+        return parts.isEmpty ? "Category and verses" : parts.formatted(.list(type: .and, width: .short))
     }
 
     var body: some View {
@@ -159,86 +166,38 @@ struct PrayerTopicEditorView: View {
                 }
             }
 
-            if !PrayerReminderStore.shared.reminders.isEmpty {
-                Section {
-                    PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
-                } header: {
-                    Text("Reminders")
-                } footer: {
-                    Text("Selected reminders open this prayer topic. Assigning one uses its private selected-topic focus.")
-                }
-            }
-
             Section {
-                Toggle("Optional Details", isOn: $showsDetails)
-            }
-
-            if showsDetails {
-                Section {
-                    Picker("Category", selection: $category) {
-                        ForEach(PrayerCategory.allCases) { category in
-                            Label(category.title, systemImage: category.systemImage).tag(category)
-                        }
-                    }
-                    if let suggestedCategory {
-                        Button {
-                            category = suggestedCategory
-                        } label: {
-                            Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
-                        }
-                    }
-                } footer: {
-                    Text("The category chooses the verses shown with this topic when you haven't added any.")
+                NavigationLink {
+                    PrayerTopicPrayerPlanView(
+                        frequency: $frequency,
+                        weekdays: $weekdays,
+                        hasEventDate: $hasEventDate,
+                        eventDate: $eventDate,
+                        assignedReminderIDs: $assignedReminderIDs,
+                        pendingNewReminders: $pendingNewReminders,
+                        fillsSuggestions: fillsSuggestions
+                    )
+                } label: {
+                    PrayerTopicEditorNavigationRow(
+                        title: "Prayer Plan",
+                        subtitle: prayerPlanSummary,
+                        systemImage: "calendar"
+                    )
                 }
 
-                Section {
-                    Picker(selection: $frequency.animation()) {
-                        // Sections draw a divider between the ongoing and one-time choices.
-                        ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
-                            Section {
-                                ForEach(group) { frequency in
-                                    Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
-                                }
-                            }
-                        }
-                    } label: {
-                        Label("Pray", systemImage: "hands.sparkles")
-                    }
-                    .pickerStyle(.menu)
-                    // The other choices already decide when it comes up. Days chosen earlier are
-                    // kept, so a next-session topic goes back to them afterward.
-                    if frequency == .rotation {
-                        PrayerWeekdayPicker(weekdays: $weekdays)
-                    }
-                } header: {
-                    Text("When to Pray")
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(frequency.explanation)
-                        if fillsSuggestions {
-                            Label(
-                                "With this one, suggested sessions include only your Every Session topics and Every Day lists, so no other topics take their turn.",
-                                systemImage: "exclamationmark.circle"
-                            )
-                            .foregroundStyle(.orange)
-                        }
-                    }
+                NavigationLink {
+                    PrayerTopicDetailsView(
+                        category: $category,
+                        verseReferences: $verseReferences,
+                        suggestedCategory: suggestedCategory
+                    )
+                } label: {
+                    PrayerTopicEditorNavigationRow(
+                        title: "Prayer Details",
+                        subtitle: prayerDetailsSummary,
+                        systemImage: "text.book.closed"
+                    )
                 }
-
-                Section {
-                    Toggle(isOn: $hasEventDate.animation()) {
-                        Label("Add a Date", systemImage: "calendar")
-                    }
-                    if hasEventDate {
-                        DatePicker("Date", selection: $eventDate, displayedComponents: .date)
-                    }
-                } footer: {
-                    Text(hasEventDate
-                         ? "This topic is suggested in the days around this date."
-                         : "For something happening on a certain day, such as a surgery or an interview.")
-                }
-
-                versesSection
             }
 
             if let topic {
@@ -250,18 +209,17 @@ struct PrayerTopicEditorView: View {
                         TextField("How was it answered? (optional)", text: $answerNote, axis: .vertical)
                             .lineLimit(2...6)
                     }
-                } footer: {
-                    Text("Answered prayers move to Answered Prayers, so you can remember what God has done.")
-                }
-
-                if !isAnswered {
-                    Section {
+                    if !isAnswered {
                         Toggle(isOn: $isArchived) {
                             Label("Archive", systemImage: "archivebox")
                         }
-                    } footer: {
-                        Text("Stop praying for this without marking it answered. Its history is kept, and you can pray for it again anytime.")
                     }
+                } header: {
+                    Text("Status")
+                } footer: {
+                    Text(isAnswered
+                         ? "Answered prayers move to Answered Prayers, so you can remember what God has done."
+                         : "Archive stops this topic from appearing in sessions without marking it answered. Its history is kept.")
                 }
 
                 PrayerTopicHistoryCard(
@@ -295,11 +253,6 @@ struct PrayerTopicEditorView: View {
             Button("Add", action: addList)
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $showsVersePicker) {
-            NavigationStack {
-                PrayerVersePickerView(references: $verseReferences)
-            }
-        }
         .confirmationDialog("Delete this topic?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("Delete Topic", role: .destructive, action: delete)
         }
@@ -308,37 +261,6 @@ struct PrayerTopicEditorView: View {
             if listID == nil { listID = lists.first?.identifier }
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
-    }
-
-    // MARK: Verses
-
-    private var versesSection: some View {
-        Section {
-            ForEach(verseReferences, id: \.self) { reference in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(reference)
-                        .font(.subheadline.weight(.semibold))
-                    if let passage = PrayerPassageText.passage(for: reference, in: BibleData.books) {
-                        Text(passage.text)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(3)
-                    }
-                }
-            }
-            .onDelete { verseReferences.remove(atOffsets: $0) }
-
-            Button("Find a Verse…", systemImage: "magnifyingglass") {
-                showsVersePicker = true
-            }
-            .accessibilityIdentifier("prayerTopicFindVerseButton")
-        } header: {
-            Text("Verses")
-        } footer: {
-            Text(verseReferences.isEmpty
-                 ? "Without verses of your own, the prayer screen shows a verse for the category."
-                 : "The prayer screen shows one of these each time, in turn.")
-        }
     }
 
     // MARK: Saving
@@ -392,7 +314,9 @@ struct PrayerTopicEditorView: View {
                 }
                 target.updatedAt = Date()
                 try modelContext.save()
-                PrayerReminderStore.shared.assign(topicID: target.identifier, to: assignedReminderIDs)
+                let reminderStore = PrayerReminderStore.shared
+                pendingNewReminders.forEach(reminderStore.save)
+                reminderStore.assign(topicID: target.identifier, to: assignedReminderIDs)
             },
             onSuccess: {
                 Haptics.success()
@@ -438,6 +362,234 @@ struct PrayerTopicEditorView: View {
     }
 }
 
+/// Summarizes a nested topic setting without adding another full section to the editor.
+private struct PrayerTopicEditorNavigationRow: View {
+    let title: LocalizedStringKey
+    let subtitle: String
+    let systemImage: String
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(.tint)
+        }
+    }
+}
+
+/// Controls when a topic appears in suggested sessions and which reminders can open it.
+private struct PrayerTopicPrayerPlanView: View {
+    @Binding var frequency: PrayerFrequency
+    @Binding var weekdays: Set<Int>
+    @Binding var hasEventDate: Bool
+    @Binding var eventDate: Date
+    @Binding var assignedReminderIDs: Set<UUID>
+    @Binding var pendingNewReminders: [PrayerReminder]
+    let fillsSuggestions: Bool
+    @State private var reminderStore = PrayerReminderStore.shared
+    @State private var editingDraftReminder: PrayerReminder?
+    @State private var showsReminderManager = false
+    @State private var showsNotificationPermissionAlert = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(selection: $frequency.animation()) {
+                    // Sections draw a divider between the ongoing and one-time choices.
+                    ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
+                        Section {
+                            ForEach(group) { frequency in
+                                Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
+                            }
+                        }
+                    }
+                } label: {
+                    Label("Include in Suggested Sessions", systemImage: "hands.sparkles")
+                }
+                .pickerStyle(.menu)
+
+                // The other choices already decide when it comes up. Days chosen earlier are
+                // kept, so a topic can return to them after a next-session choice.
+                if frequency == .rotation {
+                    PrayerWeekdayPicker(weekdays: $weekdays)
+                }
+            } header: {
+                Text("Suggested Sessions")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(frequency.explanation)
+                    if fillsSuggestions {
+                        Label(
+                            "With this one, suggested sessions include only your Every Session topics and Every Day lists, so no other topics take their turn.",
+                            systemImage: "exclamationmark.circle"
+                        )
+                        .foregroundStyle(.orange)
+                    }
+                }
+            }
+
+            Section {
+                Toggle(isOn: $hasEventDate.animation()) {
+                    Label("Add a Date", systemImage: "calendar")
+                }
+                if hasEventDate {
+                    DatePicker("Date", selection: $eventDate, displayedComponents: .date)
+                }
+            } header: {
+                Text("Date")
+            } footer: {
+                Text(hasEventDate
+                     ? "This topic is suggested in the days around this date."
+                     : "For something happening on a certain day, such as a surgery or an interview.")
+            }
+
+            if !reminderStore.reminders.isEmpty || !pendingNewReminders.isEmpty {
+                Section {
+                    PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
+                    PrayerTopicDraftReminderAssignments(
+                        reminders: pendingNewReminders,
+                        selectedIDs: $assignedReminderIDs
+                    ) { reminder in
+                        editingDraftReminder = reminder
+                    }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("Selected reminders open this prayer topic. Assigning one uses its private selected-topic focus.")
+                }
+            }
+
+            Section {
+                Button("New Reminder…", systemImage: "plus") {
+                    editingDraftReminder = PrayerReminder()
+                }
+                .disabled(!canCreateReminder)
+
+                Button("Manage Reminders", systemImage: "slider.horizontal.3") {
+                    showsReminderManager = true
+                }
+            } footer: {
+                if !canCreateReminder {
+                    Text("You can have up to \(PrayerReminderStore.maxCount) prayer reminders.")
+                } else if reminderStore.reminders.isEmpty && pendingNewReminders.isEmpty {
+                    Text("Create a reminder here to automatically assign this topic to it.")
+                }
+            }
+        }
+        .navigationTitle("Prayer Plan")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editingDraftReminder) { reminder in
+            NavigationStack {
+                PrayerReminderEditorView(reminder: reminder, isNew: true) { saved in
+                    if let index = pendingNewReminders.firstIndex(where: { $0.id == saved.id }) {
+                        pendingNewReminders[index] = saved
+                    } else {
+                        pendingNewReminders.append(saved)
+                    }
+                    assignedReminderIDs.insert(saved.id)
+                    ensureNotificationAccess(for: saved)
+                } onDelete: {}
+            }
+        }
+        .sheet(isPresented: $showsReminderManager) {
+            PrayerRemindersSheet()
+        }
+        .alert("Notifications Are Off", isPresented: $showsNotificationPermissionAlert) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Allow notifications for this app in Settings to get prayer reminders.")
+        }
+    }
+
+    private var canCreateReminder: Bool {
+        reminderStore.reminders.count + pendingNewReminders.count < PrayerReminderStore.maxCount
+    }
+
+    private func ensureNotificationAccess(for reminder: PrayerReminder) {
+        guard reminder.isEnabled else { return }
+        Task {
+            let allowed = await VOTDNotificationScheduler.requestAuthorizationIfNeeded()
+            if !allowed && !reminder.ringsAsAlarm {
+                showsNotificationPermissionAlert = true
+            }
+        }
+    }
+}
+
+/// Holds the optional category and verses that enrich a topic's prayer session.
+private struct PrayerTopicDetailsView: View {
+    @Binding var category: PrayerCategory
+    @Binding var verseReferences: [String]
+    let suggestedCategory: PrayerCategory?
+    @State private var showsVersePicker = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Category", selection: $category) {
+                    ForEach(PrayerCategory.allCases) { category in
+                        Label(category.title, systemImage: category.systemImage).tag(category)
+                    }
+                }
+                if let suggestedCategory {
+                    Button {
+                        category = suggestedCategory
+                    } label: {
+                        Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
+                    }
+                }
+            } footer: {
+                Text("The category chooses the verses shown with this topic when you haven't added any.")
+            }
+
+            Section {
+                ForEach(verseReferences, id: \.self) { reference in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(reference)
+                            .font(.subheadline.weight(.semibold))
+                        if let passage = PrayerPassageText.passage(for: reference, in: BibleData.books) {
+                            Text(passage.text)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(3)
+                        }
+                    }
+                }
+                .onDelete { verseReferences.remove(atOffsets: $0) }
+
+                Button("Find a Verse…", systemImage: "magnifyingglass") {
+                    showsVersePicker = true
+                }
+                .accessibilityIdentifier("prayerTopicFindVerseButton")
+            } header: {
+                Text("Verses")
+            } footer: {
+                Text(verseReferences.isEmpty
+                     ? "Without verses of your own, the prayer screen shows a verse for the category."
+                     : "The prayer screen shows one of these each time, in turn.")
+            }
+        }
+        .navigationTitle("Prayer Details")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showsVersePicker) {
+            NavigationStack {
+                PrayerVersePickerView(references: $verseReferences)
+            }
+        }
+    }
+}
+
 /// Keeps the topic's activity details available without competing with editing controls.
 private struct PrayerTopicHistoryCard: View {
     let prayedCount: Int
@@ -476,6 +628,43 @@ private struct PrayerTopicHistoryCard: View {
     }
 }
 
+/// Shows newly created reminder drafts before their topic is saved to the shared reminder store.
+private struct PrayerTopicDraftReminderAssignments: View {
+    let reminders: [PrayerReminder]
+    @Binding var selectedIDs: Set<UUID>
+    let onEdit: (PrayerReminder) -> Void
+
+    var body: some View {
+        ForEach(reminders) { reminder in
+            HStack {
+                Toggle(isOn: Binding(
+                    get: { selectedIDs.contains(reminder.id) },
+                    set: { isSelected in
+                        if isSelected {
+                            selectedIDs.insert(reminder.id)
+                        } else {
+                            selectedIDs.remove(reminder.id)
+                        }
+                    }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(reminder.displayName)
+                        Text(reminderTriggerSummary(reminder))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Button("Edit", systemImage: "pencil") {
+                    onEdit(reminder)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
 /// Selects the reminder schedules that should include this one prayer topic.
 private struct PrayerTopicReminderAssignments: View {
     @State private var store = PrayerReminderStore.shared
@@ -495,13 +684,26 @@ private struct PrayerTopicReminderAssignments: View {
             )) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(reminder.displayName)
-                    Text(reminder.scheduleSummary)
+                    Text(reminderTriggerSummary(reminder))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
         }
     }
+}
+
+/// Formats a compact, glanceable summary for reminder assignment rows.
+private func reminderTriggerSummary(_ reminder: PrayerReminder) -> String {
+    let date = Calendar.current.date(
+        bySettingHour: reminder.hour,
+        minute: reminder.minute,
+        second: 0,
+        of: .now
+    ) ?? .now
+
+    return "\(date.formatted(date: .omitted, time: .shortened)) · \(reminder.scheduleSummary)"
 }
 
 /// The week's days as toggles, starting on the locale's first weekday.

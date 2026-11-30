@@ -7,8 +7,6 @@ import UserNotifications
 struct SettingsPermissionsSection: View {
     var body: some View {
         Section {
-            NotificationAccessRow()
-
             HStack {
                 Label("Photo Selection", systemImage: "photo.on.rectangle")
                 Spacer()
@@ -18,10 +16,10 @@ struct SettingsPermissionsSection: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint("The system photo picker shares only photos you select and does not require full library access.")
         } header: {
-            Text("Permissions")
+            Text("Photo Access")
                 .foregroundStyle(.primary)
         } footer: {
-            Text("Photo backgrounds use the system picker, so the app only receives photos you select. Prayer & Study Timer Alarms, Live Activities, and Mindful Minutes are managed in Prayer & Study Timer settings.")
+            Text("Photo backgrounds use the system picker, so the app only receives photos you select. Notification access is managed above.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

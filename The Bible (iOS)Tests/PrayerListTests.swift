@@ -323,25 +323,28 @@ struct PrayerSessionBuilderTests {
         #expect(drafts.title(for: "family") == nil)
     }
 
-    @Test func editorOpensDetailsOnlyWhenSomethingIsSet() {
-        func opens(
-            category: PrayerCategory = .general,
-            frequency: PrayerFrequency = .rotation,
-            weekdays: [Int] = [],
-            eventDate: Date? = nil,
-            verses: [String] = []
-        ) -> Bool {
-            PrayerTopicEditorView.hasOptionalDetails(
-                category: category, frequency: frequency, weekdays: weekdays,
-                eventDate: eventDate, verseReferences: verses
-            )
-        }
-        #expect(!opens())
-        #expect(opens(category: .health))
-        #expect(opens(frequency: .everySession))
-        #expect(opens(weekdays: [2]))
-        #expect(opens(eventDate: now))
-        #expect(opens(verses: ["John 3:16"]))
+    @Test func onlyWhenTriggeredStaysOutOfSuggestionsButCanBeChosen() throws {
+        let context = try makeContext()
+        let triggered = topic("Reminder", in: context)
+        triggered.frequency = .onlyWhenTriggered
+        let regular = topic("Regular", in: context)
+
+        let suggested = PrayerSessionBuilder.suggested(
+            from: [triggered, regular], now: now, calendar: calendar
+        )
+        #expect(suggested.map(\.identifier) == [regular.identifier])
+
+        let selection = PrayThroughSelection(mode: .topics, topicIDs: [triggered.identifier])
+        let chosen = PrayerSessionBuilder.topics(
+            for: selection, from: [triggered, regular], now: now, calendar: calendar
+        )
+        #expect(chosen.map(\.identifier) == [triggered.identifier])
+
+        triggered.eventDate = now
+        let dated = PrayerSessionBuilder.suggested(
+            from: [triggered, regular], now: now, calendar: calendar
+        )
+        #expect(dated.contains { $0.identifier == triggered.identifier })
     }
 
     @Test func bulkEntryPreservesRequestsAndIgnoresBlankLines() {

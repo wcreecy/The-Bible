@@ -777,6 +777,10 @@ struct PrayerTopicRow: View {
                     Label("Next session", systemImage: "bookmark.fill")
                         .font(.caption)
                         .foregroundStyle(.teal)
+                } else if topic.isOnlyWhenTriggered {
+                    Label("Only when triggered", systemImage: "hand.tap")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 // Next-session topics go back to their days afterward; the others don't use them.
                 if topic.frequency == .rotation || topic.frequency == .nextSession,

@@ -14,18 +14,21 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
     case nextSession
     /// In the next session, then archived.
     case once
+    /// Only included by a reminder, its date, or direct selection.
+    case onlyWhenTriggered
 
     var id: String { rawValue }
 
-    static let ongoing: [PrayerFrequency] = [.rotation, .everySession]
+    static let ongoing: [PrayerFrequency] = [.rotation, .everySession, .onlyWhenTriggered]
     static let oneTime: [PrayerFrequency] = [.nextSession, .once]
 
     var title: String {
         switch self {
-        case .rotation: "Usual Rotation"
+        case .rotation: "In Rotation"
         case .nextSession: "Next Session"
         case .everySession: "Every Session"
         case .once: "Once, Then Archive"
+        case .onlyWhenTriggered: "Only When Triggered"
         }
     }
 
@@ -35,6 +38,7 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
         case .nextSession: "bookmark"
         case .everySession: "pin"
         case .once: "1.circle"
+        case .onlyWhenTriggered: "hand.tap"
         }
     }
 
@@ -42,9 +46,10 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
     var explanation: String {
         switch self {
         case .rotation: "Comes up in turn with your other topics, and in every session on the days you choose."
-        case .nextSession: "Part of your next prayer session, then back to the usual rotation."
+        case .nextSession: "Part of your next prayer session, then back to the rotation."
         case .everySession: "Part of every prayer session, whatever you pray through."
         case .once: "Part of your next prayer session, then moved to Archived. Its history is kept."
+        case .onlyWhenTriggered: "Doesn't appear in suggested sessions. It can still be opened by a reminder, its date, or a topic you choose."
         }
     }
 }
@@ -188,6 +193,8 @@ final class PrayerTopic {
     var isForNextSession: Bool = false
     /// "Pray Once": part of the next session, then archived once it's prayed for.
     var archivesWhenPrayed: Bool = false
+    /// Kept out of ordinary suggestions until a reminder, date, or direct choice includes it.
+    var isOnlyWhenTriggered: Bool = false
     /// Weekdays (`Calendar` numbering, 1 is Sunday) the topic is part of every session.
     var prayerWeekdays: [Int] = []
     /// A day the topic is tied to, such as a surgery. It's suggested as the day nears.
@@ -226,6 +233,7 @@ final class PrayerTopic {
     /// How often the topic comes up, as one choice over the fields that store it.
     var frequency: PrayerFrequency {
         get {
+            if isOnlyWhenTriggered { return .onlyWhenTriggered }
             if isPinned { return .everySession }
             if archivesWhenPrayed { return .once }
             if isForNextSession { return .nextSession }
@@ -235,6 +243,7 @@ final class PrayerTopic {
             isPinned = newValue == .everySession
             archivesWhenPrayed = newValue == .once
             isForNextSession = newValue == .nextSession
+            isOnlyWhenTriggered = newValue == .onlyWhenTriggered
         }
     }
 
@@ -246,7 +255,8 @@ final class PrayerTopic {
     /// Part of every kind of session on `date`, beyond what a list, topic, or suggestion
     /// choice picks.
     func isAlwaysIncluded(on date: Date = .now, calendar: Calendar = .current) -> Bool {
-        frequency != .rotation || isPrayerDay(date, calendar: calendar)
+        guard frequency != .onlyWhenTriggered else { return false }
+        return frequency != .rotation || isPrayerDay(date, calendar: calendar)
     }
 
     var isAnswered: Bool { answeredAt != nil }
@@ -288,6 +298,7 @@ final class PrayerTopic {
         answerNote = note
         archivedAt = nil
         archivesWhenPrayed = false
+        isOnlyWhenTriggered = false
         updatedAt = date
     }
 
@@ -298,6 +309,7 @@ final class PrayerTopic {
         isForNextSession = false
         // Brought back from Archived, it's an ordinary topic again.
         archivesWhenPrayed = false
+        isOnlyWhenTriggered = false
         updatedAt = date
     }
 
