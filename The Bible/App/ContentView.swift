@@ -208,9 +208,9 @@ struct ContentView: View {
         .onNotification(.NSPersistentStoreRemoteChange) {
             scheduleDeduplication()
         }
-    }
+}
 
-    /// Runs the deduplicator 2 seconds after the last remote change in a burst.
+/// Runs the deduplicator 2 seconds after the last remote change in a burst.
     private func scheduleDeduplication() {
         deduplicationTask?.cancel()
         deduplicationTask = Task {

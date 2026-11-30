@@ -300,6 +300,9 @@ final class PrayerSessionPresenter {
     /// on. The app shows it behind the sheet, so closing the sheet doesn't reveal the screen
     /// underneath for a moment before the session appears.
     private(set) var handoff: Handoff?
+    /// The Start Praying page is rippling into the prayer scene over the app. The prayer
+    /// screen waits for this to end, so its words appear only once the water is still.
+    var isLaunchTransitionActive = false
 
     struct Handoff: Equatable {
         let scene: PrayerScene

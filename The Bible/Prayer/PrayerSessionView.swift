@@ -57,6 +57,9 @@ struct PrayerSessionView: View {
     /// fades in. Sessions started any other way show their text right away.
     @State private var showsContent = PrayerSessionPresenter.shared.handoff == nil || UITestSupport.isActive
     private let sceneOnlyDuration: Duration = .seconds(0.9)
+    /// After the Start Praying ripple, the words start fading in this soon after the water
+    /// stills, while the overlay above them is still fading away.
+    private let stillnessDuration: Duration = .seconds(0)
 
     @State private var persistenceFailure: PersistenceFailure?
 
@@ -153,11 +156,13 @@ struct PrayerSessionView: View {
         .onAppear(perform: begin)
         .onAppear {
             PrayerSessionPresenter.shared.sessionDidAppear()
-            guard !showsContent else { return }
-            Task { @MainActor in
-                try? await Task.sleep(for: sceneOnlyDuration)
-                withAnimation(.easeIn(duration: 0.9)) { showsContent = true }
-            }
+            // While the Start Praying ripple is still covering this screen, wait for it instead.
+            guard !showsContent, !PrayerSessionPresenter.shared.isLaunchTransitionActive else { return }
+            revealContent(after: sceneOnlyDuration, fade: 0.9)
+        }
+        .onChange(of: PrayerSessionPresenter.shared.isLaunchTransitionActive) { _, isActive in
+            guard !isActive, !showsContent else { return }
+            revealContent(after: stillnessDuration, fade: 2.2)
         }
         .onDisappear(perform: end)
         .task(id: currentPage) {
@@ -846,6 +851,15 @@ struct PrayerSessionView: View {
     }
 
     // MARK: Session
+
+    /// Fades in the words over the scene after a pause.
+    private func revealContent(after delay: Duration, fade: Double) {
+        Task { @MainActor in
+            try? await Task.sleep(for: delay)
+            // Eases out at the end, so the words settle rather than snap into place.
+            withAnimation(.easeInOut(duration: fade)) { showsContent = true }
+        }
+    }
 
     private func begin() {
         guard topics.isEmpty else { return }

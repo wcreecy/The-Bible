@@ -1,10 +1,12 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// The timer card's ••• sheet: a custom duration, and for Guided, what to pray through. It
 /// opens in the card's mode and shares the card's Prayer | Guided | Study choice.
 struct PrayerStudyTimerSetupView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Locks the sheet to one mode and hides the picker, such as Guided from the Prayer List.
     var fixedMode: PrayerTimerMode?
     var initialMinutes: Int?
@@ -19,6 +21,8 @@ struct PrayerStudyTimerSetupView: View {
     @State private var excludedTopicIDs: Set<String> = []
     @State private var usesStarterSession = false
     @State private var showsReminders = false
+    /// Where the start button is on screen, so the ripple begins under the person's finger.
+    @State private var startButtonFrame: CGRect = .zero
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
@@ -266,8 +270,16 @@ struct PrayerStudyTimerSetupView: View {
             }
             if isGuided {
                 // Held rather than tapped, so beginning to pray is a deliberate moment.
-                HoldToStartButton(title: "Hold to Start Praying", releaseTitle: "Release to Start Praying", action: start)
+                HoldToStartButton(
+                    title: "Hold to Start Praying",
+                    releaseTitle: "Release to Start Praying",
+                    onCompletion: beginGuidedPrayerTransition,
+                    completionHaptic: .waterDrop,
+                    completionDelay: reduceMotion ? 0.25 : 0.8,
+                    action: start
+                )
                     .disabled(chosenTopicCount == 0)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { startButtonFrame = $0 }
                     .accessibilityIdentifier("prayerTimerSetupStartButton")
             } else {
                 Button(action: start) {
@@ -293,6 +305,170 @@ struct PrayerStudyTimerSetupView: View {
         }
         onStart(choice)
         dismiss()
+        // The overlay removes itself once its ripple has settled and the prayer screen is up.
+    }
+
+    /// The hold was released: the page ripples into the prayer scene from where the finger
+    /// lifted, or from the button's center if that isn't known.
+    private func beginGuidedPrayerTransition(_ release: HoldRelease) {
+        guard isGuided else { return }
+        let origin = release.location ?? CGPoint(x: startButtonFrame.midX, y: startButtonFrame.midY)
+        PrayerLaunchTransitionOverlay.shared.show(from: origin, in: release.window, reduceMotion: reduceMotion)
+    }
+}
+
+/// A window over the whole app for the handoff from Start Praying to the prayer screen. It
+/// covers the sheet closing and the prayer screen opening, so neither is seen; only the page
+/// rippling into the scene.
+@MainActor
+private final class PrayerLaunchTransitionOverlay {
+    static let shared = PrayerLaunchTransitionOverlay()
+
+    private var window: UIWindow?
+
+    private init() {}
+
+    /// - Parameter sourceWindow: The window the button is in. On iPad with several windows open,
+    ///   that's the one to cover; without it, the key window of the active scene is used.
+    func show(from origin: CGPoint, in sourceWindow: UIWindow?, reduceMotion: Bool) {
+        guard window == nil else { return }
+        let fallbackScene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive })
+        guard let scene = sourceWindow?.windowScene ?? fallbackScene else { return }
+
+        let now = Date()
+        // The page as it looks right now, to be rippled away.
+        let sourceImage = (sourceWindow ?? scene.windows.first(where: \.isKeyWindow))
+            .map(snapshot)
+        let overlayWindow = UIWindow(windowScene: scene)
+        overlayWindow.windowLevel = .alert + 1
+        overlayWindow.backgroundColor = .clear
+        let host = UIHostingController(
+            rootView: PrayerLaunchTransitionView(
+                sourceImage: sourceImage,
+                origin: origin,
+                // The same scene the prayer screen will choose, so the hand-off is invisible.
+                scene: PrayerScene.forDay(of: now),
+                timeOfDay: PrayerTimeOfDay.at(now),
+                reduceMotion: reduceMotion,
+                onSettled: { [weak self] in self?.finishWhenSessionIsUp() }
+            )
+        )
+        host.view.backgroundColor = .clear
+        overlayWindow.rootViewController = host
+        overlayWindow.isHidden = false
+        window = overlayWindow
+        // The prayer screen holds its words back until this is gone.
+        PrayerSessionPresenter.shared.isLaunchTransitionActive = true
+    }
+
+    /// Waits, briefly, for the prayer screen to be showing under the overlay, then fades the
+    /// overlay away. The prayer screen shows the same still scene, so nothing seems to change.
+    private func finishWhenSessionIsUp() {
+        Task { @MainActor in
+            let deadline = Date().addingTimeInterval(2.5)
+            while PrayerSessionPresenter.shared.activeSession == nil, Date() < deadline {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            // A moment for the prayer screen to draw its first frame.
+            try? await Task.sleep(for: .milliseconds(150))
+            guard let window else {
+                PrayerSessionPresenter.shared.isLaunchTransitionActive = false
+                return
+            }
+            // The water is still: the prayer screen's words start fading in as the overlay
+            // fades away above them.
+            PrayerSessionPresenter.shared.isLaunchTransitionActive = false
+            UIView.animate(withDuration: 0.3) {
+                window.alpha = 0
+            } completion: { _ in
+                window.isHidden = true
+                if self.window === window { self.window = nil }
+            }
+        }
+    }
+
+    private func snapshot(_ window: UIWindow) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = true
+        return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+        }
+    }
+}
+
+/// The page, with the prayer scene beneath it, as a pond a stone has just dropped into. Both
+/// layers ripple together through `prayerRipple` while the page fades, leaving the scene; then
+/// the water settles and `onSettled` runs.
+private struct PrayerLaunchTransitionView: View {
+    let sourceImage: UIImage?
+    /// Where the stone lands, in window coordinates: the start button.
+    let origin: CGPoint
+    let scene: PrayerScene
+    let timeOfDay: PrayerTimeOfDay
+    let reduceMotion: Bool
+    let onSettled: () -> Void
+
+    @State private var start: Date?
+
+    /// How long the water moves before it's still.
+    private let duration: TimeInterval = 1.8
+    /// When the page has fully faded into the scene, partway through the ripple.
+    private let fadeEnd: TimeInterval = 1.1
+    private let maxAmplitude: Double = 18
+
+    var body: some View {
+        TimelineView(.animation(paused: start == nil)) { context in
+            let elapsed = start.map { context.date.timeIntervalSince($0) } ?? 0
+            GeometryReader { proxy in
+                ZStack {
+                    PrayerSceneBackground(scene: scene, time: timeOfDay)
+
+                    if let sourceImage {
+                        Image(uiImage: sourceImage)
+                            .resizable()
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                            .opacity(pageOpacity(at: elapsed))
+                    }
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                // The page and the scene ripple as one surface.
+                .layerEffect(
+                    ShaderLibrary.prayerRipple(
+                        .float2(origin),
+                        .float(elapsed),
+                        .float(amplitude(at: elapsed)),
+                        .float(13),
+                        .float(2.6),
+                        .float(900)
+                    ),
+                    maxSampleOffset: CGSize(width: maxAmplitude, height: maxAmplitude),
+                    isEnabled: !reduceMotion && elapsed < duration
+                )
+            }
+            .ignoresSafeArea()
+        }
+        .onAppear {
+            start = .now
+            // Reduce Motion: a plain cross-fade, then the same hand-off.
+            let settles = reduceMotion ? 0.45 : duration
+            DispatchQueue.main.asyncAfter(deadline: .now() + settles) { onSettled() }
+        }
+    }
+
+    /// The page stays solid for an instant as the stone lands, then dissolves into the water.
+    private func pageOpacity(at elapsed: TimeInterval) -> Double {
+        if reduceMotion { return max(0, 1 - elapsed / 0.4) }
+        let t = min(1, max(0, (elapsed - 0.1) / (fadeEnd - 0.1)))
+        return 1 - t * t * (3 - 2 * t)
+    }
+
+    /// The ripple's strength over the whole screen: full at first, easing to zero so the water
+    /// goes completely still at `duration`, even at the far edges the rings reached last.
+    private func amplitude(at elapsed: TimeInterval) -> Double {
+        let remaining = max(0, 1 - elapsed / duration)
+        return maxAmplitude * remaining * remaining
     }
 }
 

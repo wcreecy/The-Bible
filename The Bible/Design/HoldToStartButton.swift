@@ -18,6 +18,13 @@ struct HoldToStartButton: View {
     /// How long the water takes to fill.
     var holdDuration: TimeInterval = 1.0
     var showsRipples = true
+    /// Runs as soon as a completed hold is released, before the finishing ripple's action,
+    /// with where the finger lifted.
+    var onCompletion: (HoldRelease) -> Void = { _ in }
+    /// What's felt when a completed hold is released.
+    var completionHaptic: CompletionHaptic = .success
+    /// How long the completed state remains visible before running `action`.
+    var completionDelay: TimeInterval = 0.45
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
@@ -30,6 +37,9 @@ struct HoldToStartButton: View {
     /// Where and when the finishing ripple left.
     @State private var completion: (origin: CGPoint?, start: Date)?
     @State private var touchPoint: CGPoint?
+    /// The finger's position in its window, and the window, for `onCompletion`.
+    @State private var windowLocation: CGPoint?
+    @State private var touchWindow: UIWindow?
     @State private var hasStarted = false
     /// The water is full, so letting go starts.
     @State private var isArmed = false
@@ -42,8 +52,6 @@ struct HoldToStartButton: View {
 
     private let drainDuration: TimeInterval = 0.35
     private let completionDuration: TimeInterval = 0.7
-    /// How long the finishing ripple plays before the action runs, so it's seen.
-    private let completionDelay: TimeInterval = 0.45
     private let rippleSpacing: TimeInterval = 0.5
     private let rippleLifetime: TimeInterval = 1.6
     private let cornerRadius = AppDesignMetrics.cardCornerRadius
@@ -87,15 +95,29 @@ struct HoldToStartButton: View {
                     beginHold()
                 },
                 onMoved: { point in
+                    guard holdStart != nil else { return }
                     // The finger slid off the button.
-                    if holdStart != nil, isOutside(point) { cancelHold() }
+                    if isOutside(point) {
+                        cancelHold()
+                    } else {
+                        // The ripples follow the finger, so the last one leaves where it lifts.
+                        touchPoint = point
+                    }
                 },
                 onEnded: { finished in
-                    defer { touchPoint = nil }
+                    defer {
+                        touchPoint = nil
+                        windowLocation = nil
+                        touchWindow = nil
+                    }
                     guard !hasStarted, holdStart != nil else { return }
                     // Lifting a full button starts; anything else, including a touch the system
                     // took over, abandons the hold.
                     if finished, isArmed { complete() } else { cancelHold() }
+                },
+                onLocated: { location, window in
+                    windowLocation = location
+                    touchWindow = window
                 }
             )
         }
@@ -162,13 +184,28 @@ struct HoldToStartButton: View {
         tickTimer?.invalidate()
         holdTimer?.invalidate()
         completion = (touchPoint, Date())
-        Haptics.success()
+        switch completionHaptic {
+        case .success: Haptics.success()
+        case .waterDrop: playWaterDrop()
+        }
+        onCompletion(HoldRelease(location: windowLocation, window: touchWindow))
         // Let the finishing ripple play before the sheet closes.
         launchTimer = commonModeTimer(completionDelay, repeats: false) { action() }
     }
 
     private func invalidateTimers() {
         [tickTimer, holdTimer, launchTimer, drainTimer].forEach { $0?.invalidate() }
+    }
+
+    /// A stone landing in water: one soft tap, then fainter ones as the first rings spread.
+    private func playWaterDrop() {
+        let generator = UIImpactFeedbackGenerator(style: .soft)
+        generator.impactOccurred(intensity: 1.0)
+        for (index, intensity) in [0.5, 0.28, 0.14].enumerated() {
+            _ = commonModeTimer(0.22 * Double(index + 1), repeats: false) {
+                generator.impactOccurred(intensity: intensity)
+            }
+        }
     }
 
     /// Whether a point is well off the button, so the hold counts as abandoned.
@@ -261,12 +298,28 @@ func commonModeTimer(_ interval: TimeInterval, repeats: Bool, _ fire: @escaping 
 }
 
 /// Reports a finger landing, moving, and lifting, with no delay before the first.
+/// Where a completed hold was released: the point in its window's coordinates, and the window.
+struct HoldRelease {
+    let location: CGPoint?
+    let window: UIWindow?
+}
+
+/// What a completed hold feels like.
+enum CompletionHaptic {
+    /// The standard success haptic.
+    case success
+    /// A stone landing in water.
+    case waterDrop
+}
+
 struct TouchTracker: UIViewRepresentable {
     var isEnabled: Bool
     var onBegan: (CGPoint) -> Void
     var onMoved: (CGPoint) -> Void
     /// `true` when the finger lifted, `false` when the touch was cancelled.
     var onEnded: (Bool) -> Void
+    /// The finger's position in its window, and the window, reported before each of the above.
+    var onLocated: ((CGPoint, UIWindow?) -> Void)? = nil
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -292,6 +345,7 @@ struct TouchTracker: UIViewRepresentable {
 
         @objc func handle(_ recognizer: UILongPressGestureRecognizer) {
             let point = recognizer.location(in: recognizer.view)
+            parent.onLocated?(recognizer.location(in: nil), recognizer.view?.window)
             switch recognizer.state {
             case .began: parent.onBegan(point)
             case .changed: parent.onMoved(point)
