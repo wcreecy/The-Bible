@@ -42,6 +42,9 @@ struct PrayerListView: View {
     @State private var quickAddDrafts = PrayerQuickAddDrafts()
     @FocusState private var quickAddFocus: String?
     @State private var showsSetup = false
+    /// Whether the Start Praying row is on screen; while it's scrolled away, the toolbar's
+    /// Pray button takes its place.
+    @State private var isStartRowVisible = true
     @State private var showsReorderLists = false
     @State private var reorderingList: PrayerList?
     @State private var persistenceFailure: PersistenceFailure?
@@ -114,6 +117,19 @@ struct PrayerListView: View {
         .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
         .navigationTitle("Prayer List")
         .toolbar {
+            if showsStartButton && !(topics.isEmpty && lists.isEmpty) && !isStartRowVisible {
+                ToolbarItem(placement: .primaryAction) {
+                    // The bar shows it as an indigo circle with the icon, beside +.
+                    Button("Pray", systemImage: "hands.sparkles.fill") {
+                        Haptics.selection()
+                        showsSetup = true
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(.indigo)
+                    .accessibilityLabel("Start Praying")
+                    .accessibilityIdentifier("prayerListToolbarPrayButton")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
                     Button("New Topic", systemImage: "hands.sparkles") {
@@ -263,6 +279,16 @@ struct PrayerListView: View {
         }
     }
 
+    /// Under Start Praying: how many topics the next session suggests, or, with lists but
+    /// no topics yet, the starter prayer that setup will offer.
+    private var startCaption: String {
+        switch suggestedCount {
+        case 0: "Try a starter prayer, or add topics below"
+        case 1: "1 suggested for your next session"
+        default: "\(suggestedCount) suggested for your next session"
+        }
+    }
+
     private var startSection: some View {
         Section {
             Button {
@@ -275,19 +301,29 @@ struct PrayerListView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Start Praying")
                             .font(.headline)
-                        Text(suggestedCount == 1 ? "1 suggested for your next session" : "\(suggestedCount) suggested for your next session")
+                        Text(startCaption)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.9))
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.white.opacity(0.7))
                 }
+                .foregroundStyle(.white)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("prayerListStartButton")
+            // Mostly scrolled away counts as gone, so the toolbar button is there before the
+            // row is entirely out of reach.
+            .onScrollVisibilityChange(threshold: 0.5) { isVisible in
+                withAnimation(.snappy) { isStartRowVisible = isVisible }
+            }
+            // Indigo, like Home's Guided Prayer card and its Begin button: the app's "pray now".
+            // The light-mode shade in both modes; dark mode's lighter indigo is too pale for
+            // white text.
+            .listRowBackground(Color.indigo.environment(\.colorScheme, .light))
         } footer: {
             if PrayerSessionBuilder.alwaysSuggestedFillsSession(activeTopics) {
                 Text("Suggested sessions now include only your Every Session topics and Every Day lists, so no other topics take their turn. Set some to Usual Rotation to bring the rest back.")
@@ -708,10 +744,12 @@ struct PrayerTopicRow: View {
                     .font(.body)
                     .foregroundStyle(.primary)
                 if !topic.notes.isEmpty {
-                    Text(topic.notes)
+                    // One line, with the prayer points run together so it previews more than
+                    // the first; the full notes are in the editor.
+                    Text(PrayerBulkEntry.titles(from: topic.notes).joined(separator: " · "))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
                 }
                 if let eventDate = topic.eventDate {
                     Label(eventDate.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
@@ -959,3 +997,4 @@ private extension View {
         }
     }
 }
+
