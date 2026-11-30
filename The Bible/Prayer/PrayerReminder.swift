@@ -1,137 +1,506 @@
+import AppIntents
+import Observation
+import SwiftData
 import SwiftUI
 import UserNotifications
 
-/// A daily "Time to pray" notification that opens the Prayer List.
-///
-/// It never names a prayer topic, since notifications show on the lock screen.
+#if canImport(AlarmKit)
+import AlarmKit
+#endif
+
+// Prayer reminders: when to be reminded, what tapping the reminder starts (a guided prayer
+// or a plain prayer timer), and whether it rings as an alarm. Reminders never name a
+// prayer topic, since they show on the lock screen.
+
+/// One prayer reminder.
+nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
+    /// What tapping the reminder starts.
+    enum Kind: String, Codable, CaseIterable, Identifiable, Sendable {
+        /// The prayer screen, praying through the saved "Pray Through" choice.
+        case guided
+        /// A plain prayer timer.
+        case prayer
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .guided: String(localized: "Guided Prayer")
+            case .prayer: String(localized: "Prayer Timer")
+            }
+        }
+    }
+
+    static let defaultMinutes = 10
+
+    var id = UUID()
+    var isEnabled = true
+    var hour = 7
+    var minute = 0
+    /// `Calendar` weekday numbers, 1 is Sunday.
+    var weekdays: Set<Int> = Set(1...7)
+    var kind: Kind = .guided
+    /// The timer's length. A guided reminder without one prays without a timer; a prayer
+    /// timer reminder always has one.
+    var minutes: Int?
+    /// Rings through silent mode and Focus with AlarmKit, instead of a notification.
+    var ringsAsAlarm = false
+
+    /// The timer's length, for starting a prayer timer.
+    var timerMinutes: Int { minutes ?? Self.defaultMinutes }
+
+    /// "Weekdays · Guided Prayer · 10 min", under the time in the list.
+    var summary: String {
+        var parts = [PrayerReminder.daysSummary(weekdays), kind.title]
+        if let minutes {
+            parts.append(String(localized: "\(minutes) min"))
+        }
+        if ringsAsAlarm {
+            parts.append(String(localized: "Alarm"))
+        }
+        return parts.formatted(.list(type: .and, width: .narrow)).replacingOccurrences(of: ", ", with: " · ")
+    }
+
+    /// "Every day", "Weekdays", "Weekends", or the chosen days.
+    static func daysSummary(_ weekdays: Set<Int>, calendar: Calendar = .current) -> String {
+        switch weekdays {
+        case Set(1...7): String(localized: "Every day")
+        case [2, 3, 4, 5, 6]: String(localized: "Weekdays")
+        case [1, 7]: String(localized: "Weekends")
+        default: PrayerWeekdayPicker.summary(of: Array(weekdays), calendar: calendar) ?? String(localized: "No days")
+        }
+    }
+
+    func fireDate(on day: Date, calendar: Calendar) -> Date? {
+        calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day)
+    }
+}
+
+// MARK: - Store
+
+/// The person's prayer reminders, saved on this device only: notifications and alarms are
+/// per device, so syncing reminders would ring every one of them on each device.
+@MainActor
+@Observable
+final class PrayerReminderStore {
+    static let shared = PrayerReminderStore()
+    static let maxCount = 5
+
+    static let storageKey = "prayerRemindersV1"
+    // The single daily reminder from earlier versions, carried over on first launch.
+    static let legacyEnabledKey = "prayerReminderEnabled"
+    static let legacyHourKey = "prayerReminderHour"
+    static let legacyMinuteKey = "prayerReminderMinute"
+
+    private(set) var reminders: [PrayerReminder] = []
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let data = defaults.data(forKey: Self.storageKey),
+           let saved = try? JSONDecoder().decode([PrayerReminder].self, from: data) {
+            reminders = saved
+        } else {
+            reminders = Self.migratedLegacyReminders(from: defaults)
+            persist()
+        }
+    }
+
+    /// Anyone with the old daily reminder on keeps it, as a guided reminder at the same time.
+    static func migratedLegacyReminders(from defaults: UserDefaults) -> [PrayerReminder] {
+        guard defaults.bool(forKey: legacyEnabledKey) else { return [] }
+        var reminder = PrayerReminder()
+        reminder.hour = defaults.object(forKey: legacyHourKey) as? Int ?? 7
+        reminder.minute = defaults.object(forKey: legacyMinuteKey) as? Int ?? 0
+        return [reminder]
+    }
+
+    var canAddMore: Bool { reminders.count < Self.maxCount }
+    var enabledCount: Int { reminders.filter(\.isEnabled).count }
+
+    func reminder(withID id: UUID) -> PrayerReminder? {
+        reminders.first { $0.id == id }
+    }
+
+    /// Adds `reminder`, or replaces the one with its ID.
+    func save(_ reminder: PrayerReminder) {
+        if let index = reminders.firstIndex(where: { $0.id == reminder.id }) {
+            reminders[index] = reminder
+        } else {
+            guard canAddMore else { return }
+            reminders.append(reminder)
+        }
+        reminders.sort { ($0.hour, $0.minute) < ($1.hour, $1.minute) }
+        changed()
+    }
+
+    func delete(_ id: UUID) {
+        reminders.removeAll { $0.id == id }
+        changed()
+    }
+
+    func setEnabled(_ isEnabled: Bool, for id: UUID) {
+        guard let index = reminders.firstIndex(where: { $0.id == id }) else { return }
+        reminders[index].isEnabled = isEnabled
+        changed()
+    }
+
+    private func changed() {
+        persist()
+        Task { await PrayerReminderScheduler.refresh() }
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(reminders) else { return }
+        defaults.set(data, forKey: Self.storageKey)
+    }
+}
+
+// MARK: - Planning
+
+/// When a reminder goes off. Each chosen day repeats weekly, so reminders keep coming even
+/// if the app isn't opened for weeks. On a day already prayed, today's reminder is left out:
+/// that day repeats again from next week, as a one-off until the app next refreshes.
+nonisolated enum PrayerReminderPlanner {
+    struct Plan: Equatable {
+        /// Weekdays (1 is Sunday) that repeat every week at the reminder's time.
+        var repeatingWeekdays: Set<Int> = []
+        /// One-off times: next week's reminder for a weekday skipped today.
+        var oneOffDates: [Date] = []
+
+        var isEmpty: Bool { repeatingWeekdays.isEmpty && oneOffDates.isEmpty }
+    }
+
+    static func plan(
+        for reminder: PrayerReminder,
+        now: Date,
+        calendar: Calendar,
+        prayedToday: Bool
+    ) -> Plan {
+        guard reminder.isEnabled, !reminder.weekdays.isEmpty else { return Plan() }
+        var plan = Plan(repeatingWeekdays: reminder.weekdays)
+
+        let today = calendar.component(.weekday, from: now)
+        guard prayedToday,
+              reminder.weekdays.contains(today),
+              let todayFire = reminder.fireDate(on: now, calendar: calendar),
+              todayFire > now,
+              let nextWeek = calendar.date(byAdding: .day, value: 7, to: todayFire) else {
+            return plan
+        }
+        // Already prayed today, so today's is skipped; the same day next week still rings.
+        plan.repeatingWeekdays.remove(today)
+        plan.oneOffDates = [nextWeek]
+        return plan
+    }
+}
+
+// MARK: - Scheduling
+
+/// Schedules every reminder as notifications, or as AlarmKit alarms for those set to ring.
+/// The app calls `refresh()` when reminders change and whenever it becomes active or moves
+/// to the background, so a day already prayed is skipped.
 @MainActor
 enum PrayerReminderScheduler {
-    static let enabledKey = "prayerReminderEnabled"
-    static let hourKey = "prayerReminderHour"
-    static let minuteKey = "prayerReminderMinute"
-    static let defaultHour = 7
-    /// `userInfo["destination"]` value, so tapping the reminder opens the Prayer List.
-    static let destination = "prayerList"
+    /// `userInfo["destination"]` for reminders.
+    static let destination = "prayerReminder"
+    /// Earlier versions' reminder, which opened the Prayer List. One may still be delivered.
+    static let legacyDestination = "prayerList"
+    static let reminderIDKey = "reminderID"
 
-    private static let identifier = "prayer-list-daily-reminder"
+    static let categoryIdentifier = "prayerReminder"
+    static let startGuidedAction = "prayerReminder.startGuided"
+    static let startTimerAction = "prayerReminder.startTimer"
+    static let snoozeAction = "prayerReminder.snooze"
+    static let snoozeMinutes = 15
 
-    static func refresh() async {
-        cancel()
+    private static let identifierPrefix = "prayer-reminder-scheduled-"
+    private static let snoozeIdentifierPrefix = "prayer-reminder-snooze-"
+    private static let legacyIdentifier = "prayer-list-daily-reminder"
+    private static let alarmIDsKey = "prayerReminderAlarmIDs"
 
-        let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: enabledKey) else { return }
-
+    /// The long-press buttons. Call once at launch.
+    static func registerCategories() {
+        let startGuided = UNNotificationAction(
+            identifier: startGuidedAction,
+            title: String(localized: "Start Guided Prayer"),
+            options: [.foreground],
+            icon: UNNotificationActionIcon(systemImageName: "list.bullet.rectangle")
+        )
+        let startTimer = UNNotificationAction(
+            identifier: startTimerAction,
+            title: String(localized: "Start a Prayer Timer"),
+            options: [.foreground],
+            icon: UNNotificationActionIcon(systemImageName: "timer")
+        )
+        let snooze = UNNotificationAction(
+            identifier: snoozeAction,
+            title: String(localized: "Remind Me in \(snoozeMinutes) Minutes"),
+            options: [],
+            icon: UNNotificationActionIcon(systemImageName: "clock.arrow.circlepath")
+        )
+        let category = UNNotificationCategory(
+            identifier: categoryIdentifier,
+            actions: [startGuided, startTimer, snooze],
+            intentIdentifiers: []
+        )
         let center = UNUserNotificationCenter.current()
-        switch await center.notificationSettings().authorizationStatus {
-        case .authorized, .provisional, .ephemeral:
-            break
-        default:
+        center.getNotificationCategories { existing in
+            let others = existing.filter { $0.identifier != categoryIdentifier }
+            center.setNotificationCategories(others.union([category]))
+        }
+    }
+
+    static func refresh(now: Date = .now) async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [legacyIdentifier])
+        let pending = await center.pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { $0.hasPrefix(identifierPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        cancelAlarms()
+
+        let reminders = PrayerReminderStore.shared.reminders.filter(\.isEnabled)
+        guard !reminders.isEmpty else { return }
+
+        let calendar = Calendar.autoupdatingCurrent
+        let prayedToday = PrayerStatsStore.shared.hasPrayed(on: now)
+        let canNotify = await isNotificationAuthorized()
+        let canRing = PrayerTimerAlarmScheduler.authorizationStatus() == .authorized
+
+        for reminder in reminders {
+            let plan = PrayerReminderPlanner.plan(for: reminder, now: now, calendar: calendar, prayedToday: prayedToday)
+            guard !plan.isEmpty else { continue }
+            // An alarm that can't be scheduled still reminds, as a notification.
+            if reminder.ringsAsAlarm && canRing, await scheduleAlarms(for: reminder, plan: plan) {
+                continue
+            }
+            guard canNotify else { continue }
+            await scheduleNotifications(for: reminder, plan: plan, calendar: calendar)
+        }
+    }
+
+    /// "Remind Me in 15 Minutes": the same reminder again shortly.
+    static func snooze(reminderID: UUID, now: Date = .now) async {
+        let reminder = PrayerReminderStore.shared.reminder(withID: reminderID) ?? PrayerReminder(id: reminderID)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(snoozeMinutes * 60), repeats: false)
+        let request = UNNotificationRequest(
+            identifier: snoozeIdentifierPrefix + reminderID.uuidString,
+            content: content(for: reminder),
+            trigger: trigger
+        )
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
+    /// What the reminder says. Never a topic: it shows on the lock screen.
+    static func content(for reminder: PrayerReminder) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Time to Pray")
+        switch reminder.kind {
+        case .guided:
+            content.body = String(localized: "Tap to begin your guided prayer.")
+        case .prayer:
+            content.body = String(localized: "Tap to start a \(reminder.timerMinutes)-minute prayer timer.")
+        }
+        content.sound = .default
+        content.categoryIdentifier = categoryIdentifier
+        content.userInfo = ["destination": destination, reminderIDKey: reminder.id.uuidString]
+        return content
+    }
+
+    private static func isNotificationAuthorized() async -> Bool {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .authorized, .provisional, .ephemeral: true
+        default: false
+        }
+    }
+
+    private static func scheduleNotifications(for reminder: PrayerReminder, plan: PrayerReminderPlanner.Plan, calendar: Calendar) async {
+        let center = UNUserNotificationCenter.current()
+        let content = content(for: reminder)
+        for weekday in plan.repeatingWeekdays.sorted() {
+            var components = DateComponents()
+            components.weekday = weekday
+            components.hour = reminder.hour
+            components.minute = reminder.minute
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+            let identifier = identifierPrefix + "\(reminder.id.uuidString)-weekday-\(weekday)"
+            try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
+        }
+        for (index, date) in plan.oneOffDates.enumerated() {
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            let identifier = identifierPrefix + "\(reminder.id.uuidString)-once-\(index)"
+            try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
+        }
+    }
+
+    // MARK: Alarms
+
+    /// Schedules the reminder's alarms. False if AlarmKit couldn't, so a notification is used.
+    private static func scheduleAlarms(for reminder: PrayerReminder, plan: PrayerReminderPlanner.Plan) async -> Bool {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.1, *) {
+            var scheduled: [Alarm.ID] = []
+            if !plan.repeatingWeekdays.isEmpty {
+                let weekdays = plan.repeatingWeekdays.sorted().compactMap(localeWeekday)
+                let schedule = Alarm.Schedule.relative(.init(
+                    time: .init(hour: reminder.hour, minute: reminder.minute),
+                    repeats: .weekly(weekdays)
+                ))
+                guard let id = await scheduleAlarm(schedule, for: reminder) else { return false }
+                scheduled.append(id)
+            }
+            for date in plan.oneOffDates {
+                guard let id = await scheduleAlarm(.fixed(date), for: reminder) else { return false }
+                scheduled.append(id)
+            }
+            rememberAlarmIDs(scheduled)
+            return true
+        }
+        #endif
+        return false
+    }
+
+    #if canImport(AlarmKit)
+    @available(iOS 26.1, *)
+    private static func scheduleAlarm(_ schedule: Alarm.Schedule, for reminder: PrayerReminder) async -> Alarm.ID? {
+        let alert = AlarmPresentation.Alert(
+            title: "Time to Pray",
+            secondaryButton: AlarmButton(text: "Pray", textColor: .white, systemImageName: "hands.sparkles.fill"),
+            secondaryButtonBehavior: .custom
+        )
+        let attributes = AlarmAttributes<PrayerReminderAlarmMetadata>(
+            presentation: AlarmPresentation(alert: alert),
+            metadata: PrayerReminderAlarmMetadata(),
+            tintColor: .indigo
+        )
+        let configuration = AlarmManager.AlarmConfiguration.alarm(
+            schedule: schedule,
+            attributes: attributes,
+            secondaryIntent: StartPrayerReminderIntent(reminderID: reminder.id.uuidString)
+        )
+        let id = UUID()
+        do {
+            _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+            return id
+        } catch {
+            return nil
+        }
+    }
+
+    /// AlarmKit's weekday for a `Calendar` weekday number (1 is Sunday).
+    private static func localeWeekday(_ weekday: Int) -> Locale.Weekday? {
+        switch weekday {
+        case 1: .sunday
+        case 2: .monday
+        case 3: .tuesday
+        case 4: .wednesday
+        case 5: .thursday
+        case 6: .friday
+        case 7: .saturday
+        default: nil
+        }
+    }
+    #endif
+
+    private static func rememberAlarmIDs(_ ids: [UUID]) {
+        let saved = UserDefaults.standard.stringArray(forKey: alarmIDsKey) ?? []
+        UserDefaults.standard.set(saved + ids.map(\.uuidString), forKey: alarmIDsKey)
+    }
+
+    /// Cancels every reminder alarm, leaving the prayer timer's own alarm alone.
+    private static func cancelAlarms() {
+        let saved = UserDefaults.standard.stringArray(forKey: alarmIDsKey) ?? []
+        UserDefaults.standard.removeObject(forKey: alarmIDsKey)
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            for id in saved.compactMap(UUID.init(uuidString:)) {
+                try? AlarmManager.shared.cancel(id: id)
+            }
+        }
+        #endif
+    }
+}
+
+#if canImport(AlarmKit)
+@available(iOS 26.1, *)
+nonisolated struct PrayerReminderAlarmMetadata: AlarmMetadata {}
+#endif
+
+/// The "Pray" button on a reminder alarm: opens the app and starts the reminder.
+struct StartPrayerReminderIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Start Prayer"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Reminder")
+    var reminderID: String
+
+    init() {}
+
+    init(reminderID: String) {
+        self.reminderID = reminderID
+    }
+
+    func perform() async throws -> some IntentResult {
+        let id = UUID(uuidString: reminderID)
+        await MainActor.run {
+            if let id {
+                AppRouter.shared.open(.prayerReminder(id: id, kind: nil))
+            }
+        }
+        return .result()
+    }
+}
+
+// MARK: - Starting
+
+/// Starts what a reminder is for, straight away: the guided prayer or the timer.
+@MainActor
+enum PrayerReminderLauncher {
+    /// - Parameter kind: A long-press button's choice; nil for the reminder's own.
+    static func start(reminderID: UUID, kind: PrayerReminder.Kind?, context: ModelContext) {
+        let sessions = PrayerSessionPresenter.shared
+        let timer = PrayerTimerController.shared
+
+        // Already praying: leave it be, and show where it is.
+        guard sessions.activeSession == nil else { return }
+        if timer.isRunning {
+            if timer.kind == .prayer, sessions.resumableSession != nil {
+                sessions.returnToSession()
+            } else {
+                PrayerTimerBannerState.shared.showsTimer = true
+            }
             return
         }
 
-        var components = DateComponents()
-        components.hour = defaults.object(forKey: hourKey) as? Int ?? defaultHour
-        components.minute = defaults.object(forKey: minuteKey) as? Int ?? 0
-
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Time to Pray")
-        content.body = String(localized: "Take a few minutes with your prayer list.")
-        content.sound = .default
-        content.userInfo = ["destination": destination]
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
-    }
-
-    static func cancel() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
-    }
-}
-
-/// Turns the daily prayer reminder on or off and sets its time.
-struct PrayerReminderRows: View {
-    @AppStorage(PrayerReminderScheduler.enabledKey) private var reminderEnabled = false
-    @AppStorage(PrayerReminderScheduler.hourKey) private var reminderHour = PrayerReminderScheduler.defaultHour
-    @AppStorage(PrayerReminderScheduler.minuteKey) private var reminderMinute = 0
-
-    @State private var showsNotificationPermissionAlert = false
-
-    var body: some View {
-        Toggle(isOn: reminderBinding) {
-            Label("Prayer Reminder", systemImage: "bell")
-        }
-        .accessibilityIdentifier("prayerReminderToggle")
-        .alert("Notifications Are Off", isPresented: $showsNotificationPermissionAlert) {
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
+        let reminder = PrayerReminderStore.shared.reminder(withID: reminderID) ?? PrayerReminder(id: reminderID)
+        switch kind ?? reminder.kind {
+        case .guided:
+            let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
+            let topics = PrayerSessionBuilder.topics(for: PrayerSessionLauncher.guidedSelection(), from: all)
+            guard !topics.isEmpty else {
+                // Nothing to pray through today: setup, with Pray Without a List offered.
+                sessions.requestSetup(minutes: reminder.minutes)
+                return
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Allow notifications for this app in Settings to get prayer reminders.")
-        }
-
-        if reminderEnabled {
-            DatePicker("Remind Me At", selection: reminderTimeBinding, displayedComponents: .hourAndMinute)
+            sessions.discardResumable()
+            if let minutes = reminder.minutes {
+                timer.start(minutes: minutes, kind: .prayer)
+            }
+            sessions.present(PrayerSessionPlan(topics: topics))
+        case .prayer:
+            sessions.discardResumable()
+            timer.start(minutes: timerMinutes(for: reminder), kind: .prayer)
+            PrayerTimerBannerState.shared.showsTimer = true
         }
     }
 
-    private var reminderBinding: Binding<Bool> {
-        Binding(
-            get: { reminderEnabled },
-            set: { newValue in
-                guard newValue else {
-                    reminderEnabled = false
-                    PrayerReminderScheduler.cancel()
-                    return
-                }
-                Task {
-                    let allowed = await VOTDNotificationScheduler.requestAuthorizationIfNeeded()
-                    reminderEnabled = allowed
-                    if allowed {
-                        await PrayerReminderScheduler.refresh()
-                    } else {
-                        showsNotificationPermissionAlert = true
-                    }
-                }
-            }
-        )
-    }
-
-    private var reminderTimeBinding: Binding<Date> {
-        Binding(
-            get: {
-                Calendar.current.date(bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: Date()) ?? Date()
-            },
-            set: { newValue in
-                let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                reminderHour = components.hour ?? PrayerReminderScheduler.defaultHour
-                reminderMinute = components.minute ?? 0
-                Task { await PrayerReminderScheduler.refresh() }
-            }
-        )
-    }
-}
-
-/// The reminder on its own, for the prayer screen's menu.
-struct PrayerReminderSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        Form {
-            Section {
-                PrayerReminderRows()
-            } footer: {
-                Text("A daily notification that opens your prayer list. It never shows what you're praying for.")
-            }
-        }
-        .navigationTitle("Prayer Reminder")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done", role: .confirm) { dismiss() }
-            }
-        }
+    /// A guided reminder started as a timer from its long-press button has no length of its
+    /// own, so it uses the last one.
+    private static func timerMinutes(for reminder: PrayerReminder) -> Int {
+        if let minutes = reminder.minutes { return minutes }
+        let last = UserDefaults.standard.integer(forKey: PrayerTimerController.lastMinutesKey)
+        return (1...120).contains(last) ? last : PrayerReminder.defaultMinutes
     }
 }
