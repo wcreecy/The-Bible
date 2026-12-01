@@ -97,7 +97,7 @@ struct HomeLayoutPresetTests {
         }
     }
 
-    @Test
+    @Test @MainActor
     func aNewInstallStartsWithTheWelcomeSetup() {
         #expect(Set(HomeCardID.allCases).subtracting(HomeLayoutStore.baselineHidden) == HomeLayoutPreset.welcome.visibleCards)
     }

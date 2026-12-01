@@ -43,41 +43,12 @@ struct HomeLayoutStore {
     @AppStorage(Self.keyFavColumns) private var favColumnsRaw: String = ""
     @AppStorage(Self.keyReaderPanelRemovalMigrated) private var readerPanelRemovalMigrated = false
 
-    // Baseline hidden set used when no hidden config exists
+    // A new install, with nothing saved yet, starts with the Welcome setup.
     static var baselineOrder: [HomeCardID] {
-        // iPad: `baselineColumns` in the order narrow widths use: the full-width verse,
-        // then the columns row by row (left, middle, right).
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            return [
-                .verseOfDay,
-                .setup,
-                .resumeReading,
-                .today,
-                .timer,
-                .readingPlan,
-                .streaks,
-                .savedVerses,
-                .study,
-                .dailyFocus
-            ]
-        }
-
-        // iPhone: Welcome, the daily verse, and your place to continue reading.
-        return [
-            .setup,
-            .verseOfDay,
-            .resumeReading,
-            .readingPlan,
-            .today,
-            .savedVerses,
-            .study,
-            .streaks,
-            .timer,
-            .dailyFocus
-        ]
+        HomeLayoutPreset.welcome.orderedCards(usesDashboard: storesColumns)
     }
     static var baselineHidden: Set<HomeCardID> {
-        Set(HomeCardID.allCases).subtracting([.setup, .verseOfDay, .resumeReading])
+        Set(HomeCardID.allCases).subtracting(HomeLayoutPreset.welcome.visibleCards)
     }
     /// Only iPad saves its own column arrangement. Elsewhere (such as a large iPhone in
     /// landscape) the dashboard columns follow the single card order.
@@ -86,18 +57,7 @@ struct HomeLayoutStore {
     }
 
     static var baselineColumns: HomeColumnLayout {
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // Verse of the Day heads the page at full width. Welcome and Continue Reading
-            // sit below it; hidden cards retain positions for later customization.
-            return HomeColumnLayout(
-                left: [.verseOfDay, .setup, .timer, .savedVerses],
-                middle: [.resumeReading, .readingPlan, .study],
-                right: [.today, .streaks, .dailyFocus],
-                verseOfDayWidth: .allColumns
-            )
-        }
-
-        return HomeColumnLayout.seeded(from: baselineOrder, hidden: baselineHidden)
+        HomeLayoutPreset.welcome.columns(usesDashboard: storesColumns)
     }
 
     /// The iPad Today's Reading panel kept its column clear of cards. Layouts saved while it

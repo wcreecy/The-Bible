@@ -134,6 +134,7 @@ enum AppStorageKey {
     static let didKeepPreviousReaderDefaultsV1 = "didKeepPreviousReaderDefaultsV1"
     static let didKeepPreviousReaderMarkerDefaultsV2 = "didKeepPreviousReaderMarkerDefaultsV2"
     static let didKeepPreviousHomeVisibilityV1 = "didKeepPreviousHomeVisibilityV1"
+    static let didKeepPreviousHomeLayoutV2 = "didKeepPreviousHomeLayoutV2"
 
     // Reading statistics
     static let bookReadingTimes = "bookReadingTimes"

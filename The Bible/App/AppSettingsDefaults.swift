@@ -86,6 +86,7 @@ enum AppSettingsDefaults {
         keepPreviousReaderDefaultsIfNeeded(in: defaults, domainName: domainName)
         keepPreviousReaderMarkerDefaultsIfNeeded(in: defaults, domainName: domainName)
         keepPreviousHomeVisibilityIfNeeded(in: defaults, domainName: domainName)
+        keepPreviousHomeLayoutIfNeeded(in: defaults, domainName: domainName)
         defaults.register(defaults: preferences)
     }
 
@@ -150,5 +151,45 @@ enum AppSettingsDefaults {
               let raw = String(data: data, encoding: .utf8) else { return }
         defaults.set(raw, forKey: AppStorageKey.homeCardHidden)
         defaults.set(true, forKey: "homeTodayVisibilityMigratedV1")
+    }
+
+    /// Once, on an install that has opened the app before, saves the Home layout that was the
+    /// default before the Welcome setup, for any part of it the person never saved. Only new
+    /// installs start with Welcome; a saved order, hidden set, or iPad columns is left alone.
+    static func keepPreviousHomeLayoutIfNeeded(in defaults: UserDefaults, domainName: String?) {
+        guard !defaults.bool(forKey: AppStorageKey.didKeepPreviousHomeLayoutV2) else { return }
+        defaults.set(true, forKey: AppStorageKey.didKeepPreviousHomeLayoutV2)
+        guard defaults.bool(forKey: AppStorageKey.didCleanupAppTimeKeys) else { return }
+
+        let stored = domainName.flatMap(defaults.persistentDomain(forName:)) ?? [:]
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let previousOrder: [HomeCardID] = isPad
+            ? [.verseOfDay, .setup, .resumeReading, .today, .timer, .readingPlan, .streaks, .savedVerses, .study, .dailyFocus]
+            : [.setup, .verseOfDay, .resumeReading, .readingPlan, .today, .savedVerses, .study, .streaks, .timer, .dailyFocus]
+        let previousHidden = HomeCardID.allCases.filter { ![.setup, .verseOfDay, .resumeReading].contains($0) }
+
+        func encoded(_ ids: [HomeCardID]) -> String? {
+            guard let data = try? JSONEncoder().encode(ids.map(\.rawValue)) else { return nil }
+            return String(data: data, encoding: .utf8)
+        }
+
+        // A saved order without saved columns already builds its own columns from the order.
+        let hadSavedOrder = stored[AppStorageKey.homeCardOrder] != nil
+        if !hadSavedOrder, let raw = encoded(previousOrder) {
+            defaults.set(raw, forKey: AppStorageKey.homeCardOrder)
+        }
+        if stored[AppStorageKey.homeCardHidden] == nil, let raw = encoded(previousHidden) {
+            defaults.set(raw, forKey: AppStorageKey.homeCardHidden)
+            defaults.set(true, forKey: "homeTodayVisibilityMigratedV1")
+        }
+        if isPad, !hadSavedOrder, stored[HomeLayoutStore.keyColumns] == nil {
+            let previousColumns = HomeColumnLayout(
+                left: [.verseOfDay, .setup, .timer, .savedVerses],
+                middle: [.resumeReading, .readingPlan, .study],
+                right: [.today, .streaks, .dailyFocus],
+                verseOfDayWidth: .allColumns
+            )
+            defaults.set(previousColumns.storageString, forKey: HomeLayoutStore.keyColumns)
+        }
     }
 }

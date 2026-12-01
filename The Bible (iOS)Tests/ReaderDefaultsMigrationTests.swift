@@ -39,7 +39,7 @@ struct ReaderDefaultsMigrationTests {
         register(defaults)
 
         let visibleCards = Set(HomeCardID.allCases).subtracting(HomeLayoutStore.baselineHidden)
-        #expect(visibleCards == Set([.setup, .verseOfDay, .resumeReading]))
+        #expect(visibleCards == Set([.setup, .today, .verseOfDay]))
         #expect(defaults.bool(forKey: AppStorageKey.homeQuickSearchVisible))
         #expect(defaults.bool(forKey: AppStorageKey.homeCustomizeButtonVisible))
         #expect(defaults.string(forKey: AppStorageKey.colorSchemePreference) == "system")
@@ -99,6 +99,40 @@ struct ReaderDefaultsMigrationTests {
         let ids = try JSONDecoder().decode([String].self, from: Data(raw.utf8))
         #expect(ids.contains(HomeCardID.savedVerses.rawValue))
         #expect(!ids.contains(HomeCardID.today.rawValue))
+    }
+
+    @Test
+    func aNewInstallStartsWithTheWelcomeHome() throws {
+        let defaults = try makeDefaults()
+        register(defaults)
+
+        // Nothing is saved, so Home loads the Welcome setup.
+        #expect(defaults.string(forKey: AppStorageKey.homeCardOrder) == nil)
+        #expect(defaults.string(forKey: AppStorageKey.homeCardHidden) == nil)
+        #expect(defaults.string(forKey: HomeLayoutStore.keyColumns) == nil)
+    }
+
+    @Test
+    func anExistingInstallKeepsThePreviousDefaultHome() throws {
+        let defaults = try makeDefaults()
+        defaults.set(true, forKey: AppStorageKey.didCleanupAppTimeKeys)
+        register(defaults)
+
+        let raw = try #require(defaults.string(forKey: AppStorageKey.homeCardOrder))
+        let order = try JSONDecoder().decode([String].self, from: Data(raw.utf8))
+        #expect(Set(order) == Set(HomeCardID.allCases.map(\.rawValue)))
+        #expect(order.contains(HomeCardID.resumeReading.rawValue))
+    }
+
+    @Test
+    func aSavedHomeOrderIsLeftAlone() throws {
+        let defaults = try makeDefaults()
+        defaults.set(true, forKey: AppStorageKey.didCleanupAppTimeKeys)
+        defaults.set(#"["study","verseOfDay"]"#, forKey: AppStorageKey.homeCardOrder)
+        register(defaults)
+
+        #expect(defaults.string(forKey: AppStorageKey.homeCardOrder) == #"["study","verseOfDay"]"#)
+        #expect(defaults.string(forKey: HomeLayoutStore.keyColumns) == nil)
     }
 
     @Test

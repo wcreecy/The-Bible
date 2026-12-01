@@ -43,16 +43,6 @@ struct HomeLayoutEditorView: View {
         onDone()
     }
 
-    private func resetToDefault() {
-        order = HomeLayoutStore.baselineOrder
-        hiddenSet = HomeLayoutStore.baselineHidden
-        columns = HomeLayoutStore.baselineColumns
-        customizeButtonVisible = true
-        quickSearchVisible = true
-        onDone()
-        confirm("Default layout restored")
-    }
-
     private func showAll() {
         hiddenSet.removeAll()
         onDone()
@@ -106,19 +96,19 @@ struct HomeLayoutEditorView: View {
     }
 
     private func apply(_ preset: HomeLayoutPreset) {
-        let orderedCards = preset.orderedCards()
-        let visibleCards = preset.visibleCards(usesDashboard: usesDashboard)
-        let hiddenCards = Set(HomeCardID.allCases).subtracting(visibleCards)
+        let visibleCards = preset.visibleCards
+
+        // Every iPhone setup shows the search bar and Customize Home. On iPad, Default
+        // restores them, as a new install has them on.
+        if !usesDashboard || preset == .standard {
+            customizeButtonVisible = true
+            quickSearchVisible = true
+        }
 
         withAnimation(.snappy) {
-            order = orderedCards
-            hiddenSet = hiddenCards
-            if preset == .minimal {
-                quickSearchVisible = false
-            }
-            columns = usesDashboard
-                ? preset.dashboardColumns
-                : HomeColumnLayout.seeded(from: orderedCards, hidden: hiddenCards)
+            order = preset.orderedCards(usesDashboard: usesDashboard)
+            hiddenSet = Set(HomeCardID.allCases).subtracting(visibleCards)
+            columns = preset.columns(usesDashboard: usesDashboard)
             highlightedCards = visibleCards
         }
 
@@ -578,9 +568,6 @@ struct HomeLayoutEditorView: View {
                     Button("Show All Cards", systemImage: "eye", action: showAll)
                     Button("Hide All Cards", systemImage: "eye.slash", action: hideAllCards)
                         .disabled(isMinimalHome)
-                }
-                Section {
-                    Button("Restore Default Layout", systemImage: "arrow.counterclockwise", action: resetToDefault)
                 }
             } label: {
                 HStack {
