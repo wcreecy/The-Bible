@@ -8,7 +8,6 @@ import SwiftUI
 struct HomePrayerTimerCard: View {
     @Environment(\.modelContext) private var modelContext
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
-    @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsPrayerTitles = false
     private var sessions: PrayerSessionPresenter { .shared }
     @State private var guidedReview: GuidedPrayerReviewRequest?
 
@@ -41,7 +40,12 @@ struct HomePrayerTimerCard: View {
             onStop: { timerController.stop() },
             onUndoStop: { timerController.undoStop() },
             onOpenPrayerList: onOpenPrayerList,
-            onBeginGuided: { PrayerSessionLauncher.beginGuided(context: modelContext) },
+            onBeginGuided: {
+                // With nothing to pray for today, setup offers the starter prayer.
+                if !PrayerSessionLauncher.beginRemembered(context: modelContext) {
+                    guidedReview = GuidedPrayerReviewRequest(minutes: nil)
+                }
+            },
             onReviewGuided: { guidedReview = GuidedPrayerReviewRequest(minutes: $0) },
             onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil,
             // The banner above every screen shows the running timer; the card stays compact.
@@ -50,13 +54,6 @@ struct HomePrayerTimerCard: View {
                 PrayerTimerBannerState.shared.showsTimer = true
             }
             )
-            if PrayerPrivacyLock.shared.canShowTitles, !activeTopics.isEmpty {
-                Text(prayerTitleSummary)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .privacySensitive()
-            }
         }
         .sheet(item: $guidedReview, onDismiss: {
             PrayerSessionPresenter.shared.presentQueued()
@@ -68,12 +65,6 @@ struct HomePrayerTimerCard: View {
         }
     }
 
-    private var prayerTitleSummary: String {
-        let titles = activeTopics.prefix(3).map(\.title)
-        let remaining = activeTopics.count - titles.count
-        let list = titles.formatted(.list(type: .and, width: .short))
-        return remaining > 0 ? "Next: \(list), and \(remaining) more" : "Next: \(list)"
-    }
 }
 
 private struct GuidedPrayerReviewRequest: Identifiable {
@@ -229,8 +220,11 @@ struct PrayerTimerDetailSheet: View {
                     onUndoStop: { timerController.undoStop() },
                     onBeginGuided: {
                         // The prayer screen opens over the app once this sheet is gone.
-                        if PrayerSessionLauncher.beginGuided(context: modelContext, deferred: true) {
+                        if PrayerSessionLauncher.beginRemembered(context: modelContext, deferred: true) {
                             dismiss()
+                        } else {
+                            setupMinutes = nil
+                            showSetup = true
                         }
                     },
                     onReviewGuided: { minutes in

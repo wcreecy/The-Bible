@@ -34,9 +34,10 @@ nonisolated enum PrayerTimerMode: String, CaseIterable, Identifiable, Hashable, 
         self == .study ? .study : .prayer
     }
 
-    /// The modes to offer: Guided only once there's something to pray through.
+    /// The modes to offer, in the order shown: Guided first, and only once there's something
+    /// to pray through.
     static func available(offersGuided: Bool) -> [PrayerTimerMode] {
-        offersGuided ? [.prayer, .guided, .study] : [.prayer, .study]
+        offersGuided ? [.guided, .prayer, .study] : [.prayer, .study]
     }
 
     /// The mode the saved settings describe.

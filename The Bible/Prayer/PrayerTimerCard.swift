@@ -51,7 +51,8 @@ struct PrayerTimerCard: View {
     let onUndoStop: () -> Void
     /// Opens the Prayer List; the row is left out when nil.
     var onOpenPrayerList: (() -> Void)?
-    /// Opens a guided session with no timer. When nil, Guided starts from the presets instead.
+    /// Begins a guided session straight away, as the last setup chose. When nil, Begin opens
+    /// the setup sheet instead.
     var onBeginGuided: (() -> Void)?
     /// Reviews the exact requests before starting, with an optional preset duration.
     var onReviewGuided: ((Int?) -> Void)?
@@ -71,6 +72,11 @@ struct PrayerTimerCard: View {
     /// Whether presets open the prayer screen; shown as "Guided" in the picker.
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
+    /// Read here so the summary follows the privacy settings: titles show only when allowed.
+    @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsPrayerTitles = false
+    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
+    /// The timer Begin uses, from the last guided setup; 0 for none.
+    @AppStorage(AppStorageKey.guidedBeginMinutes) private var beginMinutes = 0
     /// The saved "Pray through" choice, read here so Guided's summary follows changes to it.
     @AppStorage(AppStorageKey.prayThroughSelection) private var prayThroughData: Data?
 
@@ -106,7 +112,7 @@ struct PrayerTimerCard: View {
 
     var body: some View {
         HeroCard(
-            title: isTimerRunning ? kind.sessionName : (currentMode == .guided ? "Guided Prayer" : currentMode == .prayer ? "Timed Prayer" : currentMode.title),
+            title: isTimerRunning ? kind.sessionName : (currentMode == .guided ? "Guided Prayer" : currentMode == .prayer ? "Timed Prayer" : "Study Timer"),
             subtitle: nil,
             // While idle, the icon shows which mode the presets will start.
             icon: isTimerRunning ? kind.systemImage : currentMode.systemImage,
@@ -326,6 +332,8 @@ struct PrayerTimerCard: View {
                 GuidedPrayThroughSummary(
                     mode: guidedSelection.mode,
                     topicCount: sessionTopics.count,
+                    titles: PrayerPrivacyLock.shouldShowTitles(lockEnabled: locksPrayerList, titlesEnabled: showsPrayerTitles)
+                        ? sessionTopics.map(\.title) : nil,
                     fallsBack: PrayerSessionBuilder.fallsBackToSuggestions(for: guidedSelection, from: activeTopics),
                     tint: tint,
                     onOpenPrayerList: onOpenPrayerList
@@ -333,7 +341,7 @@ struct PrayerTimerCard: View {
                 .transition(.opacity)
 
                 if onBeginGuided != nil || onReviewGuided != nil {
-                    guidedStartSection(onBegin: { reviewGuided(minutes: nil) }, canBegin: true)
+                    guidedStartSection(onBegin: { beginGuided() }, canBegin: true)
                 } else {
                     presetsSection
                 }
@@ -375,7 +383,8 @@ struct PrayerTimerCard: View {
         }
     }
 
-    /// Guided's start: Begin prays with no timer, the default; a timer is in the menu beside it.
+    /// Guided's start: Begin starts straight away, with the timer the last setup chose if any;
+    /// Prepare opens the sheet to choose first.
     /// Side by side at regular size, stacked at accessibility sizes so neither is squeezed.
     private func guidedStartSection(onBegin: @escaping () -> Void, canBegin: Bool) -> some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
@@ -385,30 +394,24 @@ struct PrayerTimerCard: View {
 
         return layout {
             Button(action: onBegin) {
-                // The card's title and picker already say Guided.
-                Label("Begin", systemImage: "play.fill")
+                // The card's title and picker already say Guided. A remembered timer shows on
+                // the button, so it's clear what Begin will do.
+                Label(beginMinutes > 0 ? "Begin · \(beginMinutes) min" : "Begin", systemImage: "play.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassProminent)
             .tint(tint)
             .disabled(!canBegin)
-            .accessibilityLabel("Begin guided prayer")
+            .accessibilityLabel(beginMinutes > 0 ? "Begin guided prayer, \(beginMinutes) minutes" : "Begin guided prayer")
             .accessibilityIdentifier("prayerTimerCardBeginGuided")
 
-            Menu {
-                Section("Pray with a timer") {
-                    if showsLastDuration {
-                        Button("\(lastMinutes) minutes · last time") { reviewGuided(minutes: lastMinutes) }
-                    }
-                    ForEach(Self.presets, id: \.self) { minutes in
-                        Button("\(minutes) minutes") { reviewGuided(minutes: minutes) }
-                    }
-                    Button("Custom…", action: onOpenSetup)
-                }
+            // Choose lists, topics, or a timer first; opens the Prepare to Pray sheet.
+            Button {
+                reviewGuided(minutes: beginMinutes > 0 ? beginMinutes : nil)
             } label: {
-                // Side by side, Timer keeps to its own width so Begin takes the larger share.
-                Label("Timer", systemImage: "timer")
+                // Side by side, Prepare keeps to its own width so Begin takes the larger share.
+                Label("Prepare", systemImage: "slider.horizontal.3")
                     .font(.headline)
                     .padding(.horizontal, isStacked ? 0 : 14)
                     .frame(maxWidth: isStacked ? .infinity : nil)
@@ -416,10 +419,20 @@ struct PrayerTimerCard: View {
             .buttonStyle(.glass)
             .tint(tint)
             .disabled(!canBegin)
-            .accessibilityLabel("Pray with a timer")
-            .accessibilityIdentifier("prayerTimerCardAddTimer")
+            .accessibilityLabel("Prepare to pray")
+            .accessibilityHint("Choose what to pray for, and an optional timer")
+            .accessibilityIdentifier("prayerTimerCardPrepare")
         }
         .padding(.top, 2)
+    }
+
+    /// Begins straight away, or opens the sheet where the card has no way to.
+    private func beginGuided() {
+        if let onBeginGuided {
+            onBeginGuided()
+        } else {
+            reviewGuided(minutes: nil)
+        }
     }
 
     private func reviewGuided(minutes: Int?) {
@@ -517,6 +530,8 @@ private struct GuidedPrayThroughSummary: View {
     let mode: PrayThroughMode
     /// How many topics the session will open.
     let topicCount: Int
+    /// The topics' titles, only when the person has allowed titles on Home; nil otherwise.
+    let titles: [String]?
     /// The chosen lists or topics have nothing left today, so the suggestions are used.
     let fallsBack: Bool
     let tint: Color
@@ -533,11 +548,16 @@ private struct GuidedPrayThroughSummary: View {
         }
     }
 
+    /// "Zoe's Health, Zoe's Protection, Mom's Health +2" when titles are allowed, else the count.
     private var countText: String {
+        if let titles, !titles.isEmpty {
+            let shown = titles.prefix(3).formatted(.list(type: .and, width: .narrow))
+            return titles.count > 3 ? "\(shown) +\(titles.count - 3)" : shown
+        }
         switch topicCount {
-        case 0: "Choose topics or try a starter prayer"
-        case 1: "1 topic"
-        default: "\(topicCount) topics"
+        case 0: return "Choose topics or try a starter prayer"
+        case 1: return "1 topic"
+        default: return "\(topicCount) topics"
         }
     }
 
@@ -597,6 +617,8 @@ private struct GuidedPrayThroughSummary: View {
                 Text(fallbackNote.map { "\(countText) · \($0)" } ?? countText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .privacySensitive(titles != nil)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -623,7 +645,7 @@ private struct PrayerListInvitationLine: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Text("Pray through a list of topics")
+                Text("Pray for a list of topics")
                     .foregroundStyle(.secondary)
                 Text("·")
                     .foregroundStyle(.tertiary)
@@ -643,7 +665,7 @@ private struct PrayerListInvitationLine: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Set up a prayer list to pray through")
+        .accessibilityLabel("Set up a prayer list to pray for")
         .accessibilityHint("Opens your prayer list")
         .accessibilityIdentifier("prayerTimerCardPrayerListInvitation")
     }

@@ -277,7 +277,7 @@ struct PrayerReminderEditorView: View {
                     Text("Prayer Focus")
                 } footer: {
                     Text(draft.prayerFocus == nil
-                         ? "Uses your saved Pray Through choice. Turn this off to choose requests for this reminder only."
+                         ? "Uses what you chose to pray for. Turn this off to choose topics for this reminder only."
                          : "This reminder's private prayer focus is used only after the app is opened and unlocked.")
                 }
             }
@@ -346,7 +346,7 @@ struct PrayerReminderEditorView: View {
                 Text("When You Tap the Reminder")
             } footer: {
                 Text(draft.kind == .guided
-                     ? "Opens straight into your guided prayer, praying through your saved choice. If there's nothing to pray through that day, you can pray without a list."
+                     ? "Opens straight into your guided prayer, using what you chose to pray for. If there’s nothing to pray for that day, you can pray without a list."
                      : "Starts a prayer timer straight away.")
             }
 

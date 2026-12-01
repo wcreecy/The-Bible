@@ -200,6 +200,9 @@ enum AppStorageKey {
     // Prayer List
     /// The last "Pray through" choice (`PrayThroughSelection`, JSON), reused by the timer presets.
     static let prayThroughSelection = "prayThroughSelection"
+    /// The timer length Begin on the Home card uses: what the last guided setup chose, in
+    /// minutes, or 0 to begin without a timer.
+    static let guidedBeginMinutes = "guidedBeginMinutes"
     /// Whether the prayer screen hides the countdown, showing only the timer icon.
     static let prayerSessionHidesTimer = "prayerSessionHidesTimer"
     /// Whether the timer presets and the Today challenge open the prayer screen. On by default;

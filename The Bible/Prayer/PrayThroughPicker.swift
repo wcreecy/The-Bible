@@ -20,7 +20,7 @@ struct PrayThroughPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Pray Through")
+            Text("What to Pray For")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
@@ -29,14 +29,14 @@ struct PrayThroughPicker: View {
             if activeTopics.isEmpty {
                 emptyContent
             } else {
-                option(.suggested, title: "Up Next When You Pray", systemImage: "sparkles",
+                option(.suggested, title: "Up Next", systemImage: "sparkles",
                        description: "A few topics, picked so every one gets its turn")
 
                 option(.all, title: "All Topics", systemImage: "square.stack",
                        description: activeTopics.count == 1 ? "Your 1 topic" : "All \(activeTopics.count) topics on your list")
 
                 option(.lists, title: "Choose Lists", systemImage: "list.bullet",
-                       description: chosenListsDetail ?? "Pray through one or more lists", opensPicker: true)
+                       description: chosenListsDetail ?? "Pick one or more lists", opensPicker: true)
 
                 option(.topics, title: "Choose Topics", systemImage: "checklist",
                        description: chosenTopicsDetail ?? "Pick topics, then review automatic additions", opensPicker: true)
@@ -117,7 +117,7 @@ struct PrayThroughPicker: View {
 
     private var emptyContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Add people and needs to your prayer list to pray through them one at a time, each with a verse.")
+            Text("Add people and needs to your prayer list, then pray for them one at a time, each with a verse.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Button("Add a Topic", systemImage: "plus") {

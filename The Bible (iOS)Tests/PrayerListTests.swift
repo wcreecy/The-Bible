@@ -862,7 +862,7 @@ struct PrayerPageSnapperTests {
 struct PrayerTimerModeTests {
     @Test func guidedIsOfferedOnlyWithTopics() {
         #expect(PrayerTimerMode.available(offersGuided: false) == [.prayer, .study])
-        #expect(PrayerTimerMode.available(offersGuided: true) == [.prayer, .guided, .study])
+        #expect(PrayerTimerMode.available(offersGuided: true) == [.guided, .prayer, .study])
     }
 
     @Test func savedSettingsResolveToTheCardsMode() {

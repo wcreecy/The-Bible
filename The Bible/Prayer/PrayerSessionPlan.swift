@@ -483,6 +483,26 @@ enum PrayerSessionLauncher {
         guidedSelection(from: .saved)
     }
 
+    /// The timer length Begin repeats: what the last guided setup chose, or nil for no timer.
+    static var rememberedBeginMinutes: Int? {
+        let minutes = UserDefaults.standard.integer(forKey: AppStorageKey.guidedBeginMinutes)
+        return (1...120).contains(minutes) ? minutes : nil
+    }
+
+    /// Begins straight away as the last guided setup did, with or without its timer, from the
+    /// Home card's Begin. Returns false, starting nothing, when there's nothing to pray for
+    /// today, so the caller can offer setup, where the starter prayer is.
+    @discardableResult
+    static func beginRemembered(context: ModelContext, deferred: Bool = false) -> Bool {
+        let selection = guidedSelection()
+        let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
+        guard !PrayerSessionBuilder.topics(for: selection, from: all).isEmpty else { return false }
+        if let minutes = rememberedBeginMinutes {
+            return startTimer(minutes: minutes, kind: .prayer, selection: selection, context: context, deferred: deferred)
+        }
+        return beginGuided(context: context, deferred: deferred)
+    }
+
     /// Opens the prayer screen for the saved choice with no timer, from the timer card's Begin.
     @discardableResult
     static func beginGuided(context: ModelContext, deferred: Bool = false) -> Bool {
@@ -503,6 +523,8 @@ enum PrayerSessionLauncher {
         if choice.isGuided {
             let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
             guard let plan = PrayerSessionPlan.plan(for: choice, selection: selection, from: all) else { return }
+            // Begin on the Home card repeats this: the same timer, or none.
+            UserDefaults.standard.set(choice.minutes ?? 0, forKey: AppStorageKey.guidedBeginMinutes)
             PrayerSessionPresenter.shared.discardResumable()
             if let minutes = choice.minutes {
                 PrayerTimerController.shared.start(minutes: minutes, kind: .prayer)
