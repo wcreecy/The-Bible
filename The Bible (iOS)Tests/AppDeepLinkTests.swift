@@ -12,7 +12,33 @@ struct AppDeepLinkTests {
     @Test
     func prayerLinkOpensGuidedPrayer() throws {
         let url = try #require(URL(string: "thebible://prayer"))
-        #expect(AppDeepLink(url: url) == .guidedPrayer)
+        #expect(AppDeepLink(url: url) == .guidedPrayer(.setup))
+    }
+
+    @Test
+    func prayerLinksCarryWhatToStart() throws {
+        let cases: [(String, GuidedPrayerLaunch)] = [
+            ("thebible://prayer?start=guided", .guided(minutes: nil)),
+            ("thebible://prayer?start=guided&minutes=5", .guided(minutes: 5)),
+            ("thebible://prayer?start=timer&minutes=10", .timer(minutes: 10)),
+            ("thebible://prayer?topic=ABC", .topic(id: "ABC")),
+            // A timer needs a length; without one, setup lets the person choose.
+            ("thebible://prayer?start=timer", .setup),
+            ("thebible://prayer?start=guided&minutes=0", .guided(minutes: nil)),
+            ("thebible://prayer?start=unknown", .setup)
+        ]
+        for (string, launch) in cases {
+            let url = try #require(URL(string: string))
+            #expect(AppDeepLink(url: url) == .guidedPrayer(launch), "\(string)")
+        }
+    }
+
+    @Test
+    func prayerLaunchURLsRoundTrip() {
+        let launches: [GuidedPrayerLaunch] = [.setup, .guided(minutes: nil), .guided(minutes: 5), .timer(minutes: 10), .topic(id: "A B")]
+        for launch in launches {
+            #expect(AppDeepLink(url: launch.url) == .guidedPrayer(launch))
+        }
     }
 
     @Test

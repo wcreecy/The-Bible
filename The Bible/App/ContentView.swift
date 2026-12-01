@@ -29,6 +29,7 @@ struct ContentView: View {
     @State private var morePath: [MoreDestination] = []
     @State private var prayerSessions = PrayerSessionPresenter.shared
     @State private var prayerPrivacyLock = PrayerPrivacyLock.shared
+    @State private var prayerLaunchRequests = GuidedPrayerLaunchRequests.shared
 
     @State private var selectedTab: AppTab = .home
     @State private var tabViewRecoveryID = 0
@@ -165,6 +166,12 @@ struct ContentView: View {
             handleSelectedTabChange(from: oldValue, to: newValue)
         }
         .onOpenURL { url in handleOpenURL(url) }
+        // The Start Prayer control's intent, which may arrive before this view is on screen.
+        .onChange(of: prayerLaunchRequests.pending, initial: true) { _, launch in
+            guard let launch else { return }
+            prayerLaunchRequests.pending = nil
+            handleGuidedPrayerLaunch(launch)
+        }
         // Every app-wide navigation request is performed here.
         .onChange(of: router.latest) { _, request in
             if let request { handle(request) }
@@ -410,15 +417,58 @@ struct ContentView: View {
             }
         case let .wordChallenge(challenge):
             wordChallenge = challenge
-        case .guidedPrayer:
-            // The widget says "In session" while one is open, so return to it.
-            if prayerSessions.activeSession == nil, prayerSessions.resumableSession != nil {
-                prayerSessions.returnToSession()
-            } else if prayerSessions.activeSession == nil {
-                prayerSessions.requestSetup(minutes: nil)
-            }
+        case let .guidedPrayer(launch):
+            handleGuidedPrayerLaunch(launch)
         case nil:
             break
+        }
+    }
+
+    /// Starts what the Guided Prayer widget or the Start Prayer control asked for.
+    private func handleGuidedPrayerLaunch(_ launch: GuidedPrayerLaunch) {
+        // A session already on screen stays as it is.
+        guard prayerSessions.activeSession == nil else { return }
+        // The widget says "In session" while one is open, so return to it.
+        if prayerSessions.resumableSession != nil {
+            prayerSessions.returnToSession()
+            return
+        }
+        // A timer is already running: show it rather than replacing it.
+        if launch != .setup, PrayerTimerController.shared.isRunning {
+            selectedTab = .home
+            return
+        }
+
+        switch launch {
+        case .setup:
+            prayerSessions.requestSetup(minutes: nil)
+        case let .guided(minutes):
+            let topics = (try? modelContext.fetch(FetchDescriptor<PrayerTopic>())) ?? []
+            let selection = PrayerSessionLauncher.guidedSelection()
+            // With nothing to pray through, setup offers the starter prayer.
+            guard !PrayerSessionBuilder.topics(for: selection, from: topics).isEmpty else {
+                prayerSessions.requestSetup(minutes: minutes)
+                return
+            }
+            if let minutes {
+                PrayerSessionLauncher.startTimer(minutes: minutes, kind: .prayer, selection: selection, context: modelContext)
+            } else {
+                PrayerSessionLauncher.beginGuided(context: modelContext)
+            }
+        case let .timer(minutes):
+            var selection = PrayThroughSelection.saved
+            selection.mode = .timerOnly
+            PrayerSessionLauncher.startTimer(minutes: minutes, kind: .prayer, selection: selection, context: modelContext)
+            selectedTab = .home
+        case let .topic(id):
+            var descriptor = FetchDescriptor<PrayerTopic>(predicate: #Predicate { $0.identifier == id })
+            descriptor.fetchLimit = 1
+            if let topic = try? modelContext.fetch(descriptor).first, topic.isActive {
+                PrayerSessionPresenter.shared.discardResumable()
+                PrayerSessionLauncher.begin(with: topic)
+            } else {
+                prayerSessions.requestSetup(minutes: nil)
+            }
         }
     }
 

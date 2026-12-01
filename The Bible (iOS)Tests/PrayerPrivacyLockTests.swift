@@ -14,11 +14,21 @@ struct PrayerPrivacyLockTests {
             topicCount: 2,
             lastPrayedDay: nil,
             inSessionUntil: nil,
-            topicTitles: nil,
             verses: []
         )
 
-        #expect(snapshot.topicTitles == nil)
+        #expect(snapshot.topics == nil)
+        #expect(snapshot.prayedFor?.titles == nil)
+        #expect(snapshot.dated == nil)
+    }
+
+    @Test func widgetSnapshotFromAnEarlierVersionStillDecodes() throws {
+        let json = #"{"topicCount":3,"inSessionUntil":null,"topicTitles":null,"verses":[]}"#
+        let snapshot = try JSONDecoder().decode(GuidedPrayerWidgetMirror.Snapshot.self, from: Data(json.utf8))
+
+        #expect(snapshot.topicCount == 3)
+        #expect(snapshot.topics == nil)
+        #expect(snapshot.streak == nil)
     }
 
     @Test func relockClearsAnUnlockedSession() {

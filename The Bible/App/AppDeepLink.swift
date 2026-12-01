@@ -12,7 +12,8 @@ enum AppDeepLink: Equatable {
     /// `thebible://word?c=CODE`: a WORD puzzle a friend sent to solve.
     case wordChallenge(WordChallenge)
     /// `thebible://prayer`: the guided prayer setup sheet, or the session already under way.
-    case guidedPrayer
+    /// The widget's buttons add what to start; see `GuidedPrayerLaunch`.
+    case guidedPrayer(GuidedPrayerLaunch)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "thebible" else { return nil }
@@ -23,14 +24,14 @@ enum AppDeepLink: Equatable {
             return
         }
 
-        if host == "prayer" {
-            self = .guidedPrayer
-            return
-        }
-
         guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         var params: [String: String] = [:]
         comps.queryItems?.forEach { params[$0.name.lowercased()] = $0.value ?? "" }
+
+        if host == "prayer" {
+            self = .guidedPrayer(GuidedPrayerLaunch(params: params))
+            return
+        }
 
         if host == WordChallenge.host {
             guard let challenge = WordChallenge(url: url) else { return nil }
