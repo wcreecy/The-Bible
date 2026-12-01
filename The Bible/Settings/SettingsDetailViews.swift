@@ -9,56 +9,6 @@ struct SettingsAppearanceDetailView: View {
     }
 }
 
-struct SettingsPersonalizeAppDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Personalize App") {
-            SettingsAppLinksSection()
-        }
-    }
-}
-
-struct SettingsBibleAndDailyReadingDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Bible & Daily Reading") {
-            SettingsReadingAndPrayerLinksSection()
-        }
-    }
-}
-
-struct SettingsPrayerDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Prayer") {
-            SettingsPrayerLinksSection()
-            SettingsPrayerPrivacySection()
-        }
-    }
-}
-
-struct SettingsAlertsAndAccessDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Alerts & Access") {
-            SettingsNotificationsSection()
-            SettingsPermissionsSection()
-        }
-    }
-}
-
-struct SettingsDataAndPrivacyDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Data & Privacy") {
-            SettingsDataManagementLinksSection()
-        }
-    }
-}
-
-struct SettingsSupportAndAboutDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Support & About") {
-            SettingsAboutSection()
-        }
-    }
-}
-
 struct SettingsLaunchTabDetailView: View {
     var body: some View {
         SettingsDetailForm(title: "Launch Page") {
@@ -68,15 +18,9 @@ struct SettingsLaunchTabDetailView: View {
 }
 
 struct SettingsBibleReaderDetailView: View {
-    let highlightFocusReading: Bool
-
-    init(highlightFocusReading: Bool = false) {
-        self.highlightFocusReading = highlightFocusReading
-    }
-
     var body: some View {
         SettingsDetailForm(title: "Bible Reader") {
-            SettingsReadingProgressSection(highlightFocusReading: highlightFocusReading)
+            SettingsReadingProgressSection()
         }
     }
 }
@@ -102,6 +46,14 @@ struct SettingsTimerDetailView: View {
         SettingsDetailForm(title: "Prayer & Study Timer") {
             SettingsTimerSection()
             SettingsPrayerTimerAccessSection()
+        }
+    }
+}
+
+struct SettingsPrayerPrivacyDetailView: View {
+    var body: some View {
+        SettingsDetailForm(title: "Prayer Privacy") {
+            SettingsPrayerPrivacySection()
         }
     }
 }
@@ -138,6 +90,7 @@ struct SettingsResetDataDetailView: View {
     }
 }
 
+/// The page every settings destination uses, so they share one background and header style.
 struct SettingsDetailForm<Content: View>: View {
     let title: LocalizedStringResource
     let content: Content
@@ -156,6 +109,7 @@ struct SettingsDetailForm<Content: View>: View {
                 .listRowBackground(HeroCardListRowBackground())
         }
         .labelStyle(.settingsRow)
+        .headerProminence(.increased)
         .scrollContentBackground(.hidden)
         .background(AppBackgroundView(tab: .more))
         .navigationTitle(Text(title))
