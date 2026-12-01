@@ -331,7 +331,9 @@ struct PrayerStatsCard: View {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Timer type", selection: $selectedKindRaw) {
                     ForEach(PrayerTimerKind.allCases) { kind in
-                        Text(kind.title).tag(kind.rawValue)
+                        // "Study Timer", so it isn't mistaken for the time in study screens
+                        // that the Your Time card calls Study.
+                        Text(kind == .study ? kind.sessionName : kind.title).tag(kind.rawValue)
                     }
                 }
                 .pickerStyle(.segmented)

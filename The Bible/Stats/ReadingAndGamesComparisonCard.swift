@@ -110,6 +110,8 @@ private struct ActivityUsageBar: View {
     let title: LocalizedStringResource
     let seconds: [TimeActivity: Int]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     /// Narrowest a segment can be, so a small share of the time is still visible.
     private let minimumSegmentWidth: CGFloat = 6
     private let segmentSpacing: CGFloat = 3
@@ -120,16 +122,18 @@ private struct ActivityUsageBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                Label(title, systemImage: "chart.bar.xaxis")
-                    .font(.subheadline.weight(.semibold))
+            // At large text sizes the total moves under the title rather than truncating it.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    titleLabel
+                    Spacer()
+                    totalText
+                }
 
-                Spacer()
-
-                Text(formattedUsage(total))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
+                VStack(alignment: .leading, spacing: 2) {
+                    titleLabel
+                    totalText
+                }
             }
 
             GeometryReader { proxy in
@@ -156,20 +160,19 @@ private struct ActivityUsageBar: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText)
 
-            // Two columns fit four activities on a phone; at large text sizes they stack.
-            ViewThatFits(in: .horizontal) {
-                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
-                    GridRow {
-                        legend(.reading)
-                        legend(.study)
-                    }
-                    GridRow {
-                        legend(.prayer)
-                        legend(.games)
+            // Two columns fit four activities on a phone; at accessibility text sizes they stack.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(TimeActivity.allCases, id: \.self) { activity in
+                        legend(activity)
                     }
                 }
-
-                VStack(alignment: .leading, spacing: 4) {
+            } else {
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 12, alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                    alignment: .leading,
+                    spacing: 4
+                ) {
                     ForEach(TimeActivity.allCases, id: \.self) { activity in
                         legend(activity)
                     }
@@ -185,6 +188,20 @@ private struct ActivityUsageBar: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(Color.teal.opacity(0.2), lineWidth: 1)
         )
+    }
+
+    private var titleLabel: some View {
+        Label(title, systemImage: "chart.bar.xaxis")
+            .font(.subheadline.weight(.semibold))
+            .fixedSize()
+    }
+
+    private var totalText: some View {
+        Text(formattedUsage(total))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .fixedSize()
     }
 
     private func legend(_ activity: TimeActivity) -> some View {
@@ -256,4 +273,14 @@ private func formattedUsage(_ seconds: Int) -> String {
     let hours = safeSeconds / 3_600
     let minutes = (safeSeconds % 3_600) / 60
     return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"
+}
+
+#Preview("Activity bars") {
+    VStack(spacing: 12) {
+        // Games is a small share here, to show the minimum segment width.
+        ActivityUsageBar(title: "Today", seconds: [.reading: 1_800, .study: 600, .prayer: 900, .games: 30])
+        ActivityUsageBar(title: "All Time", seconds: [.reading: 180_000, .study: 42_000, .prayer: 65_000, .games: 21_000])
+        ActivityUsageBar(title: "Empty", seconds: [:])
+    }
+    .padding()
 }
