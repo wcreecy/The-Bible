@@ -4,8 +4,6 @@ import UserNotifications
 struct SettingsAppLinksSection: View {
     @AppStorage(AppStorageKey.colorSchemePreference) private var colorSchemePreferenceRaw = ColorSchemePreference.system.rawValue
     @AppStorage(LaunchTabPreference.defaultsKey) private var launchTabRaw = LaunchTabPreference.home.rawValue
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
-    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var contextualTipsResetGeneration = 0
     @State private var homeVisibleCardCount = 0
     @State private var homeHiddenCardCount = 0
 
@@ -41,20 +39,7 @@ struct SettingsAppLinksSection: View {
                 )
             }
 
-            Toggle(isOn: $contextualTipsEnabled) {
-                // Laid out like the navigation rows; a toggle doesn't pick up the list's label style.
-                SettingsNavigationRow(
-                    title: "Contextual Tips",
-                    subtitle: "Show helpful hints while exploring features",
-                    systemImage: "lightbulb"
-                )
-            }
-            .accessibilityIdentifier("contextualTipsToggle")
-            .onChange(of: contextualTipsEnabled) { wasEnabled, isEnabled in
-                if !wasEnabled && isEnabled {
-                    contextualTipsResetGeneration &+= 1
-                }
-            }
+            ContextualTipsToggle()
         } header: {
             Text("App")
         } footer: {
@@ -97,14 +82,37 @@ struct SettingsAppLinksSection: View {
     }
 }
 
-struct SettingsReadingAndPrayerLinksSection: View {
+/// Turns contextual tips on or off. Shown in the App section and in Settings search results.
+struct ContextualTipsToggle: View {
+    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
+    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var contextualTipsResetGeneration = 0
+
+    var body: some View {
+        Toggle(isOn: $contextualTipsEnabled) {
+            // Laid out like the navigation rows; a toggle doesn't pick up the list's label style.
+            SettingsNavigationRow(
+                title: "Contextual Tips",
+                subtitle: "Show helpful hints while exploring features",
+                systemImage: "lightbulb"
+            )
+        }
+        .accessibilityIdentifier("contextualTipsToggle")
+        .onChange(of: contextualTipsEnabled) { wasEnabled, isEnabled in
+            if !wasEnabled && isEnabled {
+                contextualTipsResetGeneration &+= 1
+            }
+        }
+    }
+}
+
+struct SettingsBibleLinksSection: View {
     @AppStorage(ReaderDisplaySettings.showsReadProgressKey) private var showsReadProgress = false
     @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes = 30
     @AppStorage(AppStorageKey.verseOfDayScope) private var verseScopeRaw = "whole"
 
     var body: some View {
-        Section("Bible & Daily Reading") {
+        Section("Bible & Reading") {
             NavigationLink {
                 SettingsBibleReaderDetailView()
             } label: {
@@ -137,7 +145,6 @@ struct SettingsReadingAndPrayerLinksSection: View {
                     systemImage: "book.pages"
                 )
             }
-
         }
     }
 
@@ -160,45 +167,96 @@ struct SettingsReadingAndPrayerLinksSection: View {
         default: "Whole Bible"
         }
     }
-
 }
 
 struct SettingsPrayerLinksSection: View {
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection = TimerSound.default.rawValue
+    @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled = true
+    @AppStorage(AppStorageKey.healthKitMindfulMinutesEnabled) private var mindfulMinutesEnabled = false
+    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
+    @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
+    @State private var timerAlarmsAllowed = false
+
+    private var reminderStore: PrayerReminderStore { .shared }
 
     var body: some View {
-        Section("Prayer & Study") {
+        Section("Prayer") {
             NavigationLink {
                 SettingsTimerDetailView()
             } label: {
                 SettingsNavigationRow(
                     title: "Prayer & Study Timer",
-                    subtitle: prayerTimerSummary,
+                    verbatimSubtitle: prayerTimerSummary,
                     systemImage: "timer"
                 )
             }
+
+            NavigationLink {
+                PrayerRemindersView()
+            } label: {
+                SettingsNavigationRow(
+                    title: "Prayer Reminders",
+                    subtitle: prayerRemindersSummary,
+                    systemImage: "bell"
+                )
+            }
+            .accessibilityIdentifier("prayerRemindersLink")
+
+            NavigationLink {
+                SettingsPrayerPrivacyDetailView()
+            } label: {
+                SettingsNavigationRow(
+                    title: "Prayer Privacy",
+                    subtitle: prayerPrivacySummary,
+                    systemImage: "eye.slash"
+                )
+            }
+            .accessibilityIdentifier("prayerPrivacyLink")
+        }
+        .task {
+            timerAlarmsAllowed = PrayerTimerAlarmScheduler.authorizationStatus() == .authorized
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            timerAlarmsAllowed = PrayerTimerAlarmScheduler.authorizationStatus() == .authorized
         }
     }
 
-    private var prayerTimerSummary: LocalizedStringResource {
-        switch TimerSound(rawValue: timerSoundSelection) ?? .default {
-        case .bell: "Bell sound"
-        case .chime: "Chime sound"
-        case .glass: "Glass sound"
-        case .horn: "Horn sound"
-        case .piano: "Piano sound"
-        case .pop: "Pop sound"
-        case .synth: "Synth sound"
+    /// The sound, then whichever of alarms, Live Activities, and Mindful Minutes are on,
+    /// e.g. "Bell sound · Alarms · Live Activities".
+    private var prayerTimerSummary: String {
+        let sound = TimerSound(rawValue: timerSoundSelection) ?? .default
+        var parts = [String(localized: "\(sound.title) sound", comment: "Timer summary; the value is the timer sound's name.")]
+        if timerAlarmsAllowed { parts.append(String(localized: "Alarms")) }
+        if liveActivitiesEnabled { parts.append(String(localized: "Live Activities")) }
+        if mindfulMinutesEnabled { parts.append(String(localized: "Mindful Minutes")) }
+        return parts.joined(separator: " · ")
+    }
+
+    private var prayerRemindersSummary: LocalizedStringResource {
+        switch reminderStore.enabledCount {
+        case 0: "No reminders on"
+        case 1: "1 reminder on"
+        case let count: LocalizedStringResource(
+            "\(count) reminders on",
+            comment: "Prayer Reminders summary; the value is how many reminders are turned on."
+        )
+        }
+    }
+
+    private var prayerPrivacySummary: LocalizedStringResource {
+        if locksPrayerList {
+            "Prayer List locked"
+        } else if showsTitles {
+            "Request titles shown on Home & widgets"
+        } else {
+            "Request titles hidden on Home & widgets"
         }
     }
 }
 
 struct SettingsReadingProgressSection: View {
-    let highlightFocusReading: Bool
-
-    init(highlightFocusReading: Bool = false) {
-        self.highlightFocusReading = highlightFocusReading
-    }
     @AppStorage(ReaderDisplaySettings.showsVerseMarkersKey) private var showsVerseMarkers = true
     @AppStorage(ReaderDisplaySettings.showsBookmarkMarkersKey) private var showsBookmarkMarkers = true
     @AppStorage(ReaderDisplaySettings.showsPinnedVerseMarkerKey) private var showsPinnedVerseMarker = true
@@ -239,7 +297,6 @@ struct SettingsReadingProgressSection: View {
                 )
             }
             .accessibilityIdentifier("focusReadingToggle")
-            .listRowBackground(HeroCardListRowBackground())
 
             Toggle(isOn: $italicizesSuppliedWords) {
                 SettingsNavigationRow(
@@ -330,8 +387,10 @@ struct SettingsNotificationsAndPermissionsSection: View {
     @State private var notificationsDenied = false
     @State private var timerAlarmsAllowed = false
 
+    private var prayerRemindersEnabled: Bool { PrayerReminderStore.shared.enabledCount > 0 }
+
     var body: some View {
-        Section("Notifications & Permissions") {
+        Section("Notifications & Access") {
             NavigationLink {
                 SettingsNotificationsDetailView()
             } label: {
@@ -365,13 +424,13 @@ struct SettingsNotificationsAndPermissionsSection: View {
     }
 
     private var notificationSummary: LocalizedStringResource {
-        let remindersOn = verseNotificationsEnabled || streakNotificationsEnabled
+        let remindersOn = verseNotificationsEnabled || streakNotificationsEnabled || prayerRemindersEnabled
         // Reminders can't be delivered while notifications are denied, so say that instead of a
         // count. Timer alarms use AlarmKit, which doesn't need notification access.
         if notificationsDenied && remindersOn {
             return "Notifications are off in iOS Settings"
         }
-        let enabledCount = [verseNotificationsEnabled, streakNotificationsEnabled, timerAlarmsAllowed]
+        let enabledCount = [verseNotificationsEnabled, streakNotificationsEnabled, prayerRemindersEnabled, timerAlarmsAllowed]
             .filter { $0 }
             .count
         switch enabledCount {
@@ -379,7 +438,7 @@ struct SettingsNotificationsAndPermissionsSection: View {
         case 1: return "1 alert on"
         default: return LocalizedStringResource(
             "\(enabledCount) alerts on",
-            comment: "Notifications summary; the value is how many of Verse of the Day, streak reminder, and timer alarms are on."
+            comment: "Notifications summary; the value is how many of Verse of the Day, streak reminder, prayer reminders, and timer alarms are on."
         )
         }
     }
@@ -393,6 +452,7 @@ struct SettingsNotificationsAndPermissionsSection: View {
 
 struct SettingsDataManagementLinksSection: View {
     @Environment(CloudKitManager.self) private var cloudKitManager
+    @Environment(\.persistenceStoreMode) private var persistenceStoreMode
     @State private var lastSyncActivity: Date?
 
     var body: some View {
@@ -400,11 +460,14 @@ struct SettingsDataManagementLinksSection: View {
             NavigationLink {
                 SettingsiCloudDetailView()
             } label: {
-                SettingsNavigationRow(
-                    title: "iCloud Sync",
-                    subtitle: iCloudSubtitle,
-                    systemImage: "icloud"
-                )
+                // Re-rendered each minute so "Synced 5 min ago" stays true while the page is open.
+                TimelineView(.everyMinute) { context in
+                    SettingsNavigationRow(
+                        title: "iCloud Sync",
+                        subtitle: iCloudSubtitle(now: context.date),
+                        systemImage: "icloud"
+                    )
+                }
             }
 
             // Last, and neutral: the destructive buttons (and their typed confirmation) are on the detail page.
@@ -438,20 +501,27 @@ struct SettingsDataManagementLinksSection: View {
         }
     }
 
-    private var iCloudSubtitle: LocalizedStringResource {
+    private func iCloudSubtitle(now: Date) -> LocalizedStringResource {
+        // A fallback store means nothing syncs, even if the iCloud account is fine.
+        if persistenceStoreMode != .cloudKit {
+            return "Not syncing on this device"
+        }
         switch cloudKitManager.accountState {
-        case .available where lastSyncActivity != nil:
-            "Available · Synced recently"
         case .available:
-            "Available · No sync activity yet"
+            guard let lastSyncActivity else { return "Available · No sync activity yet" }
+            let elapsed = lastSyncActivity.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
+            return LocalizedStringResource(
+                "Available · Synced \(elapsed)",
+                comment: "iCloud Sync summary; the value is a relative time such as “5 min. ago” or “yesterday”."
+            )
         case .noAccount:
-            "No iCloud account"
+            return "No iCloud account"
         case .restricted:
-            "iCloud restricted"
+            return "iCloud restricted"
         case .couldNotDetermine:
-            "iCloud unavailable"
+            return "iCloud unavailable"
         case .unknown:
-            "Checking iCloud status"
+            return "Checking iCloud status"
         }
     }
 

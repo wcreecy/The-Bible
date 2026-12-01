@@ -321,11 +321,9 @@ struct SettingsBackgroundSection: View {
                 .id(selectedTab)
         } header: {
             Text("Page Background")
-                .foregroundStyle(.primary)
         } footer: {
             Text("Select a page to customize. Default uses the same adaptive background throughout the app.")
         }
-        .headerProminence(.increased)
     }
 }
 

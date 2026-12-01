@@ -41,7 +41,8 @@ struct SettingsPrayerPrivacySection: View {
                     }
                 }
         } header: {
-            Text("Request Privacy")
+            // Not "Prayer Privacy", which the page's title already says.
+            Text("Lock & Visibility")
         } footer: {
             Text(locksPrayerList
                  ? "Request titles stay hidden on Home and widgets while your Prayer List is locked."

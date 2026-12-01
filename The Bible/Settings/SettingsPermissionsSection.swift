@@ -7,6 +7,14 @@ import UserNotifications
 struct SettingsPermissionsSection: View {
     var body: some View {
         Section {
+            NotificationAccessRow()
+        } header: {
+            Text("Notifications")
+        } footer: {
+            Text("Choose which reminders to get on the Notifications page.")
+        }
+
+        Section {
             HStack {
                 Label("Photo Selection", systemImage: "photo.on.rectangle")
                 Spacer()
@@ -17,13 +25,9 @@ struct SettingsPermissionsSection: View {
             .accessibilityHint("The system photo picker shares only photos you select and does not require full library access.")
         } header: {
             Text("Photo Access")
-                .foregroundStyle(.primary)
         } footer: {
-            Text("Photo backgrounds use the system picker, so the app only receives photos you select. Notification access is managed above.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            Text("Photo backgrounds use the system picker, so the app only receives photos you select.")
         }
-        .headerProminence(.increased)
     }
 }
 
@@ -156,13 +160,9 @@ struct SettingsPrayerTimerAccessSection: View {
             }
         } header: {
             Text("Alarms & Health")
-                .foregroundStyle(.primary)
         } footer: {
             Text("Health access is requested only when you turn on Mindful Minutes here.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
-        .headerProminence(.increased)
         .task {
             updateStatuses()
         }

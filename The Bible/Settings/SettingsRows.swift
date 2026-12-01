@@ -21,14 +21,27 @@ extension LabelStyle where Self == SettingsRowLabelStyle {
 
 struct SettingsNavigationRow: View {
     let title: LocalizedStringResource
-    let subtitle: LocalizedStringResource
+    let subtitle: Text
     let systemImage: String
+
+    init(title: LocalizedStringResource, subtitle: LocalizedStringResource, systemImage: String) {
+        self.title = title
+        self.subtitle = Text(subtitle)
+        self.systemImage = systemImage
+    }
+
+    /// For a subtitle assembled from strings that are already localized.
+    init(title: LocalizedStringResource, verbatimSubtitle: String, systemImage: String) {
+        self.title = title
+        self.subtitle = Text(verbatim: verbatimSubtitle)
+        self.systemImage = systemImage
+    }
 
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(subtitle)
+                subtitle
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

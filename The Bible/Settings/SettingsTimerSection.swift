@@ -7,11 +7,8 @@ struct SettingsTimerSection: View {
 
     var body: some View {
         Section(
-            header: Text("Sound").foregroundStyle(.primary),
+            header: Text("Sound"),
             footer: Text("Sound played when the timer ends.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
         ) {
             HStack(spacing: 10) {
                 Label("Timer Sound", systemImage: "speaker.wave.2")
@@ -48,7 +45,6 @@ struct SettingsTimerSection: View {
                 }
             }
         }
-        .headerProminence(.increased)
     }
 }
 

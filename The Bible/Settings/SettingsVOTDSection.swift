@@ -63,10 +63,8 @@ struct SettingsVOTDSection: View {
 
     var body: some View {
         Section(
-            header: Text("Verse of the Day").foregroundStyle(.primary),
+            header: Text("Verse of the Day"),
             footer: Text("Choose where verses come from and how often they refresh. Auto-refresh remains disabled while the verse is pinned on the Home page.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         ) {
             VStack(spacing: 8) {
                 HStack(spacing: 0) {
@@ -150,7 +148,6 @@ struct SettingsVOTDSection: View {
                 .padding(.top, 8)
             }
         }
-        .headerProminence(.increased)
         .onChange(of: verseOfDayPaused) { _, _ in
             updateNotificationSchedule()
         }

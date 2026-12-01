@@ -19,12 +19,8 @@ struct SettingsAppearanceSection: View {
         } header: {
             // Not "Appearance", which the page's title already says.
             Text("Light & Dark")
-                .foregroundStyle(.primary)
         } footer: {
             Text("Choose Light, Dark, or follow the System setting for the app's appearance.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
-        .headerProminence(.increased)
     }
 }

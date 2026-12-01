@@ -178,13 +178,10 @@ struct SettingsiCloudSection: View {
             .disabled(isRefreshingCloudStatus)
             .accessibilityIdentifier("icloudRefreshButton")
         } header: {
-            Text("iCloud").foregroundStyle(.primary)
+            Text("iCloud")
         } footer: {
             Text("iCloud keeps your data up to date across your devices. Open Advanced Sync Details when you need storage or account diagnostics.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
-        .headerProminence(.increased)
         .task {
             updateSyncStatus()
 

@@ -6,10 +6,8 @@ struct SettingsResetDataSection: View {
 
     var body: some View {
         Section(
-            header: Text("Reset Data").foregroundStyle(.primary),
+            header: Text("Reset Data"),
             footer: Text("Choose the activity data you want to reset. These actions cannot be undone.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         ) {
             Button {
                 isChoosingReset = true
@@ -18,7 +16,6 @@ struct SettingsResetDataSection: View {
             }
             .foregroundStyle(.red)
         }
-        .headerProminence(.increased)
         .confirmationDialog("Reset Activity Data", isPresented: $isChoosingReset, titleVisibility: .visible) {
             Button("Reset Reading & Study Data", role: .destructive) {
                 pendingReset = .reading

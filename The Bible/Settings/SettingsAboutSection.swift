@@ -38,6 +38,8 @@ struct SettingsAboutSection: View {
             Text("About")
         } footer: {
             Text("Version \(appVersion)", comment: "App version shown below the About section; the value is the version and build, e.g. 1.2 (45).")
+                // Long-press to copy the version into a bug report.
+                .textSelection(.enabled)
                 .accessibilityIdentifier("appVersionLabel")
         }
     }
@@ -54,7 +56,7 @@ struct SettingsAboutSection: View {
 /// Credits for data the app includes, as their licenses require.
 struct AcknowledgementsView: View {
     var body: some View {
-        List {
+        SettingsDetailForm(title: "Acknowledgements") {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("OpenBible.info")
@@ -111,7 +113,5 @@ struct AcknowledgementsView: View {
                 Text("Study content, such as key verses and quotations in chapter insights, quotes the King James Version.")
             }
         }
-        .navigationTitle("Acknowledgements")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
