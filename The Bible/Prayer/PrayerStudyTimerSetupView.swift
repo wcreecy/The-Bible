@@ -45,8 +45,9 @@ struct PrayerStudyTimerSetupView: View {
             get: { mode },
             set: { newMode in
                 kindRaw = newMode.kind.rawValue
-                if let guided = newMode.guidedSetting {
+                if let guided = newMode.guidedSetting, guided != guidedPresets {
                     guidedPresets = guided
+                    iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
                 }
             }
         )
@@ -75,7 +76,7 @@ struct PrayerStudyTimerSetupView: View {
     }
 
     private var title: String {
-        if fixedMode == .guided { return "Start Praying" }
+        if fixedMode == .guided { return "Prepare to Pray" }
         return "\(mode.title) Timer"
     }
 

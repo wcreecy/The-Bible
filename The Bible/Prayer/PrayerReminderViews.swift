@@ -33,8 +33,21 @@ struct PrayerRemindersView: View {
                     ForEach(store.reminders) { reminder in
                         row(reminder)
                     }
+                    .disabled(!store.remindsOnThisDevice)
                 } footer: {
                     Text("Each reminder can run at a different time on the same day. Reminders never show what you're praying for.")
+                }
+
+                Section {
+                    Toggle("Remind on This Device", isOn: Binding(
+                        get: { store.remindsOnThisDevice },
+                        set: { store.remindsOnThisDevice = $0 }
+                    ))
+                    .accessibilityIdentifier("prayerRemindersOnThisDeviceToggle")
+                } footer: {
+                    Text(store.remindsOnThisDevice
+                         ? "Your reminders sync with your other devices through iCloud. Turn this off to stop them going off here."
+                         : "Reminders won't go off on this device. They still sync, and still go off on your other devices.")
                 }
             }
 

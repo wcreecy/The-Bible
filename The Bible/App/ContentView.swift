@@ -141,7 +141,7 @@ struct ContentView: View {
         }
         .modifier(AppPrayerTimerPresentations())
         .modifier(GuidedPrayerWidgetSync())
-        // Behind a closing Start Praying sheet, so the screen under it isn't seen before the
+        // Behind a closing Prepare to Pray sheet, so the screen under it isn't seen before the
         // prayer screen opens.
         .overlay {
             if let handoff = prayerSessions.handoff {

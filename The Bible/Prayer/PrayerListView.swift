@@ -43,7 +43,7 @@ struct PrayerListView: View {
     @State private var quickAddDrafts = PrayerQuickAddDrafts()
     @FocusState private var quickAddFocus: String?
     @State private var showsSetup = false
-    /// Whether the Start Praying row is on screen; while it's scrolled away, the toolbar's
+    /// Whether the Prepare to Pray row is on screen; while it's scrolled away, the toolbar's
     /// Pray button takes its place.
     @State private var isStartRowVisible = true
     @State private var showsReorderLists = false
@@ -128,7 +128,7 @@ struct PrayerListView: View {
                     }
                     .buttonStyle(.glassProminent)
                     .tint(.indigo)
-                    .accessibilityLabel("Start Praying")
+                    .accessibilityLabel("Prepare to Pray")
                     .accessibilityIdentifier("prayerListToolbarPrayButton")
                 }
             }
@@ -287,13 +287,12 @@ struct PrayerListView: View {
         }
     }
 
-    /// Under Start Praying: how many topics the next session suggests, or, with lists but
-    /// no topics yet, the starter prayer that setup will offer.
+    /// Under Prepare to Pray: how many topics the next session suggests and what setup is
+    /// for, or, with lists but no topics yet, the starter prayer that setup will offer.
     private var startCaption: String {
         switch suggestedCount {
         case 0: "Try a starter prayer, or add topics below"
-        case 1: "1 suggested for your next session"
-        default: "\(suggestedCount) suggested for your next session"
+        default: "\(suggestedCount) suggested · choose topics and time"
         }
     }
 
@@ -307,7 +306,7 @@ struct PrayerListView: View {
                     Image(systemName: "hands.sparkles.fill")
                         .font(.title3)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Start Praying")
+                        Text("Prepare to Pray")
                             .font(.headline)
                         Text(startCaption)
                             .font(.caption)

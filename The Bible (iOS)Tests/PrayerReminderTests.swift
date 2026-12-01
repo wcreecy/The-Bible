@@ -176,4 +176,101 @@ struct PrayerReminderTests {
         #expect(content.categoryIdentifier == PrayerReminderScheduler.categoryIdentifier)
         #expect(content.userInfo[PrayerReminderScheduler.reminderIDKey] as? String == timer.id.uuidString)
     }
+
+    // MARK: Sync
+
+    private func edited(_ reminder: PrayerReminder, at date: Date) -> PrayerReminder {
+        var reminder = reminder
+        reminder.updatedAt = date
+        return reminder
+    }
+
+    @Test func theNewestEditOfAReminderWins() {
+        let original = edited(reminder(hour: 7), at: monday(hour: 6))
+        var renamed = original
+        renamed.name = "Morning"
+        renamed.updatedAt = monday(hour: 8)
+
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [original]),
+            PrayerRemindersDocument(reminders: [renamed]),
+            now: monday(hour: 9)
+        )
+        #expect(merged.reminders == [renamed])
+        // The same whichever side merges.
+        #expect(merged == PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [renamed]),
+            PrayerRemindersDocument(reminders: [original]),
+            now: monday(hour: 9)
+        ))
+    }
+
+    @Test func remindersFromBothDevicesAreKept() {
+        let morning = edited(reminder(hour: 7), at: monday(hour: 6))
+        let evening = edited(reminder(hour: 21), at: monday(hour: 6))
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [morning]),
+            PrayerRemindersDocument(reminders: [evening]),
+            now: monday(hour: 9)
+        )
+        #expect(merged.reminders.map(\.hour) == [7, 21])
+    }
+
+    @Test func aDeletionIsNotUndoneByADeviceThatStillHasTheReminder() {
+        let morning = edited(reminder(hour: 7), at: monday(hour: 6))
+        let deleting = PrayerRemindersDocument(deleted: [morning.id.uuidString: monday(hour: 8)])
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [morning]), deleting, now: monday(hour: 9)
+        )
+        #expect(merged.reminders.isEmpty)
+        #expect(merged.deleted[morning.id.uuidString] != nil)
+
+        // Editing it after the deletion brings it back.
+        let revived = edited(morning, at: monday(hour: 10))
+        let after = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [revived]), merged, now: monday(hour: 11)
+        )
+        #expect(after.reminders.map(\.id) == [morning.id])
+        #expect(after.deleted.isEmpty)
+    }
+
+    @Test func theSameReminderMadeOnTwoDevicesIsKeptOnce() {
+        // As when two devices each carried over the old 7 AM daily reminder.
+        let phone = reminder(hour: 7)
+        let pad = reminder(hour: 7)
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [phone]),
+            PrayerRemindersDocument(reminders: [pad]),
+            now: monday(hour: 9)
+        )
+        #expect(merged.reminders.count == 1)
+        #expect(merged.reminders[0].id.uuidString == min(phone.id.uuidString, pad.id.uuidString))
+    }
+
+    @Test func oldDeletionsAreForgotten() {
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(deleted: [UUID().uuidString: monday(hour: 6).addingTimeInterval(-200 * 86_400)]),
+            PrayerRemindersDocument(),
+            now: monday(hour: 6)
+        )
+        #expect(merged.deleted.isEmpty)
+    }
+
+    @Test func storeChangesAreStampedAndDeletionsRemembered() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        let morning = reminder(hour: 7)
+        store.save(morning)
+        #expect(store.reminders[0].updatedAt != nil)
+
+        store.delete(morning.id)
+        #expect(store.document.deleted[morning.id.uuidString] != nil)
+    }
+
+    @Test func mergingAnotherDevicesRemindersUpdatesTheStore() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        let evening = edited(reminder(hour: 21), at: .now)
+        let merged = store.merge(remote: PrayerRemindersDocument(reminders: [evening]))
+        #expect(store.reminders == [evening])
+        #expect(merged.reminders == [evening])
+    }
 }

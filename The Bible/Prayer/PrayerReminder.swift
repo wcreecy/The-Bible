@@ -73,6 +73,9 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
     var minutes: Int?
     /// Rings through silent mode and Focus with AlarmKit, instead of a notification.
     var ringsAsAlarm = false
+    /// When this reminder was last changed on any device, so the newest edit wins when
+    /// devices' copies merge. Nil for reminders saved before reminders synced.
+    var updatedAt: Date?
 
     /// The timer's length, for starting a prayer timer.
     var timerMinutes: Int { minutes ?? Self.defaultMinutes }
@@ -143,8 +146,97 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
 
 // MARK: - Store
 
-/// The person's prayer reminders, saved on this device only: notifications and alarms are
-/// per device, so syncing reminders would ring every one of them on each device.
+/// Every prayer reminder and every deletion, as synced between devices through iCloud.
+nonisolated struct PrayerRemindersDocument: Codable, Equatable, Sendable {
+    var reminders: [PrayerReminder] = []
+    /// Deleted reminders' IDs (`UUID.uuidString`) and when they were deleted, so a device that
+    /// still has one doesn't bring it back.
+    var deleted: [String: Date] = [:]
+
+    /// How long a deletion is remembered.
+    static let deletionLifetime: TimeInterval = 180 * 24 * 60 * 60
+
+    /// Both copies combined, the same whichever device merges them:
+    /// - For each reminder, the most recent edit wins.
+    /// - A deletion wins over edits made before it; an edit after it brings the reminder back.
+    /// - The same reminder made separately on two devices (identical apart from its ID) is
+    ///   kept once.
+    static func merged(_ lhs: Self, _ rhs: Self, now: Date = .now) -> Self {
+        var deleted = lhs.deleted.merging(rhs.deleted, uniquingKeysWith: max)
+
+        var byID: [UUID: PrayerReminder] = [:]
+        for reminder in lhs.reminders + rhs.reminders {
+            byID[reminder.id] = byID[reminder.id].map { newer($0, reminder) } ?? reminder
+        }
+
+        var kept: [PrayerReminder] = []
+        for reminder in byID.values {
+            let key = reminder.id.uuidString
+            if let deletedAt = deleted[key] {
+                guard (reminder.updatedAt ?? .distantPast) > deletedAt else { continue }
+                deleted[key] = nil
+            }
+            kept.append(reminder)
+        }
+
+        // Keep the lowest ID of identical reminders, and delete the rest as of their last edit.
+        var byContent: [String: PrayerReminder] = [:]
+        for reminder in kept {
+            let content = reminder.contentKey
+            guard let other = byContent[content] else {
+                byContent[content] = reminder
+                continue
+            }
+            let (keep, drop) = other.id.uuidString < reminder.id.uuidString ? (other, reminder) : (reminder, other)
+            byContent[content] = keep
+            deleted[drop.id.uuidString] = drop.updatedAt ?? .distantPast
+        }
+
+        let cutoff = now.addingTimeInterval(-deletionLifetime)
+        deleted = deleted.filter { $0.value > cutoff }
+
+        let reminders = byContent.values.sorted {
+            ($0.hour, $0.minute, $0.id.uuidString) < ($1.hour, $1.minute, $1.id.uuidString)
+        }
+        return Self(reminders: reminders, deleted: deleted)
+    }
+
+    /// The more recently edited copy of one reminder. Equal times fall back to comparing the
+    /// contents, so every device picks the same one.
+    private static func newer(_ lhs: PrayerReminder, _ rhs: PrayerReminder) -> PrayerReminder {
+        let left = lhs.updatedAt ?? .distantPast
+        let right = rhs.updatedAt ?? .distantPast
+        if left != right { return left > right ? lhs : rhs }
+        return lhs.contentKey >= rhs.contentKey ? lhs : rhs
+    }
+}
+
+private extension PrayerReminder {
+    /// Everything about the reminder except its ID and edit time, in a stable order.
+    nonisolated var contentKey: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let focus = prayerFocus.flatMap { try? encoder.encode($0) }.map { String(decoding: $0, as: UTF8.self) } ?? ""
+        let parts: [String] = [
+            "\(hour):\(minute)",
+            name ?? "",
+            frequency?.rawValue ?? "",
+            monthlyOrdinal.map(String.init) ?? "",
+            monthlyWeekday.map(String.init) ?? "",
+            focus,
+            weekdays.sorted().map(String.init).joined(separator: ","),
+            kind.rawValue,
+            minutes.map(String.init) ?? "",
+            ringsAsAlarm ? "alarm" : "",
+            isEnabled ? "on" : "off"
+        ]
+        return parts.joined(separator: "|")
+    }
+}
+
+/// The person's prayer reminders. They sync through iCloud (`syncKey`), so every device
+/// has the same reminders; "Remind on This Device" turns a device's reminders off without
+/// changing them anywhere else.
 @MainActor
 @Observable
 final class PrayerReminderStore {
@@ -152,16 +244,39 @@ final class PrayerReminderStore {
     static let maxCount = 5
 
     static let storageKey = "prayerRemindersV1"
+    /// The iCloud key-value copy, a `PrayerRemindersDocument`.
+    static let syncKey = "prayerRemindersSyncV1"
+    /// Deletions not yet forgotten, so they reach other devices.
+    static let deletionsKey = "prayerReminderDeletionsV1"
+    /// This device only: whether reminders go off here.
+    static let remindsOnThisDeviceKey = "prayerRemindersOnThisDevice"
     // The single daily reminder from earlier versions, carried over on first launch.
     static let legacyEnabledKey = "prayerReminderEnabled"
     static let legacyHourKey = "prayerReminderHour"
     static let legacyMinuteKey = "prayerReminderMinute"
 
     private(set) var reminders: [PrayerReminder] = []
+    private(set) var deleted: [String: Date] = [:]
     private let defaults: UserDefaults
+    /// Only the app's own store syncs; tests use stores of their own.
+    private let syncsWithICloud: Bool
+
+    /// Whether reminders go off on this device. Reminders themselves are the same everywhere.
+    var remindsOnThisDevice: Bool {
+        didSet {
+            defaults.set(remindsOnThisDevice, forKey: Self.remindsOnThisDeviceKey)
+            Task { await PrayerReminderScheduler.refresh() }
+        }
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        syncsWithICloud = defaults === UserDefaults.standard
+        remindsOnThisDevice = defaults.object(forKey: Self.remindsOnThisDeviceKey) as? Bool ?? true
+        if let data = defaults.data(forKey: Self.deletionsKey),
+           let saved = try? JSONDecoder().decode([String: Date].self, from: data) {
+            deleted = saved
+        }
         if let data = defaults.data(forKey: Self.storageKey),
            let saved = try? JSONDecoder().decode([PrayerReminder].self, from: data) {
             reminders = saved
@@ -169,6 +284,28 @@ final class PrayerReminderStore {
             reminders = Self.migratedLegacyReminders(from: defaults)
             persist()
         }
+    }
+
+    /// What this device publishes to iCloud.
+    var document: PrayerRemindersDocument {
+        PrayerRemindersDocument(reminders: reminders, deleted: deleted)
+    }
+
+    /// Combines another device's reminders with these and reschedules if anything changed.
+    /// Returns the combined copy, for the caller to publish when it differs from `remote`.
+    @discardableResult
+    func merge(remote: PrayerRemindersDocument, now: Date = .now) -> PrayerRemindersDocument {
+        let merged = PrayerRemindersDocument.merged(document, remote, now: now)
+        if merged.reminders != reminders || merged.deleted != deleted {
+            reminders = merged.reminders
+            deleted = merged.deleted
+            persist()
+            Task {
+                await PrayerReminderScheduler.refresh()
+                await VOTDNotificationScheduler.applySavedSettings()
+            }
+        }
+        return merged
     }
 
     /// Anyone with the old daily reminder on keeps it, as a guided reminder at the same time.
@@ -189,6 +326,8 @@ final class PrayerReminderStore {
 
     /// Adds `reminder`, or replaces the one with its ID.
     func save(_ reminder: PrayerReminder) {
+        var reminder = reminder
+        reminder.updatedAt = .now
         if let index = reminders.firstIndex(where: { $0.id == reminder.id }) {
             reminders[index] = reminder
         } else {
@@ -201,12 +340,14 @@ final class PrayerReminderStore {
 
     func delete(_ id: UUID) {
         reminders.removeAll { $0.id == id }
+        deleted[id.uuidString] = .now
         changed()
     }
 
     func setEnabled(_ isEnabled: Bool, for id: UUID) {
         guard let index = reminders.firstIndex(where: { $0.id == id }) else { return }
         reminders[index].isEnabled = isEnabled
+        reminders[index].updatedAt = .now
         changed()
     }
 
@@ -226,6 +367,7 @@ final class PrayerReminderStore {
                     updated.topicIDs.append(topicID)
                 }
                 reminder.prayerFocus = updated
+                reminder.updatedAt = .now
                 reminders[index] = reminder
                 changedReminder = true
             } else if !isAssigned && currentlyAssigned {
@@ -234,6 +376,7 @@ final class PrayerReminderStore {
                     focus = nil
                 }
                 reminder.prayerFocus = focus
+                reminder.updatedAt = .now
                 reminders[index] = reminder
                 changedReminder = true
             }
@@ -250,6 +393,9 @@ final class PrayerReminderStore {
 
     private func changed() {
         persist()
+        if syncsWithICloud {
+            iCloudSyncCoordinator.shared.pushKey(Self.syncKey)
+        }
         Task {
             await PrayerReminderScheduler.refresh()
             await VOTDNotificationScheduler.applySavedSettings()
@@ -257,8 +403,12 @@ final class PrayerReminderStore {
     }
 
     private func persist() {
-        guard let data = try? JSONEncoder().encode(reminders) else { return }
-        defaults.set(data, forKey: Self.storageKey)
+        if let data = try? JSONEncoder().encode(reminders) {
+            defaults.set(data, forKey: Self.storageKey)
+        }
+        if let data = try? JSONEncoder().encode(deleted) {
+            defaults.set(data, forKey: Self.deletionsKey)
+        }
     }
 }
 
@@ -384,6 +534,8 @@ enum PrayerReminderScheduler {
         center.removePendingNotificationRequests(withIdentifiers: pending)
         cancelAlarms()
 
+        // Turned off on this device: the reminders stay, synced, for the others.
+        guard PrayerReminderStore.shared.remindsOnThisDevice else { return }
         let reminders = PrayerReminderStore.shared.reminders.filter(\.isEnabled)
         guard !reminders.isEmpty else { return }
 

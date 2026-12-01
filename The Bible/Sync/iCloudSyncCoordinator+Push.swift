@@ -40,6 +40,10 @@ extension iCloudSyncCoordinator {
             mirrorReadingPlansKeyToKVS(key)
             return
         }
+        if Self.guidedPrayerKeys.contains(key) {
+            mirrorGuidedPrayerKeyToKVS(key)
+            return
+        }
         if Self.missedQuestionKeys.contains(key) {
             mirrorMissedQuestionsKeyToKVS(key)
             return

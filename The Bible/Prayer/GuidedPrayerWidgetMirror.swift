@@ -218,6 +218,8 @@ struct GuidedPrayerWidgetSync: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
     @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
+    /// Changes here or on another device change which topics the next session has.
+    @AppStorage(AppStorageKey.prayThroughSelection) private var prayThroughData: Data?
     @State private var sessions = PrayerSessionPresenter.shared
     @State private var reminders = PrayerReminderStore.shared
     @Query private var topics: [PrayerTopic]
@@ -250,6 +252,7 @@ struct GuidedPrayerWidgetSync: ViewModifier {
             .onChange(of: reminders.reminders) { _, _ in refresh() }
             .onChange(of: showsTitles) { _, _ in refresh() }
             .onChange(of: locksPrayerList) { _, _ in refresh() }
+            .onChange(of: prayThroughData) { _, _ in refresh() }
             .onReceive(NotificationCenter.default.publisher(for: .prayerStatsUpdated)) { _ in refresh() }
     }
 

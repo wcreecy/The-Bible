@@ -37,8 +37,11 @@ nonisolated struct PrayThroughSelection: Codable, Equatable, Sendable {
             return selection
         }
         set {
-            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            guard let data = try? JSONEncoder().encode(newValue),
+                  data != UserDefaults.standard.data(forKey: AppStorageKey.prayThroughSelection) else { return }
             UserDefaults.standard.set(data, forKey: AppStorageKey.prayThroughSelection)
+            // Every device prays through the same choice.
+            iCloudSyncCoordinator.shared.pushKey(AppStorageKey.prayThroughSelection)
         }
     }
 }
@@ -300,7 +303,7 @@ final class PrayerSessionPresenter {
     /// on. The app shows it behind the sheet, so closing the sheet doesn't reveal the screen
     /// underneath for a moment before the session appears.
     private(set) var handoff: Handoff?
-    /// The Start Praying page is rippling into the prayer scene over the app. The prayer
+    /// The Prepare to Pray sheet is rippling into the prayer scene over the app. The prayer
     /// screen waits for this to end, so its words appear only once the water is still.
     var isLaunchTransitionActive = false
 
@@ -437,7 +440,11 @@ enum PrayerSessionLauncher {
     /// Whether presets open the prayer screen. On until the person turns it off on the timer card.
     static var guidedPresetsEnabled: Bool {
         get { UserDefaults.standard.object(forKey: AppStorageKey.guidedPrayerPresets) as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: AppStorageKey.guidedPrayerPresets) }
+        set {
+            guard newValue != guidedPresetsEnabled else { return }
+            UserDefaults.standard.set(newValue, forKey: AppStorageKey.guidedPrayerPresets)
+            iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
+        }
     }
 
     /// Starts a preset duration from the timer card or the Today challenge. The card's

@@ -96,8 +96,9 @@ struct PrayerTimerCard: View {
             get: { currentMode },
             set: { newMode in
                 kindRaw = newMode.kind.rawValue
-                if let guided = newMode.guidedSetting {
+                if let guided = newMode.guidedSetting, guided != guidedPresets {
                     guidedPresets = guided
+                    iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
                 }
             }
         )

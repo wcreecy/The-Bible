@@ -42,8 +42,9 @@ struct PrayerSessionView: View {
     /// Counts prayer time while no timer is running.
     @State private var clock = PrayerSessionClock()
     @State private var startedWithTimer = false
-    /// Lets the screen sleep again after a long stretch without scrolling.
+    /// Lets the screen sleep once the session has gone untouched for `screenAwakeLimit`.
     @State private var screenSleepTask: Task<Void, Never>?
+    /// Lets the screen sleep again after a long stretch without scrolling.
     /// The page to return to when reopening a session, scrolled to once pages have a size.
     @State private var pendingScrollPage: String?
     /// The scene behind this session, chosen as it begins, and the light it's drawn in.
@@ -53,7 +54,7 @@ struct PrayerSessionView: View {
     /// Where the top bar (close, timer, and menu) ends, measured from the top of the screen.
     @State private var topBarBottom: CGFloat = 0
 
-    /// After the Start Praying sheet, the scene is shown alone for a moment before the text
+    /// After the Prepare to Pray sheet, the scene is shown alone for a moment before the text
     /// fades in. Sessions started any other way show their text right away.
     @State private var showsContent = PrayerSessionPresenter.shared.handoff == nil || UITestSupport.isActive
     private let sceneOnlyDuration: Duration = .seconds(0.9)
@@ -165,6 +166,8 @@ struct PrayerSessionView: View {
             revealContent(after: stillnessDuration, fade: 2.2)
         }
         .onDisappear(perform: end)
+        // Any tap counts as the person still being here, not just a page change.
+        .simultaneousGesture(TapGesture().onEnded { keepScreenAwake() })
         .task(id: currentPage) {
             noteActivity()
             if let currentTopic {
@@ -181,6 +184,8 @@ struct PrayerSessionView: View {
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
+                // Back from another app or the Lock Screen: keep the screen on again.
+                keepScreenAwake()
                 if phase == .praying && !showsTimer { clock.resume() }
             } else {
                 clock.pause()
@@ -917,14 +922,24 @@ struct PrayerSessionView: View {
         modelContext.saveLoggingErrors()
     }
 
-    /// Keeps the screen on while the person prays without touching it, until the clock's idle
-    /// limit passes without a page change.
+    /// How long the screen stays on with no page change or tap: long enough to pray without
+    /// touching the phone, short enough that one set down and forgotten doesn't stay lit
+    /// until the battery runs out.
+    static let screenAwakeLimit: TimeInterval = 60 * 60
+
+    /// A page change. Prayer time stops counting after the clock's shorter idle limit, so a
+    /// forgotten phone doesn't count toward stats.
     private func noteActivity() {
         clock.noteActivity()
+        keepScreenAwake()
+    }
+
+    /// Keeps the screen on for `screenAwakeLimit` from now. `end()` lets it sleep right away.
+    private func keepScreenAwake() {
         UIApplication.shared.isIdleTimerDisabled = true
         screenSleepTask?.cancel()
         screenSleepTask = Task {
-            try? await Task.sleep(for: .seconds(PrayerSessionClock.idleLimit))
+            try? await Task.sleep(for: .seconds(Self.screenAwakeLimit))
             guard !Task.isCancelled else { return }
             UIApplication.shared.isIdleTimerDisabled = false
         }

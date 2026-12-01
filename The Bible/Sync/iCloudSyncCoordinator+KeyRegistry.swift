@@ -12,6 +12,7 @@ extension iCloudSyncCoordinator {
             + sessionKeys
             + prayerStatsKeys
             + readingPlanKeys
+            + guidedPrayerKeys
             + missedQuestionKeys
             + settingsKeys
             + gamePlayTimeCounterKeys

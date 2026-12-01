@@ -34,7 +34,8 @@ enum LocalNotificationBadge {
             }
         }
 
-        if let data = defaults.data(forKey: PrayerReminderStore.storageKey),
+        if defaults.object(forKey: PrayerReminderStore.remindsOnThisDeviceKey) as? Bool ?? true,
+           let data = defaults.data(forKey: PrayerReminderStore.storageKey),
            let reminders = try? JSONDecoder().decode([PrayerReminder].self, from: data) {
             times.append(contentsOf: reminders.filter(\.isEnabled).map { ($0.hour, $0.minute) })
         }

@@ -30,6 +30,10 @@ extension iCloudSyncCoordinator {
             mergeReadingPlansIncoming(forKey: key)
             return
         }
+        if Self.guidedPrayerKeys.contains(key) {
+            mergeGuidedPrayerIncoming(forKey: key)
+            return
+        }
         if Self.missedQuestionKeys.contains(key) {
             mergeMissedQuestionsIncoming(forKey: key)
             return
