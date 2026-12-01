@@ -3,55 +3,85 @@ import Testing
 
 struct HomeLayoutPresetTests {
     @Test
-    func minimalPresetShowsTheVerseAndContinueReadingOnIPhone() {
-        #expect(HomeLayoutPreset.minimal.visibleCards(usesDashboard: false) == [.verseOfDay, .resumeReading])
-        #expect(HomeLayoutPreset.minimal.visibleCards(usesDashboard: true).isEmpty)
+    func phoneOrdersMatchTheRequestedSetups() {
+        #expect(HomeLayoutPreset.welcome.phoneOrder == [.setup, .today, .verseOfDay])
+        #expect(HomeLayoutPreset.standard.phoneOrder == [.verseOfDay, .timer, .resumeReading])
+        #expect(HomeLayoutPreset.reading.phoneOrder == [.verseOfDay, .streaks, .savedVerses, .readingPlan, .resumeReading])
+        #expect(HomeLayoutPreset.study.phoneOrder == [.verseOfDay, .study, .readingPlan, .savedVerses, .resumeReading])
+        #expect(HomeLayoutPreset.prayer.phoneOrder == [.timer, .dailyFocus, .today, .resumeReading])
     }
 
     @Test
-    func readingPresetLeadsWithThePlanAndYourPlace() {
-        #expect(HomeLayoutPreset.reading.preferredOrder.prefix(2) == [.readingPlan, .resumeReading])
+    func welcomePresetUsesTheRequestedDashboardColumns() {
+        let layout = HomeLayoutPreset.welcome.dashboardColumns
+
+        #expect(layout.verseOfDayWidth == .oneColumn)
+        #expect(layout.left.first == .setup)
+        #expect(layout.middle.first == .today)
+        #expect(layout.right.first == .verseOfDay)
+    }
+
+    @Test
+    func defaultPresetUsesTheRequestedDashboardColumns() {
+        let layout = HomeLayoutPreset.standard.dashboardColumns
+
+        #expect(layout.verseOfDayWidth == .oneColumn)
+        #expect(layout.left.first == .verseOfDay)
+        #expect(layout.middle.first == .resumeReading)
+        #expect(layout.right.first == .timer)
     }
 
     @Test
     func readingPresetUsesTheRequestedDashboardColumns() {
         let layout = HomeLayoutPreset.reading.dashboardColumns
 
-        #expect(layout.verseOfDayWidth == .oneColumn)
+        #expect(layout.verseOfDayWidth == .allColumns)
         // Hidden cards follow in the columns, ready to be shown again.
-        #expect(layout.left.prefix(2) == [.readingPlan, .savedVerses])
-        #expect(layout.middle.prefix(2) == [.resumeReading, .verseOfDay])
-        #expect(layout.right.first == .streaks)
+        #expect(layout.stackedCards(in: .left).prefix(2) == [.resumeReading, .streaks])
+        #expect(layout.middle.first == .readingPlan)
+        #expect(layout.right.first == .savedVerses)
     }
 
     @Test
     func studyPresetUsesTheRequestedDashboardColumns() {
         let layout = HomeLayoutPreset.study.dashboardColumns
 
-        #expect(layout.verseOfDayWidth == .oneColumn)
-        #expect(layout.left.first == .study)
-        #expect(layout.middle.prefix(2) == [.resumeReading, .verseOfDay])
-        #expect(layout.right.prefix(2) == [.timer, .savedVerses])
+        #expect(layout.verseOfDayWidth == .leftTwoColumns)
+        #expect(layout.stackedCards(in: .left).first == .study)
+        #expect(layout.middle.first == .readingPlan)
+        #expect(layout.right.prefix(2) == [.savedVerses, .resumeReading])
     }
 
     @Test
-    func dailyPracticePresetUsesTheRequestedDashboardColumns() {
-        let layout = HomeLayoutPreset.dailyPractice.dashboardColumns
+    func prayerPresetUsesTheRequestedDashboardColumns() {
+        let layout = HomeLayoutPreset.prayer.dashboardColumns
 
-        #expect(layout.verseOfDayWidth == .allColumns)
-        #expect(layout.left.prefix(3) == [.verseOfDay, .today, .timer])
-        #expect(layout.middle.prefix(2) == [.readingPlan, .dailyFocus])
-        #expect(layout.right.first == .streaks)
+        #expect(layout.verseOfDayWidth == .oneColumn)
+        #expect(layout.left.prefix(2) == [.timer, .dailyFocus])
+        #expect(layout.middle.first == .today)
+        #expect(layout.right.first == .resumeReading)
     }
 
     @Test
     func dashboardPresetsShowCardsInEveryColumn() {
-        // Minimal replaces the cards with its quick actions on iPad.
-        for preset in HomeLayoutPreset.allCases where preset != .minimal {
+        for preset in HomeLayoutPreset.allCases {
             let layout = preset.dashboardColumns
-            let visible = preset.visibleCards(usesDashboard: true)
             for column in HomeColumn.allCases {
-                #expect(layout.stackedCards(in: column).contains(where: visible.contains), "\(preset.title): \(column.title)")
+                #expect(layout.stackedCards(in: column).contains(where: preset.visibleCards.contains), "\(preset.title): \(column.title)")
+            }
+        }
+    }
+
+    @Test
+    func dashboardPresetsShowOnlyTheirOwnCardsAtTheTopOfEachColumn() {
+        // Every shown card is placed in the columns before any hidden one, so hidden cards
+        // never sit between the curated cards.
+        for preset in HomeLayoutPreset.allCases {
+            let layout = preset.dashboardColumns
+            for column in HomeColumn.allCases {
+                let cards = layout[column]
+                let firstHidden = cards.firstIndex { !preset.visibleCards.contains($0) } ?? cards.endIndex
+                #expect(cards[firstHidden...].allSatisfy { !preset.visibleCards.contains($0) }, "\(preset.title): \(column.title)")
             }
         }
     }
@@ -59,9 +89,16 @@ struct HomeLayoutPresetTests {
     @Test
     func presetOrderRetainsEveryCardForFutureCustomization() {
         for preset in HomeLayoutPreset.allCases {
-            let order = preset.orderedCards()
-            #expect(order.count == HomeCardID.allCases.count)
-            #expect(Set(order) == Set(HomeCardID.allCases))
+            for usesDashboard in [false, true] {
+                let order = preset.orderedCards(usesDashboard: usesDashboard)
+                #expect(order.count == HomeCardID.allCases.count)
+                #expect(Set(order) == Set(HomeCardID.allCases))
+            }
         }
+    }
+
+    @Test
+    func aNewInstallStartsWithTheWelcomeSetup() {
+        #expect(Set(HomeCardID.allCases).subtracting(HomeLayoutStore.baselineHidden) == HomeLayoutPreset.welcome.visibleCards)
     }
 }

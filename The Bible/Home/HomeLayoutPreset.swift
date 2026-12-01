@@ -1,102 +1,130 @@
 import Foundation
 
 /// Curated Home arrangements that people can apply and then continue to customize.
+///
+/// Welcome is what a new install starts with; Default is what Restore Default Layout returns to.
 enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
+    case welcome
+    case standard
     case reading
     case study
-    case dailyPractice
-    case minimal
+    case prayer
 
     var id: Self { self }
 
     var title: String {
         switch self {
+        case .welcome: return "Welcome"
+        case .standard: return "Default"
         case .reading: return "Reading"
         case .study: return "Study"
-        case .dailyPractice: return "Daily Practice"
-        case .minimal: return "Minimal"
+        case .prayer: return "Prayer"
         }
     }
 
     var detail: String {
         switch self {
-        case .reading: return "Pick up where you left off and keep your plan on track."
-        case .study: return "Prepare a chapter, study with a timer, and keep what you find."
-        case .dailyPractice: return "A daily rhythm of Scripture, prayer, and small steps."
-        case .minimal: return "Today's verse and your place in the Bible."
+        case .welcome: return "Get started, see today's steps, and read today's verse."
+        case .standard: return "Today's verse, prayer, and your place in the Bible."
+        case .reading: return "Your place, your plan, your progress, and the verses you've saved."
+        case .study: return "Study a chapter, follow your plan, and keep what you find."
+        case .prayer: return "Pray, set today's intention, and keep the day's steps in view."
         }
     }
 
     var systemImage: String {
         switch self {
+        case .welcome: return "hand.wave"
+        case .standard: return "house"
         case .reading: return "book.pages"
         case .study: return "text.book.closed"
-        case .dailyPractice: return "sun.max"
-        case .minimal: return "rectangle.compress.vertical"
+        case .prayer: return "hands.sparkles"
         }
     }
 
-    /// The preferred top-to-bottom card order. Unlisted cards remain available in Customize Layout.
-    var preferredOrder: [HomeCardID] {
+    /// The shown cards, top to bottom, on iPhone. Unlisted cards stay hidden but available
+    /// in Customize Home.
+    var phoneOrder: [HomeCardID] {
         switch self {
+        case .welcome:
+            [.setup, .today, .verseOfDay]
+        case .standard:
+            [.verseOfDay, .timer, .resumeReading]
         case .reading:
-            // Reading first: the plan and your place lead, the verse follows.
-            [.readingPlan, .resumeReading, .verseOfDay, .streaks, .savedVerses]
+            [.verseOfDay, .streaks, .savedVerses, .readingPlan, .resumeReading]
         case .study:
-            [.study, .resumeReading, .savedVerses, .timer, .verseOfDay]
-        case .dailyPractice:
-            // Built around the day: the verse, the checklist, the plan, then prayer and the day's intention.
-            [.verseOfDay, .today, .readingPlan, .timer, .dailyFocus, .streaks]
-        case .minimal:
-            [.verseOfDay, .resumeReading]
+            // The iPad columns read left to right.
+            [.verseOfDay, .study, .readingPlan, .savedVerses, .resumeReading]
+        case .prayer:
+            // The iPad columns read left to right.
+            [.timer, .dailyFocus, .today, .resumeReading]
         }
     }
 
-    func visibleCards(usesDashboard: Bool) -> Set<HomeCardID> {
-        if usesDashboard && self == .minimal {
-            // iPad's existing minimal dashboard replaces all cards with its focused actions.
-            return []
-        }
-
-        return Set(preferredOrder)
+    /// The cards the preset shows. iPhone and iPad show the same cards, arranged differently.
+    var visibleCards: Set<HomeCardID> {
+        Set(phoneOrder)
     }
 
-    /// The curated three-column arrangement used on iPad, balanced so the columns end at
-    /// about the same height (Your Progress is much the tallest card, so it stands alone).
-    /// Hidden cards remain in the layout so people can reveal and customize them later.
+    /// The three-column arrangement used on iPad. Hidden cards are added to the shortest
+    /// columns so people can reveal and customize them later.
     var dashboardColumns: HomeColumnLayout {
-        var layout: HomeColumnLayout
+        let layout: HomeColumnLayout
 
         switch self {
+        case .welcome:
+            layout = HomeColumnLayout(
+                left: [.setup],
+                middle: [.today],
+                right: [.verseOfDay]
+            )
+        case .standard:
+            layout = HomeColumnLayout(
+                left: [.verseOfDay],
+                middle: [.resumeReading],
+                right: [.timer]
+            )
         case .reading:
             layout = HomeColumnLayout(
-                left: [.readingPlan, .savedVerses],
-                middle: [.resumeReading, .verseOfDay],
-                right: [.streaks],
-                verseOfDayWidth: .oneColumn
-            )
-        case .study:
-            layout = HomeColumnLayout(
-                left: [.study],
-                middle: [.resumeReading, .verseOfDay],
-                right: [.timer, .savedVerses],
-                verseOfDayWidth: .oneColumn
-            )
-        case .dailyPractice:
-            layout = HomeColumnLayout(
-                left: [.verseOfDay, .today, .timer],
-                middle: [.readingPlan, .dailyFocus],
-                right: [.streaks],
+                left: [.verseOfDay, .resumeReading, .streaks],
+                middle: [.readingPlan],
+                right: [.savedVerses],
                 verseOfDayWidth: .allColumns
             )
-        case .minimal:
-            layout = HomeColumnLayout(left: [], middle: [], right: [])
+        case .study:
+            layout = HomeColumnLayout(
+                left: [.verseOfDay, .study],
+                middle: [.readingPlan],
+                right: [.savedVerses, .resumeReading],
+                verseOfDayWidth: .leftTwoColumns
+            )
+        case .prayer:
+            layout = HomeColumnLayout(
+                left: [.timer, .dailyFocus],
+                middle: [.today],
+                right: [.resumeReading]
+            )
         }
 
         return layout.normalized()
     }
 
-    func orderedCards() -> [HomeCardID] {
-        preferredOrder + HomeCardID.allCases.filter { !preferredOrder.contains($0) }
+    /// Every card in the order Home uses at narrow widths. On iPad this reads the columns
+    /// row by row, so the narrow order matches the dashboard.
+    func orderedCards(usesDashboard: Bool) -> [HomeCardID] {
+        if usesDashboard {
+            return dashboardColumns.flatOrder
+        }
+        return phoneOrder + HomeCardID.allCases.filter { !phoneOrder.contains($0) }
+    }
+
+    /// The columns to save with the preset: the curated columns on iPad, otherwise columns
+    /// that follow the iPhone order.
+    func columns(usesDashboard: Bool) -> HomeColumnLayout {
+        if usesDashboard {
+            return dashboardColumns
+        }
+        let order = orderedCards(usesDashboard: false)
+        return HomeColumnLayout.seeded(from: order, hidden: Set(HomeCardID.allCases).subtracting(visibleCards))
     }
 }
