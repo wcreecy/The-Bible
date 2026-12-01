@@ -29,8 +29,8 @@ struct PrayThroughPicker: View {
             if activeTopics.isEmpty {
                 emptyContent
             } else {
-                option(.suggested, title: "Suggested for Your Next Session", systemImage: "sparkles",
-                       description: "Priorities and requests taking their turn")
+                option(.suggested, title: "Up Next When You Pray", systemImage: "sparkles",
+                       description: "A few topics, picked so every one gets its turn")
 
                 option(.all, title: "All Topics", systemImage: "square.stack",
                        description: activeTopics.count == 1 ? "Your 1 topic" : "All \(activeTopics.count) topics on your list")
@@ -39,7 +39,7 @@ struct PrayThroughPicker: View {
                        description: chosenListsDetail ?? "Pray through one or more lists", opensPicker: true)
 
                 option(.topics, title: "Choose Topics", systemImage: "checklist",
-                       description: chosenTopicsDetail ?? "Pick requests, then review automatic additions", opensPicker: true)
+                       description: chosenTopicsDetail ?? "Pick topics, then review automatic additions", opensPicker: true)
 
                 if allowsTimerOnly {
                     option(.timerOnly, title: "Just Timer", systemImage: "timer",
@@ -84,10 +84,10 @@ struct PrayThroughPicker: View {
         let nothingChosen = selection.mode == .lists ? selection.listIDs.isEmpty : selection.topicIDs.isEmpty
         if nothingChosen {
             return selection.mode == .lists
-                ? "No lists chosen, so session suggestions are used instead."
-                : "No topics chosen, so session suggestions are used instead."
+                ? "No lists chosen, so Up Next is used instead."
+                : "No topics chosen, so Up Next is used instead."
         }
-        return "Nothing chosen is left to pray for today, so session suggestions are used instead."
+        return "Nothing chosen is left to pray for today, so Up Next is used instead."
     }
 
     /// The chosen lists' names, under "Choose Lists" while it's selected.

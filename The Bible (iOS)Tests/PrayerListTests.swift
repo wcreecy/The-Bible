@@ -347,6 +347,21 @@ struct PrayerSessionBuilderTests {
         #expect(dated.contains { $0.identifier == triggered.identifier })
     }
 
+    @Test func keptOutTopicWithDaysComesUpOnlyOnThoseDays() throws {
+        let context = try makeContext()
+        let church = topic("Our church", in: context)
+        church.frequency = .onlyWhenTriggered
+        church.prayerWeekdays = [calendar.component(.weekday, from: now)]
+        let regular = topic("Regular", in: context)
+
+        let today = PrayerSessionBuilder.suggested(from: [church, regular], now: now, calendar: calendar)
+        #expect(today.contains { $0.identifier == church.identifier })
+
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
+        let later = PrayerSessionBuilder.suggested(from: [church, regular], now: tomorrow, calendar: calendar)
+        #expect(!later.contains { $0.identifier == church.identifier })
+    }
+
     @Test func bulkEntryPreservesRequestsAndIgnoresBlankLines() {
         #expect(PrayerBulkEntry.titles(from: "  Mom's surgery\r\n\nWisdom for doctors\nMom's surgery  ")
             == ["Mom's surgery", "Wisdom for doctors", "Mom's surgery"])

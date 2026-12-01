@@ -470,11 +470,11 @@ struct PrayerSessionView: View {
 
     /// Why the topic is in this session, when it's more than its turn coming up.
     private func inclusionBadge(for topic: PrayerTopic, isPrayed: Bool) -> (title: String, systemImage: String)? {
-        if topic.isPinned { return ("Every Session", "pin.fill") }
-        if topic.archivesWhenPrayed { return ("Pray Once", "1.circle.fill") }
+        if topic.isPinned { return ("Every Time", "pin.fill") }
+        if topic.archivesWhenPrayed { return ("Then Archive", "1.circle.fill") }
         // Praying for a Pray Once topic archived it.
         if isPrayed && topic.isArchived { return ("Archived", "archivebox.fill") }
-        if topic.isForNextSession { return ("Next Session", "bookmark.fill") }
+        if topic.isForNextSession { return ("Next Time", "bookmark.fill") }
         let calendar = Calendar.current
         if topic.isPrayerDay(startedAt, calendar: calendar),
            let day = PrayerWeekdayPicker.summary(of: [calendar.component(.weekday, from: startedAt)], calendar: calendar) {
@@ -650,7 +650,7 @@ struct PrayerSessionView: View {
                         Text("Did you pray for these?")
                             .font(.headline)
                         Text(unmarked.contains(where: \.archivesWhenPrayed)
-                             ? "Checked topics count as prayed for, so the next ones on your list come up next time. Pray Once topics you check are archived."
+                             ? "Checked topics count as prayed for, so the next ones on your list come up next time. Topics set to archive after praying are archived when you check them."
                              : "Checked topics count as prayed for, so the next ones on your list come up next time.")
                             .font(.footnote)
                             .foregroundStyle(.white.opacity(0.6))

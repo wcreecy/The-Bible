@@ -184,19 +184,9 @@ enum GuidedPrayerWidgetMirror {
 
     /// The next few times a prayer reminder goes off, over the coming week.
     private static func reminderDates(after now: Date, calendar: Calendar) -> [Date] {
-        let today = calendar.startOfDay(for: now)
-        let upcomingDays = (0...7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        var dates: [Date] = []
-        for reminder in PrayerReminderStore.shared.reminders {
-            let plan = PrayerReminderPlanner.plan(for: reminder, now: now, calendar: calendar)
-            for day in upcomingDays where plan.repeatingWeekdays.contains(calendar.component(.weekday, from: day)) {
-                if let date = reminder.fireDate(on: day, calendar: calendar) {
-                    dates.append(date)
-                }
-            }
-            dates += plan.oneOffDates
-        }
-        return Array(dates.filter { $0 > now }.sorted().prefix(8))
+        Array(PrayerTopicSchedule.upcomingDates(
+            for: PrayerReminderStore.shared.reminders, after: now, calendar: calendar
+        ).prefix(8))
     }
 
     /// The prayer verse for each of the next few days, the same one the Home card shows.

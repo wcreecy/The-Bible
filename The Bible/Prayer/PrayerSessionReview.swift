@@ -8,9 +8,9 @@ struct PrayerSessionReview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("In This Session")
+            Text("This Time")
                 .font(.headline)
-            Text("Turn off any request for this session. Its schedule stays the same.")
+            Text("Turn off any topic for this time only. Its schedule stays the same.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             ForEach(topics) { topic in
@@ -49,13 +49,13 @@ struct PrayerSessionReview: View {
         }
         let reason: String
         if topic.isPinned {
-            reason = String(localized: "Every session")
+            reason = String(localized: "Every time you pray")
         } else if topic.archivesWhenPrayed {
-            reason = String(localized: "Once, then archive after you mark it prayed")
+            reason = String(localized: "Next time, then archive after you mark it prayed")
         } else if topic.isForNextSession {
-            reason = String(localized: "Next session")
+            reason = String(localized: "Next time you pray")
         } else if topic.isPrayerDay(.now) {
-            reason = String(localized: "Priority day")
+            reason = String(localized: "One of its days")
         } else if selection.mode == .suggested, let date = topic.eventDate,
                   let distance = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: date)).day,
                   (-1...PrayerSessionBuilder.upcomingDays).contains(distance) {
@@ -63,7 +63,7 @@ struct PrayerSessionReview: View {
         } else if selection.mode == .suggested && topic.list?.suggestion == .everyDay {
             reason = String(localized: "Every topic in this list")
         } else {
-            reason = selection.mode == .suggested ? String(localized: "Your rotation") : String(localized: "Your selection")
+            reason = selection.mode == .suggested ? String(localized: "Its turn") : String(localized: "Your selection")
         }
         return isExtra ? String(localized: "Automatically added · \(reason)") : reason
     }

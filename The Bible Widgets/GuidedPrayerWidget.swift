@@ -238,7 +238,7 @@ private struct GuidedPrayerWidgetText {
     let entry: GuidedPrayerEntry
 
     var headline: String {
-        if entry.isInSession { return "In session" }
+        if entry.isInSession { return "Praying now" }
         if entry.hasPrayedToday { return "Prayed today" }
         return "A moment to pray?"
     }
@@ -269,7 +269,7 @@ private struct GuidedPrayerWidgetText {
         case "all": "All topics"
         case "lists": "From your lists"
         case "topics": "Topics you chose"
-        default: "Suggested for today"
+        default: "Up next when you pray"
         }
     }
 
@@ -313,13 +313,13 @@ private struct GuidedPrayerWidgetText {
         return snapshot.topicCount > 0 ? Self.topics(snapshot.topicCount) : "A short prayer"
     }
 
-    /// The next session in counts only, such as "6 topics · 2 for next session · 1 event today".
+    /// The next session in counts only, such as "6 topics · 2 for next time · 1 event today".
     var countSummary: String {
         guard let snapshot = entry.snapshot else { return "Open the app to begin." }
         guard snapshot.topicCount > 0 else { return "Start with a short prayer." }
         var parts = [Self.topics(snapshot.topicCount)]
         if let next = snapshot.nextSessionCount, next > 0 {
-            parts.append("\(next) for next session")
+            parts.append("\(next) for next time")
         }
         if !entry.datedToday.isEmpty {
             parts.append(entry.datedToday.count == 1 ? "1 event today" : "\(entry.datedToday.count) events today")
@@ -500,20 +500,38 @@ struct GuidedPrayerWidgetEntryView: View {
     @ViewBuilder
     private var largeMiddle: some View {
         if let topics = entry.snapshot?.topics, !topics.isEmpty, !entry.hasPrayedToday, !entry.isInSession {
-            GuidedPrayerTopicRows(
-                topics: topics,
-                total: entry.snapshot?.topicCount ?? topics.count,
-                datedToday: Set(entry.datedToday.compactMap(\.title)),
-                color: primaryTextColor
-            )
+            // As many topics as fit: larger text and smaller phones show fewer, so nothing
+            // pushes past the widget's edges.
+            ViewThatFits(in: .vertical) {
+                ForEach([4, 3, 2, 1], id: \.self) { shown in
+                    GuidedPrayerTopicRows(
+                        topics: topics,
+                        total: entry.snapshot?.topicCount ?? topics.count,
+                        datedToday: Set(entry.datedToday.compactMap(\.title)),
+                        color: primaryTextColor,
+                        shown: shown
+                    )
+                }
+            }
         } else {
-            if let verse = entry.verse {
-                GuidedPrayerWidgetVerse(line: verse.line, reference: verse.reference, isLarge: true, color: secondaryTextColor)
-                    .padding(.top, 4)
+            let showsChips = !entry.showsTitles || entry.hasPrayedToday
+            // The verse and the counts when both fit; otherwise the verse, then the counts.
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 10) {
+                    largeVerse
+                    if showsChips { GuidedPrayerChips(items: chips, color: primaryTextColor) }
+                }
+                largeVerse
+                if showsChips { GuidedPrayerChips(items: chips, color: primaryTextColor) }
             }
-            if !entry.showsTitles || entry.hasPrayedToday {
-                GuidedPrayerChips(items: chips, color: primaryTextColor)
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var largeVerse: some View {
+        if let verse = entry.verse {
+            GuidedPrayerWidgetVerse(line: verse.line, reference: verse.reference, isLarge: true, color: secondaryTextColor)
+                .padding(.top, 4)
         }
     }
 
@@ -525,7 +543,7 @@ struct GuidedPrayerWidgetEntryView: View {
         } else if let snapshot = entry.snapshot, snapshot.topicCount > 0, !entry.isInSession {
             items.append(("list.bullet", GuidedPrayerWidgetText.topics(snapshot.topicCount)))
             if let next = snapshot.nextSessionCount, next > 0 {
-                items.append(("arrow.turn.down.right", "\(next) next session"))
+                items.append(("arrow.turn.down.right", "\(next) for next time"))
             }
             if !entry.datedToday.isEmpty {
                 items.append(("calendar", entry.datedToday.count == 1 ? "1 event today" : "\(entry.datedToday.count) events today"))
@@ -543,11 +561,20 @@ struct GuidedPrayerWidgetEntryView: View {
                 GuidedPrayerWeekDots(week: entry.week, color: primaryTextColor, showsLabels: true)
                 Spacer(minLength: 0)
                 if let line = text.reminder ?? weekLine {
-                    Text(line)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(secondaryTextColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                    // A bell and the time alone when "Reminder at …" doesn't fit.
+                    ViewThatFits(in: .horizontal) {
+                        Text(line)
+                            .fixedSize()
+                        if let reminder = entry.nextReminderToday, !entry.hasPrayedToday {
+                            Label(reminder.formatted(date: .omitted, time: .shortened), systemImage: "bell.fill")
+                                .fixedSize()
+                        }
+                        Text(line)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(secondaryTextColor)
                 }
             }
             if showsActions {
@@ -606,27 +633,50 @@ private struct GuidedPrayerActions: View {
     let color: Color
     let usesGlass: Bool
 
+    /// How much each button says, from the full labels down to icons beside Begin.
+    private enum Fit: CaseIterable {
+        case full
+        case short
+        case icons
+    }
+
     var body: some View {
-        HStack(spacing: 8) {
-            action(hasPrayedToday ? "Pray Again" : "Begin", symbol: "play.fill", launch: .guided(minutes: nil), isPrimary: true)
-            // After praying, a second guided session is just Pray Again.
-            if !hasPrayedToday {
-                action("5 min", symbol: "timer", launch: .guided(minutes: 5))
+        // The widest row that fits, so larger text or a narrower widget never pushes the
+        // buttons past the widget's edges.
+        ViewThatFits(in: .horizontal) {
+            ForEach(Fit.allCases, id: \.self) { fit in
+                row(fit)
             }
-            action("10-min Timer", symbol: "clock", launch: .timer(minutes: 10))
-            Spacer(minLength: 0)
         }
         .font(.caption.weight(.semibold))
     }
 
-    private func action(_ title: String, symbol: String, launch: GuidedPrayerLaunch, isPrimary: Bool = false) -> some View {
+    private func row(_ fit: Fit) -> some View {
+        HStack(spacing: fit == .full ? 8 : 6) {
+            action(hasPrayedToday ? "Pray Again" : "Begin", symbol: "play.fill", launch: .guided(minutes: nil), isPrimary: true)
+            // After praying, a second guided session is just Pray Again.
+            if !hasPrayedToday {
+                action("5 min", symbol: "timer", launch: .guided(minutes: 5), showsTitle: fit != .icons)
+            }
+            action(fit == .full ? "10-min Timer" : "Timer", symbol: "clock", launch: .timer(minutes: 10), showsTitle: fit != .icons)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func action(
+        _ title: String,
+        symbol: String,
+        launch: GuidedPrayerLaunch,
+        isPrimary: Bool = false,
+        showsTitle: Bool = true
+    ) -> some View {
         Link(destination: launch.url) {
             Label(title, systemImage: symbol)
-                .labelStyle(.titleAndIcon)
+                .labelStyle(GuidedPrayerActionLabelStyle(showsTitle: showsTitle, title: title))
                 .lineLimit(1)
                 .fixedSize()
                 .foregroundStyle(color)
-                .padding(.horizontal, 11)
+                .padding(.horizontal, showsTitle ? 11 : 9)
                 .padding(.vertical, 7)
                 .background {
                     Capsule()
@@ -637,14 +687,30 @@ private struct GuidedPrayerActions: View {
     }
 }
 
+/// The title and icon, or the icon alone when space is tight. The title stays for VoiceOver.
+private struct GuidedPrayerActionLabelStyle: LabelStyle {
+    let showsTitle: Bool
+    let title: String
+
+    func makeBody(configuration: Configuration) -> some View {
+        if showsTitle {
+            Label(configuration)
+                .labelStyle(.titleAndIcon)
+        } else {
+            configuration.icon
+                .accessibilityLabel(title)
+        }
+    }
+}
+
 /// The next session's first topics, each opening a session for just that topic.
 private struct GuidedPrayerTopicRows: View {
     let topics: [GuidedPrayerWidgetSnapshot.Topic]
     let total: Int
     let datedToday: Set<String>
     let color: Color
-
-    private let shown = 4
+    /// How many topics to name before "+N more".
+    var shown = 4
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -1000,7 +1066,7 @@ struct StartPrayerControl: ControlWidget {
             }
         }
         .displayName("Start Prayer")
-        .description("Begin a guided prayer session.")
+        .description("Begin a guided prayer.")
     }
 }
 

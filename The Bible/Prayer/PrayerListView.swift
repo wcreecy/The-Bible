@@ -265,7 +265,7 @@ struct PrayerListView: View {
                     .foregroundStyle(.secondary)
                 Text("Your Prayer List")
                     .font(.title3.bold())
-                Text("Add the people and things you want to pray for. When you start a prayer timer, you can pray through them one at a time, each with a verse.")
+                Text("Add the people and things you want to pray for. Each time you pray, the app picks a few of your topics so every one gets its turn, and walks you through them one at a time, each with a verse. You can always choose your own.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -333,7 +333,7 @@ struct PrayerListView: View {
             .listRowBackground(Color.indigo.environment(\.colorScheme, .light))
         } footer: {
             if PrayerSessionBuilder.alwaysSuggestedFillsSession(activeTopics) {
-                Text("Suggested sessions now include only your Every Session topics and Every Day lists, so no other topics take their turn. Set some to Usual Rotation to bring the rest back.")
+                Text("Your suggestions now hold only topics set to Every Time I Pray and lists set to every topic, so no others get a turn. Turn Every Time I Pray off for some to bring the rest back.")
                     .accessibilityIdentifier("prayerListCrowdedNotice")
             }
         }
@@ -372,7 +372,7 @@ struct PrayerListView: View {
                             Label(suggestion.title, systemImage: suggestion.systemImage).tag(suggestion)
                         }
                     } label: {
-                        Label("In Session Suggestions", systemImage: "sparkles")
+                        Label("When to Pray", systemImage: "sparkles")
                     }
                     .pickerStyle(.menu)
                     if list.activeTopics.count > 1 {
@@ -427,7 +427,7 @@ struct PrayerListView: View {
                 }
                 .tint(.indigo)
             }
-            nextSessionButton(for: topic)
+            nextTimeSwipeButton(for: topic)
                 .tint(.teal)
             Button("Answered", systemImage: "checkmark") {
                 update { topic.markAnswered() }
@@ -437,7 +437,7 @@ struct PrayerListView: View {
         .swipeActions(edge: .trailing) {
             // Pin comes first so a full swipe can't delete; Delete asks first. No destructive
             // role, which would remove the row before the person confirms.
-            Button(topic.isPinned ? "Unpin" : "Pin", systemImage: topic.isPinned ? "pin.slash" : "pin") {
+            Button(topic.isPinned ? "Not Every Time" : "Every Time", systemImage: topic.isPinned ? "pin.slash" : "pin") {
                 update { topic.frequency = topic.isPinned ? .rotation : .everySession }
             }
             .tint(.orange)
@@ -456,18 +456,11 @@ struct PrayerListView: View {
                     PrayerSessionLauncher.begin(with: topic)
                 }
             }
-            nextSessionButton(for: topic)
-            if !topic.isPinned {
-                Button(
-                    topic.archivesWhenPrayed ? "Keep Praying for This" : "Pray Once, Then Archive",
-                    systemImage: topic.archivesWhenPrayed ? "arrow.trianglehead.2.clockwise" : "1.circle"
-                ) {
-                    update { topic.frequency = topic.archivesWhenPrayed ? .rotation : .once }
-                }
-            }
-            Button(topic.isPinned ? "Unpin" : "Pray for Every Session", systemImage: topic.isPinned ? "pin.slash" : "pin") {
-                update { topic.frequency = topic.isPinned ? .rotation : .everySession }
-            }
+            // The same switches as the editor: a checkmark when on, and turning one off goes
+            // back to coming up on its own.
+            frequencyToggle(.everySession, for: topic)
+            frequencyToggle(.nextSession, for: topic)
+            frequencyToggle(.once, for: topic)
             Button("Mark Answered", systemImage: "checkmark.seal") {
                 update { topic.markAnswered() }
             }
@@ -486,18 +479,27 @@ struct PrayerListView: View {
         }
     }
 
-    /// Marks the topic for the next session, or takes the mark off. Pinned and once-only
-    /// topics are in the next session already.
+    /// Marks the topic for the next time you pray, or takes the mark off. Topics set to Every
+    /// Time I Pray or to archive after praying are in the next time already.
     @ViewBuilder
-    private func nextSessionButton(for topic: PrayerTopic) -> some View {
+    private func nextTimeSwipeButton(for topic: PrayerTopic) -> some View {
         if topic.frequency == .rotation || topic.frequency == .nextSession {
             Button(
-                topic.isForNextSession ? "Not Next Session" : "Pray Next Session",
+                topic.isForNextSession ? "Not Next Time" : "Next Time",
                 systemImage: topic.isForNextSession ? "bookmark.slash" : "bookmark"
             ) {
                 update { topic.frequency = topic.isForNextSession ? .rotation : .nextSession }
             }
         }
+    }
+
+    /// A checkmarked menu item for one When to Pray choice. On, it replaces the topic's other
+    /// choice; off, the topic comes up on its own again.
+    private func frequencyToggle(_ value: PrayerFrequency, for topic: PrayerTopic) -> some View {
+        Toggle(value.title, systemImage: value.systemImage, isOn: Binding(
+            get: { topic.frequency == value },
+            set: { isOn in update { topic.frequency = isOn ? value : .rotation } }
+        ))
     }
 
     /// Type a topic and press Return to add it to `list`; the field stays ready for the next.
@@ -759,7 +761,8 @@ struct PrayerTopicRow: View {
                         .lineLimit(1)
                 }
                 if let eventDate = topic.eventDate {
-                    Label(eventDate.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
+                    let date = eventDate.formatted(date: .abbreviated, time: .omitted)
+                    Label(topic.archivesAfterEventDate ? "\(date), then archive" : date, systemImage: "calendar")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -769,20 +772,20 @@ struct PrayerTopicRow: View {
                         .foregroundStyle(.secondary)
                 }
                 if topic.archivesWhenPrayed && !topic.isPinned {
-                    Label("Pray once", systemImage: "1.circle.fill")
+                    Label("Next time, then archive", systemImage: "1.circle.fill")
                         .font(.caption)
                         .foregroundStyle(.teal)
                 } else if topic.isForNextSession && !topic.isPinned {
-                    Label("Next session", systemImage: "bookmark.fill")
+                    Label("Next time I pray", systemImage: "bookmark.fill")
                         .font(.caption)
                         .foregroundStyle(.teal)
                 } else if topic.isOnlyWhenTriggered {
-                    Label("Only when triggered", systemImage: "hand.tap")
+                    Label("Kept out of suggestions", systemImage: "hand.tap")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                // Next-session topics go back to their days afterward; the others don't use them.
-                if topic.frequency == .rotation || topic.frequency == .nextSession,
+                // Every choice but Every Time I Pray uses its days, kept-out topics included.
+                if topic.frequency != .everySession,
                    let days = PrayerWeekdayPicker.summary(of: topic.prayerWeekdays) {
                     Label(days, systemImage: "repeat")
                         .font(.caption)
@@ -796,7 +799,7 @@ struct PrayerTopicRow: View {
                 Image(systemName: "pin.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
-                    .accessibilityLabel("Prayed for every session")
+                    .accessibilityLabel("Every time you pray")
             }
         }
         .contentShape(Rectangle())

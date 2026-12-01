@@ -82,7 +82,7 @@ struct PrayerStudyTimerSetupView: View {
 
     /// The line under the title.
     private var subtitle: String {
-        if isGuided { return "Choose what to pray through, then begin." }
+        if isGuided { return "You’ll pray through a few topics, one at a time, each with a verse. Pray as long as you like." }
         return mode == .study ? "Choose how long to study." : "Choose how long to pray."
     }
 

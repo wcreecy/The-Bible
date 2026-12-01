@@ -524,9 +524,9 @@ private struct GuidedPrayThroughSummary: View {
     let onOpenPrayerList: (() -> Void)?
 
     private var source: String {
-        guard !fallsBack else { return "Suggested for your next session" }
+        guard !fallsBack else { return "Up next when you pray" }
         switch mode {
-        case .suggested, .timerOnly: return "Suggested for your next session"
+        case .suggested, .timerOnly: return "Up next when you pray"
         case .all: return "All topics"
         case .lists: return "Lists you chose"
         case .topics: return "Topics you chose"
@@ -535,7 +535,7 @@ private struct GuidedPrayThroughSummary: View {
 
     private var countText: String {
         switch topicCount {
-        case 0: "Choose requests or try a starter prayer"
+        case 0: "Choose topics or try a starter prayer"
         case 1: "1 topic"
         default: "\(topicCount) topics"
         }

@@ -22,13 +22,26 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
     static let ongoing: [PrayerFrequency] = [.rotation, .everySession, .onlyWhenTriggered]
     static let oneTime: [PrayerFrequency] = [.nextSession, .once]
 
+    /// The choice's name, the same in the editor's switches, the Prayer List, and its menus.
+    /// `.rotation` is the automatic default, with no switch of its own.
     var title: String {
         switch self {
-        case .rotation: "In Rotation"
-        case .nextSession: "Next Session"
-        case .everySession: "Every Session"
-        case .once: "Once, Then Archive"
-        case .onlyWhenTriggered: "Only When Triggered"
+        case .rotation: "Automatic"
+        case .nextSession: "Next Time I Pray"
+        case .everySession: "Every Time I Pray"
+        case .once: "Next Time, Then Archive"
+        case .onlyWhenTriggered: "Keep Out of Suggestions"
+        }
+    }
+
+    /// The choice as part of a sentence, for summaries such as "Comes up on its own · Mondays".
+    var phrase: String {
+        switch self {
+        case .rotation: "Comes up on its own"
+        case .nextSession: "Next time you pray"
+        case .everySession: "Every time you pray"
+        case .once: "Next time you pray, then archive"
+        case .onlyWhenTriggered: "Kept out of suggestions"
         }
     }
 
@@ -45,11 +58,11 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
     /// What the choice does, for the editor's footer.
     var explanation: String {
         switch self {
-        case .rotation: "Comes up in turn with your other topics, and in every session on the days you choose."
-        case .nextSession: "Part of your next prayer session, then back to the rotation."
-        case .everySession: "Part of every prayer session, whatever you pray through."
-        case .once: "Part of your next prayer session, then moved to Archived. Its history is kept."
-        case .onlyWhenTriggered: "Doesn't appear in suggested sessions. It can still be opened by a reminder, its date, or a topic you choose."
+        case .rotation: "With these off, it comes up on its own: a few topics each time you pray, so every topic gets its turn."
+        case .nextSession: "Part of the next time you pray, then back to coming up on its own."
+        case .everySession: "Part of every time you pray, whatever you choose to pray through."
+        case .once: "Part of the next time you pray, then moved to Archived. Its history is kept."
+        case .onlyWhenTriggered: "Stays out of the suggestions. It still comes up on its days or date, with a reminder, and whenever you choose it."
         }
     }
 }
@@ -114,7 +127,7 @@ nonisolated enum PrayerCategory: String, CaseIterable, Identifiable, Codable, Se
     }
 }
 
-/// How a list's topics come up in "Suggested for Your Next Session".
+/// How a list's topics come up in "Up Next When You Pray".
 nonisolated enum PrayerListSuggestion: String, CaseIterable, Identifiable, Codable, Sendable {
     /// The list shares the day's few suggestions with the other lists.
     case fewEachDay
@@ -127,9 +140,9 @@ nonisolated enum PrayerListSuggestion: String, CaseIterable, Identifiable, Codab
 
     var title: String {
         switch self {
-        case .fewEachDay: "A Few Each Day"
-        case .everyDay: "Every Topic, Every Day"
-        case .whenChosen: "Only When Chosen, Except Priorities & Dates"
+        case .fewEachDay: "A Few at a Time"
+        case .everyDay: "Every Topic, Every Time I Pray"
+        case .whenChosen: "Keep Out of Suggestions"
         }
     }
 
@@ -193,12 +206,16 @@ final class PrayerTopic {
     var isForNextSession: Bool = false
     /// "Pray Once": part of the next session, then archived once it's prayed for.
     var archivesWhenPrayed: Bool = false
-    /// Kept out of ordinary suggestions until a reminder, date, or direct choice includes it.
+    /// Kept out of ordinary suggestions until its days, a reminder, its date, or a direct
+    /// choice includes it.
     var isOnlyWhenTriggered: Bool = false
     /// Weekdays (`Calendar` numbering, 1 is Sunday) the topic is part of every session.
     var prayerWeekdays: [Int] = []
     /// A day the topic is tied to, such as a surgery. It's suggested as the day nears.
     var eventDate: Date?
+    /// Moves to Archived once its date has passed (see `archivedAfterEvent(on:)`), for a topic
+    /// that's only about that day. Cleared when archived, so an unarchived topic stays.
+    var archivesAfterEventDate: Bool = false
     var answeredAt: Date?
     var answerNote: String = ""
     /// When the person stopped praying for this without it being answered.
@@ -254,9 +271,15 @@ final class PrayerTopic {
 
     /// Part of every kind of session on `date`, beyond what a list, topic, or suggestion
     /// choice picks.
+    /// Its days count whether it comes up on its own or is kept out of suggestions, so a
+    /// kept-out topic with days comes up only on those days.
     func isAlwaysIncluded(on date: Date = .now, calendar: Calendar = .current) -> Bool {
-        guard frequency != .onlyWhenTriggered else { return false }
-        return frequency != .rotation || isPrayerDay(date, calendar: calendar)
+        switch frequency {
+        case .rotation, .onlyWhenTriggered:
+            isPrayerDay(date, calendar: calendar)
+        case .everySession, .nextSession, .once:
+            true
+        }
     }
 
     var isAnswered: Bool { answeredAt != nil }
@@ -298,8 +321,35 @@ final class PrayerTopic {
         answerNote = note
         archivedAt = nil
         archivesWhenPrayed = false
+        archivesAfterEventDate = false
         isOnlyWhenTriggered = false
         updatedAt = date
+    }
+
+    /// The last day an "archive after this date" topic is still prayed for: the day after
+    /// its date, the end of the window in which the date brings it up.
+    func lastDayBeforeArchiving(calendar: Calendar = .current) -> Date? {
+        guard archivesAfterEventDate, let eventDate else { return nil }
+        return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: eventDate))
+    }
+
+    /// Whether this topic should move to Archived now that its date has passed.
+    func isPastItsEvent(at now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard isActive, let lastDay = lastDayBeforeArchiving(calendar: calendar) else { return false }
+        return calendar.startOfDay(for: now) > lastDay
+    }
+
+    /// Archives every "archive after this date" topic whose date has passed. Returns how many.
+    @discardableResult
+    static func archivePastEvents(in context: ModelContext, now: Date = .now) -> Int {
+        let descriptor = FetchDescriptor<PrayerTopic>(
+            predicate: #Predicate { $0.archivesAfterEventDate && $0.archivedAt == nil && $0.answeredAt == nil }
+        )
+        let due = ((try? context.fetch(descriptor)) ?? []).filter { $0.isPastItsEvent(at: now) }
+        guard !due.isEmpty else { return 0 }
+        due.forEach { $0.archive(at: now) }
+        context.saveLoggingErrors()
+        return due.count
     }
 
     /// Stops praying for this topic, keeping its history.
@@ -309,6 +359,7 @@ final class PrayerTopic {
         isForNextSession = false
         // Brought back from Archived, it's an ordinary topic again.
         archivesWhenPrayed = false
+        archivesAfterEventDate = false
         isOnlyWhenTriggered = false
         updatedAt = date
     }

@@ -297,6 +297,7 @@ struct ContentView: View {
                 SwiftDataDeduplicator.run(in: modelContext)
             }
             await SavedConnectionTakeawayMigration.run(in: modelContext)
+            PrayerTopic.archivePastEvents(in: modelContext)
         }
     }
 
@@ -584,6 +585,8 @@ struct ContentView: View {
             UserActivityMonitor.shared.recordInteraction()
             // Pull and merge stats changed on other devices while the app was away.
             iCloudSyncCoordinator.shared.refreshAfterReturningToForeground()
+            // Topics set to archive after their date move to Archived once it has passed.
+            PrayerTopic.archivePastEvents(in: modelContext)
             // Duplicates only arrive with CloudKit imports, which post
             // NSPersistentStoreRemoteChange; that runs the deduplicator off this path.
             updateGameTimeTracking()

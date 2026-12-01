@@ -26,6 +26,7 @@ struct PrayerTopicEditorView: View {
     @State private var weekdays: Set<Int>
     @State private var hasEventDate: Bool
     @State private var eventDate: Date
+    @State private var archivesAfterDate: Bool
     @State private var isAnswered: Bool
     @State private var answerNote: String
     @State private var isArchived: Bool
@@ -65,6 +66,7 @@ struct PrayerTopicEditorView: View {
         _weekdays = State(initialValue: Set(topic?.prayerWeekdays ?? []))
         _hasEventDate = State(initialValue: topic?.eventDate != nil)
         _eventDate = State(initialValue: topic?.eventDate ?? Date())
+        _archivesAfterDate = State(initialValue: topic?.archivesAfterEventDate ?? false)
         _isAnswered = State(initialValue: topic?.isAnswered ?? false)
         _answerNote = State(initialValue: topic?.answerNote ?? "")
         _isArchived = State(initialValue: topic?.isArchived ?? false)
@@ -91,19 +93,52 @@ struct PrayerTopicEditorView: View {
         return PrayerScriptureCatalog.shared.inferredCategory(for: title + " " + notes)
     }
 
+    /// The plan as a short sentence, such as "Takes turns · Mondays · Dec 14 · Morning Prayer".
     private var prayerPlanSummary: String {
-        var parts = [frequency.title]
-        if frequency == .rotation,
+        var parts = [frequency.phrase]
+        if frequency != .everySession,
            let weekdaySummary = PrayerWeekdayPicker.summary(of: Array(weekdays)) {
             parts.append(weekdaySummary)
         }
         if hasEventDate {
-            parts.append(eventDate.formatted(date: .abbreviated, time: .omitted))
+            let date = eventDate.formatted(.dateTime.month(.abbreviated).day())
+            parts.append(archivesAfterDate ? String(localized: "\(date), then archive") : date)
         }
-        if !assignedReminderIDs.isEmpty {
-            parts.append(assignedReminderIDs.count == 1 ? "1 reminder" : "\(assignedReminderIDs.count) reminders")
+        parts += assignedReminders.map(\.displayName)
+        return parts.joined(separator: " · ")
+    }
+
+    /// The reminders this topic is assigned to, saved or still drafts.
+    private var assignedReminders: [PrayerReminder] {
+        (PrayerReminderStore.shared.reminders + pendingNewReminders)
+            .filter { assignedReminderIDs.contains($0.id) }
+    }
+
+    /// The suggestion setting of the list chosen above.
+    private var chosenListSuggestion: PrayerListSuggestion? {
+        if let newList, listID == newList.identifier { return newList.suggestion }
+        return lists.first { $0.identifier == listID }?.suggestion
+    }
+
+    /// "…each comes up about every 5 days…", for a topic that comes up on its own, in a list that
+    /// suggests a few each day. Counts this topic with the others that share the places.
+    private var regularEstimate: String? {
+        guard frequency == .rotation, (chosenListSuggestion ?? .fewEachDay) == .fewEachDay else { return nil }
+        let isOther: (PrayerTopic) -> Bool = { $0.identifier != topic?.identifier }
+        let regular = activeTopics.filter {
+            isOther($0) && $0.frequency == .rotation && ($0.list?.suggestion ?? .fewEachDay) == .fewEachDay
         }
-        return parts.formatted(.list(type: .and, width: .short))
+        let always = PrayerSessionBuilder.alwaysSuggested(activeTopics).filter(isOther)
+        return PrayerTopicSchedule.regularEstimate(
+            topicCount: regular.count + 1,
+            picksPerSession: PrayerSessionBuilder.pickCount(besides: always.count)
+        )
+    }
+
+    /// Whether today's suggested session already has this topic, as it's saved.
+    private var isInTodaysSuggestions: Bool {
+        guard let topic, topic.frequency == frequency else { return false }
+        return PrayerSessionBuilder.suggested(from: activeTopics).contains { $0.identifier == topic.identifier }
     }
 
     private var prayerDetailsSummary: String {
@@ -173,13 +208,17 @@ struct PrayerTopicEditorView: View {
                         weekdays: $weekdays,
                         hasEventDate: $hasEventDate,
                         eventDate: $eventDate,
+                        archivesAfterDate: $archivesAfterDate,
                         assignedReminderIDs: $assignedReminderIDs,
                         pendingNewReminders: $pendingNewReminders,
-                        fillsSuggestions: fillsSuggestions
+                        fillsSuggestions: fillsSuggestions,
+                        listSuggestion: chosenListSuggestion,
+                        isInTodaysSuggestions: isInTodaysSuggestions,
+                        regularEstimate: regularEstimate
                     )
                 } label: {
                     PrayerTopicEditorNavigationRow(
-                        title: "Prayer Plan",
+                        title: "When to Pray",
                         subtitle: prayerPlanSummary,
                         systemImage: "calendar"
                     )
@@ -219,7 +258,7 @@ struct PrayerTopicEditorView: View {
                 } footer: {
                     Text(isAnswered
                          ? "Answered prayers move to Answered Prayers, so you can remember what God has done."
-                         : "Archive stops this topic from appearing in sessions without marking it answered. Its history is kept.")
+                         : "Archive stops this topic from coming up when you pray, without marking it answered. Its history is kept.")
                 }
 
                 PrayerTopicHistoryCard(
@@ -294,6 +333,7 @@ struct PrayerTopicEditorView: View {
                 target.frequency = frequency
                 target.prayerWeekdays = weekdays.sorted()
                 target.eventDate = hasEventDate ? eventDate : nil
+                target.archivesAfterEventDate = hasEventDate && archivesAfterDate
                 target.list = resolvedList()
                 if isArchived != target.isArchived {
                     if isArchived {
@@ -383,106 +423,163 @@ private struct PrayerTopicEditorNavigationRow: View {
     }
 }
 
-/// Controls when a topic appears in suggested sessions and which reminders can open it.
+/// When a topic comes up: the next time, in words; when to pray for it; and a date or
+/// reminders that also bring it up.
 private struct PrayerTopicPrayerPlanView: View {
     @Binding var frequency: PrayerFrequency
     @Binding var weekdays: Set<Int>
     @Binding var hasEventDate: Bool
     @Binding var eventDate: Date
+    @Binding var archivesAfterDate: Bool
     @Binding var assignedReminderIDs: Set<UUID>
     @Binding var pendingNewReminders: [PrayerReminder]
     let fillsSuggestions: Bool
+    let listSuggestion: PrayerListSuggestion?
+    let isInTodaysSuggestions: Bool
+    /// How often a topic that comes up on its own does, such as "…about every 5 days…".
+    let regularEstimate: String?
     @State private var reminderStore = PrayerReminderStore.shared
     @State private var editingDraftReminder: PrayerReminder?
     @State private var showsReminderManager = false
     @State private var showsNotificationPermissionAlert = false
+    /// The day chips are open with none chosen yet.
+    @State private var showsDays = false
+
+    private var next: PrayerTopicSchedule.Next {
+        let reminders = (reminderStore.reminders + pendingNewReminders).filter { assignedReminderIDs.contains($0.id) }
+        return PrayerTopicSchedule(
+            frequency: frequency,
+            weekdays: weekdays,
+            eventDate: hasEventDate ? eventDate : nil,
+            listSuggestion: listSuggestion,
+            reminderDates: PrayerTopicSchedule.upcomingDates(for: reminders),
+            isInTodaysSuggestions: isInTodaysSuggestions,
+            archivesAfterDate: hasEventDate && archivesAfterDate
+        ).next()
+    }
 
     var body: some View {
         Form {
             Section {
-                Picker(selection: $frequency.animation()) {
-                    // Sections draw a divider between the ongoing and one-time choices.
-                    ForEach([PrayerFrequency.ongoing, PrayerFrequency.oneTime], id: \.self) { group in
-                        Section {
-                            ForEach(group) { frequency in
-                                Label(frequency.title, systemImage: frequency.systemImage).tag(frequency)
-                            }
-                        }
-                    }
-                } label: {
-                    Label("Include in Suggested Sessions", systemImage: "hands.sparkles")
-                }
-                .pickerStyle(.menu)
+                Label(next.text, systemImage: next.onlyWhenChosen ? "hand.tap" : "clock")
+                    .foregroundStyle(next.onlyWhenChosen ? .secondary : .primary)
+                    .contentTransition(.opacity)
+                    .accessibilityIdentifier("prayerPlanNextLine")
+            }
 
-                // The other choices already decide when it comes up. Days chosen earlier are
-                // kept, so a topic can return to them after a next-session choice.
-                if frequency == .rotation {
-                    PrayerWeekdayPicker(weekdays: $weekdays)
+            // No switch for the default: with all of these off, the topic comes up on its own.
+            Section {
+                Toggle(isOn: switchBinding(for: .everySession)) {
+                    Label(PrayerFrequency.everySession.title, systemImage: PrayerFrequency.everySession.systemImage)
                 }
+                .accessibilityIdentifier("prayerPlanEveryTimeToggle")
+
+                Toggle(isOn: nextTimeBinding) {
+                    Label(PrayerFrequency.nextSession.title, systemImage: PrayerFrequency.nextSession.systemImage)
+                }
+                .accessibilityIdentifier("prayerPlanNextTimeToggle")
+
+                if frequency == .nextSession || frequency == .once {
+                    Toggle(isOn: switchBinding(for: .once, offValue: .nextSession)) {
+                        Label("Then Archive", systemImage: "archivebox")
+                    }
+                    .padding(.leading, 28)
+                    .accessibilityIdentifier("prayerPlanThenArchiveToggle")
+                }
+
+                Toggle(isOn: switchBinding(for: .onlyWhenTriggered)) {
+                    Label(PrayerFrequency.onlyWhenTriggered.title, systemImage: PrayerFrequency.onlyWhenTriggered.systemImage)
+                }
+                .accessibilityIdentifier("prayerPlanKeepOutToggle")
+
             } header: {
-                Text("Suggested Sessions")
+                Text("How Often")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(frequency.explanation)
+                    if let regularEstimate {
+                        Text(regularEstimate)
+                            .accessibilityIdentifier("prayerPlanRegularEstimate")
+                    }
                     if fillsSuggestions {
                         Label(
-                            "With this one, suggested sessions include only your Every Session topics and Every Day lists, so no other topics take their turn.",
+                            "With this one, your suggestions hold only topics set to Every Time I Pray and lists set to every topic, so no others get a turn.",
                             systemImage: "exclamationmark.circle"
                         )
                         .foregroundStyle(.orange)
                     }
+                    if next.onlyWhenChosen {
+                        Label(
+                            frequency == .onlyWhenTriggered
+                                ? "This topic won’t come up on its own. Add days, a date, or a reminder below, or choose it when you pray."
+                                : "Its list is kept out of suggestions, so this topic won’t come up on its own. Add days, a date, or a reminder below, or choose it when you pray.",
+                            systemImage: "exclamationmark.circle"
+                        )
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("prayerPlanOnlyWhenChosenNotice")
+                    }
                 }
             }
 
             Section {
+                Toggle(isOn: daysBinding) {
+                    Label("On Certain Days", systemImage: "repeat")
+                }
+                .disabled(frequency == .everySession)
+                .accessibilityIdentifier("prayerPlanCertainDaysToggle")
+                if daysBinding.wrappedValue && frequency != .everySession {
+                    PrayerWeekdayPicker(
+                        weekdays: $weekdays,
+                        title: nil,
+                        noDaysHint: "Choose the days to pray for it.",
+                        daysHint: daysHint
+                    )
+                }
+
                 Toggle(isOn: $hasEventDate.animation()) {
-                    Label("Add a Date", systemImage: "calendar")
+                    Label("On a Date", systemImage: "calendar")
                 }
                 if hasEventDate {
                     DatePicker("Date", selection: $eventDate, displayedComponents: .date)
-                }
-            } header: {
-                Text("Date")
-            } footer: {
-                Text(hasEventDate
-                     ? "This topic is suggested in the days around this date."
-                     : "For something happening on a certain day, such as a surgery or an interview.")
-            }
-
-            if !reminderStore.reminders.isEmpty || !pendingNewReminders.isEmpty {
-                Section {
-                    PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
-                    PrayerTopicDraftReminderAssignments(
-                        reminders: pendingNewReminders,
-                        selectedIDs: $assignedReminderIDs
-                    ) { reminder in
-                        editingDraftReminder = reminder
+                    Toggle(isOn: $archivesAfterDate.animation()) {
+                        Label("Archive After This Date", systemImage: "archivebox")
                     }
-                } header: {
-                    Text("Reminders")
-                } footer: {
-                    Text("Selected reminders open this prayer topic. Assigning one uses its private selected-topic focus.")
+                    .accessibilityIdentifier("prayerPlanArchiveAfterDateToggle")
                 }
-            }
 
-            Section {
+                PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
+                PrayerTopicDraftReminderAssignments(
+                    reminders: pendingNewReminders,
+                    selectedIDs: $assignedReminderIDs
+                ) { reminder in
+                    editingDraftReminder = reminder
+                }
+
                 Button("New Reminder…", systemImage: "plus") {
                     editingDraftReminder = PrayerReminder()
                 }
                 .disabled(!canCreateReminder)
 
-                Button("Manage Reminders", systemImage: "slider.horizontal.3") {
-                    showsReminderManager = true
+                if !reminderStore.reminders.isEmpty {
+                    Button("Manage Reminders", systemImage: "slider.horizontal.3") {
+                        showsReminderManager = true
+                    }
                 }
+            } header: {
+                Text("Other Times to Pray")
             } footer: {
-                if !canCreateReminder {
-                    Text("You can have up to \(PrayerReminderStore.maxCount) prayer reminders.")
-                } else if reminderStore.reminders.isEmpty && pendingNewReminders.isEmpty {
-                    Text("Create a reminder here to automatically assign this topic to it.")
+                VStack(alignment: .leading, spacing: 6) {
+                    if frequency == .everySession {
+                        Text("Days aren’t needed: it’s already part of every time you pray.")
+                    }
+                    Text(dateFooter)
+                    Text(canCreateReminder
+                         ? "When a reminder you turn on here goes off, this topic is part of that prayer."
+                         : "When a reminder you turn on here goes off, this topic is part of that prayer. You can have up to \(PrayerReminderStore.maxCount) reminders.")
                 }
             }
         }
-        .navigationTitle("Prayer Plan")
+        .navigationTitle("When to Pray")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingDraftReminder) { reminder in
             NavigationStack {
@@ -510,6 +607,66 @@ private struct PrayerTopicPrayerPlanView: View {
         } message: {
             Text("Allow notifications for this app in Settings to get prayer reminders.")
         }
+    }
+
+    /// On while days are chosen, or while the chips are open to choose them. Turning it off
+    /// clears the days.
+    private var daysBinding: Binding<Bool> {
+        Binding(
+            get: { showsDays || !weekdays.isEmpty },
+            set: { isOn in
+                withAnimation {
+                    showsDays = isOn
+                    if !isOn { weekdays = [] }
+                }
+            }
+        )
+    }
+
+    /// What the chosen days do, which depends on the switches above.
+    private var daysHint: LocalizedStringKey {
+        switch frequency {
+        case .onlyWhenTriggered:
+            "Only on these days, since it’s kept out of suggestions."
+        case .nextSession, .once:
+            "After the next time you pray, every time you pray on these days."
+        case .rotation, .everySession:
+            "Every time you pray on these days, and on its own the rest of the week."
+        }
+    }
+
+    private var dateFooter: String {
+        guard hasEventDate else {
+            return String(localized: "Add a date for something happening on a certain day, such as a surgery or an interview.")
+        }
+        guard archivesAfterDate else {
+            return String(localized: "Comes up from a few days before this date until the day after.")
+        }
+        let lastDay = Calendar.current.date(byAdding: .day, value: 1, to: eventDate) ?? eventDate
+        let day = lastDay.formatted(.dateTime.month(.abbreviated).day())
+        return String(localized: "Comes up from a few days before this date, then moves to Archived after \(day). Its history is kept.")
+    }
+
+    /// A switch that's on while `frequency` is `value`. Turning it on chooses `value`, which
+    /// turns the others off; turning it off goes back to `offValue`, the automatic default
+    /// unless given.
+    private func switchBinding(for value: PrayerFrequency, offValue: PrayerFrequency = .rotation) -> Binding<Bool> {
+        Binding(
+            get: { frequency == value },
+            set: { isOn in
+                withAnimation { frequency = isOn ? value : offValue }
+            }
+        )
+    }
+
+    /// Next Time I Pray stays on while Then Archive is on beneath it.
+    private var nextTimeBinding: Binding<Bool> {
+        Binding(
+            get: { frequency == .nextSession || frequency == .once },
+            set: { isOn in
+                withAnimation { frequency = isOn ? .nextSession : .rotation }
+            }
+        )
     }
 
     private var canCreateReminder: Bool {
@@ -709,9 +866,9 @@ private func reminderTriggerSummary(_ reminder: PrayerReminder) -> String {
 /// The week's days as toggles, starting on the locale's first weekday.
 struct PrayerWeekdayPicker: View {
     @Binding var weekdays: Set<Int>
-    var title: LocalizedStringKey = "Prioritize on these days"
-    var noDaysHint: LocalizedStringKey? = "No set days: comes up in turn."
-    var daysHint: LocalizedStringKey? = "Included on these days; may also come up in rotation on other days."
+    var title: LocalizedStringKey? = "On these days"
+    var noDaysHint: LocalizedStringKey? = "No days chosen: it comes up on its own."
+    var daysHint: LocalizedStringKey? = "Every time you pray on these days, and on its own the rest of the week."
     private let calendar = Calendar.current
 
     /// `Calendar` weekday numbers in display order.
@@ -742,9 +899,11 @@ struct PrayerWeekdayPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if let title {
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
             HStack(spacing: 6) {
                 ForEach(orderedDays, id: \.self) { day in
                     let isOn = weekdays.contains(day)

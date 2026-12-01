@@ -49,7 +49,7 @@ struct PrayerBulkEntryView: View {
                 } header: {
                     Text("Preview · \(requests.count) requests")
                 } footer: {
-                    Text("Edit or remove requests before saving. Each request joins the usual rotation.")
+                    Text("Edit or remove topics before saving. Each one comes up on its own when you pray.")
                 }
                 Button("Back to Pasted Text") { showsPreview = false }
             } else {

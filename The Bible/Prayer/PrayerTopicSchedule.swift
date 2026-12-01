@@ -13,6 +13,8 @@ nonisolated struct PrayerTopicSchedule {
     var reminderDates: [Date] = []
     /// Whether today's suggested session already includes the topic.
     var isInTodaysSuggestions = false
+    /// Moves to Archived once `eventDate` has passed.
+    var archivesAfterDate = false
 
     /// One line about the next time the topic comes up, and whether it only comes up when
     /// chosen by hand (so the editor can say so).
@@ -22,13 +24,22 @@ nonisolated struct PrayerTopicSchedule {
     }
 
     func next(now: Date = .now, calendar: Calendar = .current) -> Next {
+        let next = nextTime(now: now, calendar: calendar)
+        guard archivesAfterDate, let eventDate,
+              let lastDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: eventDate)),
+              lastDay >= calendar.startOfDay(for: now) else { return next }
+        let day = lastDay.formatted(.dateTime.month(.abbreviated).day())
+        return Next(text: String(localized: "\(next.text) · archived after \(day)"), onlyWhenChosen: next.onlyWhenChosen)
+    }
+
+    private func nextTime(now: Date, calendar: Calendar) -> Next {
         switch frequency {
         case .everySession:
-            return Next(text: String(localized: "In every prayer session"), onlyWhenChosen: false)
+            return Next(text: String(localized: "Every time you pray"), onlyWhenChosen: false)
         case .nextSession:
-            return Next(text: String(localized: "Next: your next prayer session"), onlyWhenChosen: false)
+            return Next(text: String(localized: "Next: the next time you pray"), onlyWhenChosen: false)
         case .once:
-            return Next(text: String(localized: "Next: your next prayer session, then archived"), onlyWhenChosen: false)
+            return Next(text: String(localized: "Next: the next time you pray, then archived"), onlyWhenChosen: false)
         case .rotation, .onlyWhenTriggered:
             break
         }
@@ -43,15 +54,15 @@ nonisolated struct PrayerTopicSchedule {
         let takesTurns = frequency == .rotation && listSuggestion != .whenChosen
         if takesTurns {
             if listSuggestion == .everyDay {
-                return Next(text: String(localized: "Every day, with the rest of its list"), onlyWhenChosen: false)
+                return Next(text: String(localized: "Every time you pray, with the rest of its list"), onlyWhenChosen: false)
             }
             if isInTodaysSuggestions {
-                return Next(text: String(localized: "Next: today’s suggested session"), onlyWhenChosen: false)
+                return Next(text: String(localized: "Next: today, when you pray"), onlyWhenChosen: false)
             }
             if let earliest {
                 return Next(text: Self.describe(earliest, now: now, calendar: calendar), onlyWhenChosen: false)
             }
-            return Next(text: String(localized: "Next: when its turn comes in your suggestions"), onlyWhenChosen: false)
+            return Next(text: String(localized: "Next: when its turn comes"), onlyWhenChosen: false)
         }
 
         if let earliest {
@@ -78,8 +89,8 @@ nonisolated struct PrayerTopicSchedule {
         let today = calendar.startOfDay(for: now)
         var found: [Upcoming] = []
 
-        // Only Take Turns topics are in every session on their days.
-        if frequency == .rotation, !weekdays.isEmpty {
+        // Its days bring it up whether it comes up on its own or is kept out of suggestions.
+        if frequency == .rotation || frequency == .onlyWhenTriggered, !weekdays.isEmpty {
             let day = (0..<7)
                 .compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
                 .first { weekdays.contains(calendar.component(.weekday, from: $0)) }
@@ -125,6 +136,23 @@ nonisolated struct PrayerTopicSchedule {
         case 2...6: return date.formatted(.dateTime.weekday(.wide))
         default: return date.formatted(.dateTime.month(.abbreviated).day())
         }
+    }
+
+    // MARK: - How often
+
+    /// How often a topic that comes up on its own does, for the editor's footer: `topicCount`
+    /// topics share `picksPerSession` places a day, so each waits about their ratio in days.
+    /// Nil when no places are left for them (the editor says so separately).
+    static func regularEstimate(topicCount: Int, picksPerSession: Int) -> String? {
+        guard topicCount > 0, picksPerSession > 0 else { return nil }
+        if topicCount == 1 {
+            return String(localized: "It’s the only topic taking turns, so it comes up every time you pray.")
+        }
+        let days = Int((Double(topicCount) / Double(picksPerSession)).rounded(.up))
+        if days <= 1 {
+            return String(localized: "With \(topicCount) topics taking turns, each comes up about every time you pray.")
+        }
+        return String(localized: "With \(topicCount) topics taking turns, each comes up about every \(days) days if you pray daily.")
     }
 
     // MARK: - Reminders

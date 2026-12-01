@@ -57,7 +57,7 @@ enum PrayerSessionBuilder {
     /// Places among the app's picks kept for requests taking their turn.
     static let rotationSlots = 2
     /// How many days ahead a topic's event date brings it into the suggestions.
-    static let upcomingDays = 3
+    nonisolated static let upcomingDays = 3
 
     /// The topics for `selection`. Topics that are always included (`isAlwaysIncluded`) are
     /// added. A list or topic choice that no longer matches anything (deleted, or all
