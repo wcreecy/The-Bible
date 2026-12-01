@@ -72,7 +72,7 @@ final class GameStatsLedger {
     // MARK: - Managed keys
 
     /// Integer counters managed by the ledger. Best-streak keys keep the maximum.
-    static var counterKeys: Set<String> {
+    static let counterKeys: Set<String> = {
         Set(
             iCloudSyncCoordinator.hangmanKeys
                 + iCloudSyncCoordinator.beatClockKeys
@@ -88,10 +88,10 @@ final class GameStatsLedger {
                 + iCloudSyncCoordinator.crosswordKeys
                 + iCloudSyncCoordinator.gamePlayTimeCounterKeys
         )
-    }
+    }()
 
     /// `[String: Int]` maps summed per entry.
-    static var sumMapKeys: Set<String> {
+    static let sumMapKeys: Set<String> = {
         Set(
             ["gamesDailyAnswered", "gamesDailyCorrect"]
                 + iCloudSyncCoordinator.perGameDailyMapKeys
@@ -103,35 +103,35 @@ final class GameStatsLedger {
                 + GameModeStatsGame.allSumMapKeys
                 + iCloudSyncCoordinator.gamePlayTimeMapKeys
         )
-    }
+    }()
 
     /// `[String: Int]` maps that keep the largest value per entry.
-    static var maxMapKeys: Set<String> {
+    static let maxMapKeys: Set<String> = {
         Set(iCloudSyncCoordinator.wordleSolvedMapKeys + GameModeStatsGame.allMaxMapKeys)
-    }
+    }()
 
     /// `[String: [String: Int]]` maps summed per inner entry.
-    static var nestedMapKeys: Set<String> {
+    static let nestedMapKeys: Set<String> = {
         Set(
             iCloudSyncCoordinator.quizPerBookDailyMapKeys
                 + iCloudSyncCoordinator.triviaPerBookDailyMapKeys
                 + iCloudSyncCoordinator.verseMatchPerBookDailyMapKeys
         )
-    }
+    }()
 
     /// Maps keyed by `yyyy-MM-dd` day (outer key for nested maps). Days older than the
     /// retention cutoff are dropped so the ledgers stay well under iCloud's 1 MB limit.
     /// All-time game counters are separate keys and aren't affected. WORD's solved days
     /// are kept in full because its streak is counted from them.
-    static var dayKeyedMapKeys: Set<String> {
+    static let dayKeyedMapKeys: Set<String> = {
         Set(["gamesDailyAnswered", "gamesDailyCorrect"]
             + iCloudSyncCoordinator.perGameDailyMapKeys
             + iCloudSyncCoordinator.gamePlayTimeMapKeys)
-    }
+    }()
 
-    static var managedKeys: Set<String> {
+    static let managedKeys: Set<String> = {
         counterKeys.union(sumMapKeys).union(maxMapKeys).union(nestedMapKeys)
-    }
+    }()
 
     static func isManaged(_ key: String) -> Bool {
         managedKeys.contains(key)

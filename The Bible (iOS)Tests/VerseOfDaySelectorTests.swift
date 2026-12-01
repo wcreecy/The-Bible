@@ -80,6 +80,15 @@ struct VerseOfDaySelectorTests {
         #expect(pool.pick(avoiding: { _ in true }) == nil)
     }
 
+    @Test func rejectsVersesThatEndMidSentence() {
+        #expect(weight(
+            book: "Genesis",
+            chapter: 43,
+            verse: 19,
+            text: "And they came near to the steward of Joseph's house, and they communed with him at the door of the house,"
+        ) == 0)
+    }
+
     @Test func poolMatchesScopeAndKey() {
         let genesis = VerseOfDaySelector.makePool(from: sampleBooks, scopeRaw: "book", specificBook: "Genesis")
         #expect(genesis.count == 1)

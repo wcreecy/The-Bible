@@ -94,7 +94,6 @@ enum AppStorageKey {
 
     // Games
     static let debugAutoWinEnabled = "debugAutoWinEnabled"
-    static let wordleAllowDailyReplay = "wordleAllowDailyReplay"
     static let wordleHardModeEnabled = "wordleHardModeEnabled"
     static let wordleColorBlindMode = "wordleColorBlindMode"
     /// The on-screen game keyboards (WORD, Hangman, Crossword) share one A–Z or QWERTY choice.

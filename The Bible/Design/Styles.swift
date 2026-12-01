@@ -98,39 +98,6 @@ public struct ModernPillButtonStyle: ButtonStyle {
     }
 }
 
-/// A compact circular Liquid Glass style for icon-only and short numeric actions.
-public struct ModernCircleButtonStyle: ButtonStyle {
-    public var tint: Color = .accentColor
-    public var isProminent: Bool = false
-    public var diameter: CGFloat = 44
-    @Environment(\.isEnabled) private var isEnabled
-
-    public init(tint: Color = .accentColor, isProminent: Bool = false, diameter: CGFloat = 44) {
-        self.tint = tint
-        self.isProminent = isProminent
-        self.diameter = diameter
-    }
-
-    public func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-
-        configuration.label
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(isProminent ? Color.white : tint)
-            .frame(width: diameter, height: diameter)
-            .glassEffect(
-                .regular
-                    .tint(tint.opacity(isProminent ? 0.9 : 0.2))
-                    .interactive(isEnabled),
-                in: .circle
-            )
-            .contentShape(Circle())
-            .opacity(isEnabled ? 1 : 0.72)
-            .scaleEffect(pressed && isEnabled ? 0.96 : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: configuration.isPressed)
-    }
-}
-
 /// A prominent filled button style used in games and primary calls to action.
 /// Prominent tinted Liquid Glass with a strong affordance.
 public struct GameProminentButtonStyle: ButtonStyle {

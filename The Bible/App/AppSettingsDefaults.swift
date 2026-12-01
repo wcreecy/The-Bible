@@ -68,7 +68,6 @@ enum AppSettingsDefaults {
             AppStorageKey.triviaTopic: BibleTriviaTopic.mixed.rawValue,
             "quizScope": "whole",
             "quizSections": "",
-            "wordleAllowDailyReplay": false,
             "wordleHardModeEnabled": false,
             AppStorageKey.wordleColorBlindMode: false,
             AppStorageKey.gameKeyboardUsesABCLayout: false,

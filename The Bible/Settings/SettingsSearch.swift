@@ -89,7 +89,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .prayerPrivacy:
             ["Lock Prayer List", "Face ID", "Touch ID", "Passcode", "Request Titles", "Widgets"]
         case .notifications:
-            ["Alerts", "Verse of the Day", "Streak Reminder", "Prayer Reminders", "Timer Alarms"]
+            ["Alerts", "Verse of the Day", "Streak Reminder", "Reading Plan Reminder", "Prayer Reminders", "Timer Alarms"]
         case .permissions:
             ["Photos", "Photo Access", "Notification Access"]
         case .iCloud:

@@ -567,7 +567,8 @@ enum ReadingPlanLoad {
     }
 }
 
-/// The reading plan reminder toggle and its time.
+/// The reading plan reminder toggle and its time. Shown on the Reading Plans page and on the
+/// Notifications page; both use the same saved settings.
 struct ReadingPlanReminderRows: View {
     @AppStorage(ReadingPlanReminderScheduler.enabledKey) private var reminderEnabled = false
     @AppStorage(ReadingPlanReminderScheduler.hourKey) private var reminderHour = ReadingPlanReminderScheduler.defaultHour

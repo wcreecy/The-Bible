@@ -205,9 +205,10 @@ final class BibleTriviaGameModel {
         }
 
         questions = loadedQuestions
-        bookNames = Dictionary(uniqueKeysWithValues: loadedQuestions.compactMap { question in
+        // Keeps the first of any repeated ID, so a mistake in the catalog can't crash the game.
+        bookNames = Dictionary(loadedQuestions.compactMap { question in
             question.bookName.map { (question.id, $0) }
-        })
+        }, uniquingKeysWith: { first, _ in first })
         phase = .setup
     }
 

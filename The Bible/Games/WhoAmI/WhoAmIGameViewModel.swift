@@ -248,8 +248,10 @@ final class WhoAmIGameViewModel {
         guard entries.isEmpty else { return }
         async let characters = GameDataLoaders.loadCharactersAsync()
         async let questions = GameDataLoaders.loadWhoQuestionsAsync()
+        // Keeps the first of any repeated ID, so a mistake in the catalog can't crash the game.
         let charactersByID = Dictionary(
-            uniqueKeysWithValues: await characters.map { ($0.id, $0) }
+            await characters.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
         )
         let allQuestions = await questions
         let retired = Dictionary(

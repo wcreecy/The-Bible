@@ -29,6 +29,13 @@ struct SettingsNotificationsSection: View {
         }
 
         Section {
+            ReadingPlanReminderRows()
+        } header: {
+            Text("Reading Plan")
+        } footer: {
+            Text("A daily reminder with your next readings. It's skipped once you've read today.")
+        }
+        Section {
             PrayerRemindersLinkRow()
         } header: {
             Text("Prayer")

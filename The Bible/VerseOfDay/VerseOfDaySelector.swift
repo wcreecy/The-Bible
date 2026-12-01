@@ -268,7 +268,8 @@ nonisolated enum VerseOfDaySelector {
         let lowercase = trimmed.lowercased()
         let words = lowercase.split { !$0.isLetter }.map(String.init)
 
-        guard words.count >= 3, !trimmed.hasSuffix(":"), !trimmed.hasSuffix(";") else {
+        // A verse ending mid-sentence ("…at the door of the house,") doesn't stand alone.
+        guard words.count >= 3, !trimmed.hasSuffix(":"), !trimmed.hasSuffix(";"), !trimmed.hasSuffix(",") else {
             return 0
         }
 
