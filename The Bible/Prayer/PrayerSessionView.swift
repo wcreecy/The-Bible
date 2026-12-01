@@ -477,7 +477,8 @@ struct PrayerSessionView: View {
         if topic.isForNextSession { return ("Next Time", "bookmark.fill") }
         let calendar = Calendar.current
         if topic.isPrayerDay(startedAt, calendar: calendar),
-           let day = PrayerWeekdayPicker.summary(of: [calendar.component(.weekday, from: startedAt)], calendar: calendar) {
+           let day = topic.prayerMonthly?.summary(calendar: calendar)
+                ?? PrayerWeekdayPicker.summary(of: [calendar.component(.weekday, from: startedAt)], calendar: calendar) {
             return (day, "repeat")
         }
         return nil

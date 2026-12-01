@@ -248,6 +248,13 @@ struct PrayerReminderEditorView: View {
         )
     }
 
+    /// "Every Fifth Sunday. In months without one, this reminder doesn't go off."
+    private var monthlyFooter: String {
+        let rule = MonthlyWeekday(ordinal: draft.monthlyOrdinal ?? 3, weekday: draft.monthlyWeekday ?? 6)
+        guard rule.skipsSomeMonths else { return "\(rule.summary())." }
+        return String(localized: "\(rule.summary()). In months without one, this reminder doesn’t go off.")
+    }
+
     var body: some View {
         Form {
             Section {
@@ -296,11 +303,9 @@ struct PrayerReminderEditorView: View {
                         get: { draft.monthlyOrdinal ?? 3 },
                         set: { draft.monthlyOrdinal = $0 }
                     )) {
-                        Text("First").tag(1)
-                        Text("Second").tag(2)
-                        Text("Third").tag(3)
-                        Text("Fourth").tag(4)
-                        Text("Last").tag(5)
+                        ForEach(MonthlyWeekday.ordinals, id: \.self) { ordinal in
+                            Text(MonthlyWeekday.ordinalName(ordinal)).tag(ordinal)
+                        }
                     }
                     Picker("Day", selection: Binding(
                         get: { draft.monthlyWeekday ?? 6 },
@@ -313,7 +318,7 @@ struct PrayerReminderEditorView: View {
                 }
             } footer: {
                 Text(draft.resolvedFrequency == .monthly
-                     ? "\(PrayerReminder.monthlySummary(ordinal: draft.monthlyOrdinal ?? 3, weekday: draft.monthlyWeekday ?? 6))."
+                     ? monthlyFooter
                      : "Choose how often this reminder repeats.")
             }
 

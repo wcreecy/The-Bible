@@ -6,6 +6,8 @@ nonisolated struct PrayerTopicSchedule {
     var frequency: PrayerFrequency
     /// `Calendar` weekday numbers on which a Take Turns topic is in every session.
     var weekdays: Set<Int> = []
+    /// A weekday of each month, used instead of `weekdays`.
+    var monthly: MonthlyWeekday?
     var eventDate: Date?
     /// The suggestion setting of the topic's list; nil for a topic without one.
     var listSuggestion: PrayerListSuggestion?
@@ -90,11 +92,17 @@ nonisolated struct PrayerTopicSchedule {
         var found: [Upcoming] = []
 
         // Its days bring it up whether it comes up on its own or is kept out of suggestions.
-        if frequency == .rotation || frequency == .onlyWhenTriggered, !weekdays.isEmpty {
-            let day = (0..<7)
-                .compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-                .first { weekdays.contains(calendar.component(.weekday, from: $0)) }
-            if let day { found.append(Upcoming(date: day, reason: .weekday)) }
+        if frequency == .rotation || frequency == .onlyWhenTriggered {
+            if let monthly {
+                if let day = monthly.days(from: today, count: 1, calendar: calendar).first {
+                    found.append(Upcoming(date: day, reason: .weekday))
+                }
+            } else if !weekdays.isEmpty {
+                let day = (0..<7)
+                    .compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+                    .first { weekdays.contains(calendar.component(.weekday, from: $0)) }
+                if let day { found.append(Upcoming(date: day, reason: .weekday)) }
+            }
         }
 
         // A dated topic is suggested from a few days before its date to the day after.

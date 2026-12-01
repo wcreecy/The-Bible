@@ -118,15 +118,7 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
     }
 
     static func monthlySummary(ordinal: Int, weekday: Int, calendar: Calendar = .current) -> String {
-        let weekdayName = calendar.weekdaySymbols[max(1, min(7, weekday)) - 1]
-        let ordinalName: String = switch ordinal {
-        case 1: String(localized: "First")
-        case 2: String(localized: "Second")
-        case 3: String(localized: "Third")
-        case 4: String(localized: "Fourth")
-        default: String(localized: "Last")
-        }
-        return String(localized: "Every \(ordinalName) \(weekdayName)")
+        MonthlyWeekday(ordinal: ordinal, weekday: weekday).summary(calendar: calendar)
     }
 
     /// "Every day", "Weekdays", "Weekends", or the chosen days.
@@ -446,27 +438,15 @@ nonisolated enum PrayerReminderPlanner {
     }
 
     /// Five upcoming monthly reminders leave room for the app's other repeating notifications.
+    /// A fifth weekday comes only in some months; those without one are skipped.
     private static func monthlyDates(for reminder: PrayerReminder, now: Date, calendar: Calendar) -> [Date] {
-        let ordinal = reminder.monthlyOrdinal ?? 3
-        let weekday = reminder.monthlyWeekday ?? 6
-        guard let firstMonth = calendar.dateInterval(of: .month, for: now)?.start else { return [] }
-
-        return (0..<13).compactMap { offset in
-            guard let month = calendar.date(byAdding: .month, value: offset, to: firstMonth) else { return nil }
-            var components = DateComponents()
-            components.weekday = weekday
-            components.weekdayOrdinal = ordinal == 5 ? -1 : ordinal
-            guard let date = calendar.nextDate(
-                after: month.addingTimeInterval(-1),
-                matching: components,
-                matchingPolicy: .nextTimePreservingSmallerComponents,
-                direction: .forward
-            ), calendar.isDate(date, equalTo: month, toGranularity: .month),
-            let fireDate = reminder.fireDate(on: date, calendar: calendar), fireDate > now else { return nil }
-            return fireDate
-        }
-        .prefix(5)
-        .map { $0 }
+        let rule = MonthlyWeekday(ordinal: reminder.monthlyOrdinal ?? 3, weekday: reminder.monthlyWeekday ?? 6)
+        // One extra day, in case today's has already passed.
+        return rule.days(from: now, count: 6, calendar: calendar)
+            .compactMap { reminder.fireDate(on: $0, calendar: calendar) }
+            .filter { $0 > now }
+            .prefix(5)
+            .map { $0 }
     }
 }
 

@@ -211,6 +211,10 @@ final class PrayerTopic {
     var isOnlyWhenTriggered: Bool = false
     /// Weekdays (`Calendar` numbering, 1 is Sunday) the topic is part of every session.
     var prayerWeekdays: [Int] = []
+    /// A weekday of each month the topic is part of every session, such as the third
+    /// Sunday (see `MonthlyWeekday`). Used instead of `prayerWeekdays`, never with them.
+    var prayerMonthlyOrdinal: Int?
+    var prayerMonthlyWeekday: Int?
     /// A day the topic is tied to, such as a surgery. It's suggested as the day nears.
     var eventDate: Date?
     /// Moves to Archived once its date has passed (see `archivedAfterEvent(on:)`), for a topic
@@ -264,9 +268,27 @@ final class PrayerTopic {
         }
     }
 
-    /// Whether `date` falls on one of the topic's weekdays.
+    /// The monthly day the topic is prayed for on, if it has one.
+    var prayerMonthly: MonthlyWeekday? {
+        get {
+            guard let prayerMonthlyOrdinal, let prayerMonthlyWeekday else { return nil }
+            return MonthlyWeekday(ordinal: prayerMonthlyOrdinal, weekday: prayerMonthlyWeekday)
+        }
+        set {
+            prayerMonthlyOrdinal = newValue?.ordinal
+            prayerMonthlyWeekday = newValue?.weekday
+        }
+    }
+
+    /// "Mondays", "Mon & Thu", or "Every Third Sunday"; nil when it has no days.
+    var prayerDaysSummary: String? {
+        prayerMonthly?.summary() ?? PrayerWeekdayPicker.summary(of: prayerWeekdays)
+    }
+
+    /// Whether `date` falls on one of the topic's weekdays, or its day of the month.
     func isPrayerDay(_ date: Date, calendar: Calendar = .current) -> Bool {
-        !prayerWeekdays.isEmpty && prayerWeekdays.contains(calendar.component(.weekday, from: date))
+        if let prayerMonthly { return prayerMonthly.matches(date, calendar: calendar) }
+        return !prayerWeekdays.isEmpty && prayerWeekdays.contains(calendar.component(.weekday, from: date))
     }
 
     /// Part of every kind of session on `date`, beyond what a list, topic, or suggestion

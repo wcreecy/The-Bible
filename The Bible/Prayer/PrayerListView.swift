@@ -786,7 +786,7 @@ struct PrayerTopicRow: View {
                 }
                 // Every choice but Every Time I Pray uses its days, kept-out topics included.
                 if topic.frequency != .everySession,
-                   let days = PrayerWeekdayPicker.summary(of: topic.prayerWeekdays) {
+                   let days = topic.prayerDaysSummary {
                     Label(days, systemImage: "repeat")
                         .font(.caption)
                         .foregroundStyle(.secondary)
