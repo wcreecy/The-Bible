@@ -51,7 +51,7 @@ struct VerseOfDayCard: View {
             trailingAccessory: {
                 HStack(spacing: 8) {
                     if verseOfDayPaused {
-                        Text("Pinned")
+                        Text("Kept")
                             .font(.caption2).bold()
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
@@ -60,13 +60,13 @@ struct VerseOfDayCard: View {
                             .foregroundStyle(.orange)
                     }
                     Button(action: onTogglePaused) {
-                        Image(systemName: verseOfDayPaused ? "pin.circle.fill" : "pin.circle")
+                        Image(systemName: verseOfDayPaused ? "lock.circle.fill" : "lock.circle")
                             .font(.title3)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(verseOfDayPaused ? Color.orange : Color.accentColor)
-                    .accessibilityLabel(verseOfDayPaused ? "Unpin Verse" : "Pin Verse")
-                    .help(verseOfDayPaused ? "Unpin to resume automatic refresh" : "Pin to stop automatic refresh")
+                    .accessibilityLabel(verseOfDayPaused ? "Resume Auto-Refresh" : "Keep This Verse")
+                    .help(verseOfDayPaused ? "Resume automatic refresh" : "Keep this verse and stop automatic refresh")
                 }
             }
         ) {
@@ -99,15 +99,15 @@ struct VerseOfDayCard: View {
                         .accessibilityHidden(!canUndoRefresh)
                         .animation(.easeInOut(duration: 0.2), value: canUndoRefresh)
 
-                        // Not disabled while pinned: tapping it explains why nothing changes.
+                        // Not disabled while kept: tapping it explains why nothing changes.
                         Button(action: onRefresh) {
                             Label("Refresh", systemImage: "arrow.clockwise")
                         }
                         .labelStyle(.iconOnly)
                         .foregroundStyle(verseOfDayPaused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.green))
                         .font(.title3)
-                        .help(verseOfDayPaused ? "Unpin to refresh" : "Refresh")
-                        .accessibilityHint(verseOfDayPaused ? "Unpin the verse first" : "Shows a different verse")
+                        .help(verseOfDayPaused ? "Resume auto-refresh to get a new verse" : "Refresh")
+                        .accessibilityHint(verseOfDayPaused ? "Resume auto-refresh first" : "Shows a different verse")
 
                         VerseActionMenu(
                             verse: VerseActionReference(
@@ -210,7 +210,7 @@ private struct VerseOfDayPencilActions: View {
             if canUndoRefresh {
                 action("Previous Verse", systemImage: "arrow.uturn.backward", perform: onUndoRefresh)
             }
-            action(isPaused ? "Unpin Verse" : "Pin Verse", systemImage: isPaused ? "pin.slash" : "pin", perform: onTogglePaused)
+            action(isPaused ? "Resume Auto-Refresh" : "Keep This Verse", systemImage: isPaused ? "lock.open" : "lock", perform: onTogglePaused)
             if let verse {
                 action("Open in Bible", systemImage: "book") { onOpenReader(verse) }
             }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BookOrderGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @State private var vm: BookOrderGameViewModel
     /// The Before or After?, Missing Book or Which Section? round being played, if any.
     @State private var quickRound: BookOrderQuickRound?
@@ -506,7 +507,7 @@ struct BookOrderGameView: View {
                             if vm.showResult, let hint = vm.moveHint(for: item) {
                                 Text(hint)
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.red)
+                                    .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
                             }
                         }
                         .padding(.horizontal, 14)
@@ -693,7 +694,7 @@ struct BookOrderGameView: View {
                     ? String(localized: "Books you tapped too early are added to your missed list.")
                     : String(localized: "Books marked in red are added to your missed list.")),
             systemImage: vm.wasCorrect ? "checkmark.seal.fill" : "arrow.up.arrow.down.circle.fill",
-            tint: vm.wasCorrect ? .green : .red,
+            tint: GameFeedbackColor.result(isCorrect: vm.wasCorrect, colorBlind: colorBlind),
             facts: [
                 ("stopwatch", GameTimeFormat.short(seconds: vm.lastTimeSeconds), String(localized: "Time")),
                 ("checkmark.circle", "\(vm.booksInOrder)/\(total)", String(localized: "In order")),
@@ -763,7 +764,7 @@ struct BookOrderGameView: View {
 
     private func rowBackground(for book: String) -> Color? {
         guard vm.showResult else { return nil }
-        return vm.needsMoving(book) ? Color.red.opacity(0.15) : Color.green.opacity(0.15)
+        return GameFeedbackColor.result(isCorrect: !vm.needsMoving(book), colorBlind: colorBlind).opacity(0.15)
     }
 
     private func resultIcon(for book: String) -> String {
@@ -772,13 +773,13 @@ struct BookOrderGameView: View {
 
     private func answerGlass(for book: String) -> Glass {
         guard vm.showResult else { return .regular.interactive() }
-        let tint: Color = vm.needsMoving(book) ? .red.opacity(0.3) : .green.opacity(0.3)
+        let tint = GameFeedbackColor.result(isCorrect: !vm.needsMoving(book), colorBlind: colorBlind).opacity(0.3)
         return .regular.tint(tint)
     }
 
     private func canonGlass(for book: String) -> Glass {
         guard vm.correctOrder.contains(book) else { return .regular }
-        return .regular.tint(.green.opacity(0.3))
+        return .regular.tint(GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.3))
     }
 
     private func startGame() {

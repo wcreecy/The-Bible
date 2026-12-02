@@ -64,7 +64,7 @@ struct SettingsVOTDSection: View {
     var body: some View {
         Section(
             header: Text("Verse of the Day"),
-            footer: Text("Choose where verses come from and how often they refresh. Auto-refresh remains disabled while the verse is pinned on the Home page.")
+            footer: Text("Choose where verses come from and how often they refresh. Auto-refresh stays off while you keep a verse on the Home page.")
         ) {
             VStack(spacing: 8) {
                 HStack(spacing: 0) {

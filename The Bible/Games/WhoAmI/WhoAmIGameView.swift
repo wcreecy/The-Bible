@@ -94,7 +94,7 @@ struct WhoAmIGameView: View {
             onDoubleTap: vm.roundOver ? { vm.nextRound() } : nil
         ) {
             if vm.roundOver {
-                Button(vm.isLastQuestion ? "See Results" : "Next Question", systemImage: "arrow.right", action: vm.nextRound)
+                Button(GameNextQuestionButton.title(isLastQuestion: vm.isLastQuestion), systemImage: GameNextQuestionButton.systemImage(isLastQuestion: vm.isLastQuestion), action: vm.nextRound)
             } else {
                 ForEach(WhoLifeline.allCases, id: \.self) { lifeline in
                     if vm.canUse(lifeline) {
@@ -201,13 +201,7 @@ struct WhoAmIGameView: View {
     @ViewBuilder
     private var roundActions: some View {
         if vm.roundOver {
-            if vm.isLastQuestion {
-                Button("See Results", systemImage: "flag.checkered", action: vm.nextRound)
-                    .buttonStyle(GameProminentButtonStyle(tint: .brown))
-            } else {
-                Button("Next Question", systemImage: "arrow.right", action: vm.nextRound)
-                    .buttonStyle(GameProminentButtonStyle(tint: .brown))
-            }
+            GameNextQuestionButton(isLastQuestion: vm.isLastQuestion, tint: .brown, action: vm.nextRound)
         } else if debugAutoWinEnabled {
             Button("WIN") {
                 vm.select(vm.correctChoice)

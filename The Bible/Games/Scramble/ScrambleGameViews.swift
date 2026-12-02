@@ -334,6 +334,7 @@ struct ScrambleFloatingTile: View {
 }
 
 struct ScrambleAnswerTiles: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let vm: ScrambleGameViewModel
     let layout: ScrambleBoardLayout
     let isIncorrect: Bool
@@ -512,7 +513,7 @@ struct ScrambleAnswerTiles: View {
 
     private func textColor(_ style: SquareStyle) -> Color {
         switch style {
-        case .correct: .green
+        case .correct: GameFeedbackColor.correct(colorBlind: colorBlind)
         case .ghostHint: .yellow
         default: vm.isCurrentWordResolved ? .secondary : .primary
         }
@@ -520,7 +521,7 @@ struct ScrambleAnswerTiles: View {
 
     private func fillColor(_ style: SquareStyle) -> Color {
         switch style {
-        case .correct: Color.green.opacity(0.18)
+        case .correct: GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.18)
         case .incorrect: Color.orange.opacity(0.10)
         case .dropTarget: Color.pink.opacity(0.18)
         case .held: Color.pink.opacity(0.10)
@@ -531,7 +532,7 @@ struct ScrambleAnswerTiles: View {
 
     private func strokeColor(_ style: SquareStyle) -> Color {
         switch style {
-        case .correct: .green
+        case .correct: GameFeedbackColor.correct(colorBlind: colorBlind)
         case .incorrect: .orange
         case .dropTarget, .held, .cursor: .pink
         case .hintedLetter, .ghostHint: Color.yellow.opacity(0.8)
@@ -541,6 +542,7 @@ struct ScrambleAnswerTiles: View {
 }
 
 struct ScrambleStrikeIndicator: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let strikes: Int
     let limit: Int
 
@@ -552,7 +554,7 @@ struct ScrambleStrikeIndicator: View {
 
             ForEach(0..<limit, id: \.self) { index in
                 Image(systemName: index < strikes ? "xmark.circle.fill" : "circle")
-                    .foregroundStyle(index < strikes ? .red : .secondary)
+                    .foregroundStyle(index < strikes ? GameFeedbackColor.wrong(colorBlind: colorBlind) : .secondary)
             }
         }
         .accessibilityElement(children: .ignore)

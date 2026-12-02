@@ -105,6 +105,7 @@ struct BeatTheClockClueRow: View {
 /// Four books to tap. Once answered, the right one turns green, a wrong pick red, and the
 /// rest fade.
 struct BeatTheClockChoiceGrid: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let books: [String]
     let answer: String
     let chosen: String?
@@ -147,8 +148,8 @@ struct BeatTheClockChoiceGrid: View {
     private func tile(_ book: String, state: TileState) -> some View {
         let color: Color = switch state {
         case .open, .faded: tint
-        case .right: .green
-        case .wrong: .red
+        case .right: GameFeedbackColor.correct(colorBlind: colorBlind)
+        case .wrong: GameFeedbackColor.wrong(colorBlind: colorBlind)
         }
         return HStack(spacing: 8) {
             Text(book)
@@ -160,10 +161,10 @@ struct BeatTheClockChoiceGrid: View {
             Spacer(minLength: 0)
             if state == .right {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
             } else if state == .wrong {
                 Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
             }
         }
         .padding(.horizontal, 14)
@@ -191,6 +192,7 @@ struct BeatTheClockChoiceGrid: View {
 
 /// Higher or Lower's two names. Once one is picked, both show how many books they're in.
 struct BeatTheClockPairBoard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let first: BeatTheClockQuestion
     let second: BeatTheClockQuestion
     let winnerID: String?
@@ -209,7 +211,7 @@ struct BeatTheClockPairBoard: View {
 
     private func card(_ question: BeatTheClockQuestion) -> some View {
         let isWinner = question.id == winnerID
-        let color: Color = !isLocked ? tint : (isWinner ? .green : (question.id == chosenID ? .red : .secondary))
+        let color: Color = !isLocked ? tint : (isWinner ? GameFeedbackColor.correct(colorBlind: colorBlind) : (question.id == chosenID ? GameFeedbackColor.wrong(colorBlind: colorBlind) : .secondary))
         let count = question.acceptableBooks.count
         return Button {
             onChoose(question.id)
@@ -252,6 +254,7 @@ struct BeatTheClockPairBoard: View {
 
 /// Every accepted book, most mentions first, each linking to its first mention.
 struct BeatTheClockBooksList: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let books: [(book: String, verses: Int)]
     let foundBooks: Set<String>
     let firstMention: (String) -> String?
@@ -266,7 +269,7 @@ struct BeatTheClockBooksList: View {
                 HStack {
                     if foundBooks.contains(entry.book) {
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                            .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                             .accessibilityLabel("Found")
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -293,6 +296,7 @@ struct BeatTheClockBooksList: View {
 }
 
 struct BeatTheClockRoundResultCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let outcome: BeatTheClockRoundOutcome
     let subjectName: String
     let submittedBook: String?
@@ -309,7 +313,7 @@ struct BeatTheClockRoundResultCard: View {
             HStack(spacing: 8) {
                 Label(outcome.title, systemImage: outcome.systemImage)
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(outcome.tint)
+                    .foregroundStyle(outcome.tint(colorBlind: colorBlind))
                 if earnedSpeedBonus {
                     Label("+1 speed bonus", systemImage: "bolt.fill")
                         .font(.caption.weight(.bold))
@@ -354,7 +358,7 @@ struct BeatTheClockRoundResultCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(
-            outcome.tint.opacity(0.1),
+            outcome.tint(colorBlind: colorBlind).opacity(0.1),
             in: RoundedRectangle(cornerRadius: AppDesignMetrics.cardCornerRadius, style: .continuous)
         )
         .accessibilityElement(children: .contain)
@@ -392,13 +396,7 @@ struct BeatTheClockActions: View {
     var body: some View {
         VStack(spacing: 10) {
             if isLocked {
-                if isLastQuestion {
-                    Button("See Results", systemImage: "flag.checkered", action: onNext)
-                        .buttonStyle(GameProminentButtonStyle(tint: .indigo))
-                } else {
-                    Button("Next Question", systemImage: "arrow.right", action: onNext)
-                        .buttonStyle(GameProminentButtonStyle(tint: .accentColor))
-                }
+                GameNextQuestionButton(isLastQuestion: isLastQuestion, tint: .indigo, action: onNext)
             } else if showsDebugWin {
                 Button("Win this round", systemImage: "checkmark.seal.fill", action: onDebugWin)
                     .buttonStyle(.glass(.regular.tint(.red)))
@@ -461,6 +459,7 @@ struct BeatTheClockDashboardPrompt: View {
 }
 
 struct BeatTheClockLargeTimerView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let remainingSeconds: Int
     let tint: Color
     let isPulsing: Bool
@@ -479,7 +478,7 @@ struct BeatTheClockLargeTimerView: View {
     private var isActive: Bool { outcome == nil }
 
     private var displayTint: Color {
-        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint ?? tint
+        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint(colorBlind: colorBlind) ?? tint
     }
 
     private var vividTextColor: Color {

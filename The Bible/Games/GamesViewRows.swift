@@ -378,6 +378,7 @@ struct GameAccessibilityRow: View {
 }
 
 struct GameProgressLabel: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let progress: GameProgress
     let font: Font
 
@@ -396,7 +397,7 @@ struct GameProgressLabel: View {
                     .accessibilityHidden(true)
             }
             .font(font)
-            .foregroundStyle(won ? .green : .red)
+            .foregroundStyle(GameFeedbackColor.result(isCorrect: won, colorBlind: colorBlind))
             .accessibilityLabel(won ? "Today's WORD: \(word), solved" : "Today's WORD: \(word), not solved")
         }
     }

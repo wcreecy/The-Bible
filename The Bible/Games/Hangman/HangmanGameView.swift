@@ -2,6 +2,7 @@ import SwiftUI
 import GameController
 
 struct HangmanGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var vm: HangmanGameViewModel
     private let isReviewRound: Bool
@@ -132,7 +133,7 @@ struct HangmanGameView: View {
             onDoubleTap: vm.roundOver ? { vm.nextWord() } : nil
         ) {
             if vm.roundOver {
-                Button(vm.isLastWord ? "See Results" : "Next Word", systemImage: "arrow.right", action: vm.nextWord)
+                Button(vm.isLastWord ? "See Results" : "Next Word", systemImage: vm.isLastWord ? "flag.checkered" : "arrow.right", action: vm.nextWord)
             } else {
                 if vm.canRevealClue {
                     Button("Show Clue", systemImage: "lightbulb", action: vm.revealClue)
@@ -479,8 +480,8 @@ struct HangmanGameView: View {
     }
 
     private func letterStatusColor(isCorrect: Bool, isIncorrect: Bool) -> Color {
-        if isCorrect { return .green }
-        if isIncorrect { return .red }
+        if isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        if isIncorrect { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         return .secondary.opacity(0.12)
     }
 

@@ -10,7 +10,7 @@ struct HomeTodayCard: View {
     let onStartPrayerTimer: (Int) -> Void
 
     var body: some View {
-        HeroCard(title: "Today", icon: "checklist", tint: .teal) {
+        HeroCard(title: "Daily Steps", icon: "checklist", tint: .teal) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Three small ways to grow today")

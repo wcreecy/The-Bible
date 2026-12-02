@@ -281,7 +281,7 @@ private struct BibleTriviaPlayScreen: View {
             onDoubleTap: model.isAnswered ? { model.advance() } : nil
         ) {
             if model.isAnswered {
-                Button(model.isLastQuestion ? "See Results" : "Next Question", systemImage: "arrow.right", action: model.advance)
+                Button(GameNextQuestionButton.title(isLastQuestion: model.isLastQuestion), systemImage: GameNextQuestionButton.systemImage(isLastQuestion: model.isLastQuestion), action: model.advance)
             } else {
                 ForEach(BibleTriviaLifeline.allCases, id: \.self) { lifeline in
                     if model.canUse(lifeline) {

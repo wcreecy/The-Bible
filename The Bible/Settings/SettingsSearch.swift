@@ -13,6 +13,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
     case prayerTimer
     case prayerReminders
     case prayerPrivacy
+    case games
     case notifications
     case permissions
     case iCloud
@@ -31,9 +32,10 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .bibleReader: "Bible Reader"
         case .dailyGoal: "Daily Goal"
         case .verseOfTheDay: "Verse of the Day"
-        case .prayerTimer: "Prayer & Study Timer"
+        case .prayerTimer: "Prayer & Study"
         case .prayerReminders: "Prayer Reminders"
         case .prayerPrivacy: "Prayer Privacy"
+        case .games: "Games"
         case .notifications: "Notifications"
         case .permissions: "Permissions"
         case .iCloud: "iCloud Sync"
@@ -55,6 +57,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .prayerTimer: "timer"
         case .prayerReminders: "bell"
         case .prayerPrivacy: "eye.slash"
+        case .games: "gamecontroller"
         case .notifications: "bell.badge"
         case .permissions: "hand.raised"
         case .iCloud: "icloud"
@@ -88,6 +91,8 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
             ["Reminders", "Guided Prayer", "Schedule", "Prayer Time"]
         case .prayerPrivacy:
             ["Lock Prayer List", "Face ID", "Touch ID", "Passcode", "Request Titles", "Widgets"]
+        case .games:
+            ["Color-Blind Colors", "Colorblind", "Keyboard Layout", "QWERTY", "A–Z", "WORD", "Hard Mode"]
         case .notifications:
             ["Alerts", "Verse of the Day", "Streak Reminder", "Reading Plan Reminder", "Prayer Reminders", "Timer Alarms"]
         case .permissions:
@@ -116,6 +121,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .prayerTimer: SettingsTimerDetailView()
         case .prayerReminders: PrayerRemindersView()
         case .prayerPrivacy: SettingsPrayerPrivacyDetailView()
+        case .games: SettingsGamesDetailView()
         case .notifications: SettingsNotificationsDetailView()
         case .permissions: SettingsPermissionsDetailView()
         case .iCloud: SettingsiCloudDetailView()

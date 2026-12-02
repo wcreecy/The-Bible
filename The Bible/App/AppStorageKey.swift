@@ -95,7 +95,8 @@ enum AppStorageKey {
     // Games
     static let debugAutoWinEnabled = "debugAutoWinEnabled"
     static let wordleHardModeEnabled = "wordleHardModeEnabled"
-    static let wordleColorBlindMode = "wordleColorBlindMode"
+    /// Color-blind colors in every game. Began as a WORD option, so it keeps that saved name.
+    static let gameColorBlindMode = "wordleColorBlindMode"
     /// The on-screen game keyboards (WORD, Hangman, Crossword) share one A–Z or QWERTY choice.
     static let gameKeyboardUsesABCLayout = "gameKeyboardUsesABCLayout"
     static let wordleDailyCompletedDay = "wordleDailyCompletedDay"

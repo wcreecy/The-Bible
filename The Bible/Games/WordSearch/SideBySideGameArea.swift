@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SideBySideGameArea<Summary: View>: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let size: Int
     let grid: [[Character]]
     let selectionCells: Set<String>
@@ -76,7 +77,7 @@ struct SideBySideGameArea<Summary: View>: View {
             } else if let lastFoundWord, !roundOver {
                 Label("\(lastFoundWord) found", systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
             }
         }
         .padding(AppDesignMetrics.cardPadding)

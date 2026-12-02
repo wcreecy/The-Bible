@@ -3,6 +3,7 @@ import SwiftUI
 /// Draws a crossword grid: black squares, clue numbers, the player's letters, and the
 /// selected word. It holds no game state; the game screen passes everything in.
 struct CrosswordBoardView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let puzzle: CrosswordPuzzle
     /// Letters the player has typed, keyed by cell.
     let guesses: [CrosswordPuzzle.Cell: Character]
@@ -84,7 +85,7 @@ struct CrosswordBoardView: View {
                         path.move(to: CGPoint(x: size * 0.15, y: size * 0.85))
                         path.addLine(to: CGPoint(x: size * 0.85, y: size * 0.15))
                     }
-                    .stroke(Color.red.opacity(0.7), lineWidth: 1.5)
+                    .stroke(GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.7), lineWidth: 1.5)
                 }
             }
             .frame(width: size, height: size)
@@ -129,7 +130,7 @@ struct CrosswordBoardView: View {
     }
 
     private func letterColor(for cell: CrosswordPuzzle.Cell, isWrong: Bool) -> Color {
-        if isWrong { return .red }
+        if isWrong { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         if revealedCells.contains(cell) { return Self.hintColor }
         if pencilCells.contains(cell) { return .secondary }
         return .primary

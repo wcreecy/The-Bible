@@ -44,7 +44,7 @@ struct WordSetupControls: View {
             GameSettingsGroup {
                 GameToggleSetting(
                     title: "Color-Blind Colors",
-                    detail: "Orange for the right spot, blue for in the word.",
+                    detail: "Orange for the right spot, blue for in the word. Applies to every game.",
                     systemImage: "eye",
                     tint: .mint,
                     isOn: $colorBlindModeEnabled
@@ -384,7 +384,7 @@ struct WordLetterBox: View {
     }
 
     @State private var shuffledOrder: [Tile] = []
-    @Environment(\.wordColorBlindMode) private var colorBlind
+    @Environment(\.gameColorBlindMode) private var colorBlind
 
     private let columns = [GridItem(.adaptive(minimum: 42), spacing: 8)]
 

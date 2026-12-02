@@ -95,6 +95,7 @@ struct BookOrderSetupControls: View {
 
 /// One book to tap. Placed books stay in the grid, dimmed with a check, so the others don't move.
 struct BookOrderTile: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let book: String
     let isPlaced: Bool
     /// Tapped too early at some point, so it counts as missed.
@@ -106,7 +107,7 @@ struct BookOrderTile: View {
             HStack(spacing: 6) {
                 if isPlaced {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(wasMissed ? .orange : .green)
+                        .foregroundStyle(wasMissed ? .orange : GameFeedbackColor.correct(colorBlind: colorBlind))
                 }
                 Text(book)
                     .font(.headline)
@@ -137,6 +138,7 @@ struct BookOrderTile: View {
 
 /// The books tapped so far, in order, with a slot for the next one.
 struct BookOrderPlacedRow: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let placed: [String]
     let total: Int
 
@@ -156,7 +158,7 @@ struct BookOrderPlacedRow: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.green.opacity(0.15), in: Capsule())
+                        .background(GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.15), in: Capsule())
                         .transition(.scale.combined(with: .opacity))
                 }
                 if placed.count < total {
@@ -183,6 +185,7 @@ struct BookOrderPlacedRow: View {
 
 /// Before or After?, Missing Book and Which Section?: one question at a time.
 struct BookOrderQuickRoundView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let round: BookOrderQuickRound
 
     var body: some View {
@@ -271,7 +274,7 @@ struct BookOrderQuickRoundView: View {
             if let feedback = round.lastFeedback {
                 Label(feedback.text, systemImage: feedback.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(feedback.isCorrect ? .green : .red)
+                    .foregroundStyle(GameFeedbackColor.result(isCorrect: feedback.isCorrect, colorBlind: colorBlind))
                     .id(round.currentIndex)
                     .transition(.opacity)
             }
@@ -395,26 +398,23 @@ struct BookOrderQuickRoundView: View {
             Label(isCorrect ? "Correct" : "The answer is \(question.correctAnswer)",
                   systemImage: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.headline)
-                .foregroundStyle(isCorrect ? .green : .red)
+                .foregroundStyle(GameFeedbackColor.result(isCorrect: isCorrect, colorBlind: colorBlind))
 
-            Button(round.isLastQuestion ? "See Results" : "Next Question",
-                   systemImage: round.isLastQuestion ? "flag.checkered" : "arrow.right",
-                   action: round.next)
-                .buttonStyle(GameProminentButtonStyle(tint: .purple))
+            GameNextQuestionButton(isLastQuestion: round.isLastQuestion, tint: .purple, action: round.next)
         }
     }
 
     private func fill(for option: String, in question: BookOrderQuickQuestion) -> Color {
         guard round.isAnswered else { return Color(.secondarySystemBackground) }
-        if option == question.correctAnswer { return .green.opacity(0.22) }
-        if option == round.selectedAnswer { return .red.opacity(0.22) }
+        if option == question.correctAnswer { return GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.22) }
+        if option == round.selectedAnswer { return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.22) }
         return Color(.secondarySystemBackground)
     }
 
     private func stroke(for option: String, in question: BookOrderQuickQuestion) -> Color {
         guard round.isAnswered else { return Color.primary.opacity(0.15) }
-        if option == question.correctAnswer { return .green }
-        if option == round.selectedAnswer { return .red }
+        if option == question.correctAnswer { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        if option == round.selectedAnswer { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         return Color.primary.opacity(0.15)
     }
 

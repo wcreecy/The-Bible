@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GameScoreboardCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     enum Style {
         case compact
         case dashboard
@@ -65,14 +66,14 @@ struct GameScoreboardCard: View {
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: 10) {
-                    dashboardMetric(title: "Correct", value: "\(currentCorrect)", systemImage: "checkmark.circle.fill", tint: .green)
+                    dashboardMetric(title: "Correct", value: "\(currentCorrect)", systemImage: "checkmark.circle.fill", tint: GameFeedbackColor.correct(colorBlind: colorBlind))
                     dashboardMetric(title: "Attempts", value: "\(currentAnswered)", systemImage: "scope", tint: .blue)
                     dashboardMetric(title: "Accuracy", value: percentString(correct: currentCorrect, answered: currentAnswered), systemImage: "percent", tint: .purple)
                     dashboardMetric(title: "Streak", value: "\(currentStreak)", systemImage: "flame.fill", tint: .orange)
                 }
             } else {
                 HStack(spacing: 10) {
-                    dashboardMetric(title: "Correct", value: "\(currentCorrect)", systemImage: "checkmark.circle.fill", tint: .green)
+                    dashboardMetric(title: "Correct", value: "\(currentCorrect)", systemImage: "checkmark.circle.fill", tint: GameFeedbackColor.correct(colorBlind: colorBlind))
                     dashboardMetric(title: "Attempts", value: "\(currentAnswered)", systemImage: "scope", tint: .blue)
                     dashboardMetric(title: "Accuracy", value: percentString(correct: currentCorrect, answered: currentAnswered), systemImage: "percent", tint: .purple)
                     dashboardMetric(title: "Streak", value: "\(currentStreak)", systemImage: "flame.fill", tint: .orange)
@@ -131,6 +132,7 @@ struct GameScoreboardCard: View {
 }
 
 private struct GameScoreboardCompactContent: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let currentCorrect: Int
     let currentAnswered: Int
     let currentStreak: Int
@@ -148,7 +150,7 @@ private struct GameScoreboardCompactContent: View {
                         .monospacedDigit()
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                 }
                 .font(.headline.weight(.bold))
 

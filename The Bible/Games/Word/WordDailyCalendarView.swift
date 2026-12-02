@@ -5,7 +5,7 @@ import SwiftUI
 struct WordDailyCalendarView: View {
     let results: [String: WordleDailyResult]
     let todayKey: String
-    @Environment(\.wordColorBlindMode) private var colorBlind
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @State private var monthOffset = 0
 
     private var calendar: Calendar { .autoupdatingCurrent }

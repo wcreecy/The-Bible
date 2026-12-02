@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BeatTheClockGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @State private var vm: BeatTheClockGameViewModel
     @State private var isGiveUpConfirmationPresented = false
     @State private var selectedPassage: PassageReference?
@@ -80,7 +81,7 @@ struct BeatTheClockGameView: View {
         ) {
             if vm.selectionLocked {
                 if !vm.mode.usesGameClock {
-                    Button(vm.isLastQuestion ? "See Results" : "Next Question", systemImage: "arrow.right", action: vm.nextRound)
+                    Button(GameNextQuestionButton.title(isLastQuestion: vm.isLastQuestion), systemImage: GameNextQuestionButton.systemImage(isLastQuestion: vm.isLastQuestion), action: vm.nextRound)
                 }
             } else {
                 if vm.canRequestHint {
@@ -373,7 +374,7 @@ struct BeatTheClockGameView: View {
             )
             .font(.headline.weight(.bold))
             .monospacedDigit()
-            .foregroundStyle(change > 0 ? .green : .red)
+            .foregroundStyle(change > 0 ? GameFeedbackColor.correct(colorBlind: colorBlind) : GameFeedbackColor.wrong(colorBlind: colorBlind))
             .transition(.scale.combined(with: .opacity))
         }
     }

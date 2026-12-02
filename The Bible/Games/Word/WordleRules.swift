@@ -52,11 +52,6 @@ enum WordleKeyState: Int {
     }
 }
 
-extension EnvironmentValues {
-    /// WORD's color-blind mode, passed down to the tiles and keys.
-    @Entry var wordColorBlindMode = false
-}
-
 /// The Word game's rules, apart from the screen: judging a guess, keeping the keyboard colors,
 /// and Hard Mode. They take the board as plain values so they can be tested.
 enum WordleRules {

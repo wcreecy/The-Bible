@@ -669,12 +669,12 @@ struct HomeView: View {
         }
     }
 
-    /// Refreshes the Verse of the Day. A pinned verse doesn't refresh, so say why.
+    /// Refreshes the Verse of the Day. A kept verse doesn't refresh, so say why.
     private func refreshVerseOfDay() {
         guard !votdVM.paused else {
             Haptics.warning()
-            verseActionToastSymbol = "pin.fill"
-            verseActionToastText = "Unpin the verse to refresh it"
+            verseActionToastSymbol = "lock.fill"
+            verseActionToastText = "Resume auto-refresh to get a new verse"
             verseActionToastTint = .orange
             withAnimation(.spring()) {
                 showCopyToast = true

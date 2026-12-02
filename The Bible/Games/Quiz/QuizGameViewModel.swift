@@ -237,8 +237,8 @@ enum QuizOutcome {
         }
     }
 
-    var tint: Color {
-        self == .correct ? .green : .red
+    func tint(colorBlind: Bool) -> Color {
+        GameFeedbackColor.result(isCorrect: self == .correct, colorBlind: colorBlind)
     }
 }
 

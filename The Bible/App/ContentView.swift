@@ -41,6 +41,8 @@ struct ContentView: View {
     @State private var launchBibleLocation: BibleReaderLocation?
     
     @AppStorage(AppStorageKey.colorSchemePreference) private var colorSchemePreferenceRaw: String = ColorSchemePreference.system.rawValue
+    /// Settings > Games > Color-Blind Colors.
+    @AppStorage(AppStorageKey.gameColorBlindMode) private var gameColorBlindMode = false
     
     // One-time cleanup flag for deprecated app time keys
     @AppStorage(AppStorageKey.didCleanupAppTimeKeys) private var didCleanupAppTimeKeys: Bool = false
@@ -215,6 +217,8 @@ struct ContentView: View {
         .onNotification(.NSPersistentStoreRemoteChange) {
             scheduleDeduplication()
         }
+        // Every game, and every sheet above, reads its right and wrong colors from this.
+        .environment(\.gameColorBlindMode, gameColorBlindMode)
 }
 
 /// Runs the deduplicator 2 seconds after the last remote change in a burst.

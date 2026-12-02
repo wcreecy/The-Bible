@@ -2,6 +2,7 @@ import GameController
 import SwiftUI
 
 struct CrosswordGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     static let title: LocalizedStringKey = "Crossword"
     static let systemImage = "squareshape.split.3x3"
     static let tint = Color.orange.mix(with: .red, by: 0.35)
@@ -679,10 +680,10 @@ struct CrosswordGameView: View {
                     restoreBoardFocus()
                 } label: {
                     Label("Remove \(wrongCount) Wrong", systemImage: "eraser.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 3)
-                        .background(Color.red.opacity(0.14), in: Capsule())
+                        .background(GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.14), in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove \(wrongCount) wrong letters")
@@ -1048,7 +1049,7 @@ struct CrosswordGameView: View {
                 title: title,
                 subtitle: subtitle,
                 systemImage: vm.outcome == .solved ? "checkmark.seal.fill" : (isWin ? "lightbulb.fill" : "eye.fill"),
-                tint: vm.outcome == .solved ? .green : Self.tint,
+                tint: vm.outcome == .solved ? GameFeedbackColor.correct(colorBlind: colorBlind) : Self.tint,
                 facts: [
                     ("timer", GameTimeFormat.short(seconds: vm.elapsedSeconds), String(localized: "Time")),
                     ("character.cursor.ibeam", "\(vm.letterHintsUsed)", String(localized: "Letter hints")),
@@ -1334,6 +1335,7 @@ private struct CrosswordActiveClueCard: View {
 }
 
 private struct CrosswordInspectorTools: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @Binding var isPencilMode: Bool
     let canUseLetterHint: Bool
     let canUseWordHint: Bool
@@ -1391,7 +1393,7 @@ private struct CrosswordInspectorTools: View {
                 Button("Remove All Wrong Letters", systemImage: "eraser.fill", action: removeWrongLetters)
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.glass)
-                    .tint(.red)
+                    .tint(GameFeedbackColor.wrong(colorBlind: colorBlind))
                     .accessibilityLabel("Remove \(wrongLetterCount) wrong letters")
             }
         }
@@ -1499,6 +1501,7 @@ private struct CrosswordClueSection: View {
 }
 
 private struct CrosswordClueRow: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let entry: CrosswordPuzzle.Entry
     let guesses: [CrosswordPuzzle.Cell: Character]
     let wrongCells: Set<CrosswordPuzzle.Cell>
@@ -1537,7 +1540,7 @@ private struct CrosswordClueRow: View {
 
                 if hasCheckedError {
                     Image(systemName: "exclamationmark.circle.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
                         .accessibilityLabel("Has an incorrect letter")
                 } else if isFilled {
                     Image(systemName: "checkmark.circle")

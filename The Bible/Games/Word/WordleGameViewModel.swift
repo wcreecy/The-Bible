@@ -73,11 +73,6 @@ final class WordleGameViewModel {
         didSet { UserDefaults.standard.set(hardModeEnabled, forKey: AppStorageKey.wordleHardModeEnabled) }
     }
 
-    /// Orange and blue instead of green and yellow, on the board, the keyboard and the share grid.
-    var colorBlindModeEnabled: Bool = UserDefaults.standard.bool(forKey: AppStorageKey.wordleColorBlindMode) {
-        didSet { UserDefaults.standard.set(colorBlindModeEnabled, forKey: AppStorageKey.wordleColorBlindMode) }
-    }
-
     /// The Practice verse hint was used this round, so a win doesn't count toward the streak.
     var verseHintUsed = false
 

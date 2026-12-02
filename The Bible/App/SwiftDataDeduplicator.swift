@@ -50,27 +50,16 @@ enum SwiftDataDeduplicator {
         return removed
     }
 
-    /// Keeps the earliest bookmark for each verse.
+    /// There is only ever one bookmark (see `Bookmark.move`), but two devices that each set one
+    /// before syncing end up with two. The newest one is the reader's latest place, so it's kept.
     private static func dedupeBookmarks(in context: ModelContext) -> Bool {
         let descriptor = FetchDescriptor<Bookmark>(
-            sortBy: [SortDescriptor(\Bookmark.createdAt, order: .forward)]
+            sortBy: [SortDescriptor(\Bookmark.createdAt, order: .reverse)]
         )
         guard let bookmarks = try? context.fetch(descriptor), bookmarks.count > 1 else { return false }
 
-        var seen = Set<VerseKey>()
-        var removed = false
-        for bookmark in bookmarks {
-            let key = VerseKey(
-                bookName: bookmark.bookName,
-                chapterNumber: bookmark.chapterNumber,
-                verseNumber: bookmark.verseNumber
-            )
-            if !seen.insert(key).inserted {
-                context.delete(bookmark)
-                removed = true
-            }
-        }
-        return removed
+        bookmarks.dropFirst().forEach(context.delete)
+        return true
     }
 
     /// Merges duplicate notes for the same verse into the most recently edited one.

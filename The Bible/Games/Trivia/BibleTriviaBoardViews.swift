@@ -278,6 +278,7 @@ struct BibleTriviaQuestionBoard: View {
 }
 
 struct BibleTriviaAnswerOption: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let index: Int
     let title: String
     let isCorrect: Bool
@@ -292,14 +293,14 @@ struct BibleTriviaAnswerOption: View {
 
     private var backgroundColor: Color {
         guard isDisabled else { return .clear }
-        if isCorrect { return .green.opacity(isSelected ? 0.3 : 0.12) }
-        if isIncorrectSelection { return .red.opacity(0.3) }
+        if isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind).opacity(isSelected ? 0.3 : 0.12) }
+        if isIncorrectSelection { return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.3) }
         return .clear
     }
 
     private var strokeColor: Color {
-        if isDisabled && isCorrect { return .green }
-        if isIncorrectSelection { return .red }
+        if isDisabled && isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        if isIncorrectSelection { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         // Primary, not black, so the outline still shows in Dark Mode.
         return Color.primary.opacity(0.18)
     }
@@ -368,12 +369,13 @@ enum BibleTriviaAnswerOutcome {
         }
     }
 
-    var tint: Color {
-        self == .correct ? .green : .red
+    func tint(colorBlind: Bool) -> Color {
+        GameFeedbackColor.result(isCorrect: self == .correct, colorBlind: colorBlind)
     }
 }
 
 struct BibleTriviaAnswerReveal: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     /// The game scrolls here once a question is answered, so the result is never left under the Next button.
     static let scrollID = "triviaAnswerReveal"
 
@@ -401,13 +403,13 @@ struct BibleTriviaAnswerReveal: View {
         HStack(spacing: 12) {
             Image(systemName: outcome.systemImage)
                 .font(.title2.weight(.bold))
-                .foregroundStyle(outcome.tint)
+                .foregroundStyle(outcome.tint(colorBlind: colorBlind))
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Text(outcome.title)
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(outcome.tint)
+                        .foregroundStyle(outcome.tint(colorBlind: colorBlind))
 
                     if earnedSpeedBonus {
                         Label("+1 speed bonus", systemImage: "bolt.fill")
@@ -441,13 +443,14 @@ struct BibleTriviaAnswerReveal: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 64)
-        .glassEffect(.regular.tint(outcome.tint.opacity(0.35)), in: .rect(cornerRadius: AppDesignMetrics.compactControlCornerRadius))
+        .glassEffect(.regular.tint(outcome.tint(colorBlind: colorBlind).opacity(0.35)), in: .rect(cornerRadius: AppDesignMetrics.compactControlCornerRadius))
         .scripturePassagePreviews()
         .accessibilityElement(children: .contain)
     }
 }
 
 struct BibleTriviaLargeTimerView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let remainingSeconds: Int
     let tint: Color
     let isTimerDisabled: Bool
@@ -457,7 +460,7 @@ struct BibleTriviaLargeTimerView: View {
     let onSwapSides: () -> Void
 
     private var displayTint: Color {
-        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint ?? tint
+        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint(colorBlind: colorBlind) ?? tint
     }
 
     private var vividTextColor: Color {

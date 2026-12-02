@@ -139,7 +139,7 @@ struct QuizView: View {
             onDoubleTap: vm.isAnswered ? { vm.showNext() } : nil
         ) {
             if vm.isAnswered {
-                Button(vm.isOnLastQuestion ? "See Results" : "Next Question", systemImage: "arrow.right", action: vm.showNext)
+                Button(GameNextQuestionButton.title(isLastQuestion: vm.isOnLastQuestion), systemImage: GameNextQuestionButton.systemImage(isLastQuestion: vm.isOnLastQuestion), action: vm.showNext)
             } else {
                 ForEach(QuizLifeline.allCases, id: \.self) { lifeline in
                     if vm.canUse(lifeline) {

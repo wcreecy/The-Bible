@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The end-of-puzzle result for Word Search, shown under the finished grid.
 struct WordSearchSummaryCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let result: WordSearchViewModel.RoundResult
     let foundCount: Int
     let totalCount: Int
@@ -44,8 +45,8 @@ struct WordSearchSummaryCard: View {
 
     private var tint: Color {
         switch result {
-        case .won: .green
-        case .timeUp: .red
+        case .won: GameFeedbackColor.correct(colorBlind: colorBlind)
+        case .timeUp: GameFeedbackColor.wrong(colorBlind: colorBlind)
         case .revealed: .secondary
         }
     }

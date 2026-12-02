@@ -15,6 +15,7 @@ struct SettingsView: View {
                     SettingsAppLinksSection()
                     SettingsBibleLinksSection()
                     SettingsPrayerLinksSection()
+                    SettingsGamesLinksSection()
                     SettingsNotificationsAndPermissionsSection()
                     SettingsDataManagementLinksSection()
                     SettingsAboutSection()

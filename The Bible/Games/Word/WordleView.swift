@@ -52,6 +52,9 @@ struct WordleView: View {
     // Global Auto‑Win debug toggle
     private var debugAutoWinEnabled: Bool { DebugOptions.autoWinEnabled }
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
+    /// Orange and blue instead of green and yellow, on the board, the keyboard and the share grid.
+    /// Shared with every game and also set in Settings > Games, so it's read live.
+    @AppStorage(AppStorageKey.gameColorBlindMode) private var colorBlindMode = false
     /// Watched so the Daily lock updates when another device finishes the puzzle through iCloud.
     @AppStorage(AppStorageKey.wordleDailyCompletedDay) private var dailyCompletedDay = ""
     /// Today's local day key, refreshed at midnight and when the app returns, so the Daily
@@ -257,7 +260,7 @@ struct WordleView: View {
       .id(vm.started)
     }
     .tabBarContentClearance()
-    .environment(\.wordColorBlindMode, vm.colorBlindModeEnabled)
+    .environment(\.gameColorBlindMode, colorBlindMode)
     .pinnedGameActionButton(
       isShown: horizontalSizeClass != nil && vm.roundOver && canPlayNextWord
     ) {
@@ -392,7 +395,7 @@ struct WordleView: View {
                 WordSetupControls(
                     mode: $vm.mode,
                     hardModeEnabled: $vm.hardModeEnabled,
-                    colorBlindModeEnabled: $vm.colorBlindModeEnabled
+                    colorBlindModeEnabled: $colorBlindMode
                 )
 
                 if vm.mode == .daily, !vm.isReviewRound {
@@ -670,7 +673,7 @@ struct WordleView: View {
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
                     .background(
-                        (vm.didWin ? WordleKeyState.correct.fill(colorBlind: vm.colorBlindModeEnabled) : Color.red).opacity(0.85),
+                        (vm.didWin ? WordleKeyState.correct.fill(colorBlind: colorBlindMode) : GameFeedbackColor.wrong(colorBlind: colorBlindMode)).opacity(0.85),
                         in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                     )
             }
@@ -827,20 +830,20 @@ struct WordleView: View {
             rows: Array(vm.evaluations.prefix(vm.rowIndex)),
             hardMode: vm.roundHardMode,
             verseHintUsed: vm.verseHintUsed,
-            colorBlind: vm.colorBlindModeEnabled
+            colorBlind: colorBlindMode
         )
     }
 
     /// The guesses as colored squares, one row per guess.
     private var shareGrid: String {
-        WordleShare.grid(Array(vm.evaluations.prefix(vm.rowIndex)), colorBlind: vm.colorBlindModeEnabled)
+        WordleShare.grid(Array(vm.evaluations.prefix(vm.rowIndex)), colorBlind: colorBlindMode)
     }
 
     /// Today's finished Daily, shared again from the start screen; nil if it was finished
     /// before its guesses were kept.
     private var todayDailyShareText: String? {
         guard let result = WordleGameViewModel.dailyResults()[todayKey] else { return nil }
-        return WordleShare.dailyText(dayKey: todayKey, result: result, colorBlind: vm.colorBlindModeEnabled)
+        return WordleShare.dailyText(dayKey: todayKey, result: result, colorBlind: colorBlindMode)
     }
 
   private func formatElapsed(_ s: Int) -> String {

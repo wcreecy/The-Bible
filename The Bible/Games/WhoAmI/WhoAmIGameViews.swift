@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Who the answer was, and where they appear in the Bible.
 struct WhoAmIRevealCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let wasCorrect: Bool
     let wasTimedOut: Bool
     let person: WhoAmIGameViewModel.Entry
@@ -17,12 +18,12 @@ struct WhoAmIRevealCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: wasCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.headline)
-            .foregroundStyle(wasCorrect ? Color.green : Color.red)
+            .foregroundStyle(GameFeedbackColor.result(isCorrect: wasCorrect, colorBlind: colorBlind))
 
             if wasCorrect, secondsRemaining > 0 {
                 Text("Correct — \(secondsRemaining) seconds remaining")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
             }
 
             if earnedSpeedBonus {
@@ -42,7 +43,7 @@ struct WhoAmIRevealCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(
-            (wasCorrect ? Color.green : Color.red).opacity(0.1),
+            GameFeedbackColor.result(isCorrect: wasCorrect, colorBlind: colorBlind).opacity(0.1),
             in: RoundedRectangle(cornerRadius: AppDesignMetrics.cardCornerRadius, style: .continuous)
         )
         .accessibilityElement(children: .combine)
@@ -111,6 +112,7 @@ struct WhoAmILifelineBar: View {
 }
 
 struct WhoAmITimerCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let isTimed: Bool
     let remainingSeconds: Int
     let tint: Color
@@ -133,7 +135,7 @@ struct WhoAmITimerCard: View {
     private var displayTint: Color {
         if isTimerDisabled, resultIsCorrect == nil { return .secondary }
         guard !isActive, let resultIsCorrect else { return tint }
-        return resultIsCorrect ? .green : .red
+        return GameFeedbackColor.result(isCorrect: resultIsCorrect, colorBlind: colorBlind)
     }
 
     private var vividTextColor: Color {
@@ -252,7 +254,7 @@ struct WhoAmITimerCard: View {
 
     private var statusTint: Color {
         if let resultIsCorrect, !isActive {
-            return resultIsCorrect ? .green : .red
+            return GameFeedbackColor.result(isCorrect: resultIsCorrect, colorBlind: colorBlind)
         }
         if isTimerDisabled { return .secondary }
         return isTimed ? tint : .secondary
@@ -263,6 +265,7 @@ struct WhoAmITimerCard: View {
 /// The four answers, shared by iPhone and iPad. Answers in a row match the taller one's
 /// height, and each grows with its text, so nothing is cut off at large text sizes.
 struct WhoAmIChoiceGrid: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let vm: WhoAmIGameViewModel
     let columnCount: Int
     /// iPad uses slightly larger text for clue answers.
@@ -372,15 +375,15 @@ struct WhoAmIChoiceGrid: View {
 
     private func backgroundColor(for choice: String) -> Color {
         guard vm.roundOver else { return Color(.secondarySystemBackground) }
-        if choice == vm.correctChoice { return .green.opacity(0.25) }
-        if choice == vm.selectedChoice { return .red.opacity(0.25) }
+        if choice == vm.correctChoice { return GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.25) }
+        if choice == vm.selectedChoice { return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.25) }
         return Color(.secondarySystemBackground)
     }
 
     private func borderColor(for choice: String) -> Color {
         guard vm.roundOver else { return Color.primary.opacity(0.15) }
-        if choice == vm.correctChoice { return .green }
-        if choice == vm.selectedChoice { return .red }
+        if choice == vm.correctChoice { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        if choice == vm.selectedChoice { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         return Color.primary.opacity(0.15)
     }
 }

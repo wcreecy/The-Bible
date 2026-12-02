@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct WordSearchGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @Environment(\.modelContext) private var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query private var favorites: [Favorite]
@@ -327,7 +328,7 @@ struct WordSearchGameView: View {
         } else if let lastFoundWord = vm.lastFoundWord, !vm.roundOver {
             Label("\(lastFoundWord) found", systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                 .transition(.scale.combined(with: .opacity))
         }
     }

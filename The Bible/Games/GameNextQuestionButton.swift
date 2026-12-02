@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Next, or See Results on the last question, for the question games (Quiz, Trivia, Verses).
+/// Next Question, or See Results on the last question, for the question games (Quiz, Trivia,
+/// Who?, Countdown, and Book Order's quick rounds). Pencil menus use `title` and `systemImage`
+/// so they match the button.
 struct GameNextQuestionButton: View {
     let isLastQuestion: Bool
     /// The game's color, used for See Results.
@@ -8,13 +10,16 @@ struct GameNextQuestionButton: View {
     let action: () -> Void
 
     var body: some View {
-        if isLastQuestion {
-            Button("See Results", systemImage: "flag.checkered", action: action)
-                .buttonStyle(GameProminentButtonStyle(tint: tint))
-        } else {
-            Button("Next", systemImage: "arrow.right", action: action)
-                .buttonStyle(GameProminentButtonStyle(tint: .accentColor))
-        }
+        Button(Self.title(isLastQuestion: isLastQuestion), systemImage: Self.systemImage(isLastQuestion: isLastQuestion), action: action)
+            .buttonStyle(GameProminentButtonStyle(tint: isLastQuestion ? tint : .accentColor))
+    }
+
+    static func title(isLastQuestion: Bool) -> LocalizedStringKey {
+        isLastQuestion ? "See Results" : "Next Question"
+    }
+
+    static func systemImage(isLastQuestion: Bool) -> String {
+        isLastQuestion ? "flag.checkered" : "arrow.right"
     }
 }
 

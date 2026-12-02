@@ -9,7 +9,7 @@ extension WordleView {
         let state: KeyState
         let tileSize: CGFloat
         let isNextInput: Bool
-        @Environment(\.wordColorBlindMode) private var colorBlind
+        @Environment(\.gameColorBlindMode) private var colorBlind
 
         private var background: Color { state.fill(colorBlind: colorBlind) }
 
@@ -166,7 +166,7 @@ extension WordleView {
         let onLetter: (Character) -> Void
         let onDelete: () -> Void
         let onEnter: () -> Void
-        @Environment(\.wordColorBlindMode) private var colorBlind
+        @Environment(\.gameColorBlindMode) private var colorBlind
 
         var body: some View {
             GameLetterKeyboard(

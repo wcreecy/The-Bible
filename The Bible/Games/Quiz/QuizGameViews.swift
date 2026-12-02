@@ -342,6 +342,7 @@ struct QuizQuestionPanel: View {
 /// One multiple-choice answer: a book in Standard, a verse's text in Reverse. Once answered,
 /// a Reverse answer also shows its reference and verse actions.
 struct QuizAnswerOption: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let index: Int
     let title: String
     let isAnswered: Bool
@@ -358,14 +359,14 @@ struct QuizAnswerOption: View {
 
     private var backgroundColor: Color {
         guard isAnswered else { return .clear }
-        if isCorrect { return .green.opacity(isSelected ? 0.3 : 0.12) }
-        if isIncorrectSelection { return .red.opacity(0.3) }
+        if isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind).opacity(isSelected ? 0.3 : 0.12) }
+        if isIncorrectSelection { return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.3) }
         return .clear
     }
 
     private var strokeColor: Color {
-        if isAnswered && isCorrect { return .green }
-        if isIncorrectSelection { return .red }
+        if isAnswered && isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        if isIncorrectSelection { return GameFeedbackColor.wrong(colorBlind: colorBlind) }
         // Primary, not black, so the outline still shows in Dark Mode.
         return Color.primary.opacity(0.18)
     }
@@ -434,6 +435,7 @@ struct QuizAnswerOption: View {
 
 /// One book on a Last Book Standing board: compact, so twelve fit on an iPhone.
 struct QuizBoardTile: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let title: String
     let isAnswered: Bool
     let isCorrect: Bool
@@ -442,8 +444,8 @@ struct QuizBoardTile: View {
 
     private var tint: Color? {
         guard isAnswered else { return nil }
-        if isCorrect { return .green }
-        return isSelected ? .red : nil
+        if isCorrect { return GameFeedbackColor.correct(colorBlind: colorBlind) }
+        return isSelected ? GameFeedbackColor.wrong(colorBlind: colorBlind) : nil
     }
 
     var body: some View {
@@ -602,8 +604,12 @@ struct QuizAfterAnswer: View {
 
 /// After a correct book on Normal or Hard: which chapter, for a bonus point.
 struct QuizChapterBonus: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let question: QuizQuestion
     let onGuess: (Int) -> Void
+
+    /// The bonus is orange, unless color-blind colors make orange mean wrong.
+    private var bonusColor: Color { colorBlind ? GameFeedbackColor.correct(colorBlind: colorBlind) : .orange }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -617,7 +623,7 @@ struct QuizChapterBonus: View {
                     systemImage: isRight ? "star.fill" : "xmark.circle.fill"
                 )
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isRight ? Color.orange : Color.red)
+                .foregroundStyle(isRight ? bonusColor : GameFeedbackColor.wrong(colorBlind: colorBlind))
             } else {
                 Label("Bonus: which chapter of \(question.correctBook)?", systemImage: "star")
                     .font(.subheadline.weight(.semibold))
@@ -641,13 +647,14 @@ struct QuizChapterBonus: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(
-            (question.chapterGuess.map { $0 == question.chapter ? Color.orange : Color.red } ?? Color.orange).opacity(0.1),
+            (question.chapterGuess.map { $0 == question.chapter ? bonusColor : GameFeedbackColor.wrong(colorBlind: colorBlind) } ?? bonusColor).opacity(0.1),
             in: RoundedRectangle(cornerRadius: 12, style: .continuous)
         )
     }
 }
 
 struct QuizAnswerReveal: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let outcome: QuizOutcome
     let bookName: String
     let chapterNumber: Int
@@ -666,13 +673,13 @@ struct QuizAnswerReveal: View {
         HStack(spacing: 12) {
             Image(systemName: outcome.systemImage)
                 .font(.title2.weight(.bold))
-                .foregroundStyle(outcome.tint)
+                .foregroundStyle(outcome.tint(colorBlind: colorBlind))
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Text(outcome.title)
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(outcome.tint)
+                        .foregroundStyle(outcome.tint(colorBlind: colorBlind))
 
                     if earnedSpeedBonus {
                         Label("+1 speed bonus", systemImage: "bolt.fill")
@@ -716,12 +723,13 @@ struct QuizAnswerReveal: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(minHeight: 64)
-        .glassEffect(.regular.tint(outcome.tint.opacity(0.35)), in: .rect(cornerRadius: AppDesignMetrics.compactControlCornerRadius))
+        .glassEffect(.regular.tint(outcome.tint(colorBlind: colorBlind).opacity(0.35)), in: .rect(cornerRadius: AppDesignMetrics.compactControlCornerRadius))
         .accessibilityElement(children: .combine)
     }
 }
 
 struct QuizLargeTimerView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let remainingSeconds: Int
     let tint: Color
     let isPulsing: Bool
@@ -742,7 +750,7 @@ struct QuizLargeTimerView: View {
     private var canToggle: Bool { isActive && boardPoints == nil }
 
     private var displayTint: Color {
-        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint ?? tint
+        isTimerDisabled && outcome == nil ? .secondary : outcome?.tint(colorBlind: colorBlind) ?? tint
     }
 
     private var vividTextColor: Color {

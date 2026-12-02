@@ -19,6 +19,7 @@ struct HangmanSetupControls: View {
 }
 
 struct HangmanRevealCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let didWin: Bool
     let answer: String
     let qualifier: String?
@@ -34,12 +35,12 @@ struct HangmanRevealCard: View {
                 systemImage: didWin ? "checkmark.circle.fill" : "xmark.circle.fill"
             )
             .font(.headline)
-            .foregroundStyle(didWin ? Color.green : Color.red)
+            .foregroundStyle(GameFeedbackColor.result(isCorrect: didWin, colorBlind: colorBlind))
 
             if didWin {
                 Text(guessesLeft == 1 ? "Solved with 1 mistake to spare" : "Solved with \(guessesLeft) mistakes to spare")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
             }
 
             if let qualifier {
@@ -70,7 +71,7 @@ struct HangmanRevealCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(
-            (didWin ? Color.green : Color.red).opacity(0.1),
+            GameFeedbackColor.result(isCorrect: didWin, colorBlind: colorBlind).opacity(0.1),
             in: RoundedRectangle(cornerRadius: AppDesignMetrics.cardCornerRadius, style: .continuous)
         )
         .accessibilityElement(children: .contain)
@@ -80,6 +81,7 @@ struct HangmanRevealCard: View {
 /// The word as letter squares. Each word stays together on a line, and a long name wraps
 /// between its words instead of in the middle of one.
 struct HangmanWordTiles: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let letters: [HangmanDisplayLetter]
     let spokenWord: String
     let lastCorrectGuess: Character?
@@ -152,30 +154,30 @@ struct HangmanWordTiles: View {
     }
 
     private func textColor(_ state: HangmanDisplayLetter.State, isNew: Bool) -> Color {
-        if didWin || isNew { return .green }
+        if didWin || isNew { return GameFeedbackColor.correct(colorBlind: colorBlind) }
         switch state {
-        case .missed: return .red
+        case .missed: return GameFeedbackColor.wrong(colorBlind: colorBlind)
         case .punctuation: return .secondary
         default: return .primary
         }
     }
 
     private func fillColor(_ state: HangmanDisplayLetter.State, isNew: Bool) -> Color {
-        if didWin || isNew { return Color.green.opacity(0.15) }
+        if didWin || isNew { return GameFeedbackColor.correct(colorBlind: colorBlind).opacity(0.15) }
         switch state {
         case .hinted: return Color.yellow.opacity(0.15)
-        case .missed: return Color.red.opacity(0.10)
+        case .missed: return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.10)
         default: return .clear
         }
     }
 
     private func strokeColor(_ state: HangmanDisplayLetter.State, isNew: Bool) -> Color {
-        if didWin || isNew { return .green }
+        if didWin || isNew { return GameFeedbackColor.correct(colorBlind: colorBlind) }
         switch state {
         case .hidden: return Color.primary.opacity(0.25)
         case .found: return Color.primary.opacity(0.15)
         case .hinted: return Color.yellow.opacity(0.8)
-        case .missed: return Color.red.opacity(0.5)
+        case .missed: return GameFeedbackColor.wrong(colorBlind: colorBlind).opacity(0.5)
         case .punctuation: return .clear
         }
     }
@@ -237,6 +239,7 @@ struct HangmanWordFlowLayout: Layout {
 
 /// Hangman's keys on the shared game keyboard: played letters turn green or red.
 struct HangmanKeyboardView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let guessedLetters: Set<Character>
     let correctLetters: Set<Character>
     let wrongLetters: Set<Character>
@@ -263,9 +266,9 @@ struct HangmanKeyboardView: View {
 
     private func tint(for character: Character) -> Color {
         if correctLetters.contains(character) {
-            return .green
+            return GameFeedbackColor.correct(colorBlind: colorBlind)
         }
-        return wrongLetters.contains(character) ? .red : .accentColor
+        return wrongLetters.contains(character) ? GameFeedbackColor.wrong(colorBlind: colorBlind) : .accentColor
     }
 }
 

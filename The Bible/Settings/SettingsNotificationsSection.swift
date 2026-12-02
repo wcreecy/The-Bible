@@ -47,7 +47,7 @@ struct SettingsNotificationsSection: View {
             Section {
                 PrayerTimerAlarmToggle()
             } header: {
-                Text("Prayer & Study Timer")
+                Text("Prayer & Study")
             } footer: {
                 Text("Lets the timer ring as an alarm when it finishes.")
             }

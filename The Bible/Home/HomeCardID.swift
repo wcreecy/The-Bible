@@ -10,8 +10,8 @@ enum HomeCardID: String, CaseIterable, Identifiable, Codable, Hashable {
         switch self {
         case .verseOfDay: return "Verse of the Day"
         case .dailyFocus: return "Today's Intention"
-        case .timer: return "Prayer & Study Timer"
-        case .today: return "Today"
+        case .timer: return "Prayer & Study"
+        case .today: return "Daily Steps"
         case .savedVerses: return "Saved Verses"
         case .resumeReading: return "Continue Reading"
         case .readingPlan: return "Reading Plan"

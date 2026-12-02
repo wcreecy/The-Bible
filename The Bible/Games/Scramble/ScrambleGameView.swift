@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ScrambleGameView: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     @State private var timerOnLeft = false
     @State private var usesMutedTimerStyle = false
     @State private var selectedPassage: PassageReference?
@@ -141,7 +142,7 @@ struct ScrambleGameView: View {
         ) {
             if vm.isCurrentWordResolved {
                 if showsNextWordButton {
-                    Button(vm.isLastWord ? "See Results" : "Next Word", systemImage: "arrow.right", action: vm.loadNextWord)
+                    Button(vm.isLastWord ? "See Results" : "Next Word", systemImage: vm.isLastWord ? "flag.checkered" : "arrow.right", action: vm.loadNextWord)
                 }
             } else {
                 Button("Check Answer", systemImage: "checkmark.circle", action: vm.checkAnswer)
@@ -321,13 +322,13 @@ struct ScrambleGameView: View {
                     // The reference above is still the puzzle's own word.
                     Label("\(alternate) works too! The word was \(currentWord.answer).", systemImage: "checkmark.circle.fill")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                         .multilineTextAlignment(.center)
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 } else if let answerFeedback = vm.answerFeedback {
                     Label(answerFeedback.message, systemImage: answerFeedback.systemImage)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(answerFeedback.tint)
+                        .foregroundStyle(answerFeedback.tint(colorBlind: colorBlind))
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
 
@@ -347,7 +348,7 @@ struct ScrambleGameView: View {
                     if !showsNextWordButton {
                         Label("Correct — take a moment to review.", systemImage: "book.closed.fill")
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                     }
                 } else {
                     answerControls
@@ -439,7 +440,8 @@ struct ScrambleGameView: View {
         ) {
             vm.loadNextWord()
         }
-        .buttonStyle(GameProminentButtonStyle(tint: .pink))
+        // Like the other games: the accent color goes on, the game's color finishes.
+        .buttonStyle(GameProminentButtonStyle(tint: vm.isLastWord ? .pink : .accentColor))
     }
 
     /// Secondary editing controls and a deliberately prominent primary action.

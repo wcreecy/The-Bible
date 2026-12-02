@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-// Home's Prayer & Study Timer card, the banner shown while a timer runs, its detail sheet,
+// Home's Prayer & Study card, the banner shown while a timer runs, its detail sheet,
 // and the alert when it finishes.
 
 /// Keeps the timer's one-second observation scoped to this card instead of Home's full body.
@@ -239,7 +239,7 @@ struct PrayerTimerDetailSheet: View {
                 )
                 .padding()
             }
-            .navigationTitle("Prayer & Study Timer")
+            .navigationTitle("Prayer & Study")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

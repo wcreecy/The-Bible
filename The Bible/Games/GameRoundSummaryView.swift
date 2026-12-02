@@ -421,6 +421,7 @@ private struct GameRoundSummaryStreakCard: View {
 // MARK: - Books
 
 private struct GameRoundSummaryBooksCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let summary: GameRoundSummary
     let tint: Color
 
@@ -428,10 +429,10 @@ private struct GameRoundSummaryBooksCard: View {
         GameRoundSummaryCard(title: "Books", systemImage: "books.vertical.fill", tint: tint) {
             VStack(alignment: .leading, spacing: 10) {
                 if let strongest = summary.strongestBook {
-                    GameRoundSummaryTallyRow(label: "Strongest", tally: strongest, tint: .green)
+                    GameRoundSummaryTallyRow(label: "Strongest", tally: strongest, tint: GameFeedbackColor.correct(colorBlind: colorBlind))
                 }
                 if let weakest = summary.weakestBook {
-                    GameRoundSummaryTallyRow(label: "Needs work", tally: weakest, tint: .red)
+                    GameRoundSummaryTallyRow(label: "Needs work", tally: weakest, tint: GameFeedbackColor.wrong(colorBlind: colorBlind))
                 }
 
                 ForEach(summary.testamentTallies) { tally in
@@ -442,13 +443,13 @@ private struct GameRoundSummaryBooksCard: View {
                     if summary.missedBooks.isEmpty {
                         Label("No misses in any book.", systemImage: "checkmark.seal.fill")
                             .font(.subheadline)
-                            .foregroundStyle(.green)
+                            .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                     } else {
                         Label {
                             Text("Missed: \(summary.missedBooks.formatted(.list(type: .and)))")
                         } icon: {
                             Image(systemName: "xmark.circle")
-                                .foregroundStyle(.red)
+                                .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
                         }
                         .font(.subheadline)
                     }
@@ -585,14 +586,15 @@ private struct GameRoundSummaryReviewList: View {
 }
 
 private struct GameRoundSummaryReviewRow: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let number: Int
     let entry: GameRoundEntry
     let onOpenReference: (String) -> Void
 
     private var icon: (name: String, tint: Color) {
         switch entry.outcome {
-        case .correct: ("checkmark.circle.fill", .green)
-        case .wrong: ("xmark.circle.fill", .red)
+        case .correct: ("checkmark.circle.fill", GameFeedbackColor.correct(colorBlind: colorBlind))
+        case .wrong: ("xmark.circle.fill", GameFeedbackColor.wrong(colorBlind: colorBlind))
         case .timedOut: ("hourglass.bottomhalf.filled", .orange)
         }
     }
@@ -612,12 +614,12 @@ private struct GameRoundSummaryReviewRow: View {
                 if entry.outcome == .correct {
                     Text(entry.correctAnswer)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                 } else {
                     if let givenAnswer = entry.givenAnswer {
                         Text("Your answer: \(givenAnswer)")
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(GameFeedbackColor.wrong(colorBlind: colorBlind))
                             .strikethrough()
                     } else if entry.outcome == .timedOut {
                         Text("Out of time")
@@ -626,7 +628,7 @@ private struct GameRoundSummaryReviewRow: View {
                     }
                     Text("Answer: \(entry.correctAnswer)")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(GameFeedbackColor.correct(colorBlind: colorBlind))
                 }
 
                 if entry.hintCount > 0 {
@@ -731,6 +733,7 @@ private struct GameRoundSummaryCard<Content: View>: View {
 
 /// What a review round did: questions cleared, still to review, and left for this game.
 private struct ReviewRoundResultCard: View {
+    @Environment(\.gameColorBlindMode) private var colorBlind
     let cleared: Int
     let stillToReview: Int
     let remaining: Int
@@ -743,7 +746,7 @@ private struct ReviewRoundResultCard: View {
                 .foregroundStyle(.purple)
 
             HStack(spacing: 12) {
-                stat(cleared, label: "Cleared", tint: .green)
+                stat(cleared, label: "Cleared", tint: GameFeedbackColor.correct(colorBlind: colorBlind))
                 stat(stillToReview, label: "Still to review", tint: .orange)
                 stat(remaining, label: "Left in \(String(localized: gameTitle))", tint: .purple)
             }

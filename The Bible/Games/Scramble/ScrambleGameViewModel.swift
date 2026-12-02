@@ -79,11 +79,11 @@ final class ScrambleGameViewModel {
             }
         }
 
-        var tint: Color {
+        func tint(colorBlind: Bool) -> Color {
             switch self {
-            case .correct: .green
+            case .correct: GameFeedbackColor.correct(colorBlind: colorBlind)
             case .incorrect: .orange
-            case .timedOut: .red
+            case .timedOut: GameFeedbackColor.wrong(colorBlind: colorBlind)
             case .revealed: .secondary
             }
         }

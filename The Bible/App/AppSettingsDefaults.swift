@@ -69,7 +69,7 @@ enum AppSettingsDefaults {
             "quizScope": "whole",
             "quizSections": "",
             "wordleHardModeEnabled": false,
-            AppStorageKey.wordleColorBlindMode: false,
+            AppStorageKey.gameColorBlindMode: false,
             AppStorageKey.gameKeyboardUsesABCLayout: false,
             PrayerTimerKind.preferenceKey: PrayerTimerKind.prayer.rawValue,
             "prayerTimerVerseSource": PrayerVerseSource.verseOfDay.rawValue,

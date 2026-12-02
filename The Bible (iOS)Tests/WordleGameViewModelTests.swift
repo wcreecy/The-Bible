@@ -10,7 +10,7 @@ struct WordleGameViewModelTests {
         AppStorageKey.wordlePracticeWordBag,
         AppStorageKey.wordleLastPracticeWord,
         AppStorageKey.wordlePracticeProgress,
-        AppStorageKey.wordleColorBlindMode,
+        AppStorageKey.gameColorBlindMode,
         "wordlePersistentStreak_practice",
         "wordlePersistentBestStreak_practice"
     ]
