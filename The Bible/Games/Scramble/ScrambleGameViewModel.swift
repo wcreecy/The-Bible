@@ -20,11 +20,11 @@ final class ScrambleGameViewModel {
             case hard
 
             init?(difficulty: String) {
-                switch difficulty.lowercased() {
-                case "easy": self = .easy
-                case "normal", "medium": self = .normal
-                case "hard": self = .hard
-                default: return nil
+                switch GameDifficulty(storedValue: difficulty) {
+                case .easy: self = .easy
+                case .normal: self = .normal
+                case .hard: self = .hard
+                case nil: return nil
                 }
             }
         }
@@ -98,18 +98,16 @@ final class ScrambleGameViewModel {
         }
     }
 
-    private static let difficultyKey = "scrambleDifficulty"
+    private static let difficultyKey = AppStorageKey.scrambleDifficulty
     private static let sessionLengthKey = "scrambleSessionLength"
     private static let practiceModeKey = "scramblePracticeMode"
 
     /// Saved under the keys the game has always used, so existing choices carry over.
-    var difficulty: Difficulty = Difficulty(
-        rawValue: UserDefaults.standard.string(forKey: ScrambleGameViewModel.difficultyKey) ?? ""
-    ) ?? .normal {
+    var difficulty: Difficulty = .stored(forKey: ScrambleGameViewModel.difficultyKey, default: .normal) {
         didSet {
             // A review plays at its own difficulty without changing the game's saved difficulty.
             guard !isReviewRound else { return }
-            UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
+            difficulty.save(forKey: Self.difficultyKey)
         }
     }
 

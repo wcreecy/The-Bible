@@ -23,20 +23,6 @@ struct BibleCharacter: Decodable, Identifiable, Hashable {
         case difficulty
         case scriptureReferences = "scripture_references"
     }
-
-    func matchesDifficulty(_ selectedDifficulty: String) -> Bool {
-        switch selectedDifficulty.lowercased() {
-        case "easy":
-            return difficulty.caseInsensitiveCompare("Easy") == .orderedSame
-        case "normal", "medium":
-            return difficulty.caseInsensitiveCompare("Medium") == .orderedSame
-                || difficulty.caseInsensitiveCompare("Normal") == .orderedSame
-        case "hard":
-            return difficulty.caseInsensitiveCompare("Hard") == .orderedSame
-        default:
-            return true
-        }
-    }
 }
 
 struct BibleLocationChallenge: Decodable, Identifiable, Hashable {

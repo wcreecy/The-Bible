@@ -174,13 +174,13 @@ enum BeatTheClockChoiceBuilder {
 
         let pool = canon.filter { !question.unsafeDecoyBooks.contains($0) }
         let testament = BibleBookGroup.group(for: answer).testament
-        let section = QuizVerseSection.containing(answer)
+        let section = BibleBookGroup.containing(answer)
         let sameTestament = pool.filter { BibleBookGroup.group(for: $0).testament == testament }
         // Each scope falls back to wider ones when it runs short of wrong books.
         let tiers: [[String]] = switch scope {
         case .anywhere: [pool]
         case .sameTestament: [sameTestament, pool]
-        case .sameSection: [pool.filter { section != nil && QuizVerseSection.containing($0) == section }, sameTestament, pool]
+        case .sameSection: [pool.filter { section != nil && BibleBookGroup.containing($0) == section }, sameTestament, pool]
         }
 
         var decoys: [String] = []

@@ -3,28 +3,12 @@ import SwiftUI
 // Scramble setup choices. Declared on ScrambleGameView so existing references
 // (ScrambleGameView.Difficulty, ScrambleGameViewModel.Difficulty) keep working.
 extension ScrambleGameView {
-    enum Difficulty: String, CaseIterable, Identifiable {
+    enum Difficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
         case easy
         case normal
         case hard
 
         var id: Self { self }
-
-        var experienceLevel: GameExperienceLevel {
-            switch self {
-            case .easy: .learn
-            case .normal: .standard
-            case .hard: .challenge
-            }
-        }
-
-        init(experienceLevel: GameExperienceLevel) {
-            switch experienceLevel {
-            case .learn: self = .easy
-            case .standard: self = .normal
-            case .challenge: self = .hard
-            }
-        }
 
         var timeLimit: Int? {
             switch self {
@@ -65,13 +49,6 @@ extension ScrambleGameView {
             }
         }
 
-        var statsDifficulty: GameStats.Difficulty {
-            switch self {
-            case .easy: .easy
-            case .normal: .normal
-            case .hard: .hard
-            }
-        }
     }
 
     enum SessionLength: Int, CaseIterable, Identifiable {

@@ -13,7 +13,7 @@ struct QuizReverseFavoritesTests {
     /// Runs `body` with the Quiz Reverse settings set as given, then puts the stored settings back.
     private func withSettings(
         pool: QuizVersePool,
-        sections: Set<QuizVerseSection>? = nil,
+        sections: Set<BibleBookGroup>? = nil,
         _ body: (QuizGameViewModel) -> Void
     ) {
         let defaults = UserDefaults.standard
@@ -57,7 +57,7 @@ struct QuizReverseFavoritesTests {
 
     @Test
     func favoritesOutsideTheChosenCategoriesDoNotCount() {
-        withSettings(pool: .any, sections: [.gospels]) { model in
+        withSettings(pool: .any, sections: [.gospelsAndActs]) { model in
             model.favoriteVerses = [genesis]
             #expect(!model.isFavoritesAvailable)
 
@@ -70,7 +70,7 @@ struct QuizReverseFavoritesTests {
     func standardUsesOnlyFavoritesInTheSelectedCategories() async throws {
         _ = await BibleRepository.shared.loadAllBooks()
         await QuizVerseFilter.prepare()
-        withSettings(pool: .favorites, sections: [.gospels]) { model in
+        withSettings(pool: .favorites, sections: [.gospelsAndActs]) { model in
             model.mode = .standard
             #expect(!model.canStart)
             model.favoriteVerses = [genesis, john, john]
@@ -103,7 +103,7 @@ struct QuizReverseFavoritesTests {
 
     @Test
     func theSameSavedVerseAppearingTwiceStillCountsOnce() {
-        withSettings(pool: .favorites, sections: [.gospels]) { model in
+        withSettings(pool: .favorites, sections: [.gospelsAndActs]) { model in
             model.favoriteVerses = [john, john]
 
             #expect(model.isFavoritesAvailable)

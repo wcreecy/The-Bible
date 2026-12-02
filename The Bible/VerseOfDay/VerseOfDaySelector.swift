@@ -116,16 +116,6 @@ nonisolated enum VerseOfDaySelector {
         }
     }
 
-    private static let oldTestamentBooks: Set<String> = [
-        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy",
-        "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel",
-        "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra",
-        "Nehemiah", "Esther", "Job", "Psalms", "Proverbs",
-        "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations",
-        "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah",
-        "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"
-    ]
-
     // Reviewable, intentionally conservative exclusions for genealogies, census/name lists,
     // tribal boundaries, and sustained tabernacle/temple measurements.
     private static let editorialExclusions: [Passage] = [
@@ -314,9 +304,9 @@ nonisolated enum VerseOfDaySelector {
     private static func books(in scope: Scope, specificBook: String, from allBooks: [Book]) -> [Book] {
         switch scope {
         case .old:
-            allBooks.filter { oldTestamentBooks.contains($0.name) }
+            allBooks.filter { BibleBookGroup.group(for: $0.name).isOldTestament }
         case .new:
-            allBooks.filter { !oldTestamentBooks.contains($0.name) }
+            allBooks.filter { !BibleBookGroup.group(for: $0.name).isOldTestament }
         case .whole:
             allBooks
         case .book:

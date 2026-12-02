@@ -153,12 +153,12 @@ struct QuizStandardModeTests {
             let game = QuizGameViewModel(mode: .standard, missedQuestions: MissedGameQuestionStore(entries: []))
             game.difficulty = .easy
             game.pool = .wellKnown
-            game.selectedSections = [.gospels]
+            game.selectedSections = [.gospelsAndActs]
             await game.prepareFilter()
 
             // The same source the game draws from, so the count matches what it can ask.
             var source = QuizReverseQuestionSource(
-                difficulty: .easy, pool: .wellKnown, selectedSections: [.gospels], favoriteVerses: []
+                difficulty: .easy, pool: .wellKnown, selectedSections: [.gospelsAndActs], favoriteVerses: []
             )
             source.prepare()
             let poolSize = Set(source.buildQuestionBag().map(\.reference)).count

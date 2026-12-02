@@ -95,7 +95,7 @@ enum GameBestTime {
             }
         case "Word Search":
             tiers = [(String(localized: "Expert"), [wordSearchKey(difficulty: .expert)])]
-                + [(WordSearchEngine.Difficulty.hard), .medium, .easy].map {
+                + [WordSearchEngine.Difficulty.hard, .medium, .easy].map {
                     (String(localized: $0.title), [wordSearchKey(difficulty: $0)])
                 }
         case "Book Order":

@@ -317,10 +317,10 @@ final class StatsViewModel {
     }
 
     /// The books in one genre with their seconds in the Genre scope.
-    func genreDetailRows(for genre: StatsSeriesBuilder.Genre) -> [(book: String, seconds: Int)] {
+    func genreDetailRows(for genre: BibleBookGroup) -> [(book: String, seconds: Int)] {
         let totals = genreScopedPerBookTotals
         return orderedBookNames
-            .filter { StatsSeriesBuilder.genreForBook($0) == genre }
+            .filter { BibleBookGroup.containing($0) == genre }
             .map { name in (book: name, seconds: totals[name, default: 0]) }
     }
 

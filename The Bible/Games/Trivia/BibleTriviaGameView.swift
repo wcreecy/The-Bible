@@ -95,20 +95,8 @@ private struct BibleTriviaSetupScreen: View {
 
     private var experienceLevel: Binding<GameExperienceLevel> {
         Binding(
-            get: {
-                switch difficulty {
-                case .easy: .learn
-                case .normal: .standard
-                case .hard: .challenge
-                }
-            },
-            set: { level in
-                difficulty = switch level {
-                case .learn: .easy
-                case .standard: .normal
-                case .challenge: .hard
-                }
-            }
+            get: { difficulty.experienceLevel },
+            set: { difficulty = BibleTriviaDifficulty(experienceLevel: $0) }
         )
     }
 

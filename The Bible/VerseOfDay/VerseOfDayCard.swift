@@ -50,15 +50,6 @@ struct VerseOfDayCard: View {
             tint: .orange,
             trailingAccessory: {
                 HStack(spacing: 8) {
-                    if verseOfDayPaused {
-                        Text("Kept")
-                            .font(.caption2).bold()
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.orange.opacity(0.15)))
-                            .overlay(Capsule().stroke(Color.orange.opacity(0.4), lineWidth: 1))
-                            .foregroundStyle(.orange)
-                    }
                     Button(action: onTogglePaused) {
                         Image(systemName: verseOfDayPaused ? "lock.circle.fill" : "lock.circle")
                             .font(.title3)

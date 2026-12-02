@@ -123,6 +123,8 @@ struct GameStatsActivitySummary: View {
         // Quiz, Trivia, Who? and Countdown keep a best round score, shown beside the trend.
         let highScore = GameBestScore.kinds(forDisplayName: selectedGame)
             .flatMap { GameBestScore.highest(for: $0) }
+        // Book Order, Crossword and Word Search keep a fastest solve instead.
+        let bestTime = GameBestTime.headline(forDisplayName: selectedGame)
 
         VStack(alignment: .leading, spacing: 10) {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
@@ -184,12 +186,20 @@ struct GameStatsActivitySummary: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .stroke(trendTint.opacity(0.25), lineWidth: 1)
                     )
-                    .gridCellColumns(highScore == nil ? 2 : 1)
+                    .gridCellColumns(highScore == nil && bestTime == nil ? 2 : 1)
 
                     if let highScore {
                         MetricChip(
                             title: "High Score (\(GameBestScore.difficultyTitle(highScore.difficulty)))",
                             value: "\(highScore.points) points",
+                            tint: .yellow,
+                            fillsWidth: true
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    } else if let bestTime {
+                        MetricChip(
+                            title: "Best Time (\(bestTime.setting))",
+                            value: GameTimeFormat.short(seconds: bestTime.seconds),
                             tint: .yellow,
                             fillsWidth: true
                         )

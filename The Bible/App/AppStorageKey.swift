@@ -123,6 +123,9 @@ enum AppStorageKey {
     static let whoAmIDifficulty = "whoamiDifficulty"
     static let hangmanTheme = "hangmanTheme"
     static let hangmanDifficulty = "hangmanDifficulty"
+    static let scrambleDifficulty = "scrambleDifficulty"
+    static let crosswordDifficulty = "crosswordDifficulty"
+    static let wordSearchDifficulty = "wordsearchDifficulty"
     // Shared Quiz pool; retain the stored key to preserve existing preferences.
     static let quizVersePool = "versematchPool"
     static let gameRecommendationPromptDayV1 = "gameRecommendationPromptDayV1"

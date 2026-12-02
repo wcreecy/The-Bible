@@ -84,7 +84,7 @@ struct QuizReverseQuestionSource {
     static let questionsPerGame = QuizGameViewModel.questionsPerGame
     let difficulty: QuizDifficulty
     let pool: QuizVersePool
-    let selectedSections: Set<QuizVerseSection>
+    let selectedSections: Set<BibleBookGroup>
     let favoriteVerses: [QuizVerse]
     private var wellKnownVerses: [QuizVerse] = []
     private var anyVersesByBook: [String: [QuizVerse]] = [:]
@@ -164,14 +164,14 @@ struct QuizReverseQuestionSource {
     func wrongChoices(for target: QuizVerse) -> [QuizVerse] {
         let canon = BibleCanon.fallbackCanon
         let categories = poolBookNames
-        let section = QuizVerseSection.containing(target.bookName)
+        let section = BibleBookGroup.containing(target.bookName)
         let isOld = section?.isOldTestament ?? true
-        let sameTestament = canon.filter { QuizVerseSection.containing($0)?.isOldTestament == isOld }
+        let sameTestament = canon.filter { BibleBookGroup.containing($0)?.isOldTestament == isOld }
 
         let bookTiers: [[String]]
         switch difficulty {
         case .easy:
-            let otherSections = canon.filter { QuizVerseSection.containing($0) != section }
+            let otherSections = canon.filter { BibleBookGroup.containing($0) != section }
             bookTiers = [otherSections.filter(categories.contains), otherSections]
         case .normal:
             bookTiers = [canon.filter(categories.contains), sameTestament, canon]

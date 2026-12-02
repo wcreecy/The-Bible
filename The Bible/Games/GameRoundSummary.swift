@@ -36,8 +36,8 @@ struct GameRoundEntry: Identifiable {
 
     var summaryCategories: [String] {
         guard !relatedBookNames.isEmpty else { return category.map { [$0] } ?? [] }
-        var seen: Set<QuizVerseSection> = []
-        return summaryBookNames.compactMap { QuizVerseSection.containing($0) }
+        var seen: Set<BibleBookGroup> = []
+        return summaryBookNames.compactMap { BibleBookGroup.containing($0) }
             .filter { seen.insert($0).inserted }
             .map { String(localized: $0.title) }
     }
@@ -247,7 +247,7 @@ struct GameRoundSummary {
             // A person appearing in several books of one Testament counts once for that Testament.
             var seen: Set<String> = []
             return entry.summaryBookNames.compactMap { book in
-                guard let section = QuizVerseSection.containing(book) else { return nil }
+                guard let section = BibleBookGroup.containing(book) else { return nil }
                 let name = section.isOldTestament ? oldTestament : newTestament
                 guard seen.insert(name).inserted else { return nil }
                 return (name, entry.outcome)

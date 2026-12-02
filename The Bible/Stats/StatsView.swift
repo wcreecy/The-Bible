@@ -119,7 +119,7 @@ struct StatsView: View {
 
     // Each card's time scope, and the series and totals behind them, live in `model`.
     @State private var sortMode: StatsSortMode = .canonical
-    @State private var selectedGenre: StatsSeriesBuilder.Genre? = nil
+    @State private var selectedGenre: BibleBookGroup? = nil
 
     // New: selected book for chapter detail sheet — UI-only
     @State private var selectedBookForChapters: String? = nil
@@ -248,10 +248,10 @@ struct StatsView: View {
                             }
                         }
                     } header: {
-                        Text(genre.rawValue)
+                        Text(genre.title)
                     }
                 }
-                .navigationTitle("\(genre.rawValue)")
+                .navigationTitle(Text(genre.title))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -411,18 +411,7 @@ struct StatsView: View {
     }
 
     private func genreColor(_ genre: String) -> Color {
-        switch genre {
-        case StatsSeriesBuilder.Genre.Law.rawValue: return .blue
-        case StatsSeriesBuilder.Genre.History.rawValue: return .teal
-        case StatsSeriesBuilder.Genre.Poetry.rawValue: return .purple
-        case StatsSeriesBuilder.Genre.MajorProphets.rawValue: return .orange
-        case StatsSeriesBuilder.Genre.MinorProphets.rawValue: return .pink
-        case StatsSeriesBuilder.Genre.Gospels.rawValue: return .green
-        case StatsSeriesBuilder.Genre.Acts.rawValue: return .mint
-        case StatsSeriesBuilder.Genre.Epistles.rawValue: return .indigo
-        case StatsSeriesBuilder.Genre.Apocalypse.rawValue: return .red
-        default: return .gray
-        }
+        GameStatsGenreTint.color(for: genre)
     }
 
     // MARK: - Totals chart config via helper

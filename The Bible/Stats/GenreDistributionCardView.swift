@@ -12,7 +12,7 @@ struct GenreDistributionCardView: View {
     /// The Old and New Testament split for the same scope.
     let otSeconds: Int
     let ntSeconds: Int
-    @Binding var selectedGenre: StatsSeriesBuilder.Genre?
+    @Binding var selectedGenre: BibleBookGroup?
     let genreColor: (String) -> Color
     let formatSeconds: (Int) -> String
 
@@ -48,7 +48,7 @@ struct GenreDistributionCardView: View {
                     ForEach(perGenreTotals, id: \.genre) { item in
                         let safeSeconds = max(0, item.seconds)
                         Button {
-                            if let g = StatsSeriesBuilder.Genre(rawValue: item.genre) {
+                            if let g = BibleBookGroup.allCases.first(where: { $0.name == item.genre }) {
                                 selectedGenre = g
                                 ContextualTipView.complete("stats.genre")
                             }

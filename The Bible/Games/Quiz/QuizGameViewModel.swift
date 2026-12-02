@@ -38,7 +38,7 @@ enum QuizMode: String, CaseIterable, Identifiable {
     var asksForBook: Bool { self != .reverse }
 }
 
-enum QuizDifficulty: String, CaseIterable, Identifiable {
+enum QuizDifficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
     case easy
     case normal
     case hard
@@ -47,14 +47,6 @@ enum QuizDifficulty: String, CaseIterable, Identifiable {
     static let contextCost = 3
 
     var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .easy: "Easy"
-        case .normal: "Normal"
-        case .hard: "Hard"
-        }
-    }
 
     /// Seconds per verse, or nil for no time limit.
     var timeLimit: Int? {
@@ -106,113 +98,33 @@ enum QuizDifficulty: String, CaseIterable, Identifiable {
         }
     }
 
-    var statsDifficulty: GameStats.Difficulty {
-        switch self {
-        case .easy: .easy
-        case .normal: .normal
-        case .hard: .hard
-        }
-    }
-
-    var experienceLevel: GameExperienceLevel {
-        switch self {
-        case .easy: .learn
-        case .normal: .standard
-        case .hard: .challenge
-        }
-    }
-
-    init(experienceLevel: GameExperienceLevel) {
-        self = switch experienceLevel {
-        case .learn: .easy
-        case .standard: .normal
-        case .challenge: .hard
-        }
-    }
 }
 
-/// Parts of the Bible a verse can be drawn from. Also used by Hangman.
-enum QuizVerseSection: String, CaseIterable, Identifiable {
-    case law
-    case history
-    case poetry
-    case majorProphets
-    case minorProphets
-    case gospels
-    case acts
-    case epistles
-    // Stored as "apocalypse" in existing settings.
-    case revelation = "apocalypse"
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringResource {
+/// Quiz's own rules for the Bible's book groups.
+extension BibleBookGroup {
+    /// Hard draws wrong choices from these groups. Revelation is a single book, so it shares
+    /// with the Letters.
+    var hardFamily: [BibleBookGroup] {
         switch self {
-        case .law: "Law"
-        case .history: "History"
-        case .poetry: "Poetry"
-        case .majorProphets: "Major Prophets"
-        case .minorProphets: "Minor Prophets"
-        case .gospels: "Gospels"
-        case .acts: "Acts"
-        case .epistles: "Epistles"
-        case .revelation: "Revelation"
-        }
-    }
-
-    var isOldTestament: Bool {
-        switch self {
-        case .law, .history, .poetry, .majorProphets, .minorProphets: true
-        case .gospels, .acts, .epistles, .revelation: false
-        }
-    }
-
-    /// Positions in the 66-book canon.
-    private var canonRange: Range<Int> {
-        switch self {
-        case .law: 0..<5
-        case .history: 5..<17
-        case .poetry: 17..<22
-        case .majorProphets: 22..<27
-        case .minorProphets: 27..<39
-        case .gospels: 39..<43
-        case .acts: 43..<44
-        case .epistles: 44..<65
-        case .revelation: 65..<66
-        }
-    }
-
-    var bookNames: [String] { Array(BibleCanon.fallbackCanon[canonRange]) }
-
-    /// Hard draws wrong choices from these sections. Acts and Revelation are single
-    /// books, so they share with their closest neighbors.
-    var hardFamily: [QuizVerseSection] {
-        switch self {
-        case .acts: [.gospels, .acts]
-        case .revelation: [.epistles, .revelation]
+        case .revelation: [.letters, .revelation]
         default: [self]
         }
     }
 
     /// How the Section Hint names this part of the Bible: "It's from \(hintPhrase)."
-    /// Acts and Revelation are one book each, so naming them would give the answer away. Their
-    /// hints name a neighbor too, the same grouping Hard uses for wrong choices.
+    /// Revelation is one book, so naming it would give the answer away; its hint names the
+    /// Letters too, the same grouping Hard uses for wrong choices.
     var hintPhrase: String {
         switch self {
         case .law: String(localized: "the Law")
         case .history: String(localized: "the History books")
-        case .poetry: String(localized: "the Poetry books")
+        case .wisdomAndPoetry: String(localized: "the Wisdom & Poetry books")
         case .majorProphets: String(localized: "the Major Prophets")
         case .minorProphets: String(localized: "the Minor Prophets")
-        case .gospels: String(localized: "the Gospels")
-        case .acts: String(localized: "the Gospels or Acts")
-        case .epistles: String(localized: "the Epistles")
-        case .revelation: String(localized: "the Epistles or Revelation")
+        case .gospelsAndActs: String(localized: "the Gospels & Acts")
+        case .letters: String(localized: "the Letters")
+        case .revelation: String(localized: "the Letters or Revelation")
         }
-    }
-
-    static func containing(_ bookName: String) -> QuizVerseSection? {
-        allCases.first { $0.bookNames.contains(bookName) }
     }
 }
 
@@ -379,13 +291,11 @@ final class QuizGameViewModel {
 
     // MARK: - Settings
 
-    var difficulty: QuizDifficulty = QuizDifficulty(
-        rawValue: UserDefaults.standard.string(forKey: QuizGameViewModel.difficultyKey) ?? ""
-    ) ?? .normal {
+    var difficulty: QuizDifficulty = .stored(forKey: QuizGameViewModel.difficultyKey, default: .normal) {
         didSet {
             // A review plays at its own timer without changing the game's saved difficulty.
             if reviewQuestionIDs.isEmpty {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
+                difficulty.save(forKey: Self.difficultyKey)
             }
             session.syncSavedBest(from: persistentStreak)
         }
@@ -400,20 +310,21 @@ final class QuizGameViewModel {
         didSet { UserDefaults.standard.set(sectionsRaw, forKey: Self.sectionsKey) }
     }
 
-    private var storedSections: Set<QuizVerseSection> {
-        Set(sectionsRaw.split(separator: ",").compactMap { QuizVerseSection(rawValue: String($0)) })
+    private var storedSections: Set<BibleBookGroup> {
+        // `storedValue` also reads the section names earlier versions saved.
+        Set(sectionsRaw.split(separator: ",").compactMap { BibleBookGroup(storedValue: String($0)) })
     }
 
     /// The chosen categories. An empty stored selection means every category, and
     /// clearing every category is ignored.
-    var selectedSections: Set<QuizVerseSection> {
-        get { storedSections.isEmpty ? Set(QuizVerseSection.allCases) : storedSections }
+    var selectedSections: Set<BibleBookGroup> {
+        get { storedSections.isEmpty ? Set(BibleBookGroup.allCases) : storedSections }
         set {
             guard !newValue.isEmpty else { return }
-            if newValue == Set(QuizVerseSection.allCases) {
+            if newValue == Set(BibleBookGroup.allCases) {
                 sectionsRaw = ""
             } else {
-                sectionsRaw = QuizVerseSection.allCases
+                sectionsRaw = BibleBookGroup.allCases
                     .filter { newValue.contains($0) }
                     .map(\.rawValue)
                     .joined(separator: ",")
@@ -659,7 +570,7 @@ final class QuizGameViewModel {
         let defaults = UserDefaults.standard
         let legacyScope = defaults.string(forKey: Self.legacyScopeKey) ?? "whole"
         guard legacyScope == "old" || legacyScope == "new" else { return }
-        let testamentSections = Set(QuizVerseSection.allCases.filter { $0.isOldTestament == (legacyScope == "old") })
+        let testamentSections = Set(BibleBookGroup.allCases.filter { $0.isOldTestament == (legacyScope == "old") })
         let kept = storedSections.intersection(testamentSections)
         selectedSections = kept.isEmpty ? testamentSections : kept
         defaults.set("whole", forKey: Self.legacyScopeKey)
@@ -722,14 +633,14 @@ final class QuizGameViewModel {
     private func wrongChoices(for correctBook: String, count: Int = 3) -> [String] {
         let canon = BibleCanon.fallbackCanon
         let pool = poolBookNames
-        let section = QuizVerseSection.containing(correctBook)
+        let section = BibleBookGroup.containing(correctBook)
         let isOld = section?.isOldTestament ?? true
-        let sameTestament = canon.filter { QuizVerseSection.containing($0)?.isOldTestament == isOld }
+        let sameTestament = canon.filter { BibleBookGroup.containing($0)?.isOldTestament == isOld }
 
         let tiers: [[String]]
         switch difficulty {
         case .easy:
-            let otherSections = canon.filter { QuizVerseSection.containing($0) != section }
+            let otherSections = canon.filter { BibleBookGroup.containing($0) != section }
             tiers = [otherSections.filter(pool.contains), otherSections]
         case .normal:
             tiers = [canon.filter(pool.contains), sameTestament, canon]
@@ -754,10 +665,10 @@ final class QuizGameViewModel {
     /// Wrong books in the order they leave: the other Testament, then other parts of the
     /// Bible, then the answer's own part, so what's left points toward the answer.
     static func removalOrder(of wrongBooks: [String], answer: String) -> [String] {
-        let section = QuizVerseSection.containing(answer)
+        let section = BibleBookGroup.containing(answer)
         let family = Set(section?.hardFamily ?? [])
         func closeness(_ book: String) -> Int {
-            let bookSection = QuizVerseSection.containing(book)
+            let bookSection = BibleBookGroup.containing(book)
             if bookSection?.isOldTestament != section?.isOldTestament { return 0 }
             return bookSection.map(family.contains) == true ? 2 : 1
         }
@@ -854,7 +765,7 @@ final class QuizGameViewModel {
     /// has thousands, so it keeps the original short cooldown per mode.
     private var recencyGameKey: String {
         guard pool != .any else { return "quiz-\(mode.rawValue)" }
-        let sections = QuizVerseSection.allCases
+        let sections = BibleBookGroup.allCases
             .filter { selectedSections.contains($0) }
             .map(\.rawValue)
             .joined(separator: ",")
@@ -1030,7 +941,7 @@ final class QuizGameViewModel {
                 outcome: correct ? .correct : (outcome == .timedOut ? .timedOut : .wrong),
                 givenAnswer: selected,
                 correctAnswer: current.correctAnswer,
-                category: QuizVerseSection.containing(current.correctBook).map { String(localized: $0.title) },
+                category: BibleBookGroup.containing(current.correctBook).map { String(localized: $0.title) },
                 bookName: current.correctBook,
                 reference: "\(current.correctBook) \(current.chapter):\(current.verse)",
                 hintCount: current.hintCount
@@ -1113,7 +1024,7 @@ final class QuizGameViewModel {
             return current.options.count - current.removedOptions.count > 2
         case .sectionHint:
             // On Hard every choice is from the same part of the Bible, so the hint says nothing.
-            let sections = Set(current.options.compactMap(QuizVerseSection.containing))
+            let sections = Set(current.options.compactMap(BibleBookGroup.containing))
             return sections.count > 1
         case .extraTime:
             return !isTimerDisabled
@@ -1137,7 +1048,7 @@ final class QuizGameViewModel {
     /// "It's from the Gospels", once the section hint is used on this question.
     var sectionHint: String? {
         guard let current, current.lifelinesUsed.contains(.sectionHint),
-              let section = QuizVerseSection.containing(current.correctBook) else { return nil }
+              let section = BibleBookGroup.containing(current.correctBook) else { return nil }
         return String(localized: "It's from \(section.hintPhrase).")
     }
 
@@ -1147,7 +1058,7 @@ final class QuizGameViewModel {
     /// choice is from that part, a book right next to the answer.
     var closeGuessNote: String? {
         guard let current, mode.asksForBook, current.outcome == .incorrect, let selected = current.selected,
-              let section = QuizVerseSection.containing(current.correctBook) else { return nil }
+              let section = BibleBookGroup.containing(current.correctBook) else { return nil }
         if difficulty == .hard {
             let canon = BibleCanon.fallbackCanon
             guard let guessIndex = canon.firstIndex(of: selected),
@@ -1155,7 +1066,7 @@ final class QuizGameViewModel {
                   abs(guessIndex - answerIndex) == 1 else { return nil }
             return String(localized: "So close: \(selected) is right next to \(current.correctBook).")
         }
-        guard QuizVerseSection.containing(selected) == section else { return nil }
+        guard BibleBookGroup.containing(selected) == section else { return nil }
         return String(localized: "Right section: \(String(localized: section.title)).")
     }
 

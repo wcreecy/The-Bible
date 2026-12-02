@@ -43,7 +43,7 @@ struct BookOrderModesTests {
             // There's no full-Bible Tap in Order puzzle; it plays as Hard.
             #expect(tapGame(.fullBible).correctOrder.count == 9)
             // A section smaller than the level plays every book it has.
-            #expect(tapGame(.hard, source: .gospels).correctOrder.count == 4)
+            #expect(tapGame(.hard, source: .gospelsAndActs).correctOrder.count == 5)
         }
     }
 
@@ -244,7 +244,7 @@ struct BookOrderModesTests {
             let question = game.current!
             guard case .whichSection(let book) = question.kind else { Issue.record("Wrong kind"); return }
             #expect(question.options.count == BibleBookGroup.allCases.count)
-            #expect(question.correctAnswer == BibleBookGroup.group(for: book).title)
+            #expect(question.correctAnswer == BibleBookGroup.group(for: book).name)
             #expect(BookOrderQuickRound.books(inSection: question.correctAnswer).contains(book))
 
             game.choose(question.correctAnswer)

@@ -230,20 +230,22 @@ extension iCloudSyncCoordinator {
             keys.append("bookorderPersistentStreak_\(d)")
             keys.append("bookorderPersistentBestStreak_\(d)")
         }
-        // Sections other than the whole Bible keep their own streak per difficulty.
-        for section in BookSourceScope.allCases where section != .both {
+        // Sections other than the whole Bible keep their own streak per difficulty. "gospels" is
+        // the Gospels section from before Acts joined it; its streaks still reset.
+        let sections = BookSourceScope.allCases.filter { $0 != .both }.map(\.rawValue) + ["gospels"]
+        for section in sections {
             for d in ["easy","normal","hard"] {
-                keys.append("bookorderPersistentStreak_\(section.rawValue)_\(d)")
-                keys.append("bookorderPersistentBestStreak_\(section.rawValue)_\(d)")
+                keys.append("bookorderPersistentStreak_\(section)_\(d)")
+                keys.append("bookorderPersistentBestStreak_\(section)_\(d)")
             }
         }
         // Tap in Order and the quick rounds keep their own streak per section and difficulty.
         let modeVariants = ["tap"] + BookOrderMode.allCases.filter { !$0.isPuzzle }.map(\.rawValue)
         for mode in modeVariants {
-            for section in BookSourceScope.allCases {
+            for section in BookSourceScope.allCases.map(\.rawValue) + ["gospels"] {
                 for d in ["easy","normal","hard"] {
-                    keys.append("bookorderPersistentStreak_\(mode)_\(section.rawValue)_\(d)")
-                    keys.append("bookorderPersistentBestStreak_\(mode)_\(section.rawValue)_\(d)")
+                    keys.append("bookorderPersistentStreak_\(mode)_\(section)_\(d)")
+                    keys.append("bookorderPersistentBestStreak_\(mode)_\(section)_\(d)")
                 }
             }
         }
@@ -267,6 +269,12 @@ extension iCloudSyncCoordinator {
             keys.append("triviaPersistentBestStreak_\(difficulty)")
             keys.append("scramblePersistentStreak_\(difficulty)")
             keys.append("scramblePersistentBestStreak_\(difficulty)")
+            keys.append("crosswordPersistentStreak_\(difficulty)")
+            keys.append("crosswordPersistentBestStreak_\(difficulty)")
+        }
+        for difficulty in WordSearchEngine.Difficulty.allCases {
+            keys.append("wordsearchPersistentStreak_\(difficulty.rawValue)")
+            keys.append("wordsearchPersistentBestStreak_\(difficulty.rawValue)")
         }
         return keys
     }()
@@ -282,6 +290,7 @@ extension iCloudSyncCoordinator {
             + bookOrderPersistentStreakKeys
             + additionalPersistentStreakKeys
             + gameBestScoreKeys
+            + GameBestTime.allKeys
     }
 
     var allKnownGameDataKeys: Set<String> { Self.allKnownGameDataKeySet }

@@ -2,12 +2,21 @@ import Foundation
 import Observation
 import SwiftUI
 
-enum BookOrderDifficulty: String, CaseIterable, Identifiable {
+enum BookOrderDifficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
     case easy, normal, hard
     /// All 66 books in canonical order. Stored as "all" to preserve existing settings and streaks.
     case fullBible = "all"
 
     var id: String { rawValue }
+
+    /// Full Bible is beyond Hard; the lobby shows it as Hard, and stats record it on its own.
+    var level: GameDifficulty {
+        switch self {
+        case .easy: .easy
+        case .normal: .normal
+        case .hard, .fullBible: .hard
+        }
+    }
 
     var title: LocalizedStringResource {
         switch self {
@@ -47,57 +56,64 @@ enum BookOrderDifficulty: String, CaseIterable, Identifiable {
     }
 }
 
+/// The part of the Bible a Book Order puzzle draws from: the whole Bible, a testament, or one
+/// of the Bible's book groups (`BibleBookGroup`). Revelation is one book, so it isn't offered.
+///
+/// Raw values are stored in settings and in best-time and saved-puzzle keys, so a group whose
+/// books didn't change keeps the name it was saved under ("poetry", "epistles").
 enum BookSourceScope: String, CaseIterable, Identifiable {
     case both, ot, nt
-    case law, history, poetry, majorProphets, minorProphets
-    case gospels, epistles
+    case law, history
+    case wisdomAndPoetry = "poetry"
+    case majorProphets, minorProphets
+    /// Saved as "gospels" before Acts joined the group; that puzzle had four books, not five.
+    case gospelsAndActs
+    case letters = "epistles"
 
     var id: String { rawValue }
 
-    var title: LocalizedStringResource {
-        return switch self {
-        case .both: "Whole Bible"
-        case .ot: "Old Testament"
-        case .nt: "New Testament"
-        case .law: "Law"
-        case .history: "History"
-        case .poetry: "Poetry"
-        case .majorProphets: "Major Prophets"
-        case .minorProphets: "Minor Prophets"
-        case .gospels: "Gospels"
-        case .epistles: "Epistles"
+    /// Reads the saved scope. The old Gospels scope becomes Gospels & Acts.
+    init?(storedValue: String) {
+        if storedValue == "gospels" {
+            self = .gospelsAndActs
+        } else {
+            self.init(rawValue: storedValue)
         }
     }
 
-    var isCategory: Bool {
+    /// The book group this scope is, or nil for the whole Bible or a testament.
+    var group: BibleBookGroup? {
         switch self {
-        case .both, .ot, .nt: false
-        default: true
+        case .both, .ot, .nt: nil
+        case .law: .law
+        case .history: .history
+        case .wisdomAndPoetry: .wisdomAndPoetry
+        case .majorProphets: .majorProphets
+        case .minorProphets: .minorProphets
+        case .gospelsAndActs: .gospelsAndActs
+        case .letters: .letters
         }
     }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .both: "Whole Bible"
+        case .ot: "Old Testament"
+        case .nt: "New Testament"
+        default: group?.title ?? "Whole Bible"
+        }
+    }
+
+    var isCategory: Bool { group != nil }
 
     /// The books in this part of the Bible, in canonical order.
     var bookNames: [String] {
         let canon = BibleCanon.canonicalOrder()
-
-        func books(from first: String, through last: String) -> [String] {
-            guard let firstIndex = canon.firstIndex(of: first),
-                  let lastIndex = canon.firstIndex(of: last),
-                  firstIndex <= lastIndex else { return [] }
-            return Array(canon[firstIndex...lastIndex])
-        }
-
-        return switch self {
-        case .both: canon
-        case .ot: books(from: "Genesis", through: "Malachi")
-        case .nt: books(from: "Matthew", through: "Revelation")
-        case .law: books(from: "Genesis", through: "Deuteronomy")
-        case .history: books(from: "Joshua", through: "Esther")
-        case .poetry: books(from: "Job", through: "Song of Solomon")
-        case .majorProphets: books(from: "Isaiah", through: "Daniel")
-        case .minorProphets: books(from: "Hosea", through: "Malachi")
-        case .gospels: books(from: "Matthew", through: "John")
-        case .epistles: books(from: "Romans", through: "Jude")
+        switch self {
+        case .both: return canon
+        case .ot: return canon.filter { BibleBookGroup.group(for: $0).isOldTestament }
+        case .nt: return canon.filter { !BibleBookGroup.group(for: $0).isOldTestament }
+        default: return group?.bookNames ?? canon
         }
     }
 
@@ -211,20 +227,18 @@ final class BookOrderGameViewModel {
 
     /// The difficulty the player picked. Kept when the section changes, even if the section is
     /// too small for it; rounds use `effectiveDifficulty`.
-    var difficulty: BookOrderDifficulty = BookOrderDifficulty(
-        rawValue: UserDefaults.standard.string(forKey: BookOrderGameViewModel.difficultyKey) ?? ""
-    ) ?? .normal {
+    var difficulty: BookOrderDifficulty = .stored(forKey: BookOrderGameViewModel.difficultyKey, default: .normal) {
         didSet {
             // A review plays at its own difficulty without changing the game's saved difficulty.
             if !isReview {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
+                difficulty.save(forKey: Self.difficultyKey)
             }
             session.syncSavedBest(from: persistentStreak)
         }
     }
 
     var source: BookSourceScope = BookSourceScope(
-        rawValue: UserDefaults.standard.string(forKey: BookOrderGameViewModel.sourceKey) ?? ""
+        storedValue: UserDefaults.standard.string(forKey: BookOrderGameViewModel.sourceKey) ?? ""
     ) ?? .both {
         didSet {
             UserDefaults.standard.set(source.rawValue, forKey: Self.sourceKey)
@@ -298,16 +312,15 @@ final class BookOrderGameViewModel {
     var persistentBestStreak: Int { persistentStreak.best }
 
     private var bestTimeKey: String {
-        puzzleMode == .tapInOrder
-            ? "bookorderBestTime_tap_\(source.rawValue)_\(effectiveDifficulty.rawValue)"
-            : "bookorderBestTime_\(source.rawValue)_\(effectiveDifficulty.rawValue)"
+        GameBestTime.bookOrderKey(
+            tapInOrder: puzzleMode == .tapInOrder,
+            source: source.rawValue,
+            difficulty: effectiveDifficulty.rawValue
+        )
     }
 
     /// Fastest fully correct puzzle for the current settings.
-    var savedBestTime: Int? {
-        let value = UserDefaults.standard.integer(forKey: bestTimeKey)
-        return value > 0 ? value : nil
-    }
+    var savedBestTime: Int? { GameBestTime.seconds(forKey: bestTimeKey) }
 
     // MARK: - Saved puzzles
     // An unchecked puzzle is saved when the player leaves, so leaving can't be used to skip a
@@ -586,21 +599,14 @@ final class BookOrderGameViewModel {
         isNewBestStreak = persistentStreak.best > bestStreakBefore
         // A review's books aren't a normal puzzle for these settings, so its time isn't
         // compared with, or saved as, their best.
-        bestTimeComparison = isReview ? nil : GameBestTimeComparison(
+        bestTimeComparison = isReview ? nil : GameBestTime.record(
             seconds: max(1, elapsedSeconds),
-            previousBest: savedBestTime,
-            isSolved: wasCorrect
+            solved: wasCorrect,
+            forKey: bestTimeKey
         )
+        isNewBestTime = bestTimeComparison?.isNewBest ?? false
         recordMissedBooks()
         clearSavedPuzzle()
-
-        if wasCorrect, !isReview {
-            let previousBest = savedBestTime
-            isNewBestTime = previousBest.map { elapsedSeconds < $0 } ?? true
-            if isNewBestTime {
-                UserDefaults.standard.set(max(1, elapsedSeconds), forKey: bestTimeKey)
-            }
-        }
         bestTimeSeconds = savedBestTime
 
         GameStats.shared.recordRound(

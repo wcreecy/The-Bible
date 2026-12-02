@@ -30,4 +30,22 @@ struct BibleBookGroupTests {
         #expect(BibleBookGroup.group(for: "Hebrews") == .letters)
         #expect(BibleBookGroup.group(for: "Revelation") == .revelation)
     }
+
+    @Test
+    func theGroupListsCoverTheWholeCanonOnce() {
+        let listed = BibleBookGroup.allCases.flatMap(\.bookNames)
+        #expect(listed == BibleCanon.fallbackCanon)
+        #expect(BibleBookGroup.containing("Not a book") == nil)
+    }
+
+    @Test
+    func sectionsSavedBeforeTheGroupsWereUnifiedStillOpen() {
+        #expect(BibleBookGroup(storedValue: "poetry") == .wisdomAndPoetry)
+        #expect(BibleBookGroup(storedValue: "gospels") == .gospelsAndActs)
+        #expect(BibleBookGroup(storedValue: "acts") == .gospelsAndActs)
+        #expect(BibleBookGroup(storedValue: "epistles") == .letters)
+        #expect(BibleBookGroup(storedValue: "apocalypse") == .revelation)
+        #expect(BibleBookGroup(storedValue: "minorProphets") == .minorProphets)
+        #expect(BibleBookGroup(storedValue: "unknown") == nil)
+    }
 }

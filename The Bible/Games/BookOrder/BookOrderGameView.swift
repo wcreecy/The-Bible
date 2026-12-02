@@ -28,20 +28,8 @@ struct BookOrderGameView: View {
 
     private var experienceLevel: Binding<GameExperienceLevel> {
         Binding(
-            get: {
-                switch vm.effectiveDifficulty {
-                case .easy: .learn
-                case .normal: .standard
-                case .hard, .fullBible: .challenge
-                }
-            },
-            set: { level in
-                vm.difficulty = switch level {
-                case .learn: .easy
-                case .standard: .normal
-                case .challenge: .hard
-                }
-            }
+            get: { vm.effectiveDifficulty.experienceLevel },
+            set: { vm.difficulty = BookOrderDifficulty(experienceLevel: $0) }
         )
     }
 

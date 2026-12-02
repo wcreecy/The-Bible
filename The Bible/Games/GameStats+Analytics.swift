@@ -68,20 +68,19 @@ extension GameStats {
         requiresKnownBook: Bool
     ) -> [(genre: String, answered: Int, correct: Int, pct: Double)] {
         let knownBooks = Set(BibleData.books.map(\.name))
-        var buckets: [StatsSeriesBuilder.Genre: (answered: Int, correct: Int)] = [:]
+        var buckets: [BibleBookGroup: (answered: Int, correct: Int)] = [:]
         for book in Set(answeredMap.keys).union(correctMap.keys) {
             let answered = max(0, answeredMap[book] ?? 0)
             guard answered > 0, !requiresKnownBook || knownBooks.contains(book) else { continue }
-            let genre = StatsSeriesBuilder.genreForBook(book)
+            let genre = BibleBookGroup.group(for: book)
             var bucket = buckets[genre] ?? (0, 0)
             bucket.answered += answered
             bucket.correct += max(0, correctMap[book] ?? 0)
             buckets[genre] = bucket
         }
-        let order: [StatsSeriesBuilder.Genre] = [.Law, .History, .Poetry, .MajorProphets, .MinorProphets, .Gospels, .Acts, .Epistles, .Apocalypse]
-        return order.map { genre in
+        return BibleBookGroup.allCases.map { genre in
             let values = buckets[genre] ?? (0, 0)
-            return (genre.rawValue, values.answered, values.correct, Self.percentage(correct: values.correct, answered: values.answered))
+            return (genre.name, values.answered, values.correct, Self.percentage(correct: values.correct, answered: values.answered))
         }
     }
 
@@ -92,7 +91,7 @@ extension GameStats {
         correctMap: [String: Int]
     ) -> [(book: String, answered: Int, correct: Int, pct: Double)] {
         BibleData.books.compactMap { book in
-            guard StatsSeriesBuilder.genreForBook(book.name).rawValue == genreName else { return nil }
+            guard BibleBookGroup.group(for: book.name).name == genreName else { return nil }
             let answered = max(0, answeredMap[book.name] ?? 0)
             let correct = max(0, correctMap[book.name] ?? 0)
             return (book.name, answered, correct, Self.percentage(correct: correct, answered: answered))

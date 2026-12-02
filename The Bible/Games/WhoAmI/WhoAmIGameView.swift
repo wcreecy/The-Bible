@@ -18,20 +18,8 @@ struct WhoAmIGameView: View {
 
     private var experienceLevel: Binding<GameExperienceLevel> {
         Binding(
-            get: {
-                switch vm.difficulty {
-                case .easy: .learn
-                case .normal: .standard
-                case .hard: .challenge
-                }
-            },
-            set: { level in
-                vm.difficulty = switch level {
-                case .learn: .easy
-                case .standard: .normal
-                case .challenge: .hard
-                }
-            }
+            get: { vm.difficulty.experienceLevel },
+            set: { vm.difficulty = WhoAmIGameViewModel.Difficulty(experienceLevel: $0) }
         )
     }
 

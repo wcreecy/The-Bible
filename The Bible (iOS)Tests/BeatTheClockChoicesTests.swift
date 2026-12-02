@@ -45,12 +45,12 @@ struct BeatTheClockChoicesTests {
     func hardDrawsWrongBooksFromTheSamePartOfTheBible() throws {
         let rahab = question("Rahab", books: ["Joshua"])
         var generator = SystemRandomNumberGenerator()
-        let section = try #require(QuizVerseSection.containing("Joshua"))
+        let section = try #require(BibleBookGroup.containing("Joshua"))
         for _ in 0..<50 {
             let choices = try #require(BeatTheClockChoiceBuilder.mentionChoices(
                 for: rahab, scope: .sameSection, prefersBestKnownBook: false, canon: canon, using: &generator
             ))
-            #expect(choices.books.allSatisfy { QuizVerseSection.containing($0) == section })
+            #expect(choices.books.allSatisfy { BibleBookGroup.containing($0) == section })
         }
     }
 

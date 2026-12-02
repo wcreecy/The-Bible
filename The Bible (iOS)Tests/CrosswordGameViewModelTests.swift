@@ -171,7 +171,7 @@ struct CrosswordGameViewModelTests {
         #expect(vm.phase == .finished)
         #expect(vm.outcome == .solved)
         #expect(vm.currentStreak == 1)
-        #expect(defaults.integer(forKey: CrosswordGameViewModel.currentStreakKey) == 1)
+        #expect(vm.persistentStreak(for: vm.difficulty).current == 1)
     }
 
     @Test func aFullBoardWithMistakesIsNotSolved() {
@@ -181,13 +181,25 @@ struct CrosswordGameViewModelTests {
         #expect(vm.isFilledWithMistakes)
     }
 
+    @Test func anOlderSingleStreakMovesIntoTheSavedDifficulty() throws {
+        let suite = "CrosswordLegacyStreak-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(5, forKey: CrosswordGameViewModel.legacyCurrentStreakKey)
+
+        let vm = CrosswordGameViewModel(defaults: defaults, recordsStats: false, loadClues: { [] })
+        #expect(vm.currentStreak == 5)
+        #expect(vm.bestStreak == 5)
+        #expect(defaults.object(forKey: CrosswordGameViewModel.legacyCurrentStreakKey) == nil)
+    }
+
     @Test func revealingThePuzzleIsALossAndResetsTheStreak() {
         let (vm, defaults) = makeViewModel()
-        defaults.set(4, forKey: CrosswordGameViewModel.currentStreakKey)
+        vm.persistentStreak(for: vm.difficulty).recordWin(reaching: 4)
         vm.revealPuzzle()
         #expect(vm.outcome == .revealed)
         #expect(vm.currentStreak == 0)
-        #expect(defaults.integer(forKey: CrosswordGameViewModel.currentStreakKey) == 0)
+        #expect(vm.persistentStreak(for: vm.difficulty).current == 0)
     }
 
     @Test func moveToEntryWrapsAround() {
@@ -231,7 +243,7 @@ struct CrosswordGameViewModelTests {
             let entries = vm.puzzle?.entries ?? []
             let clues = GameDataLoaders.loadCrosswordClues()
             let used = Set(entries.map(\.clueID))
-            #expect(clues.filter { used.contains($0.id) }.allSatisfy { difficulty.clueDifficulties.contains($0.difficulty) })
+            #expect(clues.filter { used.contains($0.id) }.allSatisfy { GameDifficulty(storedValue: $0.difficulty).map(difficulty.clueDifficulties.contains) == true })
             defaults.removePersistentDomain(forName: suite)
         }
     }
@@ -308,7 +320,7 @@ struct CrosswordGameViewModelTests {
 
     @Test func aBoardFilledMostlyByHintsIsSolvedWithHelp() {
         let (vm, defaults) = makeViewModel()
-        defaults.set(2, forKey: CrosswordGameViewModel.currentStreakKey)
+        vm.persistentStreak(for: vm.difficulty).recordWin(reaching: 2)
         // NOAH, then KIN, then ARK's last square, all by word hints.
         vm.revealWord()
         vm.revealWord()

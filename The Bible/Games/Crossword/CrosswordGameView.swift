@@ -1057,7 +1057,7 @@ struct CrosswordGameView: View {
                     ("checkmark.circle", "\(vm.checksUsed)", String(localized: "Checks")),
                 ],
                 bestTime: vm.bestTimeComparison,
-                streak: GamePuzzleStreak(current: vm.currentStreak)
+                streak: GamePuzzleStreak(current: vm.currentStreak, best: vm.bestStreak, isNewBest: vm.isNewBestStreak)
             ) {
                 GamePuzzleResultSection(title: "Answers", systemImage: "book.closed", tint: Self.tint) {
                     VStack(alignment: .leading, spacing: 10) {

@@ -37,7 +37,7 @@ struct QuizLastBookStandingTests {
         )
         game.difficulty = difficulty
         game.pool = .any
-        game.selectedSections = Set(QuizVerseSection.allCases)
+        game.selectedSections = Set(BibleBookGroup.allCases)
         await game.prepareFilter()
         try await body(game, clock)
         game.resetToSetup()
@@ -167,11 +167,11 @@ struct QuizLastBookStandingTests {
 
     @Test func aBoardFillsEvenWithOneCategory() async throws {
         try await withGame(difficulty: .hard) { game, _ in
-            game.selectedSections = [.gospels]
+            game.selectedSections = [.gospelsAndActs]
             game.startQuiz()
             let current = try #require(game.current)
             #expect(current.options.count == QuizDifficulty.hard.boardSize)
-            #expect(QuizVerseSection.gospels.bookNames.contains(current.correctBook))
+            #expect(BibleBookGroup.gospelsAndActs.bookNames.contains(current.correctBook))
         }
     }
 }

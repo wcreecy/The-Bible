@@ -52,20 +52,12 @@ enum HangmanTheme: String, CaseIterable, Identifiable {
     }
 }
 
-enum HangmanDifficulty: String, CaseIterable, Identifiable {
+enum HangmanDifficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
     case easy = "Easy"
     case normal = "Normal"   // was Medium
     case hard = "Hard"
 
     var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .easy: "Easy"
-        case .normal: "Normal"
-        case .hard: "Hard"
-        }
-    }
 
     var maxWrong: Int {
         switch self {
@@ -104,36 +96,12 @@ enum HangmanDifficulty: String, CaseIterable, Identifiable {
     /// Hard has no letter hints; elsewhere one costs a mistake.
     var allowsLetterHints: Bool { self != .hard }
 
-    var statsDifficulty: GameStats.Difficulty {
-        switch self {
-        case .easy: .easy
-        case .normal: .medium
-        case .hard: .hard
-        }
-    }
-
-    var experienceLevel: GameExperienceLevel {
-        switch self {
-        case .easy: .learn
-        case .normal: .standard
-        case .hard: .challenge
-        }
-    }
-
-    init(experienceLevel: GameExperienceLevel) {
-        self = switch experienceLevel {
-        case .learn: .easy
-        case .standard: .normal
-        case .challenge: .hard
-        }
-    }
-
-    /// Easy uses easy entries, Normal adds normal entries (and legacy medium ones), and Hard uses everything.
+    /// Easy uses easy entries, Normal adds normal entries, and Hard uses everything.
     func includes(_ entryDifficulty: String) -> Bool {
-        switch entryDifficulty.lowercased() {
-        case "easy": true
-        case "medium", "normal": self != .easy
-        default: self == .hard
+        switch GameDifficulty(storedValue: entryDifficulty) {
+        case .easy: true
+        case .normal: self != .easy
+        case .hard, nil: self == .hard
         }
     }
 }
@@ -217,13 +185,11 @@ final class HangmanGameViewModel {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: Self.themeKey) }
     }
 
-    var difficulty: HangmanDifficulty = HangmanDifficulty(
-        rawValue: UserDefaults.standard.string(forKey: HangmanGameViewModel.difficultyKey) ?? ""
-    ) ?? .normal {
+    var difficulty: HangmanDifficulty = .stored(forKey: HangmanGameViewModel.difficultyKey, default: .normal) {
         didSet {
             // A review plays at its own difficulty without changing the game's saved difficulty.
             if !isReviewRound {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
+                difficulty.save(forKey: Self.difficultyKey)
             }
             session.syncSavedBest(from: persistentStreak)
         }
@@ -461,7 +427,7 @@ final class HangmanGameViewModel {
 
     private func bookWords() -> [HangmanWord] {
         BibleCanon.canonicalOrder().map { name in
-            let section = QuizVerseSection.containing(name)
+            let section = BibleBookGroup.containing(name)
             let testament = section?.isOldTestament == false
                 ? String(localized: "New Testament")
                 : String(localized: "Old Testament")

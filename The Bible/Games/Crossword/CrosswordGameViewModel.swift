@@ -8,7 +8,7 @@ final class CrosswordGameViewModel {
     typealias Cell = CrosswordPuzzle.Cell
     typealias Direction = CrosswordPuzzle.Direction
 
-    enum Difficulty: String, CaseIterable, Identifiable {
+    enum Difficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
         case easy
         case normal
         case hard
@@ -25,35 +25,11 @@ final class CrosswordGameViewModel {
 
         /// Which clue difficulties each level draws from. The hard list alone is too short
         /// to fill a 13×13 board reliably, so Hard mixes in Normal clues.
-        var clueDifficulties: Set<String> {
+        var clueDifficulties: Set<GameDifficulty> {
             switch self {
-            case .easy: ["easy"]
-            case .normal: ["easy", "normal"]
-            case .hard: ["normal", "hard"]
-            }
-        }
-
-        var experienceLevel: GameExperienceLevel {
-            switch self {
-            case .easy: .learn
-            case .normal: .standard
-            case .hard: .challenge
-            }
-        }
-
-        init(experienceLevel: GameExperienceLevel) {
-            switch experienceLevel {
-            case .learn: self = .easy
-            case .standard: self = .normal
-            case .challenge: self = .hard
-            }
-        }
-
-        var statsDifficulty: GameStats.Difficulty {
-            switch self {
-            case .easy: .easy
-            case .normal: .normal
-            case .hard: .hard
+            case .easy: [.easy]
+            case .normal: [.easy, .normal]
+            case .hard: [.normal, .hard]
             }
         }
     }
@@ -75,22 +51,29 @@ final class CrosswordGameViewModel {
         case revealed
     }
 
-    private static let difficultyKey = "crosswordDifficulty"
+    private static let difficultyKey = AppStorageKey.crosswordDifficulty
     private static let largeBoardKey = "crosswordUsesLargeBoard"
     /// Answers from the player's last few puzzles, kept on this device only.
     static let recentAnswersKey = "crosswordRecentAnswers"
     /// How many recent puzzles' answers are kept out of the next board.
     static let rememberedPuzzleCount = 6
-    static let currentStreakKey = "crosswordCurrentStreak"
+    /// The single streak kept before streaks were saved per difficulty and synced. It moves into
+    /// the saved difficulty's streak the first time the game opens.
+    static let legacyCurrentStreakKey = "crosswordCurrentStreak"
     /// Unfinished boards, one per difficulty, so leaving doesn't lose a half-solved puzzle.
     static let savedRoundsKey = "crosswordSavedRounds"
     /// Fastest solved time for a difficulty. Revealed puzzles don't count.
-    static func bestTimeKey(for difficulty: Difficulty) -> String { "crosswordBestTime_\(difficulty.rawValue)" }
+    static func bestTimeKey(for difficulty: Difficulty, largeBoard: Bool = false) -> String {
+        GameBestTime.crosswordKey(difficulty: difficulty.rawValue, largeBoard: largeBoard)
+    }
     static let showsMistakesKey = "crosswordShowsMistakesAsYouType"
     static let showsVersesKey = "crosswordShowsVerseAfterAnswer"
 
     var difficulty: Difficulty {
-        didSet { defaults.set(difficulty.rawValue, forKey: Self.difficultyKey) }
+        didSet {
+            difficulty.save(forKey: Self.difficultyKey, in: defaults)
+            refreshStreak()
+        }
     }
 
     /// An explicit iPad option for a longer puzzle; the view decides where it is offered.
@@ -133,7 +116,11 @@ final class CrosswordGameViewModel {
     private(set) var wordHintsUsed = 0
     private(set) var checksUsed = 0
     private(set) var elapsedSeconds = 0
+    /// Puzzles solved in a row at the current difficulty, and the best run, like the other games.
     private(set) var currentStreak = 0
+    private(set) var bestStreak = 0
+    /// Whether the puzzle just finished set a new best streak.
+    private(set) var isNewBestStreak = false
     /// The finished puzzle's time against the best saved before it.
     private(set) var bestTimeComparison: GameBestTimeComparison?
 
@@ -152,11 +139,32 @@ final class CrosswordGameViewModel {
         self.defaults = defaults
         self.recordsStats = recordsStats
         self.loadClues = loadClues
-        difficulty = defaults.string(forKey: Self.difficultyKey).flatMap(Difficulty.init(rawValue:)) ?? .normal
+        difficulty = .stored(forKey: Self.difficultyKey, default: .normal, in: defaults)
         usesLargeBoard = defaults.bool(forKey: Self.largeBoardKey)
         showsMistakesAsYouType = defaults.bool(forKey: Self.showsMistakesKey)
         showsVerseAfterAnswer = defaults.bool(forKey: Self.showsVersesKey)
-        currentStreak = defaults.integer(forKey: Self.currentStreakKey)
+        migrateLegacyStreak()
+        refreshStreak()
+    }
+
+    /// The saved streak for a difficulty. Synced through iCloud with the other games' streaks.
+    func persistentStreak(for difficulty: Difficulty) -> PersistentGameStreak {
+        PersistentGameStreak(game: "crossword", variant: difficulty.rawValue, defaults: defaults)
+    }
+
+    private func refreshStreak() {
+        let streak = persistentStreak(for: difficulty)
+        currentStreak = streak.current
+        bestStreak = streak.best
+    }
+
+    private func migrateLegacyStreak() {
+        let legacy = defaults.integer(forKey: Self.legacyCurrentStreakKey)
+        defaults.removeObject(forKey: Self.legacyCurrentStreakKey)
+        let streak = persistentStreak(for: difficulty)
+        if legacy > 0, streak.current == 0 {
+            streak.recordWin(reaching: legacy)
+        }
     }
 
     // MARK: - Starting
@@ -173,7 +181,7 @@ final class CrosswordGameViewModel {
             clues = await loadClues()
         }
         let levels = difficulty.clueDifficulties
-        let pool = (clues ?? []).filter { levels.contains($0.difficulty.lowercased()) }
+        let pool = (clues ?? []).filter { GameDifficulty(storedValue: $0.difficulty).map(levels.contains) ?? false }
         let size = targetBoardSize
         // Shared across difficulties, since Normal and Hard also draw from easier clues.
         let recentAnswers = Set(recentPuzzleAnswers.joined())
@@ -216,6 +224,7 @@ final class CrosswordGameViewModel {
         checksUsed = 0
         elapsedSeconds = 0
         bestTimeComparison = nil
+        isNewBestStreak = false
         clock.start()
         if let first = puzzle.entries.first {
             direction = first.direction
@@ -655,8 +664,11 @@ final class CrosswordGameViewModel {
         // a solve with help; revealing the puzzle counts as a loss and resets the streak, the
         // same as Word Search.
         let won = result == .solved || result == .solvedWithHelp
-        currentStreak = won ? defaults.integer(forKey: Self.currentStreakKey) + 1 : 0
-        defaults.set(currentStreak, forKey: Self.currentStreakKey)
+        let streak = persistentStreak(for: difficulty)
+        let bestBefore = streak.best
+        if won { streak.recordWin() } else { streak.reset() }
+        refreshStreak()
+        isNewBestStreak = bestStreak > bestBefore
 
         guard recordsStats else { return }
         GameStats.shared.recordRound(
@@ -669,24 +681,21 @@ final class CrosswordGameViewModel {
     }
 
     private var currentBestTimeKey: String {
-        let base = Self.bestTimeKey(for: difficulty)
-        return usesLargeBoard ? "\(base)_15" : base
+        Self.bestTimeKey(for: difficulty, largeBoard: usesLargeBoard)
     }
 
     /// Fastest solved time at the current difficulty and board size, if there is one.
-    var savedBestTime: Int? {
-        let value = defaults.integer(forKey: currentBestTimeKey)
-        return value > 0 ? value : nil
-    }
+    var savedBestTime: Int? { GameBestTime.seconds(forKey: currentBestTimeKey, in: defaults) }
 
     /// Compares this puzzle's time with the best so far, and saves it if it's a new best.
     /// Only solved puzzles count, the same as Book Order.
     private func recordBestTime(solved: Bool) {
-        let previousBest = savedBestTime
-        bestTimeComparison = GameBestTimeComparison(seconds: elapsedSeconds, previousBest: previousBest, isSolved: solved)
-        if solved, previousBest.map({ elapsedSeconds < $0 }) ?? true {
-            defaults.set(elapsedSeconds, forKey: currentBestTimeKey)
-        }
+        bestTimeComparison = GameBestTime.record(
+            seconds: elapsedSeconds,
+            solved: solved,
+            forKey: currentBestTimeKey,
+            in: defaults
+        )
     }
 
     /// Answers the player filled in entirely without hints, for the results screen.

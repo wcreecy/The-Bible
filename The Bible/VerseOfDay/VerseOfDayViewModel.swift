@@ -311,7 +311,7 @@ final class VerseOfDayViewModel {
 
     private func updateNextDescription() {
         if paused {
-            nextRefreshDescription = "Pinned verses do not refresh automatically."
+            nextRefreshDescription = "Locked verses do not refresh automatically."
             return
         }
         nextRefreshDescription = VOTDSchedule.nextAutoRefreshDescription(

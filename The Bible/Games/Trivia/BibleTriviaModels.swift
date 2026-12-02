@@ -114,20 +114,12 @@ enum BibleTriviaLifeline: CaseIterable, Hashable {
     static let extraSeconds = 10
 }
 
-enum BibleTriviaDifficulty: String, CaseIterable, Identifiable, Codable {
+enum BibleTriviaDifficulty: String, CaseIterable, Identifiable, Codable, GameDifficultyOption {
     case easy
     case normal
     case hard
 
     var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .easy: "Easy"
-        case .normal: "Normal"
-        case .hard: "Hard"
-        }
-    }
 
     var timerSeconds: Int {
         switch self {
@@ -137,22 +129,12 @@ enum BibleTriviaDifficulty: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var statsDifficulty: GameStats.Difficulty {
-        switch self {
-        case .easy: .easy
-        case .normal: .normal
-        case .hard: .hard
-        }
-    }
-
     func includes(_ question: BibleTriviaQuestion) -> Bool {
-        switch self {
-        case .easy:
-            question.difficulty == "easy"
-        case .normal:
-            question.difficulty == "easy" || question.difficulty == "normal"
-        case .hard:
-            true
+        let questionLevel = GameDifficulty(storedValue: question.difficulty)
+        return switch self {
+        case .easy: questionLevel == .easy
+        case .normal: questionLevel == .easy || questionLevel == .normal
+        case .hard: true
         }
     }
 }

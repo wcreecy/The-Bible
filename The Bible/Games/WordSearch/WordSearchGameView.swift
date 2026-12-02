@@ -345,6 +345,9 @@ struct WordSearchGameView: View {
                 usedWordList: vm.isBlindMode ? vm.showBlindWordList : nil,
                 missedWords: vm.missedWords,
                 currentStreak: vm.currentStreak,
+                bestStreak: vm.bestStreak,
+                isNewBestStreak: vm.isNewBestStreak,
+                bestTime: vm.bestTimeComparison,
                 verseRef: vm.verseRef,
                 verseText: vm.verseText,
                 onReadInContext: {

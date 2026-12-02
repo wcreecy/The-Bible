@@ -319,7 +319,7 @@ struct QuizView: View {
                         title: "Fine-tune Categories",
                         tint: .blue,
                         selection: $vm.selectedSections,
-                        options: QuizVerseSection.allCases
+                        options: BibleBookGroup.allCases
                     ) { section in
                         Text(section.title)
                     }
@@ -435,7 +435,7 @@ struct QuizView: View {
         .task {
             _ = await BibleRepository.shared.loadAllBooks()
             vm.pool = .any
-            vm.selectedSections = Set(QuizVerseSection.allCases)
+            vm.selectedSections = Set(BibleBookGroup.allCases)
             await vm.prepareFilter()
             vm.startQuiz()
             if let correct = vm.current?.correctAnswer {
@@ -454,7 +454,7 @@ struct QuizView: View {
         .task {
             _ = await BibleRepository.shared.loadAllBooks()
             vm.pool = .any
-            vm.selectedSections = Set(QuizVerseSection.allCases)
+            vm.selectedSections = Set(BibleBookGroup.allCases)
             await vm.prepareFilter()
             vm.startQuiz()
             vm.use(.fiftyFifty)
@@ -471,7 +471,7 @@ struct QuizView: View {
         .task {
             _ = await BibleRepository.shared.loadAllBooks()
             vm.pool = .any
-            vm.selectedSections = Set(QuizVerseSection.allCases)
+            vm.selectedSections = Set(BibleBookGroup.allCases)
             await vm.prepareFilter()
             vm.startQuiz()
             vm.use(.sectionHint)

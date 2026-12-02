@@ -55,10 +55,10 @@ struct StatsViewModelTests {
 
         model.timeScopeGenre = .thisMonth
 
-        let law = model.perGenreTotals.first { $0.genre == StatsSeriesBuilder.Genre.Law.rawValue }
+        let law = model.perGenreTotals.first { $0.genre == BibleBookGroup.law.name }
         #expect(law?.seconds == 90)
 
-        let rows = model.genreDetailRows(for: .Law)
+        let rows = model.genreDetailRows(for: .law)
         #expect(rows.map(\.book) == ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"])
         #expect(seconds(rows, for: "Genesis") == 60)
         #expect(seconds(rows, for: "Leviticus") == 0)

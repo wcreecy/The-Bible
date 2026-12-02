@@ -21,17 +21,9 @@ final class WhoAmIGameViewModel {
     /// pick the clue); those misses are now reviewed as the person's clue question.
     static let reviewModeName = "clueToName"
 
-    enum Difficulty: String, CaseIterable, Identifiable {
+    enum Difficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
         case easy, normal, hard
         var id: String { rawValue }
-
-        var title: LocalizedStringResource {
-            switch self {
-            case .easy: "Easy"
-            case .normal: "Normal"
-            case .hard: "Hard"
-            }
-        }
 
         var timeLimit: Int {
             switch self {
@@ -49,13 +41,6 @@ final class WhoAmIGameViewModel {
             }
         }
 
-        var statsDifficulty: GameStats.Difficulty {
-            switch self {
-            case .easy: return .easy
-            case .normal: return .normal
-            case .hard: return .hard
-            }
-        }
     }
 
     struct Entry: Hashable {
@@ -75,11 +60,12 @@ final class WhoAmIGameViewModel {
         /// Where the person appears, e.g. "Exodus 4:14–16; 28:1", for the verse after answering.
         var reference: String = ""
 
+        /// Easy asks easy people, Normal adds normal ones, and Hard asks everyone.
         func matchesDifficulty(_ selectedDifficulty: Difficulty) -> Bool {
-            switch difficulty.lowercased() {
-            case "easy": true
-            case "medium", "normal": selectedDifficulty != .easy
-            default: selectedDifficulty == .hard
+            switch GameDifficulty(storedValue: difficulty) {
+            case .easy: true
+            case .normal: selectedDifficulty != .easy
+            case .hard, nil: selectedDifficulty == .hard
             }
         }
     }
@@ -115,11 +101,11 @@ final class WhoAmIGameViewModel {
     // Start screen state
     var started: Bool = false
     var isComplete: Bool = false
-    var difficulty: Difficulty = Difficulty(rawValue: UserDefaults.standard.string(forKey: AppStorageKey.whoAmIDifficulty) ?? "") ?? .normal {
+    var difficulty: Difficulty = .stored(forKey: AppStorageKey.whoAmIDifficulty, default: .normal) {
         didSet {
             // A review plays at its own timer without changing the game's saved difficulty.
             if reviewQuestionIDs.isEmpty {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: AppStorageKey.whoAmIDifficulty)
+                difficulty.save(forKey: AppStorageKey.whoAmIDifficulty)
             }
             session.syncSavedBest(from: persistentStreak)
         }

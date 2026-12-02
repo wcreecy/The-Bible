@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftUI
 
-enum BeatTheClockDifficulty: String, CaseIterable, Identifiable {
+enum BeatTheClockDifficulty: String, CaseIterable, Identifiable, GameDifficultyOption {
     case easy
     case normal
     case hard
@@ -17,14 +17,6 @@ enum BeatTheClockDifficulty: String, CaseIterable, Identifiable {
     static let higherOrLowerPenalty = 3
 
     var id: String { rawValue }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .easy: "Easy"
-        case .normal: "Normal"
-        case .hard: "Hard"
-        }
-    }
 
     /// Seconds for each Classic question.
     var roundTime: Int {
@@ -94,29 +86,6 @@ enum BeatTheClockDifficulty: String, CaseIterable, Identifiable {
     /// Easy always shows each question's clue; the other levels charge time for it.
     var showsClueAutomatically: Bool { self == .easy }
 
-    var statsDifficulty: GameStats.Difficulty {
-        switch self {
-        case .easy: .easy
-        case .normal: .normal
-        case .hard: .hard
-        }
-    }
-
-    var experienceLevel: GameExperienceLevel {
-        switch self {
-        case .easy: .learn
-        case .normal: .standard
-        case .hard: .challenge
-        }
-    }
-
-    init(experienceLevel: GameExperienceLevel) {
-        self = switch experienceLevel {
-        case .learn: .easy
-        case .standard: .normal
-        case .challenge: .hard
-        }
-    }
 }
 
 /// The ways to play Countdown. Each one comes with the clock that suits it: Classic and First
@@ -325,13 +294,11 @@ final class BeatTheClockGameViewModel {
 
     // MARK: - Settings
 
-    var difficulty: BeatTheClockDifficulty = BeatTheClockDifficulty(
-        rawValue: UserDefaults.standard.string(forKey: BeatTheClockGameViewModel.difficultyKey) ?? ""
-    ) ?? .normal {
+    var difficulty: BeatTheClockDifficulty = .stored(forKey: BeatTheClockGameViewModel.difficultyKey, default: .normal) {
         didSet {
             // A review plays at its own timer without changing the game's saved difficulty.
             if reviewQuestionIDs.isEmpty {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
+                difficulty.save(forKey: Self.difficultyKey)
             }
             session.syncSavedBest(from: persistentStreak)
         }
@@ -727,16 +694,13 @@ final class BeatTheClockGameViewModel {
     // MARK: - Questions
 
     private func matchesSelectedDifficulty(_ questionDifficulty: String) -> Bool {
-        let normalizedDifficulty = questionDifficulty.lowercased()
+        let questionLevel = GameDifficulty(storedValue: questionDifficulty)
 
         switch difficulty {
         case .easy:
-            return normalizedDifficulty == "easy"
+            return questionLevel == .easy
         case .normal:
-            // The catalog currently uses "Medium" for the Normal tier.
-            return normalizedDifficulty == "easy"
-                || normalizedDifficulty == "normal"
-                || normalizedDifficulty == "medium"
+            return questionLevel == .easy || questionLevel == .normal
         case .hard:
             return true
         }

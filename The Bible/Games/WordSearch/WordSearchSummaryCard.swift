@@ -13,6 +13,9 @@ struct WordSearchSummaryCard: View {
     /// Words the puzzle had that weren't found, in the word list's order.
     let missedWords: [String]
     let currentStreak: Int
+    let bestStreak: Int
+    let isNewBestStreak: Bool
+    let bestTime: GameBestTimeComparison?
     let verseRef: String
     let verseText: String
     let onReadInContext: () -> Void
@@ -70,7 +73,8 @@ struct WordSearchSummaryCard: View {
             systemImage: systemImage,
             tint: tint,
             facts: facts,
-            streak: GamePuzzleStreak(current: currentStreak),
+            bestTime: bestTime,
+            streak: GamePuzzleStreak(current: currentStreak, best: bestStreak, isNewBest: isNewBestStreak),
             // The header above already has this verse's favorite button.
             scripture: GamePuzzleScripture(reference: verseRef, text: verseText, showsFavorite: false, onOpen: onReadInContext)
         ) {

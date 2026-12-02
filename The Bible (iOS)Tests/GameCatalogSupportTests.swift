@@ -79,6 +79,20 @@ struct GameCatalogSupportTests {
         #expect(words.count > 900)
     }
 
+    /// Every game catalog spells its levels the same way, so the games read them alike.
+    @Test
+    func bundledCatalogsUseTheSameThreeDifficultyWords() throws {
+        let catalogs = ["WhoAndHangmanCatalog", "BibleTriviaQuestions", "CrosswordClues", "ScrambleWords"]
+        let pattern = try Regex(#""difficulty"\s*:\s*"([^"]*)""#)
+        for name in catalogs {
+            let url = try #require(Bundle.main.url(forResource: name, withExtension: "json"))
+            let text = try String(contentsOf: url, encoding: .utf8)
+            let words = Set(text.matches(of: pattern).compactMap { $0.output[1].substring.map(String.init) })
+            #expect(!words.isEmpty, "\(name) has no difficulty values")
+            #expect(words.isSubset(of: ["easy", "normal", "hard"]), "\(name) uses \(words.sorted())")
+        }
+    }
+
     @Test
     func bundledCrosswordCluesPassValidation() async throws {
         let clues = GameDataLoaders.loadCrosswordClues()

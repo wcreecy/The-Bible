@@ -321,14 +321,14 @@ struct PrayerTimerCard: View {
             // One tap chooses what the session is for; presets and Start use it.
             Picker("Timer type", selection: mode) {
                 ForEach(PrayerTimerMode.available(offersGuided: offersGuided)) { mode in
-                    Text(mode.title).tag(mode)
+                    Text(mode == .prayer ? "Timed" : mode.title).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("prayerTimerCardModePicker")
 
             if currentMode == .guided {
-                // What Guided prays through, linking to the Prayer List where it's chosen.
+                // What Guided prays through; chosen topics open their session setup for editing.
                 let sessionTopics = PrayerSessionBuilder.topics(for: guidedSelection, from: activeTopics)
                 GuidedPrayThroughSummary(
                     mode: guidedSelection.mode,
@@ -337,12 +337,18 @@ struct PrayerTimerCard: View {
                         ? sessionTopics.map(\.title) : nil,
                     fallsBack: PrayerSessionBuilder.fallsBackToSuggestions(for: guidedSelection, from: activeTopics),
                     tint: tint,
-                    onOpenPrayerList: onOpenPrayerList
+                    onPrepareTopics: {
+                        reviewGuided(minutes: beginMinutes > 0 ? beginMinutes : nil)
+                    }
                 )
                 .transition(.opacity)
 
                 if onBeginGuided != nil || onReviewGuided != nil {
-                    guidedStartSection(onBegin: { beginGuided() }, canBegin: true)
+                    guidedStartSection(
+                        onBegin: { beginGuided() },
+                        onOpenPrayerList: onOpenPrayerList,
+                        canBegin: true
+                    )
                 } else {
                     presetsSection
                 }
@@ -385,9 +391,13 @@ struct PrayerTimerCard: View {
     }
 
     /// Guided's start: Begin starts straight away, with the timer the last setup chose if any;
-    /// Prepare opens the sheet to choose first.
+    /// Prayer List opens the place where topics can be managed.
     /// Side by side at regular size, stacked at accessibility sizes so neither is squeezed.
-    private func guidedStartSection(onBegin: @escaping () -> Void, canBegin: Bool) -> some View {
+    private func guidedStartSection(
+        onBegin: @escaping () -> Void,
+        onOpenPrayerList: (() -> Void)?,
+        canBegin: Bool
+    ) -> some View {
         let isStacked = dynamicTypeSize.isAccessibilitySize
         let layout = isStacked
             ? AnyLayout(VStackLayout(spacing: 10))
@@ -398,7 +408,9 @@ struct PrayerTimerCard: View {
                 // The card's title and picker already say Guided. A remembered timer shows on
                 // the button, so it's clear what Begin will do.
                 Label(beginMinutes > 0 ? "Begin · \(beginMinutes) min" : "Begin", systemImage: "play.fill")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassProminent)
@@ -407,22 +419,20 @@ struct PrayerTimerCard: View {
             .accessibilityLabel(beginMinutes > 0 ? "Begin guided prayer, \(beginMinutes) minutes" : "Begin guided prayer")
             .accessibilityIdentifier("prayerTimerCardBeginGuided")
 
-            // Choose lists, topics, or a timer first; opens the Prepare to Pray sheet.
-            Button {
-                reviewGuided(minutes: beginMinutes > 0 ? beginMinutes : nil)
-            } label: {
-                // Side by side, Prepare keeps to its own width so Begin takes the larger share.
-                Label("Prepare", systemImage: "slider.horizontal.3")
-                    .font(.headline)
-                    .padding(.horizontal, isStacked ? 0 : 14)
-                    .frame(maxWidth: isStacked ? .infinity : nil)
+            if let onOpenPrayerList {
+                Button(action: onOpenPrayerList) {
+                    // Equal widths keep the two primary destinations balanced on a compact card.
+                    Label("Prayer List", systemImage: "list.bullet")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .tint(tint)
+                .accessibilityHint("Opens your prayer list")
+                .accessibilityIdentifier("prayerTimerCardPrayerList")
             }
-            .buttonStyle(.glass)
-            .tint(tint)
-            .disabled(!canBegin)
-            .accessibilityLabel("Prepare to pray")
-            .accessibilityHint("Choose what to pray for, and an optional timer")
-            .accessibilityIdentifier("prayerTimerCardPrepare")
         }
         .padding(.top, 2)
     }
@@ -524,8 +534,8 @@ private struct PresetCapsuleStyle: ButtonStyle {
 // MARK: - Prayer list
 
 /// What a guided session will pray through, while Guided is chosen: where the topics come
-/// from and how many there are. No titles or list names, which may be private; tapping it
-/// opens the Prayer List, where the choice is made.
+/// from and how many there are. No titles or list names, which may be private. It opens Prepare
+/// to Pray so the next session's selection can be reviewed or edited.
 private struct GuidedPrayThroughSummary: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let mode: PrayThroughMode
@@ -536,13 +546,13 @@ private struct GuidedPrayThroughSummary: View {
     /// The chosen lists or topics have nothing left today, so the suggestions are used.
     let fallsBack: Bool
     let tint: Color
-    /// Opens the Prayer List; the summary isn't a link when nil.
-    let onOpenPrayerList: (() -> Void)?
+    /// Opens Prepare to Pray for the current guided selection.
+    let onPrepareTopics: (() -> Void)?
 
     private var source: String {
-        guard !fallsBack else { return "Up next when you pray" }
+        guard !fallsBack else { return "Next guided prayer" }
         switch mode {
-        case .suggested, .timerOnly: return "Up next when you pray"
+        case .suggested, .timerOnly: return "Next guided prayer"
         case .all: return "All topics"
         case .lists: return "Lists you chose"
         case .topics: return "Topics you chose"
@@ -570,14 +580,14 @@ private struct GuidedPrayThroughSummary: View {
     }
 
     var body: some View {
-        if let onOpenPrayerList {
-            Button(action: onOpenPrayerList) {
+        if let onPrepareTopics {
+            Button(action: onPrepareTopics) {
                 content(showsLink: true)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Opens your prayer list")
-            .accessibilityIdentifier("prayerTimerCardPrayerListRow")
+            .accessibilityHint("Opens Prepare to Pray")
+            .accessibilityIdentifier("prayerTimerCardPrepareGuidedRow")
         } else {
             content(showsLink: false)
                 .accessibilityElement(children: .combine)

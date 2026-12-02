@@ -9,7 +9,7 @@ final class WordSearchViewModel {
     // Public UI state
     var started: Bool = false
     var difficulty: WordSearchEngine.Difficulty = .medium {
-        didSet { UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey) }
+        didSet { difficulty.save(forKey: Self.difficultyKey) }
     }
 
     /// Where the puzzle's verse comes from.
@@ -125,8 +125,10 @@ final class WordSearchViewModel {
     @ObservationIgnored private var clockTask: Task<Void, Never>?
     private var hasRecordedCurrentRound = false
 
-    private static let currentStreakKey = "wordsearchCurrentStreak"
-    private static let difficultyKey = "wordsearchDifficulty"
+    /// The single streak kept before streaks were saved per difficulty and synced. It moves into
+    /// the saved difficulty's streak the first time the game opens.
+    private static let legacyCurrentStreakKey = "wordsearchCurrentStreak"
+    private static let difficultyKey = AppStorageKey.wordSearchDifficulty
     private static let verseSourceKey = "wordsearchVerseSource"
     private static let blindModeKey = "wordsearchBlindMode"
     private static let timedModeKey = "wordsearchTimedMode"
@@ -141,9 +143,12 @@ final class WordSearchViewModel {
         self.favoritesFetch = favoritesFetch
 
         let defaults = UserDefaults.standard
-        difficulty = WordSearchEngine.Difficulty(
-            rawValue: defaults.string(forKey: Self.difficultyKey) ?? ""
-        ) ?? .medium
+        difficulty = .stored(forKey: Self.difficultyKey, default: .medium, in: defaults)
+        let legacyStreak = defaults.integer(forKey: Self.legacyCurrentStreakKey)
+        defaults.removeObject(forKey: Self.legacyCurrentStreakKey)
+        if legacyStreak > 0, persistentStreak.current == 0 {
+            persistentStreak.recordWin(reaching: legacyStreak)
+        }
         verseSource = VerseSource(
             rawValue: defaults.string(forKey: Self.verseSourceKey) ?? ""
         ) ?? .popular
@@ -183,10 +188,18 @@ final class WordSearchViewModel {
         targetWords.filter { !foundWords.contains($0) }
     }
 
-    /// Solved puzzles in a row, as saved after each round.
-    var currentStreak: Int {
-        UserDefaults.standard.integer(forKey: Self.currentStreakKey)
+    /// The saved streak for the current difficulty. Synced through iCloud with the other games' streaks.
+    private var persistentStreak: PersistentGameStreak {
+        PersistentGameStreak(game: "wordsearch", variant: difficulty.rawValue)
     }
+
+    /// Puzzles solved in a row at the current difficulty, as saved after each round.
+    var currentStreak: Int { persistentStreak.current }
+    var bestStreak: Int { persistentStreak.best }
+    /// Whether the puzzle just finished set a new best streak.
+    private(set) var isNewBestStreak = false
+    /// This puzzle's time against the best for its difficulty, once it's over.
+    private(set) var bestTimeComparison: GameBestTimeComparison?
 
     var hidesWordList: Bool { isBlindMode && !showBlindWordList && !roundOver }
 
@@ -518,6 +531,8 @@ final class WordSearchViewModel {
         hintWord = nil
         hintStage = 0
         hintsUsed = 0
+        isNewBestStreak = false
+        bestTimeComparison = nil
         lastFoundWord = nil
         invalidSelectionCount = 0
         timeUp = false
@@ -670,31 +685,26 @@ final class WordSearchViewModel {
         guard !hasRecordedCurrentRound else { return }
         hasRecordedCurrentRound = true
 
-        let defaults = UserDefaults.standard
-        let currentStreak: Int
-        if won {
-            currentStreak = defaults.integer(forKey: Self.currentStreakKey) + 1
-        } else {
-            currentStreak = 0
-        }
-        defaults.set(currentStreak, forKey: Self.currentStreakKey)
+        let streak = persistentStreak
+        let bestBefore = streak.best
+        if won { streak.recordWin() } else { streak.reset() }
+        isNewBestStreak = streak.best > bestBefore
+        // Like Crossword, only a solve without hints can set a best time.
+        bestTimeComparison = GameBestTime.record(
+            seconds: max(1, elapsedSeconds),
+            solved: won && hintsUsed == 0,
+            forKey: GameBestTime.wordSearchKey(difficulty: difficulty)
+        )
 
         GameStats.shared.recordRound(
             game: .wordsearch,
-            difficulty: statsDifficulty,
+            difficulty: difficulty.statsDifficulty,
             correct: won ? 1 : 0,
             answered: 1,
-            currentBestStreak: currentStreak
+            currentBestStreak: streak.current
         )
     }
 
-    private var statsDifficulty: GameStats.Difficulty {
-        switch difficulty {
-        case .easy: .easy
-        case .medium: .normal
-        case .hard, .expert: .hard
-        }
-    }
 
     // MARK: - Reveal
 
@@ -779,5 +789,16 @@ final class WordSearchViewModel {
             }
         }
         return nil
+    }
+}
+
+/// Word Search's Medium is the shared Normal, and Expert is Hard with more words and decoys.
+extension WordSearchEngine.Difficulty: GameDifficultyOption {
+    var level: GameDifficulty {
+        switch self {
+        case .easy: .easy
+        case .medium: .normal
+        case .hard, .expert: .hard
+        }
     }
 }

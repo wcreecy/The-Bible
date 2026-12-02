@@ -8,15 +8,18 @@ import Foundation
 struct PersistentGameStreak {
     let currentKey: String
     let bestKey: String
+    /// Tests pass their own defaults, which are never synced.
+    private let defaults: UserDefaults
 
-    init(game: String, variant: String? = nil) {
+    init(game: String, variant: String? = nil, defaults: UserDefaults = .standard) {
         let suffix = variant.map { "_\($0)" } ?? ""
         currentKey = "\(game)PersistentStreak\(suffix)"
         bestKey = "\(game)PersistentBestStreak\(suffix)"
+        self.defaults = defaults
     }
 
-    var current: Int { Self.read(currentKey) }
-    var best: Int { Self.read(bestKey) }
+    var current: Int { read(currentKey) }
+    var best: Int { read(bestKey) }
 
     /// Extends the streak by one after a correct answer, raising the best if needed.
     @discardableResult
@@ -29,25 +32,27 @@ struct PersistentGameStreak {
     @discardableResult
     func recordWin(reaching newCurrent: Int) -> (current: Int, best: Int) {
         let newCurrent = max(0, newCurrent)
-        Self.write(newCurrent, forKey: currentKey)
+        write(newCurrent, forKey: currentKey)
         let newBest = max(best, newCurrent)
         if newBest > best {
-            Self.write(newBest, forKey: bestKey)
+            write(newBest, forKey: bestKey)
         }
         return (newCurrent, newBest)
     }
 
     /// Ends the streak after a wrong answer, loss, or timeout.
     func reset() {
-        Self.write(0, forKey: currentKey)
+        write(0, forKey: currentKey)
     }
 
-    private static func read(_ key: String) -> Int {
-        max(0, UserDefaults.standard.integer(forKey: key))
+    private func read(_ key: String) -> Int {
+        max(0, defaults.integer(forKey: key))
     }
 
-    private static func write(_ value: Int, forKey key: String) {
-        UserDefaults.standard.set(max(0, value), forKey: key)
-        iCloudSyncCoordinator.shared.pushKey(key)
+    private func write(_ value: Int, forKey key: String) {
+        defaults.set(max(0, value), forKey: key)
+        if defaults === UserDefaults.standard {
+            iCloudSyncCoordinator.shared.pushKey(key)
+        }
     }
 }

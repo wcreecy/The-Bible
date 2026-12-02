@@ -522,8 +522,12 @@ struct The_Bible__iOS_Tests {
         #expect(BookOrderDifficulty.fullBible.runLength == nil)
         #expect(BookSourceScope.ot.bookNames.count == 39)
         #expect(BookSourceScope.nt.bookNames.count == 27)
-        #expect(BookSourceScope.gospels.bookNames == ["Matthew", "Mark", "Luke", "John"])
-        #expect(BookSourceScope.epistles.previewBookNames == ["Romans", "1 Corinthians", "2 Corinthians"])
+        #expect(BookSourceScope.gospelsAndActs.bookNames == ["Matthew", "Mark", "Luke", "John", "Acts"])
+        #expect(BookSourceScope.letters.previewBookNames == ["Romans", "1 Corinthians", "2 Corinthians"])
+        // Saved scopes from before the groups were unified still open.
+        #expect(BookSourceScope(storedValue: "gospels") == .gospelsAndActs)
+        #expect(BookSourceScope(storedValue: "poetry") == .wisdomAndPoetry)
+        #expect(BookSourceScope(storedValue: "epistles") == .letters)
     }
 
     @Test

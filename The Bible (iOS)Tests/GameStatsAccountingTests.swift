@@ -169,7 +169,14 @@ struct GameStatsAccountingTests {
         #expect(iCloudSyncCoordinator.perGameDailyMapKeys.contains("gamesDailyCorrect_crossword"))
         // Known to the game data catalog, so a full reset clears it.
         #expect(iCloudSyncCoordinator.shared.allKnownGameDataKeys.isSuperset(of: keys))
-        #expect(iCloudSyncCoordinator.allPersistentStreakKeys.contains(CrosswordGameViewModel.currentStreakKey))
+        let records = Set(iCloudSyncCoordinator.allPersistentStreakKeys)
+        #expect(records.contains(CrosswordGameViewModel.legacyCurrentStreakKey))
+        #expect(records.contains("crosswordPersistentStreak_hard"))
+        #expect(records.contains("crosswordPersistentBestStreak_hard"))
+        // Best times sync and reset with the other records.
+        #expect(records.isSuperset(of: GameBestTime.allKeys))
+        #expect(records.contains(CrosswordGameViewModel.bestTimeKey(for: .hard, largeBoard: true)))
+        #expect(records.contains(GameBestTime.wordSearchKey(difficulty: .expert)))
     }
 
     @Test
@@ -419,11 +426,11 @@ struct GameStatsAccountingTests {
 
         let genreSets = [stats.quizAccuracyByGenre(), stats.triviaAccuracyByGenre()]
         for genres in genreSets {
-            #expect(genres.map(\.genre) == StatsSeriesBuilder.Genre.allCases.map(\.rawValue))
+            #expect(genres.map(\.genre) == BibleBookGroup.allCases.map(\.name))
             let byName = Dictionary(uniqueKeysWithValues: genres.map { ($0.genre, $0) })
             #expect(byName["Law"]?.answered == 4 && byName["Law"]?.correct == 1)
-            #expect(byName["Poetry"]?.answered == 5 && byName["Poetry"]?.correct == 2)
-            #expect(byName["Gospels"]?.answered == 16 && byName["Gospels"]?.correct == 14)
+            #expect(byName["Wisdom & Poetry"]?.answered == 5 && byName["Wisdom & Poetry"]?.correct == 2)
+            #expect(byName["Gospels & Acts"]?.answered == 16 && byName["Gospels & Acts"]?.correct == 14)
             #expect(byName["History"]?.answered == 0 && byName["History"]?.pct == 0)
         }
 
@@ -442,11 +449,11 @@ struct GameStatsAccountingTests {
         #expect(stats.bookMastery().prefix(3).map(\.book) == ["Matthew", "John", "Psalms"])
         #expect(stats.weakBookMastery().prefix(3).map(\.book) == ["Genesis", "Psalms", "John"])
 
-        let gospels = StatsSeriesBuilder.Genre.Gospels.rawValue
+        let gospels = BibleBookGroup.gospelsAndActs.name
         let byBook = [stats.quizAccuracyByBook(inGenre: gospels), stats.triviaAccuracyByBook(inGenre: gospels)]
         for rows in byBook {
-            #expect(rows.map(\.book) == ["Matthew", "Mark", "Luke", "John"]) // canonical order
-            #expect(rows.map(\.answered) == [6, 0, 0, 10])
+            #expect(rows.map(\.book) == ["Matthew", "Mark", "Luke", "John", "Acts"]) // canonical order
+            #expect(rows.map(\.answered) == [6, 0, 0, 10, 0])
             #expect(abs(rows[3].pct - 80) < 0.001)
         }
     }
@@ -593,7 +600,7 @@ struct GameStatsAccountingTests {
             let daily = try #require(stats.dailySeriesLast(days: 1, forDisplayName: "Quiz").last)
             #expect(daily.answered == 15 && daily.correct == 9)
             #expect(stats.accuracy7DayTrend(forDisplayName: "Quiz").currentPct == 60)
-            let john = try #require(stats.quizAccuracyByBook(inGenre: "Gospels").first { $0.book == "John" })
+            let john = try #require(stats.quizAccuracyByBook(inGenre: BibleBookGroup.gospelsAndActs.name).first { $0.book == "John" })
             #expect(john.answered == 15 && john.correct == 9 && john.pct == 60)
             #expect(stats.quizStrongBooks(lastNDays: 1, minAttempts: 1).first?.answered == 15)
             let johnMastery = try #require(stats.bookMastery().first { $0.book == "John" })

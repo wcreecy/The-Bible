@@ -6,7 +6,7 @@ import Foundation
 ///
 /// Raw values are stored in settings (Quiz's sections); see `init(storedValue:)` for the names
 /// earlier versions saved.
-enum BibleBookGroup: String, CaseIterable, Identifiable {
+nonisolated enum BibleBookGroup: String, CaseIterable, Identifiable, Sendable {
     case law
     case history
     case wisdomAndPoetry

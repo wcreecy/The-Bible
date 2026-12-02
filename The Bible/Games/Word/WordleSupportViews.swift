@@ -6,13 +6,12 @@ import UIKit
 struct WordSetupControls: View {
     @Binding var mode: WordleView.Mode
     @Binding var hardModeEnabled: Bool
-    @Binding var colorBlindModeEnabled: Bool
     /// A review picks its mode from the modes ready for review instead.
     @Environment(\.reviewRoundContext) private var reviewRound
 
     var body: some View {
         // Daily or Practice and Normal or Hard are WORD's one-tap choices, like difficulty in
-        // the other games; the color option is a switch in the settings list.
+        // the other games. Color preferences live in Settings > Games.
         VStack(alignment: .leading, spacing: 16) {
             if reviewRound == nil {
                 GameSegmentedSetting(
@@ -40,16 +39,6 @@ struct WordSetupControls: View {
                 detail: { $0 ? Text("Reuse confirmed letters in every guess.") : Text("Guess any five-letter word.") },
                 icon: { $0 ? "flame.fill" : "target" }
             )
-
-            GameSettingsGroup {
-                GameToggleSetting(
-                    title: "Color-Blind Colors",
-                    detail: "Orange for the right spot, blue for in the word. Applies to every game.",
-                    systemImage: "eye",
-                    tint: .mint,
-                    isOn: $colorBlindModeEnabled
-                )
-            }
         }
     }
 }
@@ -599,14 +588,14 @@ struct WordGuessDistributionView: View {
 #Preview("Setup – Normal") {
         @Previewable @State var mode = WordleView.Mode.daily
         @Previewable @State var hard = false
-        WordSetupControls(mode: $mode, hardModeEnabled: $hard, colorBlindModeEnabled: .constant(false))
+        WordSetupControls(mode: $mode, hardModeEnabled: $hard)
                 .padding()
 }
 
 #Preview("Setup – Hard") {
         @Previewable @State var mode = WordleView.Mode.practice
         @Previewable @State var hard = true
-        WordSetupControls(mode: $mode, hardModeEnabled: $hard, colorBlindModeEnabled: .constant(false))
+        WordSetupControls(mode: $mode, hardModeEnabled: $hard)
                 .padding()
 }
 #endif

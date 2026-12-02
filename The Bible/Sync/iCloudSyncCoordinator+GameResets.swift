@@ -103,10 +103,13 @@ extension iCloudSyncCoordinator {
         // 1) Reset all-time counters (includes WORD extras)
         resetAllGameCountersToZero()
 
-        // 1b) Clear any local-only persistent streak caches (Beat the Clock + Verses + Hangman + Book Order)
+        // 1b) Clear the saved records: streaks, best scores, and best times. They sync, so the
+        // iCloud copies go too, or a merge would bring them back.
         for key in Self.allPersistentStreakKeys {
             defaults.removeObject(forKey: key)
-            // Not mirrored to KVS; these keys are local-only
+            defaults.removeObject(forKey: tsKey(for: key))
+            kvs.removeObject(forKey: key)
+            kvs.removeObject(forKey: tsKey(for: key))
         }
 
         // 2) Clear overall daily maps (JSON [String:Int]) and last played metadata

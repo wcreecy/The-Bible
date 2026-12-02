@@ -14,20 +14,8 @@ struct WordSearchStartScreen: View {
 
     private var experienceLevel: Binding<GameExperienceLevel> {
         Binding(
-            get: {
-                switch difficulty {
-                case .easy: .learn
-                case .medium: .standard
-                case .hard, .expert: .challenge
-                }
-            },
-            set: { level in
-                difficulty = switch level {
-                case .learn: .easy
-                case .standard: .medium
-                case .challenge: .hard
-                }
-            }
+            get: { difficulty.experienceLevel },
+            set: { difficulty = WordSearchEngine.Difficulty(experienceLevel: $0) }
         )
     }
 

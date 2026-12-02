@@ -218,6 +218,12 @@ struct PrayerTimerDetailSheet: View {
                     onAddFive: { timerController.addFive() },
                     onStop: { timerController.stop() },
                     onUndoStop: { timerController.undoStop() },
+                    onOpenPrayerList: {
+                        dismiss()
+                        DispatchQueue.main.async {
+                            AppRouter.shared.open(.prayerList)
+                        }
+                    },
                     onBeginGuided: {
                         // The prayer screen opens over the app once this sheet is gone.
                         if PrayerSessionLauncher.beginRemembered(context: modelContext, deferred: true) {

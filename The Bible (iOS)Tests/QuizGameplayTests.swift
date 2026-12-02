@@ -36,7 +36,7 @@ struct QuizGameplayTests {
         )
         game.difficulty = difficulty
         game.pool = .any
-        game.selectedSections = Set(QuizVerseSection.allCases)
+        game.selectedSections = Set(BibleBookGroup.allCases)
         await game.prepareFilter()
         try await body(game, clock)
         game.resetToSetup()
@@ -100,7 +100,7 @@ struct QuizGameplayTests {
         try await withGame(difficulty: .easy) { game, _ in
             game.startQuiz()
             let book = try #require(game.current?.correctBook)
-            let section = try #require(QuizVerseSection.containing(book))
+            let section = try #require(BibleBookGroup.containing(book))
             #expect(game.canUse(.sectionHint))
             game.use(.sectionHint)
             #expect(game.sectionHint?.contains(String(localized: section.title)) == true)
@@ -143,26 +143,26 @@ struct QuizGameplayTests {
     }
 
     @Test func theSectionHintNeverNamesTheOnlyBookInASection() {
-        // Acts and Revelation are one book each, so their hints name a neighboring section too.
-        for section in QuizVerseSection.allCases where section.bookNames.count == 1 {
+        // Revelation is one book, so its hint names a neighboring section too.
+        for section in BibleBookGroup.allCases where section.bookNames.count == 1 {
             let book = section.bookNames[0]
             #expect(section.hintPhrase != book)
             #expect(section.hintPhrase.contains(" or "))
             #expect(section.hintPhrase.contains(book))
         }
         // Everything else names the whole section, which is more than one book.
-        for section in QuizVerseSection.allCases where section.bookNames.count > 1 {
+        for section in BibleBookGroup.allCases where section.bookNames.count > 1 {
             #expect(!section.hintPhrase.contains(" or "))
         }
-        #expect(QuizVerseSection.acts.hintPhrase == "the Gospels or Acts")
-        #expect(QuizVerseSection.revelation.hintPhrase == "the Epistles or Revelation")
+        #expect(BibleBookGroup.gospelsAndActs.hintPhrase == "the Gospels & Acts")
+        #expect(BibleBookGroup.revelation.hintPhrase == "the Letters or Revelation")
     }
 
     @Test func hardHasNoSectionHint() async throws {
         try await withGame(difficulty: .hard) { game, _ in
             // Every Hard choice is from the same part of the Bible, so the hint would say nothing.
             try startUntil(game) { question in
-                Set(question.options.compactMap(QuizVerseSection.containing)).count == 1
+                Set(question.options.compactMap(BibleBookGroup.containing)).count == 1
             }
             #expect(!game.canUse(.sectionHint))
         }
@@ -171,13 +171,13 @@ struct QuizGameplayTests {
     @Test func aWrongBookInTheRightSectionIsCalledClose() async throws {
         try await withGame { game, _ in
             try startUntil(game) { question in
-                let section = QuizVerseSection.containing(question.correctBook)
-                return question.options.contains { $0 != question.correctBook && QuizVerseSection.containing($0) == section }
+                let section = BibleBookGroup.containing(question.correctBook)
+                return question.options.contains { $0 != question.correctBook && BibleBookGroup.containing($0) == section }
             }
             let current = try #require(game.current)
-            let section = try #require(QuizVerseSection.containing(current.correctBook))
+            let section = try #require(BibleBookGroup.containing(current.correctBook))
             let close = try #require(current.options.first {
-                $0 != current.correctBook && QuizVerseSection.containing($0) == section
+                $0 != current.correctBook && BibleBookGroup.containing($0) == section
             })
             game.selectOption(close)
             #expect(game.closeGuessNote?.contains(String(localized: section.title)) == true)

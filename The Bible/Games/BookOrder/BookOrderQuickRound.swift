@@ -130,8 +130,11 @@ final class BookOrderQuickRound {
     var isReview: Bool { !reviewBooks.isEmpty }
 
     /// Which Section? always uses the whole Bible, since one section's books would all have the same answer.
+    /// It leaves out a book that is a section of its own (Revelation), whose answer is its name.
     private var books: [String] {
-        isReview || mode == .whichSection ? BibleCanon.fallbackCanon : source.bookNames
+        if isReview { return BibleCanon.fallbackCanon }
+        guard mode == .whichSection else { return source.bookNames }
+        return BibleCanon.fallbackCanon.filter { BibleBookGroup.group(for: $0).bookNames.count > 1 }
     }
 
     var current: BookOrderQuickQuestion? {
@@ -391,18 +394,17 @@ final class BookOrderQuickRound {
     }
 
     private func makeWhichSection(for book: String) -> BookOrderQuickQuestion {
-        let groups = BibleBookGroup.allCases.map(\.title)
+        let groups = BibleBookGroup.allCases.map(\.name)
         return BookOrderQuickQuestion(
             kind: .whichSection(book: book),
             book: book,
             options: groups,
-            correctAnswer: BibleBookGroup.group(for: book).title
+            correctAnswer: BibleBookGroup.group(for: book).name
         )
     }
 
     /// The books in a section, for teaching after a Which Section? answer.
     static func books(inSection title: String) -> [String] {
-        guard let group = BibleBookGroup.allCases.first(where: { $0.title == title }) else { return [] }
-        return BibleCanon.fallbackCanon.filter { BibleBookGroup.group(for: $0) == group }
+        BibleBookGroup.allCases.first(where: { $0.name == title })?.bookNames ?? []
     }
 }

@@ -37,19 +37,19 @@ struct QuizCategoryQuickPicks: View {
             }
         }
 
-        var sections: Set<QuizVerseSection> {
+        var sections: Set<BibleBookGroup> {
             switch self {
             case .wholeBible:
-                Set(QuizVerseSection.allCases)
+                Set(BibleBookGroup.allCases)
             case .oldTestament:
-                Set(QuizVerseSection.allCases.filter(\.isOldTestament))
+                Set(BibleBookGroup.allCases.filter(\.isOldTestament))
             case .newTestament:
-                Set(QuizVerseSection.allCases.filter { !$0.isOldTestament })
+                Set(BibleBookGroup.allCases.filter { !$0.isOldTestament })
             }
         }
     }
 
-    @Binding var selection: Set<QuizVerseSection>
+    @Binding var selection: Set<BibleBookGroup>
 
     /// The scope matching the current categories, or nil once they've been fine-tuned.
     private var scopeSelection: Binding<Scope?> {

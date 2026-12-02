@@ -22,10 +22,11 @@ final class GameStats {
         case wordle
     }
 
+    /// The level a round is recorded under. `none` is a game's level beyond Hard, such as
+    /// Book Order's Full Bible.
     enum Difficulty {
         case easy
         case normal
-        case medium
         case hard
         case none
     }

@@ -62,13 +62,11 @@ final class BibleTriviaGameModel {
 
     var phase: Phase = .loading
     /// Saved like the other games' difficulty, so Trivia opens on the last one played.
-    var difficulty: BibleTriviaDifficulty = BibleTriviaDifficulty(
-        rawValue: UserDefaults.standard.string(forKey: AppStorageKey.triviaDifficulty) ?? ""
-    ) ?? .normal {
+    var difficulty: BibleTriviaDifficulty = .stored(forKey: AppStorageKey.triviaDifficulty, default: .normal) {
         didSet {
             // A review plays at its own timer without changing the game's saved difficulty.
             if reviewQuestionIDs.isEmpty {
-                UserDefaults.standard.set(difficulty.rawValue, forKey: AppStorageKey.triviaDifficulty)
+                difficulty.save(forKey: AppStorageKey.triviaDifficulty)
             }
             session.syncSavedBest(from: persistentStreak)
         }

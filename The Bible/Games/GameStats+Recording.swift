@@ -118,18 +118,10 @@ extension GameStats {
 
         func suffix(for game: GameID, difficulty: Difficulty) -> String? {
             switch game {
-            case .quiz:
+            case .quiz, .trivia, .hangman, .beatclock, .wordsearch, .scramble, .crossword, .whoami:
                 switch difficulty {
                 case .easy: return "easy"
                 case .normal: return "normal"
-                case .hard: return "hard"
-                case .medium, .none: return nil
-                }
-            case .trivia, .hangman, .beatclock, .wordsearch, .scramble, .crossword:
-                switch difficulty {
-                case .easy: return "easy"
-                case .normal: return "normal"
-                case .medium: return "normal"
                 case .hard: return "hard"
                 case .none: return nil
                 }
@@ -138,15 +130,7 @@ extension GameStats {
                 case .easy: return "easy"
                 case .normal: return "normal"
                 case .hard: return "hard"
-                case .medium: return "normal" // FIX: treat “medium” as “normal” for Book Order
                 case .none: return "expert" // Expert (every book); also mirrored into "_all"
-                }
-            case .whoami:
-                switch difficulty {
-                case .easy: return "easy"
-                case .normal: return "normal"
-                case .hard: return "hard"
-                case .medium, .none: return nil
                 }
             case .wordle:
                 switch difficulty {

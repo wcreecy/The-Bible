@@ -11,7 +11,7 @@ struct QuizReverseModeTests {
         for difficulty in QuizDifficulty.allCases {
             var source = QuizReverseQuestionSource(
                 difficulty: difficulty, pool: .any,
-                selectedSections: Set(QuizVerseSection.allCases), favoriteVerses: []
+                selectedSections: Set(BibleBookGroup.allCases), favoriteVerses: []
             )
             source.prepare()
             let verses = source.buildQuestionBag()

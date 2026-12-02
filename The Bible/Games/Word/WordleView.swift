@@ -394,8 +394,7 @@ struct WordleView: View {
             } configuration: {
                 WordSetupControls(
                     mode: $vm.mode,
-                    hardModeEnabled: $vm.hardModeEnabled,
-                    colorBlindModeEnabled: $colorBlindMode
+                    hardModeEnabled: $vm.hardModeEnabled
                 )
 
                 if vm.mode == .daily, !vm.isReviewRound {

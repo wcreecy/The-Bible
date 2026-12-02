@@ -3,21 +3,26 @@ import SwiftUI
 // The per-game sections on the Games card. Each is written once and reused by every game that
 // shows it, with only the data and tints passed in.
 
-/// Colors for the Bible's genres, shared by the genre chips.
+extension BibleBookGroup {
+    /// The group's color in Stats charts and chips, for reading and games alike.
+    var chartColor: Color {
+        switch self {
+        case .law: .blue
+        case .history: .teal
+        case .wisdomAndPoetry: .purple
+        case .majorProphets: .orange
+        case .minorProphets: .pink
+        case .gospelsAndActs: .green
+        case .letters: .indigo
+        case .revelation: .red
+        }
+    }
+}
+
+/// Colors for the Bible's book groups, by the name Stats shows (`BibleBookGroup.name`).
 enum GameStatsGenreTint {
     static func color(for genre: String) -> Color {
-        switch genre {
-        case "Law": return .blue
-        case "History": return .teal
-        case "Poetry": return .purple
-        case "Major Prophets": return .orange
-        case "Minor Prophets": return .pink
-        case "Gospels": return .green
-        case "Acts": return .indigo
-        case "Epistles": return .cyan
-        case "Apocalypse": return .red
-        default: return .gray
-        }
+        BibleBookGroup.allCases.first { $0.name == genre }?.chartColor ?? .gray
     }
 }
 
