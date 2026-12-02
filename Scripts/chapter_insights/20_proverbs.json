@@ -1,6 +1,7 @@
 {
   "Proverbs 1": {
     "summary": "The opening identifies Proverbs as instruction in wisdom, discipline, justice, and discernment, with reverence for the LORD as its foundation (Proverbs 1:1–7). A parent warns a son not to join violent companions who promise quick riches, since their schemes eventually entrap them (Proverbs 1:8–19). Wisdom, depicted as a woman calling out in public, challenges those who reject correction and warns that hardened refusal has consequences (Proverbs 1:20–33).",
+    "brief": "Proverbs introduces the purpose of wisdom, warns against joining sinners seeking dishonest gain, and portrays Wisdom calling publicly to those who reject instruction.",
     "whereWeAre": "Psalm 150 closed the book of Psalms with praise for the LORD. Proverbs 1 opens a different kind of wisdom book: short instructions for daily living, beginning with a father's warning against violent companions and Wisdom's public call. Chapter 2 continues the father's appeal, urging his son to search for wisdom as for treasure.",
     "keyFigures": [
       {
@@ -47,6 +48,7 @@
   },
   "Proverbs 2": {
     "summary": "A father urges his child to receive instruction and seek wisdom as diligently as treasure, since understanding comes from the LORD (Proverbs 2:1–8). Wisdom protects against crooked speech, corrupt companions, and the unfaithful woman who abandons her marriage covenant (Proverbs 2:9–19). The chapter closes by contrasting the futures of the upright and the wicked in the land (Proverbs 2:20–22).",
+    "brief": "A father urges his son to seek wisdom as hidden treasure, since the LORD gives understanding that guards against wicked people and an unfaithful woman.",
     "whereWeAre": "In chapter 1 a father warned his son against violent companions and wisdom called out in the streets. Here the father urges his son to search for wisdom like hidden treasure, since it guards against crooked speech and the unfaithful woman. Chapter 3 continues the same appeal, adding trust in the LORD and honor for him from one's wealth.",
     "keyFigures": [
       {
@@ -85,6 +87,7 @@
   },
   "Proverbs 3": {
     "summary": "Parental teaching commends steadfast love, trust in the LORD rather than one's own understanding, and honoring God with one's wealth (Proverbs 3:1–12). Wisdom is celebrated as more valuable than silver or gold and pictured as a tree of life (Proverbs 3:13–20). The chapter then calls for neighborly generosity, peaceable conduct, and refusal to envy violent people (Proverbs 3:21–35).",
+    "brief": "The father urges trust in the LORD with all one's heart, praises wisdom as better than silver, and gives guidance for living peaceably with neighbors.",
     "whereWeAre": "Chapter 2 promised that wisdom protects those who seek it. Here the father adds trust in the LORD, honor from one's possessions, and acceptance of correction, then praises wisdom as more valuable than silver or gold. Chapter 4 continues the appeal by recalling how the father himself was taught wisdom as a boy.",
     "keyFigures": [
       {
@@ -127,22 +130,23 @@
       {
         "verse": 11,
         "reference": "Hebrews 12:5-6",
-        "explanation": "The instruction not to despise the Lord's discipline."
+        "explanation": "Hebrews quotes Proverbs' appeal not to despise the Lord's correction and explains discipline as a sign of God's fatherly care."
       },
       {
         "verse": 34,
         "reference": "1 Peter 5:5",
-        "explanation": "The saying about grace to the humble."
+        "explanation": "Peter repeats the proverb that God resists the proud but gives grace to the humble, urging humility toward one another."
       },
       {
         "verse": 34,
         "reference": "James 4:6",
-        "explanation": "The saying about God resisting the proud and giving grace to the humble."
+        "explanation": "James quotes the proverb that God resists the proud but gives grace to the humble as he calls readers to submit to God."
       }
     ]
   },
   "Proverbs 4": {
     "summary": "The teacher recalls instruction received from his own father and urges the next generation to acquire wisdom even at personal cost (Proverbs 4:1–9). He contrasts the bright path of righteous living with the darkness of wicked conduct (Proverbs 4:10–19). The closing appeal asks the listener to guard the heart, reject deceptive speech, and keep a steady course (Proverbs 4:20–27).",
+    "brief": "A father passes on his own father's teaching to get wisdom, avoid the path of the wicked, and guard the heart.",
     "whereWeAre": "Chapter 3 praised wisdom's worth above silver and gold. Here the father recalls his own father's teaching and passes it on, contrasting the bright path of the righteous with the darkness of the wicked. Chapter 5 turns from that general contrast to a specific danger: the lure of adultery.",
     "keyFigures": [
       {
@@ -185,6 +189,7 @@
   },
   "Proverbs 5": {
     "summary": "The father warns against adulterous involvement, describing the temptation as sweet at first but bitter and ruinous in the end (Proverbs 5:1–14). He then pictures water drawn from one's own cistern as an image of exclusive marital intimacy, calling the son to delight in the wife of his youth (Proverbs 5:15–20). The LORD's awareness of every path and the way wrongdoing entangles its doer close the warning (Proverbs 5:21–23).",
+    "brief": "A father warns his son against adultery and calls him to be faithful and delight in the wife of his youth.",
     "whereWeAre": "Chapter 4 urged the son to guard his heart and keep to a straight path. Here the father applies that warning to a specific danger, the adulterous woman, and calls for faithfulness to the wife of one's youth. Chapter 6 turns to other practical dangers: rash pledges, laziness, and mischief, before returning to the same warning about adultery.",
     "keyFigures": [
       {
@@ -227,6 +232,7 @@
   },
   "Proverbs 6": {
     "summary": "The chapter opens with practical warnings against an ill-considered pledge, laziness, and using deceit to harm neighbors (Proverbs 6:1–19). A father's and mother's teaching is compared to a lamp that guides and corrects (Proverbs 6:20–23). The long closing warning addresses adultery, comparing sexual betrayal to carrying fire against one's body (Proverbs 6:24–35).",
+    "brief": "Proverbs warns against rash pledges, laziness, and deceit, and the father warns his son against adultery's cost.",
     "whereWeAre": "Chapter 5 warned against the adulterous woman and praised faithfulness in marriage. Here the father gives other practical warnings, against rash pledges and laziness, and then returns to the danger of adultery, comparing it to carrying fire against one's body. Chapter 7 tells a single vivid scene of exactly that temptation.",
     "keyFigures": [
       {
@@ -273,6 +279,7 @@
   },
   "Proverbs 7": {
     "summary": "The speaker urges the son to keep instruction close, describing wisdom as a sister and understanding as a near companion (Proverbs 7:1–5). He recounts watching from a window as a young man without judgment approaches a dangerous street at dusk (Proverbs 7:6–9). A woman entices him with promises of pleasure, and he follows her without grasping the danger (Proverbs 7:10–27).",
+    "brief": "A father warns his son against the seductive woman, describing a young man who follows her without seeing the danger.",
     "whereWeAre": "Chapter 6 compared adultery to carrying fire against one's body. Here the father recounts watching from his window as a young man is drawn in by a seductive woman's words, a scene that makes the earlier warning concrete. Chapter 8 shifts from this warning about Folly's lure to Wisdom's own public invitation.",
     "keyFigures": [
       {
@@ -315,6 +322,7 @@
   },
   "Proverbs 8": {
     "summary": "Wisdom calls openly at gates and crossroads, inviting all people to learn truth, prudence, and justice rather than valuing silver above instruction (Proverbs 8:1–21). Wisdom then speaks of her presence before and during the ordering of the created world (Proverbs 8:22–31). The concluding appeal declares blessed those who listen and warns that rejecting wisdom brings harm (Proverbs 8:32–36).",
+    "brief": "Wisdom calls out publicly and describes herself as present with God at creation, promising blessing to those who listen.",
     "whereWeAre": "Chapter 7 showed how a foolish young man is drawn to ruin by a seductive woman's words. Here Wisdom herself speaks publicly, inviting everyone to truth and describing her presence when God founded the world. Chapter 9 closes the opening section by picturing Wisdom and Folly as two women each inviting guests to a house.",
     "keyFigures": [
       {
@@ -357,6 +365,7 @@
   },
   "Proverbs 9": {
     "summary": "Wisdom prepares a feast and sends out a public invitation to the inexperienced, urging them to leave folly and walk in understanding (Proverbs 9:1–6). The middle section contrasts how mockers and wise people respond to correction, returning to the fear of the LORD as the beginning of wisdom (Proverbs 9:7–12). Folly, also personified as a woman, offers stolen pleasure while concealing the deadly end of her guests (Proverbs 9:13–18).",
+    "brief": "Wisdom and Folly each invite people to their houses, and the chapter contrasts the way of life with the way of death.",
     "whereWeAre": "Chapter 8 pictured Wisdom calling publicly and present at creation. Here the opening section ends with Wisdom and Folly each inviting the simple into their houses, one offering life and the other hiding death. Chapter 10 begins a long new collection of short, two-line sayings credited directly to Solomon.",
     "keyFigures": [
       {
@@ -400,6 +409,7 @@
   },
   "Proverbs 10": {
     "summary": "A new heading introduces proverbs attributed to Solomon (Proverbs 10:1). Short contrasting sayings address wise and foolish children, honest and dishonest gain, diligent and negligent work, and truthful speech (Proverbs 10:2–10). Later sayings describe how speech can nourish others or cause harm and trace the lasting effects of righteousness or wickedness (Proverbs 10:11–32).",
+    "brief": "Solomon's proverbs begin with short sayings contrasting the wise and foolish, the righteous and the wicked, honest and lazy work, and words that help or harm.",
     "whereWeAre": "Chapters 1–9 were an extended father's appeal to choose wisdom. Here a new heading, \"the proverbs of Solomon,\" begins a long collection of short, two-line sayings contrasting the wise and the foolish. Chapter 11 continues this same collection with sayings on honesty and community.",
     "keyFigures": [
       {
@@ -442,6 +452,7 @@
   },
   "Proverbs 11": {
     "summary": "These compact proverbs link honest business weights with integrity, humility with wisdom, and uprightness with guidance (Proverbs 11:1–8). The sayings then explore how speech and conduct affect an entire community, stressing discretion, reliable counsel, and a city's flourishing under just citizens (Proverbs 11:9–14). Generosity, misplaced confidence in riches, and the broader outcomes of righteous and wicked living occupy the chapter's close (Proverbs 11:15–31).",
+    "brief": "These sayings link honesty, humility, and generosity with blessing and warn that pride, dishonesty, and trust in riches lead to ruin.",
     "whereWeAre": "Chapter 10 opened Solomon's collection of short sayings contrasting wise and foolish conduct. Here the sayings turn to honest business, humility, and how a city fares under righteous or wicked citizens. Chapter 12 continues the same collection with sayings on diligence and truthful speech.",
     "keyFigures": [
       {
@@ -484,12 +495,13 @@
       {
         "verse": 31,
         "reference": "1 Peter 4:18",
-        "explanation": "Contrasting the righteous person's salvation and the ungodly person's fate."
+        "explanation": "Peter draws on Proverbs' comparison of the righteous and the ungodly while discussing suffering and judgment."
       }
     ]
   },
   "Proverbs 12": {
     "summary": "This collection praises receiving correction, diligence, truthful speech, and humane treatment of animals while condemning deceptive schemes and careless words (Proverbs 12:1–12). Its sayings contrast lazy wishes with responsible labor and the truthful witness with the liar (Proverbs 12:13–22). It closes by commending prudent speech, encouraging words for anxious hearts, and the reliable path of righteousness (Proverbs 12:23–28).",
+    "brief": "Short proverbs praise accepting correction, hard work, and honest speech, and warn against deceit and careless words.",
     "whereWeAre": "Chapter 11 considered how honesty and generosity shape a community. Here the sayings address receiving correction, diligent work, and truthful speech, closing with comfort for anxious hearts. Chapter 13 continues the collection with sayings on teachability and family responsibility.",
     "keyFigures": [
       {
@@ -534,6 +546,7 @@
   },
   "Proverbs 13": {
     "summary": "The sayings contrast a teachable child with a scoffer (Proverbs 13:1), guarded speech with reckless talk (Proverbs 13:2–3), and patient diligence with idle desire (Proverbs 13:4–11). They address hope deferred, correction, keeping company with wise people, and the lasting consequences of one's conduct (Proverbs 13:12–21). The closing verses consider family inheritance, discipline, and provision (Proverbs 13:22–25).",
+    "brief": "Proverbs contrast wise and foolish speech, diligence and laziness, and the benefits of listening to correction and keeping wise company.",
     "whereWeAre": "Chapter 12 praised truthful, healing speech and diligent labor. Here the sayings contrast a teachable child with a scoffer, patient diligence with idle desire, and close with instruction on discipline and inheritance. Chapter 14 continues the collection, often contrasting wisdom and folly within the same household.",
     "keyFigures": [
       {
@@ -578,6 +591,7 @@
   },
   "Proverbs 14": {
     "summary": "Proverbs about building or ruining a household open a chapter that repeatedly contrasts genuine knowledge with foolish self-confidence (Proverbs 14:1–9). Several sayings warn that appearances may mislead: a seemingly right road can end badly, and outward laughter may hide grief (Proverbs 14:10–16). The chapter also describes the social damage of anger, contempt for the poor, and unwise leadership, while praising compassion and reverence for the LORD (Proverbs 14:17–35).",
+    "brief": "Proverbs contrast wisdom and folly, warning that a road that seems right may lead to death, and praising compassion and the fear of the LORD.",
     "whereWeAre": "Chapter 13 closed with sayings on family discipline and inheritance. Here the sayings warn that appearances can mislead and describe the social cost of anger, contempt for the poor, and poor leadership. Chapter 15 continues the collection, opening with the effect of gentle or harsh speech.",
     "keyFigures": [
       {
@@ -623,6 +637,7 @@
   },
   "Proverbs 15": {
     "summary": "Gentle speech that turns away anger opens this collection, while harsh words inflame conflict (Proverbs 15:1–2). The chapter emphasizes that the LORD sees people's ways, welcomes the prayer of the upright, and values justice and humility over outward display (Proverbs 15:3–11). It closes by joining contentment, deliberate speech, correction, and reverence for the LORD (Proverbs 15:12–33).",
+    "brief": "These sayings contrast gentle and harsh speech, wisdom and foolishness, and the responses to correction, while emphasizing the LORD’s knowledge and approval of righteousness.",
     "whereWeAre": "Chapter 14 warned that outward appearances, like a seemingly right road or a hidden grief, can mislead. Here the sayings open with how a soft answer turns away wrath and go on to stress that the LORD sees every heart. Chapter 16 continues the collection, pairing human planning with the LORD's direction.",
     "keyFigures": [
       {
@@ -667,6 +682,7 @@
   },
   "Proverbs 16": {
     "summary": "The sayings repeatedly pair human planning with the LORD's evaluation and direction (Proverbs 16:1–9). They consider just judgments, honest weights, the responsibilities of kings, and the power of wise speech (Proverbs 16:10–15; Proverbs 16:20–24). Pride, gossip, violence, self-control, and perceived chance receive further attention (Proverbs 16:16–33).",
+    "brief": "Proverbs on how people make plans but the LORD directs their steps, and on justice, kings, pride, and self-control.",
     "whereWeAre": "Chapter 15 stressed that the LORD watches every heart and favors humility over outward display. Here the sayings pair human planning with the LORD's evaluation and move on to just judgments and the responsibilities of kings. Chapter 17 continues the collection with sayings on family peace and fair judgment.",
     "keyFigures": [
       {
@@ -710,6 +726,7 @@
   },
   "Proverbs 17": {
     "summary": "A peaceful home with little is judged better than a wealthy house full of strife (Proverbs 17:1). The collection addresses family relationships, betrayal, bribery, honest judgment, and the cost of provoking disputes (Proverbs 17:2–16). Later sayings value dependable friends, cheerful hearts, restrained speech, and wise silence (Proverbs 17:17–28).",
+    "brief": "Sayings on peace at home, friendship, restraint in speech, and the damage caused by quarreling and injustice.",
     "whereWeAre": "Chapter 16 addressed just judgments, honest weights, and the responsibilities of kings. Here the sayings judge a peaceful home with little better than a quarrelsome house full of plenty, and go on to loyal friendship and restrained speech. Chapter 18 continues the collection, contrasting isolation with relational stability.",
     "keyFigures": [
       {
@@ -756,6 +773,7 @@
   },
   "Proverbs 18": {
     "summary": "The chapter contrasts isolation and quarrelsomeness with understanding, careful listening, and relational stability (Proverbs 18:1–8). It warns about laziness, misplaced confidence in wealth, and answering before hearing the facts (Proverbs 18:9–17). Words may nourish or destroy, and closing sayings address disputes, marriage, and faithful friendship (Proverbs 18:18–24).",
+    "brief": "Proverbs on listening before speaking, the power of words, and the value of faithful friends and a good wife.",
     "whereWeAre": "Chapter 17 valued a peaceful home and dependable friends above wealth and conflict. Here the sayings contrast quarrelsome isolation with careful listening and note that words can nourish or destroy. Chapter 19 continues the collection with sayings on integrity, poverty, and riches.",
     "keyFigures": [
       {
@@ -801,6 +819,7 @@
   },
   "Proverbs 19": {
     "summary": "The chapter values integrity over wealth joined to crooked speech and questions whether desire without knowledge can lead safely (Proverbs 19:1–3). Its sayings deal with false witnesses, the social pressures surrounding poverty and riches, and patient discretion in conflict (Proverbs 19:4–12). Household relationships, parental correction, and the limits of human plans form the chapter's close (Proverbs 19:13–29).",
+    "brief": "Proverbs on integrity, poverty, false witness, family life, and how many plans are in a person's heart but the LORD's purpose stands.",
     "whereWeAre": "Chapter 18 showed that a person's words carry the power to nourish or destroy. Here the sayings value integrity over wealth gained by crooked speech and address false witnesses and the social pressures of poverty and riches. Chapter 20 continues the collection, opening with a warning against intoxication.",
     "keyFigures": [
       {
@@ -846,6 +865,7 @@
   },
   "Proverbs 20": {
     "summary": "The chapter begins by warning against intoxication and commending honorable avoidance of needless quarrels (Proverbs 20:1–3). Its proverbs address laziness, commercial dishonesty, unreliable witnesses, and fair leadership (Proverbs 20:4–19). Children, integrity, revenge, honest scales, and the need for self-examination appear near the close (Proverbs 20:20–30).",
+    "brief": "Sayings warn against drunkenness, laziness, dishonest dealings, and revenge, while commending wise counsel and describing the human spirit as the LORD’s lamp.",
     "whereWeAre": "Chapter 19 weighed integrity against the pressures that poverty and riches create. Here the sayings open with a warning against intoxication and go on to commercial honesty, reliable witnesses, and fair leadership. Chapter 21 continues the collection, opening with the LORD's control over the hearts of kings.",
     "keyFigures": [
       {
@@ -892,6 +912,7 @@
   },
   "Proverbs 21": {
     "summary": "The LORD's sovereignty over royal decisions opens the chapter, which declares that justice and righteousness matter more than sacrifice (Proverbs 21:1–3). A long sequence contrasts diligence with haste, generosity with neglect, and patient wisdom with uncontrolled anger (Proverbs 21:4–23). Later sayings criticize pride, false witnesses, empty religious performance, and confidence in military preparation without regard for the LORD (Proverbs 21:24–31).",
+    "brief": "Proverbs say the LORD directs the king's heart, justice is better than sacrifice, and no wisdom or plan can stand against him.",
     "whereWeAre": "Chapter 20 commended honest leadership, trade, and testimony. Here the sayings open by declaring that the LORD directs even a king's decisions and that justice matters more than sacrifice. Chapter 22 continues the collection through verse 16, where a new heading, \"the words of the wise,\" begins.",
     "keyFigures": [
       {
@@ -937,6 +958,7 @@
   },
   "Proverbs 22": {
     "summary": "The opening sayings value a good reputation over riches and connect humility and reverence with wise living (Proverbs 22:1–5). The chapter continues with advice about training children, generosity, lending, and the costs of oppression (Proverbs 22:6–16). At 22:17 the style changes to an appeal to hear \"the words of the wise,\" followed by instruction about trust, protecting the poor, and skilled work (Proverbs 22:17–29).",
+    "brief": "Proverbs value a good name over riches, give advice on raising children and caring for the poor, and begin the “words of the wise.”",
     "whereWeAre": "Chapter 21 insisted that justice and righteousness matter more than ritual sacrifice. Here the sayings value a good name above riches and address raising children and lending, until a new heading at verse 17, \"the words of the wise,\" opens a fresh collection on trust and justice for the poor. Chapter 23 continues this new collection.",
     "keyFigures": [
       {
@@ -982,6 +1004,7 @@
   },
   "Proverbs 23": {
     "summary": "Continuing \"the words of the wise,\" this chapter gives counsel about eating at a ruler's table without being captivated by luxury, avoiding exhausting pursuit of wealth, and resisting exploitative hosts (Proverbs 23:1–8). It commands care for the poor and fatherless, a child's willingness to learn, and the cultivation of a truthful heart (Proverbs 23:9–19). A vivid closing passage warns against habitual drunkenness and destructive appetites (Proverbs 23:20–35).",
+    "brief": "Wise sayings warn against greed, urge discipline of children, and caution against drunkenness and gluttony.",
     "whereWeAre": "Chapter 22 began \"the words of the wise\" with counsel on trust, boundaries, and protecting the poor. Here that same collection continues with warnings about dining with the powerful, exhausting pursuit of wealth, and the dangers of drunkenness. Chapter 24 closes \"the words of the wise\" and opens a second short collection with the same title.",
     "keyFigures": [
       {
@@ -1024,6 +1047,7 @@
   },
   "Proverbs 24": {
     "summary": "The collection warns against envying evildoers and argues that a household is established by wisdom rather than violent schemes (Proverbs 24:1–9). It urges rescuing those in danger, fearing God, and refusing to rejoice in an enemy's fall (Proverbs 24:10–22). A fresh heading at 24:23 adds sayings against partiality in court and depicts a neglected field as a lesson in diligence (Proverbs 24:23–34).",
+    "brief": "Proverbs warn against envying evildoers, urge rescuing those in danger, and use a neglected field to teach diligence.",
     "whereWeAre": "Chapter 23 warned against drunkenness and destructive appetite within \"the words of the wise.\" Here that collection closes with a warning against envy and violence, and a fresh heading at verse 23 opens a second collection against partiality in court and neglectful laziness. Chapter 25 opens a much larger collection, proverbs of Solomon copied out by Hezekiah's scribes.",
     "keyFigures": [
       {
@@ -1067,6 +1091,7 @@
   },
   "Proverbs 25": {
     "summary": "A heading attributes these proverbs to Solomon and says the men of King Hezekiah copied them (Proverbs 25:1). The sayings address the searching work of rulers, courtly humility, conflict resolution, and cautious speech (Proverbs 25:2–15). They praise moderation and fidelity in friendship, warn against false testimony, and urge giving food and drink even to an enemy (Proverbs 25:16–28).",
+    "brief": "Hezekiah's men copy more of Solomon's proverbs, on kings, humility, honest speech, and kindness even to an enemy.",
     "whereWeAre": "Chapter 24 closed the two short collections called \"the words of the wise.\" Here a heading credits Hezekiah's scribes with copying out further proverbs of Solomon, beginning with sayings on courtly humility and careful speech. Chapter 26 continues this Hezekiah collection with sayings on fools and sluggards.",
     "keyFigures": [
       {
@@ -1110,12 +1135,13 @@
       {
         "verse": 21,
         "reference": "Romans 12:20",
-        "explanation": "The instruction to feed and give drink to an enemy."
+        "explanation": "Paul quotes Proverbs' instruction to feed and give drink to an enemy while teaching against personal revenge."
       }
     ]
   },
   "Proverbs 26": {
     "summary": "A sequence of comparisons warns against honoring fools, becoming trapped in foolish arguments, and entrusting important work to unreliable messengers (Proverbs 26:1–12). Sayings then expose excuses for laziness (Proverbs 26:13–16). The closing group condemns meddling in quarrels, deceptive joking, gossip, and flattery that conceals malice (Proverbs 26:17–28).",
+    "brief": "A series of comparisons describes fools, sluggards, and gossips, and warns against meddling and flattering speech.",
     "whereWeAre": "Chapter 25 opened the Hezekiah collection with sayings on rulers and careful speech. Here the sayings expose the habits of fools, sluggards, and gossips, including the paired advice on answering a fool that only makes sense case by case. Chapter 27 continues the collection with sayings on friendship and stewardship.",
     "keyFigures": [
       {
@@ -1158,12 +1184,13 @@
       {
         "verse": 11,
         "reference": "2 Peter 2:22",
-        "explanation": "About a dog returning to its vomit."
+        "explanation": "Peter repeats the proverb about a dog returning to its vomit to describe people who return to corruption after escaping it."
       }
     ]
   },
   "Proverbs 27": {
     "summary": "The chapter begins by discouraging boasts about tomorrow and self-praise, then praises frank correction from a true friend (Proverbs 27:1–10). It describes the strain caused by foolishness and quarrels, the value of foresight, and the way people sharpen one another (Proverbs 27:11–22). The final passage urges regular attention to flocks, herds, and household resources (Proverbs 27:23–27).",
+    "brief": "Sayings warn against boasting about tomorrow, value honest friendship and mutual correction, and urge careful attention to flocks and herds.",
     "whereWeAre": "Chapter 26 exposed the habits of the fool and the sluggard. Here the sayings warn against boasting about tomorrow, praise a friend's honest correction, and close by urging regular attention to flocks and herds. Chapter 28 continues the Hezekiah collection, turning to righteous and wicked leadership.",
     "keyFigures": [
       {
@@ -1207,6 +1234,7 @@
   },
   "Proverbs 28": {
     "summary": "These sayings contrast the courage of the righteous with the unease of the wicked and connect lawful conduct with communal order (Proverbs 28:1–9). They warn against hiding wrongdoing and praise confession and turning away from it (Proverbs 28:10–14). The chapter's second half confronts exploitative rulers, dishonest wealth, favoritism, and oppression of the poor (Proverbs 28:15–28).",
+    "brief": "Proverbs contrast the boldness of the righteous with the fear of the wicked, and warn against oppressing the poor and hiding sin.",
     "whereWeAre": "Chapter 27 urged attentive care for household flocks and herds rather than presumption about the future. Here the sayings contrast the boldness of the righteous with the unease of the wicked and confront oppressive rulers and dishonest wealth. Chapter 29 closes the Hezekiah collection with sayings on correction and government.",
     "keyFigures": [
       {
@@ -1252,6 +1280,7 @@
   },
   "Proverbs 29": {
     "summary": "The chapter opens with a warning about repeated refusal of correction and then treats fair government as a source of public joy rather than distress (Proverbs 29:1–4). Sayings warn about flattery, uncontrolled anger, poor leadership, and the importance of hearing the cause of the poor (Proverbs 29:5–16). The close links discipline, restraint, justice, and trust in the LORD rather than fear of human opinion (Proverbs 29:17–27).",
+    "brief": "Proverbs on just rulers, the consequences of rejecting correction, and trusting the LORD rather than fearing people.",
     "whereWeAre": "Chapter 28 confronted oppressive rulers and praised honest confession. Here the Hezekiah collection closes with sayings on repeated refusal of correction, fair government, and trust in the LORD rather than human opinion. Chapter 30 turns to a different voice, the otherwise unknown sage Agur.",
     "keyFigures": [
       {
@@ -1300,6 +1329,7 @@
   },
   "Proverbs 30": {
     "summary": "The heading names Agur son of Jakeh, whose precise identity and location remain uncertain (Proverbs 30:1). He speaks humbly about the limits of human knowledge and the purity of God's words, then asks for freedom from falsehood and from extremes of riches and poverty (Proverbs 30:2–9). A series of numbered sayings observes human arrogance, mysteries in nature, and small creatures that display wisdom (Proverbs 30:10–33).",
+    "brief": "Agur acknowledges the limits of his understanding, praises God’s words, requests neither poverty nor riches, and offers numbered observations about people and nature.",
     "whereWeAre": "Chapters 25–29 gathered Solomon's proverbs as copied out by Hezekiah's scribes. Here an otherwise unknown sage, Agur son of Jakeh, speaks humbly about the limits of human knowledge and prays for neither poverty nor riches, before a series of numbered sayings about nature and human conduct. Chapter 31 closes the book with the words of King Lemuel and the praise of a capable woman.",
     "keyFigures": [
       {
@@ -1343,6 +1373,7 @@
   },
   "Proverbs 31": {
     "summary": "The opening records advice taught to King Lemuel by his mother: avoid conduct that ruins rulers, resist drinking that clouds judgment, and speak up for the vulnerable (Proverbs 31:1–9). A separate alphabetic poem then honors an accomplished woman whose work provides for her household, supports commerce, opens her hand to the poor, and speaks with wisdom (Proverbs 31:10–31).",
+    "brief": "King Lemuel's mother teaches him to rule justly, and the book ends with a poem praising a capable and wise woman.",
     "whereWeAre": "Chapter 30 gave Agur's humble sayings about human limits and contentment. Here King Lemuel's mother teaches him to rule with self-control and defend the poor, and an alphabetic poem praises a capable woman's diligence, generosity, and reverence for the LORD. The next book, Ecclesiastes, returns to a single voice weighing whether life's labor has lasting meaning.",
     "keyFigures": [
       {

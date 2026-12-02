@@ -24,6 +24,9 @@ Rebuild the app afterwards to include the new database.
 | `historical_moments/*.json` | Chapter "Historical Moment" text | `add_chapter_context.py` |
 | `data/openbible_cross_references.zip` | OpenBible.info cross-reference dataset (CC-BY; see `data/README.md`) | `add_strict_cross_references.py` |
 | `curated_cross_references.json` | Hand-picked cross references the dataset misses | `add_strict_cross_references.py` |
+| `cross_reference_notes.json` | A sentence on how each reviewed pair of verses relates, shown on Scripture Connections | `add_cross_reference_notes.py` |
+| `cross_reference_exclusions.json` | Cross references removed after review, with the reason; the build deletes them | `add_cross_reference_notes.py` |
+| `cross_reference_additions.json` | Cross references kept after review that the OpenBible rebuild doesn't produce as written (hand-edited ranges); the build adds them | `add_cross_reference_notes.py` |
 
 After loading, the build collapses repeated parallel-passage cards
 (`collapse_repeated_cross_references.py`), repairs known reference defects and checks that
@@ -41,10 +44,13 @@ book fails the build.
 
 Each step can also be run on its own; they all write to the database `insights_common.py`
 names. Every content file is checked against `The Bible (iOS)Tests/TranslationSources/kjv.json`: references must exist and
-double-quoted text must match the KJV wording.
+double-quoted text must match the KJV wording. The exception is book story dialogue in
+`book_content/`, which retells each book in modern wording.
 
 Every table in the database is built from these files, so the database is purely a build
-output: don't edit it directly, because the next build replaces it. A key verse's text is
+output: don't edit it directly, because the next build replaces it. If it was edited directly,
+run `export_book_content.py` (stories and When & Where) and `export_insight_edits.py` (In Brief
+lines, book summaries, connection explanations) to write the changes back first. A key verse's text is
 copied from the KJV at build time, so only its reference is in `book_overviews/`. If the book
 stories or history are ever changed directly in the database,
 `python3 Scripts/export_book_content.py` writes them back to `book_content/*.md`.

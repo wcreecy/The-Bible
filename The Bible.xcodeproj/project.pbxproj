@@ -85,6 +85,7 @@
 		ACB8B8898852C32F5747E5A9 /* Exceptions for "The Bible" folder in "The Bible WidgetsExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Prayer/PrayerSceneModel.swift,
 				Widgets/GuidedPrayerLaunch.swift,
 				Widgets/LastReadProvider.swift,
 				Widgets/LastReadWidget.swift,

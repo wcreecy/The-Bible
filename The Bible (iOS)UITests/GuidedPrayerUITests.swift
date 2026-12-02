@@ -1,6 +1,6 @@
 import XCTest
 
-/// The guided prayer session from start to summary: Prepare on Home's card, the setup sheet,
+/// The guided prayer session from start to summary: the Next Guided Prayer row on Home's card, the setup sheet,
 /// Prayed · Next, Skip, Amen, and Done. Uses the starter prayer, which needs no saved topics,
 /// so the test doesn't depend on (or change) what's in the simulator's prayer list.
 final class GuidedPrayerUITests: XCTestCase {
@@ -77,19 +77,19 @@ final class GuidedPrayerUITests: XCTestCase {
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
     }
 
-    /// Scrolls Home to the timer card and opens the guided setup sheet from Prepare. (Begin starts
-    /// the session straight away.)
+    /// Scrolls Home to the timer card and opens the guided setup sheet from its "Next Guided
+    /// Prayer" row. (Begin starts the session straight away.)
     @MainActor
     private func openSetupFromHomeCard() throws {
         XCTAssertTrue(app.otherElements["homeView"].waitForExistence(timeout: 10))
         // By label: on iPad, Home's dashboard gives its cards' controls its own identifier.
-        let begin = app.buttons["Prepare to pray"].firstMatch
+        let begin = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Next Guided Prayer")).firstMatch
         for _ in 0..<15 where !(begin.exists && begin.isHittable) {
             app.swipeUp()
         }
         if !(begin.exists && begin.isHittable) {
             add(XCTAttachment(string: app.debugDescription))
-            XCTFail("The Guided Prayer card's Prepare button isn't reachable on Home.")
+            XCTFail("The Guided Prayer card's Next Guided Prayer row isn't reachable on Home.")
         }
         begin.tap()
     }

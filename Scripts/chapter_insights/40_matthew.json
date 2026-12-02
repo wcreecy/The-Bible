@@ -1,6 +1,7 @@
 {
   "Matthew 1": {
     "summary": "Matthew opens with a genealogy tracing Jesus through Abraham and David, arranged in three groups of fourteen generations (Matthew 1:1–17). It includes women and people connected to morally or socially complex family histories. Mary is found pregnant before she and Joseph live together. Joseph initially plans a quiet divorce, but an angel tells him in a dream that the child is conceived by the Holy Spirit; he is to name the child Jesus, because he will save his people from their sins (Matthew 1:18–21). Matthew cites Isaiah's Immanuel sign and says Joseph obeys, taking Mary as his wife and naming the child Jesus (Matthew 1:22–25). The chapter identifies Jesus through Israel's story while grounding his birth in Matthew's claim of divine action.",
+    "brief": "Matthew traces Jesus' family line from Abraham to Joseph, and an angel tells Joseph that Mary's child is from the Holy Spirit and will save his people.",
     "whereWeAre": "The Old Testament ended with Malachi's promise of Elijah before the great day of the LORD, followed by about four hundred years without a new prophet (Malachi 4:5-6). Matthew opens the New Testament by picking that silence back up: a genealogy ties Jesus directly to Abraham and David, and an angel explains to Joseph that Mary's unborn son will save his people from their sins. That claim about who Jesus is sets up chapter 2's account of the world's first responses to his birth, both worship and violence.",
     "keyFigures": [
       {
@@ -56,12 +57,13 @@
       {
         "verse": 23,
         "reference": "Isaiah 7:14",
-        "explanation": "Matthew quotes Isaiah’s prophecy about a virgin bearing a son, presenting Jesus’ birth as its fulfillment."
+        "explanation": "Matthew quotes Isaiah's words about a virgin bearing a son called Emmanuel, presenting Jesus' birth as their fulfillment."
       }
     ]
   },
   "Matthew 2": {
     "summary": "Visitors called magi arrive from the east seeking the newborn king of the Jews, troubling Herod and Jerusalem (Matthew 2:1–3). Priests and scribes cite Bethlehem as the expected birthplace (Matthew 2:4–6). The magi find Jesus with Mary, offer gifts, and avoid Herod after a warning dream (Matthew 2:7–12). Joseph is warned to take the child and Mary to Egypt. Herod orders the killing of boys in Bethlehem aged two and under, and Matthew invokes Jeremiah's image of Rachel weeping (Matthew 2:13–18). After Herod dies Joseph returns but settles in Nazareth because Archelaus rules Judea (Matthew 2:19–23). Matthew portrays both recognition and violent resistance to the child, repeatedly reading events through Israel's Scriptures.",
+    "brief": "Wise men from the east worship the young Jesus; Herod orders children in Bethlehem killed, and Joseph takes his family to Egypt before settling in Nazareth.",
     "whereWeAre": "Chapter 1 explained who Jesus is, through his genealogy and the angel's announcement that he would save his people from their sins (Matthew 1:21). Chapter 2 shows how the world first responds to that birth: magi travel to worship him while Herod tries to kill him, and the holy family's flight to Egypt and eventual return to Nazareth are each read by Matthew as fulfilling Israel's own Scriptures. That childhood survival sets up chapter 3's leap forward to Jesus as an adult, beginning his public life at his baptism.",
     "keyFigures": [
       {
@@ -119,27 +121,28 @@
       {
         "verse": 1,
         "reference": "Luke 2:1-7",
-        "explanation": "Same event: Both identify Bethlehem as the place of Jesus' birth."
+        "explanation": "Matthew and Luke both locate Jesus' birth in Bethlehem, though Matthew introduces the visit of the wise men and Luke describes the birth itself."
       },
       {
         "verse": 6,
         "reference": "Micah 5:2",
-        "explanation": "The chief priests and scribes cite Micah's Bethlehem prophecy to Herod."
+        "explanation": "Matthew records the religious leaders citing Micah's prophecy about a ruler coming from Bethlehem when Herod asks where the Christ would be born."
       },
       {
         "verse": 15,
         "reference": "Hosea 11:1",
-        "explanation": "Matthew quotes 'Out of Egypt have I called my son.'."
+        "explanation": "Matthew quotes Hosea's words about God calling his son out of Egypt and applies them to Jesus' return from Egypt."
       },
       {
         "verse": 18,
         "reference": "Jeremiah 31:15",
-        "explanation": "Matthew quotes Rachel weeping for her children."
+        "explanation": "Matthew quotes Jeremiah's image of Rachel weeping for her children when describing Herod's killing of children in Bethlehem."
       }
     ]
   },
   "Matthew 3": {
     "summary": "John the Baptist appears preaching repentance in the Judean wilderness because the kingdom of heaven has drawn near (Matthew 3:1–2). Matthew identifies him with the wilderness voice of Isaiah. People confess sins and receive baptism in the Jordan (Matthew 3:3–6). John warns Pharisees and Sadducees that descent from Abraham cannot replace conduct that bears fruit (Matthew 3:7–12). Jesus comes from Galilee to be baptized; John objects, but Jesus insists it is fitting to fulfill all righteousness. After the baptism, the Spirit descends like a dove and a heavenly voice calls Jesus the beloved Son (Matthew 3:13–17). The narrative moves from preparation and judgment to Jesus' public identification.",
+    "brief": "John the Baptist calls people to repent, and Jesus is baptized by him, as the Spirit descends like a dove and a voice calls him the beloved Son.",
     "whereWeAre": "Chapter 2 closed with the child Jesus settled safely in Nazareth after Herod's death (Matthew 2:19-23). Chapter 3 jumps forward roughly thirty years: John the Baptist prepares the way in the wilderness, and Jesus comes to be baptized by him, after which the Spirit descends and a heavenly voice names Jesus God's beloved Son. That public identification sets up chapter 4's test of exactly what kind of son Jesus will be, as the same Spirit leads him into the wilderness to be tempted.",
     "keyFigures": [
       {
@@ -190,22 +193,23 @@
       {
         "verse": 3,
         "reference": "Isaiah 40:3",
-        "explanation": "Matthew quotes the wilderness voice preparing the Lord's way."
+        "explanation": "Matthew identifies John the Baptist as the voice Isaiah described crying in the wilderness to prepare the Lord's way."
       },
       {
         "verse": 13,
         "reference": "Luke 3:21-22",
-        "explanation": "Same event: Jesus' baptism and the heavenly voice."
+        "explanation": "Matthew and Luke recount Jesus' baptism and the heavenly voice affirming him as God's beloved Son; Luke gives the scene in a shorter form."
       },
       {
         "verse": 13,
         "reference": "Mark 1:9-11",
-        "explanation": "Same event: Jesus' baptism by John in the Jordan."
+        "explanation": "Matthew and Mark describe Jesus coming to John for baptism in the Jordan, followed by the Spirit descending and a voice from heaven."
       }
     ]
   },
   "Matthew 4": {
     "summary": "The Spirit leads Jesus into the wilderness, where he fasts forty days and is tempted by the devil. Jesus answers three temptations with passages from Deuteronomy concerning dependence on God, refusing to test God, and worshiping God alone (Matthew 4:1–11). After John is arrested, Jesus settles in Capernaum and begins proclaiming the nearness of heaven's kingdom (Matthew 4:12–17). He calls Simon Peter, Andrew, James, and John from their fishing work (Matthew 4:18–22). His teaching, preaching, and healing draw crowds from Galilee and beyond (Matthew 4:23–25). The chapter presents a tested Messiah whose ministry calls for a decisive response.",
+    "brief": "Jesus resists the devil's temptations in the wilderness, begins to preach, and calls Simon, Andrew, James, and John to follow him as fishers of men.",
     "whereWeAre": "Chapter 3 ended with Jesus publicly named God's beloved Son at his baptism (Matthew 3:16-17). Chapter 4 tests that identity directly: the devil tempts Jesus three times, each time twisting or quoting Scripture, and Jesus answers each temptation from Deuteronomy. Having passed that test, Jesus begins preaching in Galilee, calls his first four disciples, and draws crowds through healing, setting up chapters 5 through 7's extended teaching to the disciples and those same crowds.",
     "keyFigures": [
       {
@@ -260,37 +264,38 @@
       {
         "verse": 1,
         "reference": "Luke 4:1-13",
-        "explanation": "Same event: The temptation of Jesus in the wilderness, with different ordering."
+        "explanation": "Matthew and Luke recount Jesus' temptation in the wilderness and the devil's use of Scripture, but arrange the temptations differently."
       },
       {
         "verse": 4,
         "reference": "Deuteronomy 8:3",
-        "explanation": "Jesus quotes that people do not live by bread alone."
+        "explanation": "Jesus answers the tempter by quoting Moses' teaching that people do not live by bread alone, but by God's word."
       },
       {
         "verse": 6,
         "reference": "Psalms 91:11-12",
-        "explanation": "The tempter quotes the psalm about angels guarding someone."
+        "explanation": "The devil quotes Psalm 91's promise of angelic protection while tempting Jesus to throw himself from the temple."
       },
       {
         "verse": 7,
         "reference": "Deuteronomy 6:16",
-        "explanation": "Jesus quotes the command not to test the Lord."
+        "explanation": "Jesus answers the devil by quoting Moses' command not to tempt the Lord God."
       },
       {
         "verse": 10,
         "reference": "Deuteronomy 6:13",
-        "explanation": "Jesus quotes the instruction to worship and serve God alone."
+        "explanation": "Jesus rejects the devil's demand for worship by citing Moses' command to worship and serve God alone."
       },
       {
         "verse": 15,
         "reference": "Isaiah 9:1-2",
-        "explanation": "Matthew quotes Isaiah about light dawning in Galilee."
+        "explanation": "Matthew quotes Isaiah's description of light reaching the regions of Zebulun and Naphtali, applying it to Jesus' ministry in Galilee."
       }
     ]
   },
   "Matthew 5": {
     "summary": "Seeing the crowds, Jesus teaches disciples on a mountain. The Beatitudes pronounce blessing on the poor in spirit, mourners, the meek, merciful, pure in heart, peacemakers and persecuted (Matthew 5:1–12). Followers are called salt and light (Matthew 5:13–16). Jesus declares that he has not come to abolish the Law and the Prophets but to fulfill them (Matthew 5:17–20). A series of contrasts presses beyond outward prohibitions to anger, lust, divorce, truthful speech, retaliation and love for enemies (Matthew 5:21–48). The chapter's thrust is a deeper righteousness expressed in inward intention and relationships, not mere outward compliance.",
+    "brief": "In the Sermon on the Mount Jesus gives the Beatitudes and teaches about being salt and light, anger, lust, oaths, and loving your enemies.",
     "whereWeAre": "Chapter 4 ended with Jesus' ministry already drawing great crowds from Galilee and beyond (Matthew 4:23-25). Chapter 5 opens the Sermon on the Mount, Jesus' most extended teaching block: the Beatitudes describe who is blessed, his followers are called salt and light, and he declares that he has come to fulfill the Law and the Prophets rather than abolish them before pressing six of its commands deeper than outward compliance. That inward standard of righteousness continues directly into chapter 6's teaching on prayer, giving, and fasting.",
     "keyFigures": [
       {
@@ -337,32 +342,33 @@
       {
         "verse": 21,
         "reference": "Exodus 20:13",
-        "explanation": "Jesus quotes the commandment not to kill."
+        "explanation": "Jesus recalls the commandment not to kill and goes on to address anger and reconciliation."
       },
       {
         "verse": 27,
         "reference": "Exodus 20:14",
-        "explanation": "Jesus quotes the commandment against adultery."
+        "explanation": "Jesus quotes the commandment against adultery before teaching about lustful intent."
       },
       {
         "verse": 38,
         "reference": "Exodus 21:24",
-        "explanation": "Jesus quotes the legal formula eye for eye and tooth for tooth."
+        "explanation": "Jesus cites the law's 'eye for an eye' principle before teaching his followers not to retaliate against wrongdoing."
       },
       {
         "verse": 38,
         "reference": "Leviticus 24:20",
-        "explanation": "Jesus repeats the law's formula about an eye for an eye and tooth for tooth."
+        "explanation": "Jesus cites the law's 'eye for an eye' principle before teaching his followers not to retaliate against wrongdoing."
       },
       {
         "verse": 43,
         "reference": "Leviticus 19:18",
-        "explanation": "The command to love one's neighbor as oneself is directly quoted."
+        "explanation": "Jesus recalls the command to love one's neighbor, then challenges the added teaching that one should hate an enemy; Leviticus does not command hatred of enemies."
       }
     ]
   },
   "Matthew 6": {
     "summary": "Jesus warns against performing acts of righteousness to gain notice: giving, praying and fasting should not become displays of superiority (Matthew 6:1–18). He provides a model prayer addressing the Father, seeking God's kingdom, daily bread, forgiveness and deliverance (Matthew 6:9–13). Teaching then turns to treasure, the eye as lamp, and the impossibility of serving both God and wealth (Matthew 6:19–24). Jesus calls his listeners not to be consumed by anxiety over food and clothing, pointing to birds and flowers and commanding them to seek first God's kingdom and righteousness (Matthew 6:25–34). The chapter connects sincere devotion with a reordered trust in daily life.",
+    "brief": "Jesus teaches that giving, praying, and fasting should be done in secret, gives the Lord's Prayer, and tells his hearers to seek God's kingdom first and not to worry.",
     "whereWeAre": "Chapter 5 pressed the Law's commands inward, from outward acts to the intentions behind them (Matthew 5:21-48). Chapter 6 applies that same inward standard to religious practice itself: giving, praying, and fasting are warned against becoming displays for an audience, the Lord's Prayer models what sincere prayer sounds like, and Jesus closes by telling his listeners not to serve both God and money or be consumed by worry over food and clothing. That call to undivided trust sets up chapter 7's warnings about judging others and about the only foundation that actually holds.",
     "keyFigures": [
       {
@@ -409,6 +415,7 @@
   },
   "Matthew 7": {
     "summary": "Jesus warns against hypocritical judgment, using the speck and plank image, and counsels discernment (Matthew 7:1–6). He invites persistent asking, seeking and knocking and summarizes social ethics in the Golden Rule (Matthew 7:7–12). The final teaching contrasts a narrow and broad way, warns about false prophets whose fruit reveals them, and says verbal profession without obedience is insufficient (Matthew 7:13–23). Jesus closes with two builders: only the house founded on rock withstands the storm (Matthew 7:24–27). The crowds are astonished at the authority of his teaching (Matthew 7:28–29). The chapter calls readers to put what they hear into practice.",
+    "brief": "Jesus finishes the Sermon on the Mount with teaching on judging others, asking and seeking, the Golden Rule, and the wise man who builds on a rock.",
     "whereWeAre": "Chapter 6 called Jesus' listeners to undivided trust in God rather than anxiety over daily needs (Matthew 6:25-34). Chapter 7 closes the Sermon on the Mount with a string of warnings: against hypocritical judgment, toward persistent prayer, and about the narrow way, false prophets known by their fruit, and a profession of faith not backed by obedience. The crowds' astonishment at Jesus' own authority, unlike that of the scribes, closes the sermon and sets up chapters 8 and 9's run of miracles that put that authority into action.",
     "keyFigures": [
       {
@@ -456,6 +463,7 @@
   },
   "Matthew 8": {
     "summary": "After descending from the mountain, Jesus cleanses a man with a skin disease, instructing him to show himself to the priest (Matthew 8:1–4). A centurion asks healing for a servant and Jesus praises his faith (Matthew 8:5–13). Jesus heals Peter's mother-in-law and others, which Matthew associates with Isaiah's description of bearing infirmities (Matthew 8:14–17). He speaks about the demands of following him (Matthew 8:18–22), stills a dangerous storm (Matthew 8:23–27), and delivers two demon-possessed men in the country of the Gadarenes, prompting local residents to ask him to leave (Matthew 8:28–34). The chapter portrays Jesus' authority alongside varied human responses.",
+    "brief": "Jesus heals a leper, a centurion's servant, and Peter's mother-in-law, calms a storm at sea, and sends demons into a herd of pigs.",
     "whereWeAre": "Chapter 7 ended with crowds astonished at the authority behind Jesus' teaching (Matthew 7:28-29). Chapter 8 puts that same authority into action: Jesus cleanses a man with a skin disease, heals a Roman centurion's servant from a distance and praises his faith, heals Peter's mother-in-law and many others, calms a storm with a word, and casts demons out of two men into a herd of pigs. That display of authority over disease, nature, and demons continues directly into chapter 9's further healings and a call to a very different kind of follower.",
     "keyFigures": [
       {
@@ -510,27 +518,28 @@
       {
         "verse": 17,
         "reference": "Isaiah 53:4",
-        "explanation": "Matthew quotes Isaiah about bearing infirmities and sicknesses."
+        "explanation": "Matthew cites Isaiah's words about bearing sicknesses and infirmities while describing Jesus' healings."
       },
       {
         "verse": 23,
         "reference": "Luke 8:22-25",
-        "explanation": "Same event: Jesus calming the storm on the lake."
+        "explanation": "Matthew and Luke recount Jesus calming a storm after his disciples fear their boat will be overwhelmed."
       },
       {
         "verse": 23,
         "reference": "Mark 4:35-41",
-        "explanation": "Same event: Jesus calming a storm while in a boat."
+        "explanation": "Matthew and Mark recount Jesus rebuking the storm and calming the sea while his disciples are afraid."
       },
       {
         "verse": 28,
         "reference": "Mark 5:1-20",
-        "explanation": "Same event: Jesus expelling demons in the region across the lake; their accounts differ in number of men."
+        "explanation": "Both recount Jesus casting out demons across the lake; Matthew mentions two afflicted men, while Mark focuses on one and describes his encounter in greater detail."
       }
     ]
   },
   "Matthew 9": {
     "summary": "Jesus returns to his own town, forgives and heals a paralyzed man, and faces objections from scribes (Matthew 9:1–8). He calls Matthew from a tax booth and shares meals with tax collectors and sinners; he answers criticism with a call to mercy (Matthew 9:9–13). A question about fasting leads to images of a bridegroom, cloth and wineskins (Matthew 9:14–17). Jesus restores a ruler's daughter and heals a woman suffering from prolonged bleeding (Matthew 9:18–26), gives sight to two blind men (Matthew 9:27–31), and frees a mute man from demonic affliction (Matthew 9:32–34). Seeing crowds as sheep without a shepherd, he urges prayer for workers in the harvest (Matthew 9:35–38). The chapter emphasizes mercy, faith and the breadth of his ministry.",
+    "brief": "Jesus forgives and heals a paralyzed man, calls Matthew, raises a ruler's daughter, heals more people, and says the harvest is plentiful but the workers are few.",
     "whereWeAre": "Chapter 8 showed Jesus' authority over disease, a storm, and demons (Matthew 8:1-34). Chapter 9 adds authority over sin itself: Jesus forgives and heals a paralyzed man, then calls Matthew, a tax collector, and eats with tax collectors and sinners over religious leaders' objections. A ruler's daughter is raised, a bleeding woman is healed, and two blind men receive sight, before Jesus sees the crowds as sheep without a shepherd and tells his disciples to pray for more workers. That image sets up chapter 10's sending of the twelve as exactly those workers.",
     "keyFigures": [
       {
@@ -585,27 +594,28 @@
       {
         "verse": 9,
         "reference": "Mark 2:14",
-        "explanation": "Same event: Jesus calling the tax collector who follows him, named Matthew in one and Levi in the other."
+        "explanation": "Both recount Jesus calling a tax collector to follow him; Matthew names him Matthew, while Mark calls him Levi."
       },
       {
         "verse": 13,
         "reference": "Hosea 6:6",
-        "explanation": "Jesus quotes God's preference for mercy rather than sacrifice."
+        "explanation": "Jesus quotes Hosea's call for mercy rather than sacrifice when answering criticism of his eating with tax collectors and sinners."
       },
       {
         "verse": 18,
         "reference": "Luke 8:40-56",
-        "explanation": "Same event: The woman healed of bleeding and Jairus's daughter raised."
+        "explanation": "Both recount the healing of a woman with a long illness and the raising of Jairus's daughter; Matthew says she had died, while Luke first describes her as dying."
       },
       {
         "verse": 18,
         "reference": "Mark 5:21-43",
-        "explanation": "Same event: Jairus's daughter and the woman healed of bleeding."
+        "explanation": "Both recount the healing of a woman who touched Jesus' garment and the raising of Jairus's daughter; Matthew first reports her death, while Mark initially says she is near death."
       }
     ]
   },
   "Matthew 10": {
     "summary": "Jesus commissions twelve named apostles and gives them authority to heal and cast out unclean spirits (Matthew 10:1–4). He initially directs them toward the lost sheep of Israel, commanding them to proclaim the kingdom, offer healing, and travel with limited provisions (Matthew 10:5–15). He warns of persecution, family divisions and costly allegiance, urging courage before hostile authorities and trust in the Father's care (Matthew 10:16–33). Following him may provoke conflict, and welcoming his messengers is connected with welcoming Jesus himself (Matthew 10:34–42). The chapter combines concrete travel instructions for this mission with broader warnings about discipleship.",
+    "brief": "Jesus sends the twelve apostles out with power to heal, warns them of persecution, and tells them not to fear because God cares for them.",
     "whereWeAre": "Chapter 9 ended with Jesus asking his disciples to pray for more workers for a plentiful harvest (Matthew 9:37-38). Chapter 10 answers that prayer: Jesus commissions the twelve apostles by name, sends them first to Israel with authority to heal and cast out unclean spirits, and gives them travel instructions alongside sober warnings about the persecution, family division, and costly allegiance discipleship will bring. That warning about opposition continues into chapter 11, where even John the Baptist's own confidence in Jesus is tested from inside a prison cell.",
     "keyFigures": [
       {
@@ -648,6 +658,7 @@
   },
   "Matthew 11": {
     "summary": "From prison John the Baptist sends disciples to ask whether Jesus is the expected one. Jesus points to the works of healing and good news as his answer (Matthew 11:1–6). He praises John's prophetic role and explains the mixed reception of both John and himself (Matthew 11:7–19). Jesus pronounces woes on towns that witnessed mighty works without responding (Matthew 11:20–24), then thanks the Father for revealing what the self-assured miss (Matthew 11:25–27). He invites the burdened to learn from him and find rest under his gentle yoke (Matthew 11:28–30). The chapter holds together difficult questions, accountability and an invitation to rest.",
+    "brief": "Jesus answers John's question about whether he is the coming one, rebukes unrepentant towns, and invites all who are weary to come to him for rest.",
     "whereWeAre": "Chapter 10 warned the twelve apostles that following Jesus would provoke real opposition (Matthew 10:16-39). Chapter 11 shows that opposition reaching even John the Baptist: from prison, John sends disciples to ask whether Jesus is really the expected one, and Jesus answers by pointing to his own works before pronouncing woes on towns that witnessed those works without repenting. The closing invitation, to the weary and burdened to find rest under his gentle yoke, carries that demanding call forward into an invitation chapter 12's continuing conflict will immediately test.",
     "keyFigures": [
       {
@@ -698,12 +709,13 @@
       {
         "verse": 10,
         "reference": "Malachi 3:1",
-        "explanation": "Jesus quotes the prophecy of the messenger sent ahead."
+        "explanation": "Jesus quotes Malachi's promise of a messenger who would prepare the way and applies it to John the Baptist."
       }
     ]
   },
   "Matthew 12": {
     "summary": "Two Sabbath controversies concern disciples plucking grain and Jesus healing a man with a withered hand (Matthew 12:1–14). Jesus emphasizes mercy and the doing of good, and Matthew connects his quiet healing ministry with Isaiah's servant passage (Matthew 12:15–21). Critics attribute an exorcism to demonic power; Jesus challenges that explanation and speaks about the Spirit, speech and the signs of a person's heart (Matthew 12:22–37). To those asking for a sign he cites Jonah and the queen of the south (Matthew 12:38–45). When his family seeks him, he names those who do the Father's will as his family (Matthew 12:46–50). The chapter shows a growing conflict over Jesus' authority.",
+    "brief": "Jesus teaches about the Sabbath, heals a withered hand, answers the charge that he casts out demons by Beelzebub, and says those who do God's will are his family.",
     "whereWeAre": "Chapter 11 closed with Jesus inviting the weary to find rest under his gentle yoke (Matthew 11:28-30). Chapter 12 shows exactly how little rest the religious leaders are willing to give him: two Sabbath controversies, over grain and a withered hand, escalate into the Pharisees plotting his death, and an exorcism gets explained away as demonic rather than divine. When even Jesus' own family comes looking for him, he redefines family around those who do the Father's will, a reordering of relationships that chapter 13's parables will describe as the kingdom itself.",
     "keyFigures": [
       {
@@ -758,27 +770,28 @@
       {
         "verse": 1,
         "reference": "Mark 2:23-28",
-        "explanation": "Same event: The dispute over the disciples plucking grain on the Sabbath."
+        "explanation": "Matthew and Mark recount criticism of Jesus' disciples for plucking grain on the Sabbath and Jesus' response to their accusers."
       },
       {
         "verse": 3,
         "reference": "1 Samuel 21:6",
-        "explanation": "Jesus retells the incident of David eating the consecrated bread."
+        "explanation": "Jesus recalls David receiving consecrated bread during his time of need when answering a Sabbath accusation against his disciples."
       },
       {
         "verse": 7,
         "reference": "Hosea 6:6",
-        "explanation": "Jesus again quotes God's preference for mercy rather than sacrifice."
+        "explanation": "Jesus quotes Hosea's words about mercy rather than sacrifice when defending his disciples against a Sabbath accusation."
       },
       {
         "verse": 18,
         "reference": "Isaiah 42:1-4",
-        "explanation": "Matthew quotes Isaiah's servant passage."
+        "explanation": "Matthew applies Isaiah's description of God's chosen servant to Jesus' healing ministry and his manner toward those around him."
       }
     ]
   },
   "Matthew 13": {
     "summary": "Jesus teaches from a boat in parables about a sower, weeds among wheat, mustard seed, yeast, hidden treasure, a pearl and a net (Matthew 13:1–52). He explains to disciples why he uses parables and interprets the sower and weeds in terms of responses to the kingdom and the final separation of evil (Matthew 13:10–23; Matthew 13:36–43). Several stories stress humble beginnings and immeasurable value rather than immediate public triumph. Returning to his hometown, Jesus encounters offense from those who know his family, and Matthew reports few mighty works there because of unbelief (Matthew 13:53–58). The chapter uses everyday imagery to reveal and challenge responses to God's kingdom.",
+    "brief": "Jesus teaches in parables, including the sower, the wheat and tares, the mustard seed, and hidden treasure, but is rejected in his hometown.",
     "whereWeAre": "Chapter 12 ended with Jesus redefining family around those who do the Father's will rather than blood relation (Matthew 12:46-50). Chapter 13 explains why that redefinition is necessary: a series of parables about seed, weeds, and growth account for why people respond so differently to the same kingdom message, ending with Jesus himself rejected in his own hometown by neighbors who thought they already knew him. That same rejection from people who should have recognized him continues into chapter 14, where Herod Antipas mistakes Jesus for a John the Baptist he himself had executed.",
     "keyFigures": [
       {
@@ -829,22 +842,23 @@
       {
         "verse": 1,
         "reference": "Mark 4:1-9",
-        "explanation": "Same event: Jesus telling the parable of the sower."
+        "explanation": "Matthew and Mark recount Jesus teaching the crowd by the sea through the parable of the sower."
       },
       {
         "verse": 14,
         "reference": "Isaiah 6:9-10",
-        "explanation": "Jesus quotes Isaiah's description of hearing without understanding."
+        "explanation": "Jesus quotes Isaiah's warning about people hearing without understanding and seeing without perceiving when explaining why he speaks in parables."
       },
       {
         "verse": 35,
         "reference": "Psalms 78:2",
-        "explanation": "Matthew quotes the psalm about speaking in parables."
+        "explanation": "Matthew cites the psalmist's words about speaking in parables while describing Jesus' use of parables; the wording extends beyond Psalm 78:2's KJV phrasing."
       }
     ]
   },
   "Matthew 14": {
     "summary": "Herod Antipas hears of Jesus and connects him with John the Baptist, whose earlier execution Matthew recounts: John's criticism of Herod's marriage brought imprisonment and a fatal order following a banquet request (Matthew 14:1–12). Jesus withdraws but cares for a large crowd, healing and feeding about five thousand men besides women and children with five loaves and two fish (Matthew 14:13–21). He then prays alone while disciples battle contrary winds; he walks toward them on the water, summons Peter briefly to come, and saves him when he sinks (Matthew 14:22–33). Further healings take place at Gennesaret (Matthew 14:34–36). The chapter contrasts fear and violence with Jesus' compassion and care.",
+    "brief": "Herod has John the Baptist beheaded, Jesus feeds five thousand with five loaves and two fish, and walks on the sea as Peter begins to sink.",
     "whereWeAre": "Chapter 13 ended with Jesus doing few mighty works in his own hometown because of unbelief (Matthew 13:53-58). Chapter 14 opens with an even darker failure to recognize him: Herod Antipas, who had already beheaded John the Baptist, wonders if Jesus is John raised from the dead. Jesus withdraws but still feeds five thousand and later walks on the water to rescue his frightened disciples, contrasting Herod's fear-driven violence with his own compassionate authority. That same authority over Israel's own traditions is what Pharisees and scribes come from Jerusalem to challenge in chapter 15.",
     "keyFigures": [
       {
@@ -899,32 +913,33 @@
       {
         "verse": 13,
         "reference": "John 6:1-13",
-        "explanation": "Same event: The feeding of the five thousand with loaves and fish."
+        "explanation": "Matthew and John recount Jesus feeding a large crowd with five barley loaves or loaves and two fish; John also names the boy who supplied the food."
       },
       {
         "verse": 13,
         "reference": "Luke 9:10-17",
-        "explanation": "Same event: The feeding of the five thousand."
+        "explanation": "Matthew and Luke recount Jesus feeding five thousand men with five loaves and two fish, with food left over."
       },
       {
         "verse": 13,
         "reference": "Mark 6:30-44",
-        "explanation": "Same event: The feeding of the five thousand with five loaves and two fish."
+        "explanation": "Matthew and Mark recount Jesus feeding five thousand men with five loaves and two fish and collecting twelve baskets of leftovers."
       },
       {
         "verse": 22,
         "reference": "John 6:16-21",
-        "explanation": "Same event: Jesus coming to the disciples across the sea."
+        "explanation": "Matthew and John recount Jesus approaching the disciples' boat by walking on the sea; Matthew also describes Peter walking toward Jesus."
       },
       {
         "verse": 22,
         "reference": "Mark 6:45-52",
-        "explanation": "Same event: Jesus walking on the sea toward the disciples."
+        "explanation": "Matthew and Mark recount Jesus walking on the sea toward the disciples' boat; Matthew additionally records Peter's attempt to walk on the water."
       }
     ]
   },
   "Matthew 15": {
     "summary": "Pharisees and scribes challenge the disciples' failure to follow handwashing tradition. Jesus contrasts human traditions with honoring parents, and explains that defilement issues from the heart (Matthew 15:1–20). Near Tyre and Sidon a Canaanite woman urgently seeks help for her daughter; Jesus first invokes his mission to Israel, then praises her faith and heals the daughter (Matthew 15:21–28). Back by the Sea of Galilee, Jesus heals many and feeds a crowd of four thousand men besides women and children (Matthew 15:29–39). The chapter places the weight on inner conduct and portrays a striking encounter crossing ethnic boundaries.",
+    "brief": "Jesus says that what defiles a person comes from the heart, not unwashed hands, heals a Canaanite woman's daughter because of her faith, and feeds four thousand.",
     "whereWeAre": "Chapter 14 showed Jesus caring for crowds and rescuing frightened disciples even after Herod's violence (Matthew 14:13-33). Chapter 15 turns to a dispute over handwashing traditions, which Jesus answers by locating true defilement in the heart rather than in ritual, and then travels to Gentile territory near Tyre and Sidon, where a Canaanite woman's persistent faith succeeds where Israel's own religious leaders had only offered empty tradition. That question of who truly recognizes Jesus sets up chapter 16's pointed question to the disciples themselves: who do you say that I am?",
     "keyFigures": [
       {
@@ -979,32 +994,33 @@
       {
         "verse": 4,
         "reference": "Exodus 20:12",
-        "explanation": "Jesus repeats the command to honor father and mother."
+        "explanation": "Jesus cites the command to honor father and mother while challenging traditions that allow people to neglect their parents."
       },
       {
         "verse": 4,
         "reference": "Exodus 21:17",
-        "explanation": "Jesus quotes the law concerning cursing one's father or mother."
+        "explanation": "Jesus cites the law's warning against cursing one's father or mother while rebuking traditions that undermine God's command."
       },
       {
         "verse": 4,
         "reference": "Leviticus 20:9",
-        "explanation": "Jesus repeats the penalty against cursing father or mother."
+        "explanation": "Jesus repeats the law's penalty for cursing father or mother while criticizing traditions that evade God's command to honor parents."
       },
       {
         "verse": 8,
         "reference": "Isaiah 29:13",
-        "explanation": "Jesus quotes Isaiah about honoring God with lips while hearts are far away."
+        "explanation": "Jesus quotes Isaiah's rebuke of people who honor God with their lips while their hearts remain far from him, applying it to the religious leaders."
       },
       {
         "verse": 32,
         "reference": "Mark 8:1-10",
-        "explanation": "Same event: The separate feeding of the four thousand."
+        "explanation": "Matthew and Mark recount Jesus feeding four thousand men with seven loaves and a few fish, an event distinct from feeding the five thousand."
       }
     ]
   },
   "Matthew 16": {
     "summary": "Pharisees and Sadducees demand a sign; Jesus criticizes their failure to discern the times and warns disciples about their 'leaven,' explained as teaching (Matthew 16:1–12). At Caesarea Philippi Peter confesses Jesus as the Messiah and Son of the living God. Jesus speaks of the rock, his church, and the keys of the kingdom (Matthew 16:13–20). He then foretells suffering, death and resurrection; Peter objects and receives a sharp rebuke (Matthew 16:21–23). Jesus calls followers to deny themselves, take up the cross and value their lives in light of coming judgment (Matthew 16:24–28). The chapter joins insight about Jesus' identity with a hard lesson about his path.",
+    "brief": "Jesus warns against the teaching of the Pharisees and Sadducees, Peter confesses him as the Christ, and Jesus foretells his death and calls his followers to take up their cross.",
     "whereWeAre": "Chapter 15 showed a Gentile woman's faith succeeding where religious tradition had failed (Matthew 15:21-28). Chapter 16 asks the question directly: at Caesarea Philippi, a city built up around pagan worship, Peter confesses Jesus as the Christ, the Son of the living God, only for Jesus to immediately begin teaching that this same Christ must suffer, die, and rise again, a prediction Peter himself rebukes. That tension between confessing who Jesus is and accepting what his path requires carries directly into chapter 17's vision on the mountain.",
     "keyFigures": [
       {
@@ -1055,17 +1071,18 @@
       {
         "verse": 13,
         "reference": "Luke 9:18-21",
-        "explanation": "Same event: Peter's confession of Jesus' identity."
+        "explanation": "Matthew and Luke recount Peter identifying Jesus as the Christ; Matthew also records Jesus' response to Peter's confession."
       },
       {
         "verse": 13,
         "reference": "Mark 8:27-30",
-        "explanation": "Same event: Peter identifying Jesus as the Christ."
+        "explanation": "Matthew and Mark recount Peter confessing that Jesus is the Christ near Caesarea Philippi."
       }
     ]
   },
   "Matthew 17": {
     "summary": "Jesus takes Peter, James and John up a high mountain, where his appearance changes and Moses and Elijah appear with him. A cloud-voice directs them to listen to Jesus (Matthew 17:1–13). Coming down, Jesus heals a boy afflicted with seizures and a demonic condition, challenging the disciples' limited faith (Matthew 17:14–20). He again foretells his betrayal, death and resurrection, causing grief (Matthew 17:22–23). In Capernaum a question about the temple tax prompts a teaching about sons and freedom; Jesus nevertheless arranges payment to avoid offense (Matthew 17:24–27). The chapter links revelation of Jesus' identity with suffering, dependence and responsible action.",
+    "brief": "Jesus is transfigured before Peter, James, and John, heals a boy his disciples could not help, and says faith as small as a mustard seed can move mountains.",
     "whereWeAre": "Chapter 16 ended with Jesus rebuking Peter for refusing to accept that the Christ must suffer (Matthew 16:21-23). Chapter 17 answers that hard teaching with a vision: Peter, James, and John see Jesus transfigured alongside Moses and Elijah, and a heavenly voice tells them to listen to him. Coming down, Jesus heals a boy the disciples could not heal and again foretells his death, before paying the temple tax to avoid giving offense, though he argues he is not actually bound to. That same concern for not giving offense sets up chapter 18's teaching on humility and the vulnerable.",
     "keyFigures": [
       {
@@ -1120,17 +1137,18 @@
       {
         "verse": 1,
         "reference": "Luke 9:28-36",
-        "explanation": "Same event: The transfiguration and the appearance of Moses and Elijah."
+        "explanation": "Matthew and Luke recount Jesus' transfiguration, the appearance of Moses and Elijah, and the heavenly voice; Luke places it about eight days after Jesus' preceding words."
       },
       {
         "verse": 1,
         "reference": "Mark 9:2-8",
-        "explanation": "Same event: The transfiguration before Peter, James, and John."
+        "explanation": "Matthew and Mark recount Jesus' transfiguration before Peter, James, and John, with Moses and Elijah appearing and a voice from the cloud."
       }
     ]
   },
   "Matthew 18": {
     "summary": "Asked who is greatest in the kingdom, Jesus places a child among the disciples and calls for humility and care for vulnerable 'little ones' (Matthew 18:1–9). A parable about a wandering sheep portrays the Father's concern that none be lost (Matthew 18:10–14). Jesus outlines a process for addressing serious wrongdoing privately, then with witnesses and finally with the community (Matthew 18:15–20). Peter asks how often to forgive, and Jesus responds with a much larger measure and a parable of an unforgiving servant (Matthew 18:21–35). The chapter depicts a community ordered by humility, responsible correction and mercy.",
+    "brief": "Jesus teaches that the greatest in the kingdom is the humble, tells of the lost sheep, how to deal with a sinning brother, and forgiving seventy times seven.",
     "whereWeAre": "Chapter 17 showed Jesus quietly paying the temple tax rather than cause offense, even though he argued he was not obligated to (Matthew 17:24-27). Chapter 18 widens that same concern for not giving offense into a full teaching on community life: a child is placed at the center of the question of who is greatest, a parable pictures God's concern for one lost sheep, and a process for correcting wrongdoing is paired with Peter's question about how often to forgive. Jesus' answer, forgiveness without a ceiling, sets up chapter 19's test of another relationship built on commitment: marriage.",
     "keyFigures": [
       {
@@ -1181,12 +1199,13 @@
       {
         "verse": 16,
         "reference": "Deuteronomy 19:15",
-        "explanation": "Jesus quotes the rule about two or three witnesses."
+        "explanation": "Jesus invokes Moses' rule requiring two or three witnesses when instructing his followers how to address a brother's wrongdoing."
       }
     ]
   },
   "Matthew 19": {
     "summary": "In Judea beyond the Jordan, Jesus answers Pharisees' questions about divorce, referring to creation and the seriousness of marriage (Matthew 19:1–12). He welcomes children whom disciples try to turn away (Matthew 19:13–15). A wealthy young man asks about eternal life. Jesus calls him to give to the poor and follow him; he leaves sorrowful, and Jesus teaches how difficult wealth can make entry into the kingdom (Matthew 19:16–26). Peter asks about the disciples' sacrifices, and Jesus promises reward while warning that the first and last may be reversed (Matthew 19:27–30). The chapter challenges assumptions about status, family and possessions.",
+    "brief": "Jesus teaches about marriage and divorce, welcomes little children, tells a rich young man to sell all and follow him, and says that the first will be last.",
     "whereWeAre": "Chapter 18 taught forgiveness without a ceiling inside the community of disciples (Matthew 18:21-35). Chapter 19 turns to marriage, another relationship meant to last: Jesus answers Pharisees on divorce by returning to creation itself, welcomes children his disciples try to turn away, and tells a wealthy young man to sell what he has and follow him, a request the man cannot accept. Peter's question about the disciples' own sacrifices, and Jesus' answer that the first and last may be reversed, sets up chapter 20's parable of a landowner paying every laborer the same wage.",
     "keyFigures": [
       {
@@ -1241,57 +1260,58 @@
       {
         "verse": 4,
         "reference": "Genesis 1:27",
-        "explanation": "Jesus quotes the creation of male and female."
+        "explanation": "Jesus quotes Genesis' account of God creating male and female as part of his answer about marriage and divorce."
       },
       {
         "verse": 5,
         "reference": "Genesis 2:24",
-        "explanation": "Jesus quotes the statement that husband and wife become one flesh."
+        "explanation": "Jesus quotes Genesis' words about a man leaving his parents and joining his wife, so that the two become one flesh."
       },
       {
         "verse": 16,
         "reference": "Luke 18:18-23",
-        "explanation": "Same event: The encounter with a wealthy ruler."
+        "explanation": "Matthew and Luke recount a wealthy man's question about eternal life and Jesus' instruction to sell his possessions and follow him."
       },
       {
         "verse": 16,
         "reference": "Mark 10:17-22",
-        "explanation": "Same event: The encounter with a wealthy man asking about eternal life."
+        "explanation": "Matthew and Mark recount a wealthy man asking Jesus about eternal life and leaving sorrowful after Jesus tells him to give up his possessions."
       },
       {
         "verse": 18,
         "reference": "Exodus 20:13",
-        "explanation": "The command against murder is explicitly repeated."
+        "explanation": "Jesus repeats the commandment against killing when answering a man's question about what he should do to obtain eternal life."
       },
       {
         "verse": 18,
         "reference": "Exodus 20:14",
-        "explanation": "The command against adultery is explicitly repeated."
+        "explanation": "Jesus repeats the commandment against adultery when answering a man's question about eternal life."
       },
       {
         "verse": 18,
         "reference": "Exodus 20:15",
-        "explanation": "The command against stealing is explicitly repeated."
+        "explanation": "Jesus repeats the commandment against stealing among the commandments he names to the man asking about eternal life."
       },
       {
         "verse": 18,
         "reference": "Exodus 20:16",
-        "explanation": "The command against false witness is explicitly repeated."
+        "explanation": "Jesus repeats the commandment against bearing false witness among the commandments he names in answer to the man."
       },
       {
         "verse": 19,
         "reference": "Exodus 20:12",
-        "explanation": "Jesus repeats the command to honor father and mother."
+        "explanation": "Jesus repeats the command to honor father and mother while answering the man's question about eternal life."
       },
       {
         "verse": 19,
         "reference": "Leviticus 19:18",
-        "explanation": "The command to love one's neighbor as oneself is directly quoted."
+        "explanation": "Jesus quotes Leviticus' command to love one's neighbor as oneself alongside commandments he names in his answer about eternal life."
       }
     ]
   },
   "Matthew 20": {
     "summary": "Jesus compares the kingdom to a landowner who pays laborers the same daily wage despite different working hours, prompting protest about fairness and generosity (Matthew 20:1–16). Traveling toward Jerusalem, he predicts his betrayal, condemnation, execution and resurrection (Matthew 20:17–19). The mother of James and John requests places of honor for them, and Jesus teaches that leadership means service rather than domination (Matthew 20:20–28). Leaving Jericho, Jesus stops for two blind men who plead for mercy and restores their sight (Matthew 20:29–34). The chapter overturns expectations about reward, power and attention to the marginalized.",
+    "brief": "Jesus tells the parable of the workers in the vineyard, foretells his death a third time, teaches that the greatest must serve, and heals two blind men.",
     "whereWeAre": "Chapter 19 ended with Jesus warning that the first and last may be reversed in the kingdom (Matthew 19:30). Chapter 20 illustrates that reversal: a landowner pays latecomers the same wage as all-day laborers, answering their protest with a question about generosity rather than fairness. Traveling toward Jerusalem, Jesus predicts his own death a third time, teaches that greatness means service, and stops to heal two blind men who refuse to be silenced. That journey, now healing the blind who call him Son of David, sets up chapter 21's entry into Jerusalem itself.",
     "keyFigures": [
       {
@@ -1342,12 +1362,13 @@
       {
         "verse": 29,
         "reference": "Mark 10:46-52",
-        "explanation": "Same event: A healing of blindness as Jesus leaves Jericho; the accounts differ on the number healed."
+        "explanation": "Matthew and Mark recount Jesus healing blindness as he leaves Jericho; Matthew mentions two men, while Mark identifies one as Bartimaeus."
       }
     ]
   },
   "Matthew 21": {
     "summary": "Jesus approaches Jerusalem and enters riding a donkey, fulfilling in Matthew's presentation a prophetic image of a humble king as crowds shout praise (Matthew 21:1–11). At the temple he drives out buyers and sellers and heals the blind and lame (Matthew 21:12–17). He curses a fruitless fig tree, later explaining faith and prayer (Matthew 21:18–22). Temple authorities challenge his authority (Matthew 21:23–27); he replies with parables of two sons and wicked tenants, warning that professed loyalty is empty without action (Matthew 21:28–46). The chapter intensifies conflict over what faithful leadership and fruitful worship look like.",
+    "brief": "Jesus rides into Jerusalem on a donkey, drives the merchants from the temple, curses the fig tree, and tells parables to the chief priests who question his authority.",
     "whereWeAre": "Chapter 20 ended with Jesus healing two blind men outside Jericho on the way to Jerusalem (Matthew 20:29-34). Chapter 21 arrives: Jesus enters the city riding a donkey as crowds shout praise, drives the money changers from the temple, curses a fruitless fig tree, and is challenged by temple authorities demanding to know by what authority he acts. His parables of two sons and wicked tenants warn that professed loyalty without action is worthless, a charge that provokes even sharper questioning in chapter 22's string of trap questions.",
     "keyFigures": [
       {
@@ -1402,27 +1423,27 @@
       {
         "verse": 1,
         "reference": "John 12:12-19",
-        "explanation": "Same event: Jesus' public entry into Jerusalem on a donkey."
+        "explanation": "Matthew and John recount Jesus entering Jerusalem to the acclaim of the crowds; John explicitly refers to palm branches."
       },
       {
         "verse": 1,
         "reference": "Luke 19:28-40",
-        "explanation": "Same event: The entry into Jerusalem and the people's praise."
+        "explanation": "Matthew and Luke recount Jesus' entry into Jerusalem on a colt amid the crowd's praise; their accounts include different details of the procession."
       },
       {
         "verse": 1,
         "reference": "Mark 11:1-11",
-        "explanation": "Same event: Jesus' entry into Jerusalem riding a donkey."
+        "explanation": "Matthew and Mark recount Jesus entering Jerusalem on a colt as crowds spread garments and acclaim him."
       },
       {
         "verse": 5,
         "reference": "Zechariah 9:9",
-        "explanation": "Matthew quotes the announcement of a king coming on a donkey."
+        "explanation": "Matthew explicitly quotes Zechariah's announcement that Zion's king comes riding on a donkey and applies it to Jesus entering Jerusalem."
       },
       {
         "verse": 9,
         "reference": "Psalms 118:26",
-        "explanation": "The crowds shout the psalm's blessing on the one who comes in the Lord's name."
+        "explanation": "The crowds welcoming Jesus echo Psalm 118's blessing on the one who comes in the Lord's name."
       },
       {
         "verse": 12,
@@ -1432,32 +1453,33 @@
       {
         "verse": 12,
         "reference": "Mark 11:15-19",
-        "explanation": "Same event: Jesus driving sellers and buyers from the temple."
+        "explanation": "Matthew and Mark recount Jesus driving merchants and buyers from the temple; Mark also records Jesus teaching there afterward."
       },
       {
         "verse": 13,
         "reference": "Isaiah 56:7",
-        "explanation": "Jesus quotes God's house being called a house of prayer."
+        "explanation": "Jesus quotes Isaiah's description of God's house as a house of prayer while rebuking those buying and selling in the temple."
       },
       {
         "verse": 13,
         "reference": "Jeremiah 7:11",
-        "explanation": "Jesus quotes the phrase 'den of thieves' concerning the temple."
+        "explanation": "Jesus applies Jeremiah's 'den of robbers' rebuke to those turning the temple into a place of dishonest gain."
       },
       {
         "verse": 16,
         "reference": "Psalms 8:2",
-        "explanation": "Jesus quotes the psalm about praise from children and infants."
+        "explanation": "Jesus quotes Psalm 8 about praise from children when religious leaders object to children praising him in the temple."
       },
       {
         "verse": 42,
         "reference": "Psalms 118:22-23",
-        "explanation": "Jesus quotes the rejected stone becoming the cornerstone."
+        "explanation": "Jesus quotes the psalm's rejected-stone passage and applies it to the rejection of the one God has chosen."
       }
     ]
   },
   "Matthew 22": {
     "summary": "Jesus tells a parable of a king's wedding feast in which invited guests refuse, some mistreat messengers, and other guests are gathered; a guest without wedding clothing is expelled (Matthew 22:1–14). Opponents ask whether paying tax to Caesar is lawful; Jesus distinguishes what belongs to Caesar and to God (Matthew 22:15–22). Sadducees challenge resurrection belief with a marriage scenario, and Jesus argues from Scripture for the living God (Matthew 22:23–33). Asked about the greatest commandment, he names love of God and neighbor (Matthew 22:34–40). He concludes by questioning interpretations of the Messiah solely as David's son (Matthew 22:41–46). The chapter exposes limits of political traps and religious argument without reducing faith to slogans.",
+    "brief": "Jesus tells the parable of the wedding feast and answers questions about paying taxes to Caesar, the resurrection, and the greatest commandment, to love God and neighbor.",
     "whereWeAre": "Chapter 21 ended with religious leaders recognizing that Jesus' parables were aimed directly at them (Matthew 21:45-46). Chapter 22 shows them striking back with a series of trap questions: Pharisees and Herodians ask about paying tax to Caesar, Sadducees challenge resurrection with a marriage scenario, and a lawyer asks which commandment is greatest. Jesus answers every question and then turns a question back on them about the Messiah's identity, silencing his questioners and setting up chapter 23's direct, public confrontation with the same scribes and Pharisees.",
     "keyFigures": [
       {
@@ -1512,42 +1534,43 @@
       {
         "verse": 23,
         "reference": "Mark 12:18-27",
-        "explanation": "Same event: Jesus answering the Sadducees' resurrection question."
+        "explanation": "Matthew and Mark recount the Sadducees questioning Jesus about resurrection using a woman married to seven brothers, and Jesus correcting them."
       },
       {
         "verse": 24,
         "reference": "Deuteronomy 25:5",
-        "explanation": "The Sadducees quote the law of levirate marriage in their question to Jesus."
+        "explanation": "The Sadducees appeal to Moses' law about a brother marrying his deceased brother's widow in their challenge about resurrection."
       },
       {
         "verse": 32,
         "reference": "Exodus 3:6",
-        "explanation": "Jesus quotes God's self-identification at the burning bush."
+        "explanation": "Jesus quotes God's words to Moses at the burning bush to support his teaching that God is the God of the living."
       },
       {
         "verse": 34,
         "reference": "Mark 12:28-34",
-        "explanation": "Both record Jesus answering which commandment is greatest."
+        "explanation": "Matthew and Mark recount Jesus being questioned about the greatest commandment; Mark includes the scribe's reply and Jesus' response."
       },
       {
         "verse": 37,
         "reference": "Deuteronomy 6:5",
-        "explanation": "Jesus quotes the command to love God with heart, soul, and mind."
+        "explanation": "Jesus quotes Moses' command to love the Lord with all one's heart and soul and adds the wording about the mind."
       },
       {
         "verse": 39,
         "reference": "Leviticus 19:18",
-        "explanation": "Jesus quotes the command to love your neighbor as yourself."
+        "explanation": "Jesus names the command to love one's neighbor as oneself as the second great commandment."
       },
       {
         "verse": 44,
         "reference": "Psalms 110:1",
-        "explanation": "Jesus quotes David's words about the Lord speaking to his Lord."
+        "explanation": "Jesus quotes David's words about the Lord speaking to 'my Lord' while questioning how the Messiah can be David's son."
       }
     ]
   },
   "Matthew 23": {
     "summary": "Jesus addresses crowds and disciples with criticism of scribes and Pharisees who say what is right but fail to practice it, pursue public recognition, and burden others (Matthew 23:1–12). A sequence of woes denounces hypocrisy, distorted priorities, neglect of justice, mercy and faithfulness, and outward religious display hiding inner corruption (Matthew 23:13–36). He closes with grief over Jerusalem and the image of a mother bird longing to gather her young (Matthew 23:37–39). The chapter is a severe internal Jewish prophetic critique of religious leadership and moral pretense; it must not be turned into a blanket verdict on Jewish people.",
+    "brief": "Jesus warns about the scribes and Pharisees, pronouncing woes on their hypocrisy, and laments over Jerusalem.",
     "whereWeAre": "Chapter 22 ended with no one daring to ask Jesus another question after his answers silenced every trap (Matthew 22:46). Chapter 23 turns from defense to direct confrontation: Jesus warns the crowds and his disciples against scribes and Pharisees who say the right things without doing them, pronounces a series of woes against their hypocrisy, and closes with grief over Jerusalem's history of rejecting its own prophets. That lament over the city and its temple sets up chapter 24's prediction that the temple itself will soon be destroyed.",
     "keyFigures": [
       {
@@ -1602,12 +1625,13 @@
       {
         "verse": 39,
         "reference": "Psalms 118:26",
-        "explanation": "The declaration blessing the one who comes in the Lord's name is repeated."
+        "explanation": "Jesus repeats the psalm's blessing on the one who comes in the Lord's name while speaking of Jerusalem's future response to him."
       }
     ]
   },
   "Matthew 24": {
     "summary": "Leaving the temple, Jesus foretells its destruction (Matthew 24:1–2). On the Mount of Olives disciples ask about the timing of these events and his coming. Jesus warns against deceivers, conflict, persecution and misplaced confidence in proposed signs (Matthew 24:3–14). He speaks of a desolating sacrilege, urgent flight, severe distress and cosmic upheaval, then describes the Son of Man's coming and the gathering of the elect (Matthew 24:15–31). Parables of fig-tree growth, Noah's day, a thief and faithful or abusive servants emphasize readiness amid uncertain timing (Matthew 24:32–51). Jesus ties these statements to both Jerusalem's coming fall and his own future return, without giving a precise timetable for either.",
+    "brief": "On the Mount of Olives Jesus tells his disciples about the temple's fall, the signs of the end, and his return, and urges them to watch and be ready.",
     "whereWeAre": "Chapter 23 ended with Jesus grieving over Jerusalem's refusal to be gathered like a hen gathers her chicks (Matthew 23:37-39). Chapter 24 explains what is coming: leaving the temple, Jesus predicts its destruction, and on the Mount of Olives answers the disciples' questions about timing with warnings about deceivers, persecution, and cosmic upheaval before describing the Son of Man's coming. Parables about a fig tree, Noah's flood, and a returning master all press the same point, readiness amid uncertain timing, which chapter 25's three parables develop further.",
     "keyFigures": [
       {
@@ -1655,6 +1679,7 @@
   },
   "Matthew 25": {
     "summary": "Three units describe accountability in view of the coming kingdom. Ten bridesmaids await a groom, but only five have prepared enough oil; the door eventually closes (Matthew 25:1–13). A master entrusts money to servants and later evaluates how they used it; some invest and one buries his share (Matthew 25:14–30). Finally, the Son of Man separates nations as a shepherd separates sheep from goats, linking their treatment of the hungry, thirsty, stranger, naked, sick and imprisoned to treatment of him (Matthew 25:31–46). These images emphasize readiness, faithful stewardship and concrete care for others, though Christian interpreters debate whom 'the least of these' denotes.",
+    "brief": "Jesus tells the parables of the ten virgins and the talents, and describes the final judgment, when sheep and goats are separated by how they treated the least of these.",
     "whereWeAre": "Chapter 24 warned that no one knows the day or hour of the Son of Man's return, so readiness cannot wait for a warning sign (Matthew 24:36-44). Chapter 25 develops that same readiness in three scenes: five bridesmaids are shut out for being unprepared, a servant is condemned for burying rather than using what was entrusted to him, and the Son of Man separates all nations based on how they treated the hungry, the stranger, and the imprisoned. That picture of a coming final judgment closes Jesus' public teaching and sets up chapter 26's account of his own arrest and trial.",
     "keyFigures": [
       {
@@ -1705,6 +1730,7 @@
   },
   "Matthew 26": {
     "summary": "Leaders plot to arrest Jesus as Passover approaches (Matthew 26:1–5). At Bethany a woman anoints him, and Jesus defends her costly act; Judas then arranges to betray him (Matthew 26:6–16). Jesus shares a Passover meal, identifies a betrayer, interprets bread and cup in relation to his body and covenant blood, and predicts Peter's denial (Matthew 26:17–35). At Gethsemane he prays in anguish as disciples sleep (Matthew 26:36–46). Judas arrives with an armed group; Jesus is seized, questioned before the high priest, and condemned for alleged blasphemy (Matthew 26:47–68). Peter denies knowing him three times and weeps (Matthew 26:69–75). The chapter moves through loyalty, betrayal, prayer and the beginning of Jesus' passion.",
+    "brief": "The leaders plot against Jesus, a woman anoints him, Judas agrees to betray him, and Jesus shares the Last Supper, prays in Gethsemane, is arrested, tried, and denied by Peter.",
     "whereWeAre": "Chapter 25 closed Jesus' public teaching with a vision of final judgment based on how people treated the vulnerable (Matthew 25:31-46). Chapter 26 turns to his own arrest: as Passover approaches, a woman anoints Jesus for burial even as Judas arranges to betray him, Jesus shares a last Passover meal and reinterprets its bread and cup around his own body and blood, and prays in anguish at Gethsemane while his disciples sleep. Judas's arrival with an armed crowd, Jesus' questioning before Caiaphas, and Peter's three denials set up chapter 27's trial before Pilate and crucifixion.",
     "keyFigures": [
       {
@@ -1759,52 +1785,53 @@
       {
         "verse": 14,
         "reference": "Mark 14:10-11",
-        "explanation": "Same event: Judas arranging to betray Jesus."
+        "explanation": "Matthew and Mark recount Judas approaching the chief priests and arranging to betray Jesus for money."
       },
       {
         "verse": 17,
         "reference": "Mark 14:12-26",
-        "explanation": "Same event: Jesus' final Passover meal with the disciples."
+        "explanation": "Matthew and Mark recount the disciples preparing the Passover and Jesus sharing the meal with them, including his words about bread and the cup."
       },
       {
         "verse": 31,
         "reference": "Zechariah 13:7",
-        "explanation": "Jesus quotes the shepherd being struck and the sheep scattered."
+        "explanation": "Jesus quotes Zechariah's words about striking the shepherd and scattering the sheep, applying them to the disciples' coming desertion."
       },
       {
         "verse": 36,
         "reference": "Luke 22:39-46",
-        "explanation": "Same event: Jesus praying on the Mount of Olives before his arrest."
+        "explanation": "Matthew and Luke recount Jesus praying before his arrest; Luke describes the place as the Mount of Olives, while Matthew names Gethsemane."
       },
       {
         "verse": 36,
         "reference": "Mark 14:32-42",
-        "explanation": "Same event: Jesus praying in Gethsemane before his arrest."
+        "explanation": "Matthew and Mark recount Jesus praying at Gethsemane and returning to find the disciples asleep before his arrest."
       },
       {
         "verse": 47,
         "reference": "Luke 22:47-53",
-        "explanation": "Same event: Judas' arrival with a crowd and Jesus' arrest."
+        "explanation": "Matthew and Luke describe Judas arriving with those who arrest Jesus; Luke also records Jesus healing the servant's ear."
       },
       {
         "verse": 47,
         "reference": "Mark 14:43-50",
-        "explanation": "Same event: Judas arriving with an armed crowd to arrest Jesus."
+        "explanation": "Matthew and Mark recount Judas identifying Jesus to an armed crowd with a kiss and Jesus being seized."
       },
       {
         "verse": 69,
         "reference": "Luke 22:54-62",
-        "explanation": "Same event: Peter denying Jesus three times and later weeping."
+        "explanation": "Matthew and Luke recount Peter denying that he knows Jesus three times and weeping afterward; Luke records Jesus looking at Peter."
       },
       {
         "verse": 69,
         "reference": "Mark 14:66-72",
-        "explanation": "Same event: Peter denying Jesus three times."
+        "explanation": "Matthew and Mark recount Peter denying Jesus three times and weeping after the rooster crows; their details differ."
       }
     ]
   },
   "Matthew 27": {
     "summary": "In the morning Jesus is handed to the Roman governor Pilate. Judas regrets his betrayal, returns the money and dies; the priests use it to buy a potter's field (Matthew 27:1–10). Pilate questions Jesus, releases Barabbas under pressure, and orders Jesus scourged and crucified (Matthew 27:11–26). Soldiers mock him; he is led to Golgotha, crucified between criminals, and taunted (Matthew 27:27–44). Darkness accompanies his death; the temple veil is torn and Matthew reports other extraordinary signs (Matthew 27:45–54). Joseph of Arimathea buries Jesus in a tomb, while women observe; authorities secure the grave (Matthew 27:55–66). The narrative depicts Jesus' execution under Roman authority and the conflicting responses surrounding it.",
+    "brief": "Jesus is handed over to Pilate, Judas hangs himself, and Jesus is condemned, mocked, and crucified between two thieves, dies, and is laid in Joseph's tomb.",
     "whereWeAre": "Chapter 26 ended with Peter denying Jesus three times and weeping bitterly (Matthew 26:69-75). Chapter 27 carries Jesus from that same night into his execution: Judas returns the betrayal money and dies in despair, Pilate yields to the crowd's demand and releases Barabbas instead of Jesus, and Jesus is mocked, crucified, and dies with the temple veil torn in two. Joseph of Arimathea buries him in a borrowed tomb while women watch, setting up chapter 28's discovery that the tomb is empty.",
     "keyFigures": [
       {
@@ -1859,37 +1886,38 @@
       {
         "verse": 32,
         "reference": "Luke 23:26-43",
-        "explanation": "Same event: Jesus being led to crucifixion and crucified."
+        "explanation": "Matthew and Luke both name Simon of Cyrene as the man made to carry Jesus' cross; Luke continues with the journey and crucifixion."
       },
       {
         "verse": 32,
         "reference": "Mark 15:21-32",
-        "explanation": "Same event: The crucifixion at Golgotha."
+        "explanation": "Matthew and Mark both identify Simon of Cyrene as the man compelled to carry Jesus' cross before the crucifixion at Golgotha."
       },
       {
         "verse": 45,
         "reference": "Mark 15:33-39",
-        "explanation": "Same event: Darkness and Jesus' death on the cross."
+        "explanation": "Matthew and Mark recount darkness over the land before Jesus' death and the centurion's response, with differences in the wording."
       },
       {
         "verse": 46,
         "reference": "Psalms 22:1",
-        "explanation": "Jesus speaks the opening words of this psalm from the cross."
+        "explanation": "Jesus speaks the opening cry of Psalm 22 from the cross, expressing the psalmist's words of abandonment."
       },
       {
         "verse": 57,
         "reference": "Luke 23:50-56",
-        "explanation": "Same event: Joseph of Arimathea placing Jesus' body in a tomb."
+        "explanation": "Matthew and Luke recount Joseph of Arimathea asking for Jesus' body and placing it in a tomb before the Sabbath."
       },
       {
         "verse": 57,
         "reference": "Mark 15:42-47",
-        "explanation": "Same event: Joseph of Arimathea burying Jesus."
+        "explanation": "Matthew and Mark recount Joseph of Arimathea requesting Jesus' body from Pilate and laying it in a tomb."
       }
     ]
   },
   "Matthew 28": {
     "summary": "After the Sabbath, Mary Magdalene and the other Mary visit Jesus' tomb. Matthew narrates an earthquake, an angel rolling back the stone, terrified guards, and the angel's announcement that Jesus has been raised (Matthew 28:1–7). Jesus meets the women, who worship him, and directs them to tell the disciples to go to Galilee (Matthew 28:8–10). Guards report events to the chief priests, who arrange a competing explanation that the disciples stole the body (Matthew 28:11–15). The eleven go to a mountain in Galilee, where Jesus claims all authority and sends them to make disciples of all nations, baptizing and teaching, with a promise of his enduring presence (Matthew 28:16–20). The Gospel ends with resurrection testimony and an outward-facing commission.",
+    "brief": "An angel announces that Jesus has risen, Jesus appears to the women and the eleven, and he commissions his disciples to make disciples of all nations.",
     "whereWeAre": "Chapter 27 ended with Jesus' body sealed in a borrowed tomb and guards set to watch it (Matthew 27:62-66). Matthew's closing chapter answers that sealed tomb directly: an earthquake, an angel, and the risen Jesus himself meet the women first, while the guards' report leads the chief priests to pay for a cover story instead of believing it. The Gospel ends on a mountain in Galilee, where Jesus claims all authority and sends the eleven to make disciples of every nation, promising to be with them always, a commission the rest of the New Testament will show being carried out.",
     "keyFigures": [
       {
@@ -1944,7 +1972,7 @@
       {
         "verse": 1,
         "reference": "Mark 16:1-8",
-        "explanation": "Same event: Women finding Jesus' tomb empty; the details differ."
+        "explanation": "Matthew and Mark describe women coming to Jesus' tomb and learning he has risen, while differing in which women are named and how the announcement is described."
       }
     ]
   }

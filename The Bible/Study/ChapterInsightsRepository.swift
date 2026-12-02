@@ -287,14 +287,6 @@ actor ChapterInsightsRepository: BundledSQLiteReading {
                 let chapterNumber = Int(sqlite3_column_int(statement, 2))
                 let sourceVerse = Int(sqlite3_column_int(statement, 3))
                 let relatedReference = Self.columnText(statement, at: 4)
-                guard !ChapterCrossReferenceReview.excludes(
-                    bookName: bookName,
-                    chapterNumber: chapterNumber,
-                    sourceVerse: sourceVerse,
-                    relatedReference: relatedReference
-                ) else {
-                    continue
-                }
 
                 entries.append(
                     CrossReferenceExplorerEntry(
@@ -567,14 +559,6 @@ actor ChapterInsightsRepository: BundledSQLiteReading {
         while sqlite3_step(statement) == SQLITE_ROW {
             let sourceVerse = Int(sqlite3_column_int(statement, 1))
             let relatedReference = Self.columnText(statement, at: 2)
-            guard !ChapterCrossReferenceReview.excludes(
-                bookName: bookName,
-                chapterNumber: chapterNumber,
-                sourceVerse: sourceVerse,
-                relatedReference: relatedReference
-            ) else {
-                continue
-            }
 
             relatedVerses.append(
                 ChapterRelatedVerse(

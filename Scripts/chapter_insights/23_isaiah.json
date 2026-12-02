@@ -1,6 +1,7 @@
 {
   "Isaiah 1": {
     "summary": "Judah is portrayed as a rebellious child and a diseased body, while Jerusalem has become unjust (Isaiah 1:2–9). God rejects ceremonies separated from justice and invites the people to turn from evil (Isaiah 1:10–20). The chapter contrasts a corrupt, unfaithful city with a future, purified and faithful city (Isaiah 1:21–31).",
+    "brief": "Isaiah portrays Judah as a rebellious child, rejects worship without justice, and invites the people to turn from evil and be cleansed.",
     "whereWeAre": "Song of Solomon closed the Wisdom books with a celebration of human love. Isaiah opens a very different kind of book: a prophet's direct indictment of Judah and Jerusalem for rebellion against God, written sometime across the reigns of Uzziah through Hezekiah (1:1). Chapter 2 turns from this indictment to a vision of nations streaming to the Lord's mountain in peace.",
     "keyFigures": [
       {
@@ -43,12 +44,13 @@
       {
         "verse": 9,
         "reference": "Romans 9:29",
-        "explanation": "Warning that without a surviving remnant Israel would resemble Sodom."
+        "explanation": "Paul quotes Isaiah's warning that without a remnant, God's people would have become like Sodom and Gomorrah."
       }
     ]
   },
   "Isaiah 2": {
     "summary": "Isaiah envisions nations streaming to the Lord's mountain to learn justice, replacing weapons with tools for cultivation (Isaiah 2:1–5). The chapter then denounces divination, wealth, idols, and human arrogance; the day of the Lord will humble pride (Isaiah 2:6–22).",
+    "brief": "Isaiah envisions nations streaming to the LORD's mountain to learn his ways and beat swords into plowshares, while pride and idols are brought low.",
     "whereWeAre": "Chapter 1 ended by contrasting Jerusalem's present corruption with a future, purified city. Here Isaiah pictures that future directly: nations streaming to the Lord's mountain to learn his ways, followed by a sharp warning that human pride and idols will be humbled before that day arrives. Chapter 3 turns from this global vision back to Judah's own failing leaders.",
     "keyFigures": [
       {
@@ -91,6 +93,7 @@
   },
   "Isaiah 3": {
     "summary": "Because Judah and Jerusalem depend on compromised leaders, Isaiah depicts God withdrawing supports of civic life (Isaiah 3:1–15). Disorder spreads, and officials are charged with crushing the poor. An extended portrait of Zion's daughters uses clothing and jewelry imagery to announce humiliation and loss amid disaster (Isaiah 3:16–26).",
+    "brief": "God removes the supports of Judah's civic life because of corrupt leaders, and the proud women of Zion are warned of coming humiliation.",
     "whereWeAre": "Chapter 2 warned that pride, including Judah's confidence in its own strength, would be humbled. Here that humbling becomes specific: Isaiah describes failing leadership, social disorder, and finally the humiliation of Zion's wealthy women, stripped of the finery they trusted in. Chapter 4 answers this collapse with a brief promise of cleansing for those who remain.",
     "keyFigures": [
       {
@@ -133,6 +136,7 @@
   },
   "Isaiah 4": {
     "summary": "After scenes of judgment, the chapter announces that the Lord's branch and the fruit of the land will be glorious for survivors (Isaiah 4:2). Zion is pictured as cleansed, with a protective cloud and fire recalling wilderness traditions (Isaiah 4:3–6).",
+    "brief": "After judgment, the LORD's branch will be glorious, and Zion will be cleansed and protected by a cloud by day and fire by night.",
     "whereWeAre": "Chapter 3 closed with Zion's daughters stripped of their former glory. Here a brief promise answers that judgment: survivors will be called holy, and a cloud and fire like the wilderness years will shelter Mount Zion. Chapter 5 returns to indictment with the song of the unfruitful vineyard.",
     "keyFigures": [
       {
@@ -175,6 +179,7 @@
   },
   "Isaiah 5": {
     "summary": "A song portrays the Lord's carefully cultivated vineyard yielding worthless grapes; the vineyard is identified as Israel and Judah, whose injustice replaces expected righteousness (Isaiah 5:1–7). Six warnings expose greed, drunkenness, moral reversal, conceit, and corrupt judgments; an approaching army represents judgment (Isaiah 5:8–30).",
+    "brief": "Isaiah compares Israel and Judah to a vineyard yielding bad grapes, pronounces six woes against wrongdoing, and warns of judgment through invading nations.",
     "whereWeAre": "Chapter 4 promised cleansing for a surviving remnant. Here Isaiah explains what made cleansing necessary: a song pictures Israel and Judah as a carefully tended vineyard that produced only wild grapes, followed by six woes against greed, drunkenness, and corrupt judgment, and a warning of an approaching army. Chapter 6 shifts from this public indictment to Isaiah's own personal call to prophesy.",
     "keyFigures": [
       {
@@ -217,6 +222,7 @@
   },
   "Isaiah 6": {
     "summary": "In the year King Uzziah died, Isaiah sees the Lord enthroned, surrounded by seraphim proclaiming holiness (Isaiah 6:1–4). Overwhelmed by unclean lips, he is purified with a coal and volunteers for a difficult commission: the people will hear without responding, though a holy seed remains in the stump (Isaiah 6:5–13).",
+    "brief": "Isaiah sees the LORD enthroned, has his lips cleansed by a burning coal, and is sent to proclaim a message despite the people’s refusal to understand.",
     "whereWeAre": "Chapter 5 ended with judgment advancing like an invading army. Here, in the year King Uzziah died, Isaiah receives his call: a vision of the Lord enthroned in the temple, his own lips purified by a burning coal, and a commission to preach to a people who will hear without understanding. Chapter 7 puts that commission to its first test, sending Isaiah to a frightened King Ahaz.",
     "keyFigures": [
       {
@@ -263,7 +269,7 @@
       {
         "verse": 9,
         "reference": "Acts 28:26-27",
-        "explanation": "Warning about hearing without understanding."
+        "explanation": "Paul quotes Isaiah's commission describing people who hear and see without understanding while explaining his audience's response."
       },
       {
         "verse": 9,
@@ -273,17 +279,18 @@
       {
         "verse": 9,
         "reference": "Mark 4:12",
-        "explanation": "Same event: The passages explicitly repeat Isaiah's words about seeing or hearing without understanding."
+        "explanation": "Jesus echoes Isaiah's warning about seeing and hearing without understanding when explaining why he speaks in parables."
       },
       {
         "verse": 9,
         "reference": "Matthew 13:14-15",
-        "explanation": "Description of hearing without understanding."
+        "explanation": "Matthew quotes Isaiah's words about hearing without understanding and applies them to the crowds who hear Jesus' teaching."
       }
     ]
   },
   "Isaiah 7": {
     "summary": "During the Syro-Ephraimite crisis, King Ahaz fears the alliance of Aram and northern Israel (Isaiah 7:1–9). Isaiah urges trust, presents a sign involving a child called Immanuel (Isaiah 7:10–17), and warns that Assyria will bring grievous consequences (Isaiah 7:18–25).",
+    "brief": "As Ahaz fears Syria and Israel, Isaiah declares their plans will fail; Ahaz refuses to request a sign, and Isaiah announces Immanuel and coming Assyrian trouble.",
     "whereWeAre": "Chapter 6 ended with Isaiah commissioned to speak to a people who would resist his message. Here that resistance appears in King Ahaz himself, who trembles before an alliance of Aram and northern Israel instead of trusting God's word through Isaiah, who offers him the Immanuel sign anyway. Chapter 8 gives a second sign, a child's name, confirming the same message in a different form.",
     "keyFigures": [
       {
@@ -336,6 +343,7 @@
   },
   "Isaiah 8": {
     "summary": "A public sign-name, Maher-shalal-hash-baz, announces swift plunder of Damascus and Samaria (Isaiah 8:1–4). Assyria will overwhelm the land like a flood (Isaiah 8:5–10). Isaiah calls his hearers to fear the Lord, preserve testimony, and reject consultations with mediums amid gathering darkness (Isaiah 8:11–22).",
+    "brief": "Isaiah's son is named Maher-shalal-hash-baz as a sign of coming plunder, and Isaiah calls the people to fear the LORD rather than consult mediums.",
     "whereWeAre": "Chapter 7 offered Ahaz the Immanuel sign as proof of God's presence. Here a second sign-child, named Maher-shalal-hash-baz, announces how soon Damascus and Samaria will fall, before Isaiah warns that the same Assyrian flood will reach Judah and calls his hearers to fear God rather than consult mediums. Chapter 9 answers this gathering darkness with a promise of light dawning over the very region Assyria devastates first.",
     "keyFigures": [
       {
@@ -382,12 +390,13 @@
       {
         "verse": 18,
         "reference": "Hebrews 2:13",
-        "explanation": "Statement about himself and the children God has given him."
+        "explanation": "Hebrews quotes Isaiah's words about the children God has given him, applying them in its discussion of Jesus and those he calls brethren."
       }
     ]
   },
   "Isaiah 9": {
     "summary": "Light dawns for a people in gloom, and the poem announces a child associated with just, enduring rule on David's throne (Isaiah 9:1–7). The second half condemns Israel's proud refusal to repent; recurring judgment affects leaders, people, and the nation (Isaiah 9:8–21).",
+    "brief": "Isaiah foretells light for those in darkness and a child ruling on David’s throne, while repeatedly warning Israel of judgment for its pride and wickedness.",
     "whereWeAre": "Chapter 8 ended in darkness, with Isaiah's hearers warned against seeking answers from mediums. Here light breaks over that same darkness: a child is announced whose government will bring endless peace to David's throne, though the chapter's second half shows northern Israel refusing to repent even as judgment after judgment falls. Chapter 10 explains why that judgment keeps coming: unjust lawmakers at home and Assyria's advance from outside.",
     "keyFigures": [
       {
@@ -436,6 +445,7 @@
   },
   "Isaiah 10": {
     "summary": "The chapter denounces legislators who deprive the poor of justice (Isaiah 10:1–4). Assyria is described as God's instrument yet blamed for its arrogance (Isaiah 10:5–19). A remnant will return, and Zion is urged not to fear the approaching oppressor because the Lord will bring him low (Isaiah 10:20–34).",
+    "brief": "God condemns unjust lawmakers and the arrogance of Assyria, which he uses as his tool, and promises that a remnant will return.",
     "whereWeAre": "Chapter 9 showed Israel absorbing judgment after judgment without repenting. Here Isaiah names two sources of that judgment: lawmakers who legislate against the poor at home, and Assyria, God's own instrument abroad, which will itself be judged for its arrogance once its purpose is served. Chapter 11 answers Assyria's violent rule with the picture of a very different king.",
     "keyFigures": [
       {
@@ -478,12 +488,13 @@
       {
         "verse": 22,
         "reference": "Romans 9:27-28",
-        "explanation": "Statement that only a remnant of Israel will be saved."
+        "explanation": "Paul quotes Isaiah's words that only a remnant of Israel will be saved while discussing God's dealings with Israel."
       }
     ]
   },
   "Isaiah 11": {
     "summary": "A shoot grows from Jesse's stump, portraying an ideal ruler endowed with the Lord's Spirit and committed to just judgment (Isaiah 11:1–5). A peaceable creation follows (Isaiah 11:6–9), while scattered people return and old rivalries end (Isaiah 11:10–16).",
+    "brief": "A shoot from Jesse's stump will rule with justice, bringing peace even among animals and gathering God's scattered people.",
     "whereWeAre": "Chapter 10 promised that Assyria's oppressive rule would end. Here Isaiah describes what should follow it: a shoot from Jesse's stump, filled with the Lord's Spirit, who judges justly and ushers in a peace so complete that even the natural world is pictured at rest. Chapter 12 responds to this vision with a short song of thanksgiving.",
     "keyFigures": [
       {
@@ -526,12 +537,13 @@
       {
         "verse": 10,
         "reference": "Romans 15:12",
-        "explanation": "About the root of Jesse and hope for the nations."
+        "explanation": "Paul quotes Isaiah's prophecy of the root of Jesse who will rule the Gentiles, connecting it to their hope in Christ."
       }
     ]
   },
   "Isaiah 12": {
     "summary": "A short communal song anticipates gratitude after divine anger gives way to consolation (Isaiah 12:1–2). Worshipers are invited to draw joyfully from salvation's wells and proclaim God's deeds among the nations (Isaiah 12:3–6).",
+    "brief": "A short song of thanks praises God for turning away his anger and calls people to draw water from the wells of salvation.",
     "whereWeAre": "Chapter 11 pictured Israel's scattered people gathered and reconciled. Here the book's first major section closes with a short song of thanksgiving, inviting worshipers to draw joyfully from the wells of salvation and make God's deeds known among the nations. Chapter 13 opens a long new section of oracles against those same surrounding nations, beginning with Babylon.",
     "keyFigures": [
       {
@@ -574,6 +586,7 @@
   },
   "Isaiah 13": {
     "summary": "The oracle against Babylon summons distant armies under divine direction (Isaiah 13:1–5). The day of the Lord is described through terror and cosmic upheaval (Isaiah 13:6–16), and the Medes are named as agents in Babylon's downfall (Isaiah 13:17–22).",
+    "brief": "Isaiah announces the fall of Babylon on the day of the LORD, when God stirs up the Medes against it.",
     "whereWeAre": "Chapter 12 closed the book's first section with a song of thanksgiving. Here a long new section begins: oracles against foreign nations, opening with Babylon, as the Lord summons distant armies and the day of the Lord brings cosmic terror down on the city's pride. Chapter 14 continues the Babylon oracle with relief for Jacob and a taunt against its fallen king.",
     "keyFigures": [
       {
@@ -616,6 +629,7 @@
   },
   "Isaiah 14": {
     "summary": "The passage promises relief for Jacob and taunts the fallen king of Babylon, describing royal arrogance brought down to Sheol (Isaiah 14:1–23). Further announcements concern Assyria and Philistia (Isaiah 14:24–32). The famous \"morning star\" imagery belongs immediately to this royal taunt, though later tradition has applied it to Satan (Isaiah 14:12).",
+    "brief": "God promises to restore Jacob and mocks the fall of the king of Babylon, and the chapter also pronounces judgment on Assyria and Philistia.",
     "whereWeAre": "Chapter 13 announced Babylon's fall through cosmic, terrifying imagery. Here the oracle continues on a more personal scale: Jacob is promised rest from its oppressors while Babylon's own king is taunted as he falls from heaven-like pride to the grave, with shorter notices against Assyria and Philistia added after it. Chapter 15 moves to a different neighbor, Moab, pronouncing a similar judgment.",
     "keyFigures": [
       {
@@ -658,6 +672,7 @@
   },
   "Isaiah 15": {
     "summary": "The oracle describes swift devastation across Moab, naming Ar, Kir, Dibon, Nebo, and other settlements (Isaiah 15:1–4). Priests and inhabitants mourn, flee, and carry their possessions away, and the prophet's own voice joins their anguish over the judgment (Isaiah 15:5–9).",
+    "brief": "Isaiah announces swift devastation on Moab, whose people mourn as their cities fall.",
     "whereWeAre": "Chapter 14 taunted Babylon's fallen king and briefly turned to Assyria and Philistia. Here the oracles turn to Moab, naming its towns one by one as they fall, while priests and refugees flee carrying what they can and even the prophet's own voice joins their grief. Chapter 16 continues the Moab oracle, picturing refugees seeking shelter in Judah.",
     "keyFigures": [
       {
@@ -696,6 +711,7 @@
   },
   "Isaiah 16": {
     "summary": "Moab is told to send tribute and seek shelter, while Zion is associated with an enduring just throne (Isaiah 16:1–5). Moab's pride and its devastated vineyards are lamented (Isaiah 16:6–12), followed by a three-year warning of reduced glory (Isaiah 16:13–14).",
+    "brief": "Moab’s displaced people seek refuge amid threats, while Isaiah laments its pride and devastated vineyards and announces that Moab’s glory will diminish within three years.",
     "whereWeAre": "Chapter 15 showed Moab's towns falling and its people fleeing. Here those same refugees are urged to seek shelter under Judah's protection, while Isaiah laments Moab's ruined vineyards and pride before setting a three-year deadline on what remains of its glory. Chapter 17 turns from Moab to another neighboring judgment, this time against Damascus and Ephraim's failing alliance.",
     "keyFigures": [
       {
@@ -738,6 +754,7 @@
   },
   "Isaiah 17": {
     "summary": "Damascus and Ephraim face ruin as the northern alliance loses its strength (Isaiah 17:1–11). A remnant may look to its Maker rather than idols, but the failure to remember God produces barrenness; the turbulent nations are finally rebuked (Isaiah 17:12–14).",
+    "brief": "Isaiah foretells the downfall of Damascus and Ephraim, when people will look to their Maker instead of idols, and announces the defeat of plundering nations.",
     "whereWeAre": "Chapter 16 closed with a countdown to the loss of Moab's remaining glory. Here the oracles turn to Damascus and Ephraim, whose military alliance against Judah is shown collapsing into ruin, though a surviving remnant is still invited to look to its Maker rather than the idols that failed to protect it. Chapter 18 turns further south, addressing a land beyond the rivers of Cush.",
     "keyFigures": [
       {
@@ -780,6 +797,7 @@
   },
   "Isaiah 18": {
     "summary": "An oracle addresses the land beyond Cush's rivers and its swift messengers (Isaiah 18:1–2). It calls the world's attention to divine watchfulness and the cutting down of a ripening power before harvest, then pictures a gift brought to Mount Zion (Isaiah 18:3–7).",
+    "brief": "Isaiah addresses the land beyond Cush, saying that God quietly watches and that an offering will come to Mount Zion.",
     "whereWeAre": "Chapter 17 ended with a remnant invited to turn from idols to its Maker. Here a brief oracle addresses the land beyond Cush's rivers, calling the world's attention to God's quiet watchfulness over events before a ripening power is cut down, and ending with a gift brought to Mount Zion. Chapter 19 turns next to Egypt itself, Cush's northern neighbor and ally.",
     "keyFigures": [
       {
@@ -822,6 +840,7 @@
   },
   "Isaiah 19": {
     "summary": "The oracle forecasts political turmoil, economic trouble, and failed counsel in Egypt (Isaiah 19:1–17). It then remarkably imagines Egyptian worship of the Lord and a road joining Egypt, Assyria, and Israel in shared blessing (Isaiah 19:18–25).",
+    "brief": "Egypt faces turmoil and failed counsel, yet the chapter pictures Egypt, Assyria, and Israel worshiping the LORD together.",
     "whereWeAre": "Chapter 18 closed looking toward a distant nation eventually honoring Zion. Here Egypt itself comes under judgment: its counselors fail, its economy collapses, and its people fall into confusion, yet the chapter unexpectedly ends with Egyptians worshiping the Lord alongside Assyria and Israel in shared blessing. Chapter 20 turns Egypt's judgment into something Isaiah himself must act out in public.",
     "keyFigures": [
       {
@@ -864,6 +883,7 @@
   },
   "Isaiah 20": {
     "summary": "In the year an Assyrian commander attacked Ashdod, Isaiah obeys God's instruction to remove sackcloth and sandals and travels stripped as a public sign (Isaiah 20:1–3). The act foreshadows the humiliating captivity of Egypt and Cush and exposes Judah's misplaced hope in these allies (Isaiah 20:4–6).",
+    "brief": "Isaiah walks stripped and barefoot for three years as a sign that Egypt and Cush will be led away captive by Assyria.",
     "whereWeAre": "Chapter 19 ended picturing Egypt eventually reconciled with Israel and Assyria. Here, in the year an Assyrian commander attacks Ashdod, Isaiah is told to act out Egypt's coming humiliation himself, walking stripped and barefoot for three years as a living warning against trusting Egypt and Cush for protection. Chapter 21 turns to a different warning, a watchman's vision of Babylon's own sudden fall.",
     "keyFigures": [
       {
@@ -910,6 +930,7 @@
   },
   "Isaiah 21": {
     "summary": "A watchman hears alarming news about the fall of Babylon (Isaiah 21:1–10). Two short oracles follow: a cryptic exchange concerning Dumah/Seir (Isaiah 21:11–12) and instructions for aid to fugitives in Arabia, with a near-term prediction about Kedar (Isaiah 21:13–17).",
+    "brief": "A watchman announces the fall of Babylon and brings short oracles about Dumah and Arabia.",
     "whereWeAre": "Chapter 20 had Isaiah himself act out a coming judgment. Here a watchman relays an urgent, almost breathless vision of Babylon's fall, followed by two brief, cryptic oracles concerning Dumah and fleeing Arabian tribes. Chapter 22 turns this same kind of warning directly onto Jerusalem, Isaiah's own city.",
     "keyFigures": [
       {
@@ -956,6 +977,7 @@
   },
   "Isaiah 22": {
     "summary": "The 'Valley of Vision' oracle criticizes Jerusalem's frantic defenses and celebrations as danger approaches, because the city does not look to its Maker (Isaiah 22:1–14). A second oracle dismisses the proud steward Shebna and elevates Eliakim, while warning that even a seemingly secure household support may fail (Isaiah 22:15–25).",
+    "brief": "Isaiah rebukes Jerusalem for preparing defenses without looking to the LORD, warns of disaster, and announces that Eliakim will replace Shebna as royal steward.",
     "whereWeAre": "Chapter 21 carried warnings of upheaval among Judah's neighbors. Here that same danger reaches Jerusalem itself: the city's frantic defensive preparations and celebrations are condemned for ignoring the God who made them, and a second oracle removes the proud steward Shebna in favor of Eliakim. Chapter 23 turns outward again, this time to the trading city of Tyre.",
     "keyFigures": [
       {
@@ -1002,12 +1024,13 @@
       {
         "verse": 13,
         "reference": "1 Corinthians 15:32",
-        "explanation": "Eating and drinking because tomorrow we die."
+        "explanation": "Paul uses Isaiah's words about eating and drinking because death is near while arguing that denying resurrection empties suffering of purpose."
       }
     ]
   },
   "Isaiah 23": {
     "summary": "Tyre's merchant network is told to lament its commercial collapse (Isaiah 23:1–14). After seventy years the city is pictured returning to trade, and its profits are ultimately described as dedicated to the Lord rather than stored (Isaiah 23:15–18).",
+    "brief": "The merchant city of Tyre is told to mourn its collapse, though after seventy years its profits will be dedicated to the LORD.",
     "whereWeAre": "Chapter 22 showed even a trusted steward's position eventually giving way. Here Tyre's entire merchant network collapses, its trading partners told to wail at the loss, though the chapter ends looking ahead seventy years to a restored Tyre whose profits are dedicated to the Lord rather than hoarded. Chapter 24 widens this kind of judgment from a single trading city to the whole earth.",
     "keyFigures": [
       {
@@ -1050,6 +1073,7 @@
   },
   "Isaiah 24": {
     "summary": "A sweeping vision describes the earth emptied and despoiled as its inhabitants violate enduring obligations (Isaiah 24:1–13). Survivors praise the Lord, yet terrifying judgment continues, culminating in imagery of cosmic shaking and God's reign on Zion (Isaiah 24:14–23).",
+    "brief": "The earth is laid waste because its people broke God's everlasting covenant, but the LORD will reign in glory on Mount Zion.",
     "whereWeAre": "Chapter 23 closed a long series of oracles against individual nations with Tyre's eventual trade dedicated to the Lord. Here the scope suddenly widens to the whole earth, emptied and despoiled because its people have broken an enduring covenant, though scattered praise breaks through even as the judgment continues toward a vision of God reigning on Zion. Chapter 25 answers this vast judgment with a song celebrating the Lord's faithfulness and a feast for all peoples.",
     "keyFigures": [
       {
@@ -1092,6 +1116,7 @@
   },
   "Isaiah 25": {
     "summary": "A song celebrates the Lord's faithfulness in bringing down a fortified city and sheltering the poor (Isaiah 25:1–5). Mount Zion becomes the scene of a feast for all peoples, the removal of death's shroud, and an end to tears, contrasting salvation with Moab's humbling (Isaiah 25:6–12).",
+    "brief": "Isaiah praises the LORD for his faithful wonders, and promises a feast for all peoples on Zion where death is swallowed up and tears are wiped away.",
     "whereWeAre": "Chapter 24 ended with God's reign announced over a judged and shaken world. Here a song responds with praise, celebrating the Lord's faithfulness in bringing down a fortified city and sheltering the poor, before picturing Mount Zion as the site of a feast for every people and the removal of death's own covering. Chapter 26 continues in song, turning to Judah's own secure city and a hope that reaches even beyond death.",
     "keyFigures": [
       {
@@ -1138,12 +1163,13 @@
       {
         "verse": 8,
         "reference": "1 Corinthians 15:54",
-        "explanation": "Declaration that death is swallowed up in victory."
+        "explanation": "Paul quotes Isaiah's promise that death will be swallowed up in victory while describing the resurrection of the dead."
       }
     ]
   },
   "Isaiah 26": {
     "summary": "A song about Judah's secure city calls people to trust the Lord and walk in righteousness (Isaiah 26:1–10). The voice pleads for divine intervention amid distress, speaks of the dead living (Isaiah 26:11–19), and urges God's people to shelter until indignation passes (Isaiah 26:20–21).",
+    "brief": "A song of trust celebrates Judah's secure city, with those whose minds are stayed on God kept in perfect peace, and speaks of the dead living again.",
     "whereWeAre": "Chapter 25 pictured death's covering removed on Mount Zion. Here a song develops that same hope further: Judah's secure city is contrasted with proud cities brought low, a plea rises for divine help amid distress, and the hint that 'thy dead men shall live' pushes the hope of chapter 25 even further, toward a brief shelter until God's anger passes. Chapter 27 closes this section of songs with Leviathan's defeat and Israel's regathering.",
     "keyFigures": [
       {
@@ -1186,6 +1212,7 @@
   },
   "Isaiah 27": {
     "summary": "The Lord defeats Leviathan, the twisting sea monster, with his great and strong sword (Isaiah 27:1). He then tends a fruitful vineyard that reverses the failed vineyard of Isaiah 5 (Isaiah 27:2–6). After measured chastening and the removal of idols, Israel's scattered people are gathered to worship on Jerusalem's holy mountain (Isaiah 27:7–13).",
+    "brief": "The LORD will punish Leviathan, tend a fruitful vineyard, and gather Israel's scattered people to worship on his holy mountain.",
     "whereWeAre": "Chapter 26 closed telling God's people to shelter briefly until indignation passes. Here that waiting is rewarded: the Lord defeats Leviathan, the chaos monster of the sea, and the vineyard that once yielded only wild grapes in chapter 5 is now tended and fruitful, its scattered people gathered to worship on Jerusalem's holy mountain. Chapter 28 turns from this restoration back to present failure, a woe against the drunken leaders of Ephraim and Judah.",
     "keyFigures": [
       {
@@ -1228,6 +1255,7 @@
   },
   "Isaiah 28": {
     "summary": "Isaiah rebukes the drunken leaders of Ephraim and Judah and their mocking dismissal of instruction (Isaiah 28:1–13). Their claim to safety is exposed as a covenant with death; God announces a tested cornerstone in Zion and closes with a farming lesson illustrating discerning discipline (Isaiah 28:14–29).",
+    "brief": "Isaiah rebukes the drunken leaders of Ephraim and Judah for mocking his warnings and announces a tested cornerstone laid in Zion.",
     "whereWeAre": "Chapter 27 closed with a vision of Israel restored and gathered to worship. Here the book returns to present failure: Isaiah rebukes Ephraim and Judah's leaders for drunken mockery of instruction, exposes their false sense of safety as a 'covenant with death,' and answers it with a tested cornerstone in Zion and a farmer's lesson in patient, varied discipline. Chapter 29 turns this same warning onto Jerusalem itself, under the name Ariel.",
     "keyFigures": [
       {
@@ -1270,22 +1298,23 @@
       {
         "verse": 11,
         "reference": "1 Corinthians 14:21",
-        "explanation": "Statement about speaking to the people through other tongues."
+        "explanation": "Paul quotes Isaiah's warning about speaking to the people through other tongues while discussing tongues and their significance."
       },
       {
         "verse": 16,
         "reference": "1 Peter 2:6",
-        "explanation": "Same event: These passages quote the declaration about trusting in the cornerstone in Zion."
+        "explanation": "Peter quotes Isaiah's promise of a chosen cornerstone in Zion and applies it to faith in Christ."
       },
       {
         "verse": 16,
         "reference": "Romans 10:11",
-        "explanation": "Same event: These passages quote the declaration about trusting in the cornerstone in Zion."
+        "explanation": "Paul applies Isaiah's promise about believing in Zion's cornerstone to faith in Christ; Romans says the believer will 'not be ashamed,' while Isaiah says 'shall not make haste.'"
       }
     ]
   },
   "Isaiah 29": {
     "summary": "Jerusalem, called Ariel, is threatened with siege but its besieging enemies will become like a dream (Isaiah 29:1–8). The people are blind to the message and honor God only outwardly (Isaiah 29:9–16). A future reversal promises hearing for the deaf, hope for the poor, and justice for the oppressed (Isaiah 29:17–24).",
+    "brief": "Jerusalem, called Ariel, will be besieged and then relieved, as the people honor God only with their lips and the deaf will hear.",
     "whereWeAre": "Chapter 28 exposed a false refuge built on indulgence and denial. Here Jerusalem, called Ariel, experiences both danger and deliverance: its besiegers vanish like a dream even as its own people are shown honoring God only outwardly, though the chapter ends promising a future reversal where the deaf hear and the oppressed find justice. Chapter 30 shows that same people seeking a different, equally misplaced refuge: Egypt's help instead of God's.",
     "keyFigures": [
       {
@@ -1328,22 +1357,23 @@
       {
         "verse": 13,
         "reference": "Mark 7:6-7",
-        "explanation": "Criticism of lips honoring God while hearts remain far away."
+        "explanation": "Jesus quotes Isaiah's rebuke of people who honor God with their lips while their hearts are far away, applying it to the Pharisees and scribes."
       },
       {
         "verse": 13,
         "reference": "Matthew 15:8-9",
-        "explanation": "About honoring God with lips while hearts are far away."
+        "explanation": "Jesus quotes Isaiah's warning that people may honor God with their lips while their hearts remain far from him, applying it to empty worship and human traditions."
       },
       {
         "verse": 14,
         "reference": "1 Corinthians 1:19",
-        "explanation": "Warning that the wisdom of the wise will be destroyed."
+        "explanation": "Paul quotes Isaiah's warning that God will overturn human wisdom while explaining why the message of the cross confounds worldly expectations."
       }
     ]
   },
   "Isaiah 30": {
     "summary": "Judah is condemned for negotiating with Egypt without seeking divine direction (Isaiah 30:1–7). The people reject hard truth, yet God offers mercy to those who return and trust (Isaiah 30:8–18). The chapter promises teaching and healing while depicting the Lord's judgment on Assyria (Isaiah 30:19–33).",
+    "brief": "Isaiah rebukes Judah for seeking Egypt’s protection and refusing quiet trust in God, then promises mercy, instruction, restoration, and judgment against Assyria.",
     "whereWeAre": "Chapter 29 promised justice for the oppressed in a future reversal. Here Judah's leaders undercut that same hope in the present, negotiating with Egypt without ever asking what God wants, even as God still offers mercy, teaching, and healing to anyone willing to return and trust him instead. Chapter 31 repeats this same warning even more directly, against relying on Egypt's horses and chariots.",
     "keyFigures": [
       {
@@ -1390,6 +1420,7 @@
   },
   "Isaiah 31": {
     "summary": "A short woe condemns those who descend to Egypt for horses and chariots instead of trusting the Holy One (Isaiah 31:1–3). The Lord is likened both to a lion defending his prey and to hovering birds guarding Jerusalem; the people are called to abandon idols as Assyria falls by a sword not merely human (Isaiah 31:4–9).",
+    "brief": "Isaiah warns against going to Egypt for horses and chariots instead of trusting the Holy One, who will protect Jerusalem like a hovering bird.",
     "whereWeAre": "Chapter 30 condemned Judah's leaders for seeking Egypt's help without consulting God. Here the same warning sharpens into a direct woe against anyone who trusts Egyptian horses and chariots instead of the Holy One of Israel, who is pictured both as a lion defending its prey and as hovering birds guarding Jerusalem. Chapter 32 turns from this warning about false protectors to a vision of genuinely good leadership.",
     "keyFigures": [
       {
@@ -1432,6 +1463,7 @@
   },
   "Isaiah 32": {
     "summary": "An ideal king and just princes will govern with fairness, helping people see and hear rightly (Isaiah 32:1–8). Complacent women are warned that harvest and city life can collapse (Isaiah 32:9–14), before the Spirit is poured out and justice produces peace (Isaiah 32:15–20).",
+    "brief": "A righteous king will rule with justice, complacent women are warned, and the Spirit will bring peace and security.",
     "whereWeAre": "Chapter 31 promised that God himself would defend Jerusalem. Here Isaiah pictures what that defended city should look like under good leadership: a king and princes who govern with fairness, a sharp warning to complacent women that their comfortable life can still collapse, and a Spirit poured out at last that turns justice into lasting peace. Chapter 33 returns to present danger with a woe against a betraying destroyer, even as it promises Zion's eventual security.",
     "keyFigures": [
       {
@@ -1474,6 +1506,7 @@
   },
   "Isaiah 33": {
     "summary": "The chapter begins with woe against a betraying destroyer and a prayer for mercy (Isaiah 33:1–6). Negotiations collapse and roads empty, but the Lord rises to judge (Isaiah 33:7–16). Zion is envisioned secure, with the Lord as judge, lawgiver, and king and with forgiveness for its people (Isaiah 33:17–24).",
+    "brief": "Isaiah pronounces woe on a betrayer, the LORD rises to judge, and Zion is envisioned as secure under God as its judge, lawgiver, and king.",
     "whereWeAre": "Chapter 32 envisioned a just king and a Spirit-given peace. Here present danger interrupts that vision: a woe falls on a treacherous destroyer as negotiations collapse and roads empty, yet the chapter still ends picturing Zion secure, with the Lord himself serving as its judge, lawgiver, and king, and its sins forgiven. Chapter 34 widens this same threat of judgment out to all the nations, especially Edom.",
     "keyFigures": [
       {
@@ -1516,6 +1549,7 @@
   },
   "Isaiah 34": {
     "summary": "God summons the nations to hear an oracle of judgment, especially against Edom (Isaiah 34:1–10). Cosmic devastation and imagery of deserted cities, wild creatures, and an enduring written decree describe the land's ruin (Isaiah 34:11–17).",
+    "brief": "God summons the nations to judgment and announces his wrath against Edom, whose land will become a wasteland.",
     "whereWeAre": "Chapter 33 promised Zion's eventual security even amid present danger. Here that promise has a dark counterpart: all nations, and especially Edom, are summoned to a judgment described in cosmic terms, leaving the land desolate for wild creatures and recorded in a decree that will not be forgotten. Chapter 35 answers this devastation directly, picturing the same wilderness blossoming instead.",
     "keyFigures": [
       {
@@ -1558,6 +1592,7 @@
   },
   "Isaiah 35": {
     "summary": "The wilderness and dry land burst into blossom, while weak hands and anxious hearts receive encouragement (Isaiah 35:1–4). Healing and waters in the desert mark divine deliverance (Isaiah 35:5–7), and a holy highway brings the redeemed to Zion with lasting joy (Isaiah 35:8–10).",
+    "brief": "Isaiah foretells a restored wilderness, healing for the blind and lame, and a holy highway on which the redeemed will return to Zion with joy.",
     "whereWeAre": "Chapter 34 pictured a desolate land left to wild creatures. Here that same kind of landscape is transformed instead: the wilderness blossoms, weak hands and failing eyes are healed, and a highway called 'the way of holiness' carries the redeemed safely home to Zion. Chapter 36 shifts from this poetic vision to a historical narrative, as Assyrian officials actually reach the gates of Jerusalem.",
     "keyFigures": [
       {
@@ -1600,6 +1635,7 @@
   },
   "Isaiah 36": {
     "summary": "Assyrian officials reach Jerusalem during Hezekiah's reign after taking fortified Judean towns (Isaiah 36:1–3). The Rabshakeh mocks reliance on Egypt, questions the king's trust, and publicly demands surrender in the people's language; officials ask him to speak Aramaic but he refuses (Isaiah 36:4–22).",
+    "brief": "Assyria's officer mocks Hezekiah's trust in Egypt and the LORD as Sennacherib's army threatens Jerusalem.",
     "whereWeAre": "Chapter 35 closed with a poetic vision of a safe road home. Here history interrupts poetry: Assyrian officials reach Jerusalem after capturing Judah's fortified towns, and the Rabshakeh publicly mocks Judah's trust in both Egypt and God, demanding surrender in the people's own language. Chapter 37 shows how Hezekiah responds to that same threat with prayer rather than panic.",
     "keyFigures": [
       {
@@ -1646,12 +1682,13 @@
       {
         "verse": 1,
         "reference": "2 Kings 18:13-37",
-        "explanation": "Same event: Sennacherib's invasion and the Assyrian officer's words to Jerusalem."
+        "explanation": "Isaiah and 2 Kings recount Sennacherib's invasion of Judah and the Assyrian commander's challenge to Jerusalem."
       }
     ]
   },
   "Isaiah 37": {
     "summary": "Hezekiah responds to Assyria's threats by mourning and seeking Isaiah's counsel (Isaiah 37:1–7). After a renewed challenge he spreads the letter before the Lord and prays; Isaiah announces deliverance and rebukes Assyrian arrogance (Isaiah 37:8–35). The narrative reports the destruction of Assyria's force and Sennacherib's eventual murder (Isaiah 37:36–38).",
+    "brief": "Hezekiah spreads Assyria's threatening letter before the LORD and prays, and Isaiah promises deliverance, and the LORD strikes down the Assyrian army.",
     "whereWeAre": "Chapter 36 ended with the Rabshakeh's public threats still hanging over Jerusalem. Here Hezekiah answers those threats first with mourning and a request for Isaiah's counsel, then with prayer spread out before the Lord over Assyria's own written challenge, after which Isaiah announces deliverance and the Assyrian army is destroyed, with Sennacherib himself later killed by his own sons. Chapter 38 turns from this national crisis to Hezekiah's own personal brush with death.",
     "keyFigures": [
       {
@@ -1702,12 +1739,13 @@
       {
         "verse": 1,
         "reference": "2 Kings 19:1-37",
-        "explanation": "Same event: Hezekiah's response and Jerusalem's deliverance."
+        "explanation": "Isaiah and 2 Kings recount Hezekiah's response to Assyria's threats, Isaiah's message, and Jerusalem's deliverance."
       }
     ]
   },
   "Isaiah 38": {
     "summary": "Hezekiah becomes deathly ill, prays, and receives Isaiah's promise of additional years and deliverance (Isaiah 38:1–8). A poetic thanksgiving describes his fear of death and renewed praise (Isaiah 38:9–20); a fig poultice and the request for a sign appear in closing notes (Isaiah 38:21–22).",
+    "brief": "Hezekiah becomes deathly ill, prays, and is healed with fifteen added years, and he writes a song of thanks.",
     "whereWeAre": "Chapter 37 ended with Jerusalem delivered from Assyrian destruction. Here a different kind of threat reaches Hezekiah himself: deathly illness, met with prayer and answered with fifteen additional years and a poetic song of thanksgiving once he recovers. Chapter 39 shows how Hezekiah uses some of those added years, welcoming envoys from Babylon in a decision that will have lasting consequences.",
     "keyFigures": [
       {
@@ -1746,12 +1784,13 @@
       {
         "verse": 1,
         "reference": "2 Kings 20:1-11",
-        "explanation": "Same event: Hezekiah's sickness, prayer, and sign."
+        "explanation": "Isaiah and 2 Kings describe Hezekiah's illness, his prayer, God's promise of healing, and the sign given to him."
       }
     ]
   },
   "Isaiah 39": {
     "summary": "Envoys from Babylon congratulate Hezekiah after his illness, and he displays his entire treasury and armory (Isaiah 39:1–2). Isaiah questions him and predicts that Judah's riches and descendants will be carried to Babylon, setting up the book's later exile-focused messages (Isaiah 39:3–8).",
+    "brief": "Hezekiah shows Babylon's envoys all his treasures, and Isaiah warns that everything will one day be carried off to Babylon.",
     "whereWeAre": "Chapter 38 ended with Hezekiah grateful for fifteen added years of life. Here he spends some of that time showing Babylonian envoys his entire treasury and armory, prompting Isaiah to predict that everything Hezekiah just displayed, and his own descendants, will one day be carried off to the very nation he is now entertaining. Chapter 40 jumps ahead to address that exile directly, opening the book's long turn toward comfort.",
     "keyFigures": [
       {
@@ -1794,12 +1833,13 @@
       {
         "verse": 1,
         "reference": "2 Kings 20:12-19",
-        "explanation": "Same event: The Babylonian envoys and Isaiah's warning to Hezekiah."
+        "explanation": "Isaiah and 2 Kings recount the Babylonian envoys' visit and Isaiah's warning after Hezekiah shows them his treasures."
       }
     ]
   },
   "Isaiah 40": {
     "summary": "The book turns to comfort: Jerusalem's hardship is addressed, a desert road is prepared, and God's enduring word is contrasted with frail humanity (Isaiah 40:1–11). The Lord's immeasurable greatness exposes the folly of idols, while the weary are promised renewed strength if they wait for him (Isaiah 40:12–31).",
+    "brief": "Isaiah turns to comfort: “Comfort ye my people,” God's word stands forever, and those who wait on the LORD will renew their strength.",
     "whereWeAre": "Chapter 39 ended predicting exile to the very nation Hezekiah had just entertained. Here the book jumps ahead to address that exile directly: Jerusalem's hardship is finally over, a highway is prepared through the wilderness, and the Lord's enduring word is set against frail human power, with renewed strength promised to the weary who wait for him. Chapter 41 continues this comfort by putting the surrounding nations on trial and reassuring Israel that it remains God's chosen servant.",
     "keyFigures": [
       {
@@ -1846,7 +1886,7 @@
       {
         "verse": 3,
         "reference": "John 1:23",
-        "explanation": "John the Baptist identifies himself using the words of Isaiah."
+        "explanation": "John the Baptist identifies himself as the wilderness voice described by Isaiah, calling people to prepare the Lord's way."
       },
       {
         "verse": 3,
@@ -1856,37 +1896,38 @@
       {
         "verse": 3,
         "reference": "Mark 1:3",
-        "explanation": "The wilderness voice preparing the Lord's way."
+        "explanation": "Mark introduces John the Baptist by citing Isaiah's words about a voice in the wilderness preparing the Lord's way."
       },
       {
         "verse": 3,
         "reference": "Matthew 3:3",
-        "explanation": "The wilderness voice preparing the Lord's way."
+        "explanation": "Matthew applies Isaiah's wilderness-voice prophecy to John the Baptist and his call to prepare for the Lord."
       },
       {
         "verse": 3,
         "reference": "Luke 3:4-6",
-        "explanation": "Description of the prepared way and all flesh seeing God's salvation."
+        "explanation": "Luke quotes Isaiah's call to prepare the Lord's way, including the promise that all people will see God's salvation, in describing John the Baptist's ministry."
       },
       {
         "verse": 6,
         "reference": "1 Peter 1:24-25",
-        "explanation": "Words about grass withering while God's word endures."
+        "explanation": "Peter quotes Isaiah's contrast between fading grass and the enduring word of God while describing the lasting message preached to believers."
       },
       {
         "verse": 13,
         "reference": "1 Corinthians 2:16",
-        "explanation": "The question about who has known the mind of the Lord."
+        "explanation": "Paul uses Isaiah's question about knowing the Lord's mind when explaining spiritual discernment and saying that believers have the mind of Christ."
       },
       {
         "verse": 13,
         "reference": "Romans 11:34",
-        "explanation": "The question about who has known the mind of the Lord."
+        "explanation": "Paul quotes Isaiah's question about knowing the Lord's mind or being his counselor while praising God's unsearchable judgments."
       }
     ]
   },
   "Isaiah 41": {
     "summary": "The Lord challenges the nations in a courtroom-like scene and announces the raising of a conqueror from the east (Isaiah 41:1–7). Israel is reassured as God's chosen servant and urged not to fear (Isaiah 41:8–20). The chapter ends with a challenge to idols to declare and accomplish future events (Isaiah 41:21–29).",
+    "brief": "God summons the nations to judgment, raises up a conqueror, and tells Israel his servant not to fear, since he is with them.",
     "whereWeAre": "Chapter 40 promised renewed strength to those who wait on God. Here that promise gets a concrete setting: the Lord puts the nations on trial, announces a conqueror rising from the east, and reassures Israel directly as his chosen servant who need not fear, while idols are challenged to predict anything at all and fail. Chapter 42 introduces a different kind of servant, one commissioned to bring God's justice gently to those same nations.",
     "keyFigures": [
       {
@@ -1933,6 +1974,7 @@
   },
   "Isaiah 42": {
     "summary": "A servant empowered by God's Spirit is commissioned to bring justice gently to the nations (Isaiah 42:1–9). A global song celebrates God's new action (Isaiah 42:10–17). The chapter then rebukes God's blind and deaf servant people, whose suffering is linked to disobedience (Isaiah 42:18–25).",
+    "brief": "The LORD presents his servant, who will bring justice gently to the nations, and rebukes his blind and deaf people.",
     "whereWeAre": "Chapter 41 reassured Israel as God's chosen servant. Here a different servant is introduced, one empowered by God's Spirit to bring justice to the nations gently rather than by force, prompting a global song of praise, even as the chapter's second half rebukes Israel itself as a servant who is blind and deaf to the message entrusted to it. Chapter 43 answers that rebuke with fresh reassurance, telling Israel not to fear because it remains redeemed and named by God.",
     "keyFigures": [
       {
@@ -1981,6 +2023,7 @@
   },
   "Isaiah 43": {
     "summary": "Israel is told not to fear because the Lord has redeemed and named the people, promising presence through water and fire (Isaiah 43:1–7). The Lord challenges idols and declares his unique saving power (Isaiah 43:8–13). A new exodus through wilderness replaces memories of former deliverance, even as Israel's sins are exposed (Isaiah 43:14–28).",
+    "brief": "God tells Israel not to fear because he has redeemed them, declares that he alone saves, and promises a new way through the wilderness.",
     "whereWeAre": "Chapter 42 rebuked Israel for failing to listen despite its calling. Here God answers that failure with reassurance rather than rejection: Israel is told not to fear because it has been redeemed and named, promised a new exodus through the wilderness even as its past failures are named honestly. Chapter 44 continues this same pattern, promising renewal for Jacob's descendants before turning to mock the idols Israel has been tempted to trust instead.",
     "keyFigures": [
       {
@@ -2023,6 +2066,7 @@
   },
   "Isaiah 44": {
     "summary": "The Lord promises water and Spirit for Jacob's descendants (Isaiah 44:1–5). A long satire describes the absurdity of crafting a god from the same wood used for fuel (Isaiah 44:6–20). Israel is called to remember redemption (Isaiah 44:21–23), and the Lord names Cyrus as the ruler who will facilitate Jerusalem's rebuilding (Isaiah 44:24–28).",
+    "brief": "God pours out his Spirit on Jacob's descendants, mocks idol-makers, and names Cyrus as the one who will rebuild Jerusalem.",
     "whereWeAre": "Chapter 43 promised forgiveness and a new exodus despite Israel's failures. Here that promise continues with water and Spirit poured out on Jacob's descendants, framed by a long satire on the absurdity of carving a god from the same wood used for cooking fuel, before the Lord names Cyrus specifically as the ruler who will enable Jerusalem's rebuilding. Chapter 45 speaks to that same Cyrus directly, addressing him as God's anointed instrument.",
     "keyFigures": [
       {
@@ -2065,6 +2109,7 @@
   },
   "Isaiah 45": {
     "summary": "The Lord addresses Cyrus as his anointed instrument, opening gates and giving him victories for Israel's sake though Cyrus does not know the Lord (Isaiah 45:1–7). The oracle rejects challenges to the Creator's right to act, proclaims salvation for Israel, and invites all earth's peoples to turn to the one God (Isaiah 45:8–25).",
+    "brief": "God calls Cyrus his anointed, declares himself the only God, and invites all the ends of the earth to turn to him and be saved.",
     "whereWeAre": "Chapter 44 first named Cyrus as Jerusalem's future rebuilder. Here the Lord speaks to Cyrus directly, calling him his anointed instrument and giving him victories for Israel's sake even though Cyrus does not know him, before the chapter defends the Creator's right to work through whomever he chooses and invites all the earth's peoples to turn to the one God. Chapter 46 contrasts this active, carrying God with Babylon's own gods, pictured as dead weight loaded onto animals.",
     "keyFigures": [
       {
@@ -2107,12 +2152,13 @@
       {
         "verse": 23,
         "reference": "Romans 14:11",
-        "explanation": "Declaration that every knee will bow and tongue confess."
+        "explanation": "Paul quotes Isaiah's declaration that every knee will bow and every tongue will confess, applying it to each person's accountability before God."
       }
     ]
   },
   "Isaiah 46": {
     "summary": "Bel and Nebo, Babylonian gods, are pictured as burdens carried on animals rather than able to carry worshipers (Isaiah 46:1–2). By contrast, the Lord has carried Israel from birth to old age and announces his purpose, calling stubborn hearers to remember and receive nearing salvation (Isaiah 46:3–13).",
+    "brief": "The gods of Babylon are carried like burdens, but the LORD has carried Israel since birth and declares that his purpose will stand.",
     "whereWeAre": "Chapter 45 ended inviting every nation to turn to the one true God. Here that invitation gets a vivid contrast: Babylon's gods Bel and Nebo are loaded as dead weight onto tired animals, while the Lord describes himself as the one who has carried Israel from birth to old age, calling stubborn hearers simply to remember. Chapter 47 continues the contrast by picturing Babylon itself, not just its gods, brought down from a queen's throne into the dust.",
     "keyFigures": [
       {
@@ -2155,6 +2201,7 @@
   },
   "Isaiah 47": {
     "summary": "Babylon is personified as a queen cast down into humiliation (Isaiah 47:1–5). Its harsh treatment of God's people, complacency, and claims to lasting power are condemned (Isaiah 47:6–11). Sorcerers and astrologers cannot rescue it from judgment (Isaiah 47:12–15).",
+    "brief": "Babylon is portrayed as a queen brought down from her throne, and her sorcerers and astrologers cannot save her from judgment.",
     "whereWeAre": "Chapter 46 contrasted Babylon's helpless idols with the Lord who carries Israel. Here Babylon itself, personified as a proud queen, is cast down into the same kind of humiliation, condemned for its harsh treatment of God's people and its confidence that disaster could never reach it, while its famous astrologers prove powerless to rescue it. Chapter 48 turns this same confrontation toward Israel, exposing its own stubbornness even as it is called to leave Babylon behind.",
     "keyFigures": [
       {
@@ -2197,6 +2244,7 @@
   },
   "Isaiah 48": {
     "summary": "Israel is confronted as a stubborn people who invoke God's name without truthfulness (Isaiah 48:1–11). The Lord declares his unrivaled sovereignty and his plan against Babylon (Isaiah 48:12–16), then laments ignored instruction and calls the people to leave Babylon with rejoicing (Isaiah 48:17–22).",
+    "brief": "God rebukes stubborn Israel, declares his plan against Babylon, and calls his people to leave Babylon with a shout of joy.",
     "whereWeAre": "Chapter 47 showed Babylon's own astrologers powerless to save it. Here Israel faces a different but related confrontation: called stubborn for invoking God's name without real truthfulness, even as the Lord still declares his plan against Babylon and calls his people to leave it behind with rejoicing rather than reluctance. Chapter 49 turns from the people as a whole to a single servant's own personal calling and frustration.",
     "keyFigures": [
       {
@@ -2239,6 +2287,7 @@
   },
   "Isaiah 49": {
     "summary": "The servant speaks of a vocation from the womb and frustration in his mission, yet receives a wider commission as light to the nations (Isaiah 49:1–7). The Lord promises restoration for Zion, gathers scattered children, and assures the city that she is not forgotten (Isaiah 49:8–26).",
+    "brief": "The servant speaks of his calling from the womb as a light to the nations, and God promises to restore Zion and gather her children.",
     "whereWeAre": "Chapter 48 called God's people to leave Babylon behind. Here one servant reflects personally on that larger mission: called from the womb yet frustrated that his work seems wasted, he receives a wider commission as light to the nations, while God promises Zion itself that her scattered children will return and she has not been forgotten. Chapter 50 continues this servant's story, answering the charge that Zion was ever truly abandoned.",
     "keyFigures": [
       {
@@ -2281,17 +2330,18 @@
       {
         "verse": 6,
         "reference": "Acts 13:47",
-        "explanation": "Command about being a light to the Gentiles."
+        "explanation": "Paul and Barnabas apply Isaiah's commission to be a light to the Gentiles to their mission of carrying salvation beyond Israel."
       },
       {
         "verse": 8,
         "reference": "2 Corinthians 6:2",
-        "explanation": "Promise to hear and help in an acceptable time."
+        "explanation": "Paul quotes God's promise to hear and help in an acceptable time and urges his readers to respond to the present day of salvation."
       }
     ]
   },
   "Isaiah 50": {
     "summary": "The Lord challenges the accusation that Zion was abandoned without cause and recalls his power to rescue (Isaiah 50:1–3). A servant describes receiving instruction, enduring violence, and trusting God's vindication (Isaiah 50:4–9). The closing appeal asks hearers to walk by the Lord's light rather than their own flames (Isaiah 50:10–11).",
+    "brief": "God answers Zion’s complaint of abandonment; his servant describes suffering while trusting God and urges those walking in darkness to rely on the LORD.",
     "whereWeAre": "Chapter 49 promised Zion that God had not forgotten her. Here that promise is defended directly: God challenges any idea that Zion was ever sent away for a real fault of his, while the servant himself models what trusting that promise looks like, enduring violence while trusting God's vindication, and the chapter closes urging hearers to walk by the Lord's light rather than their own. Chapter 51 picks up that same call to trust by pointing back to Abraham and Sarah.",
     "keyFigures": [
       {
@@ -2334,6 +2384,7 @@
   },
   "Isaiah 51": {
     "summary": "Those seeking righteousness are reminded of Abraham and Sarah and promised comfort for Zion (Isaiah 51:1–8). Repeated calls to awaken celebrate the Lord's ancient victory over the sea and promise a return for the redeemed (Isaiah 51:9–16). Jerusalem is told that the cup of staggering will be removed and transferred to her oppressors (Isaiah 51:17–23).",
+    "brief": "God tells those seeking him to remember Abraham and Sarah, promises comfort and lasting salvation, and announces that Jerusalem’s cup of wrath will pass to her oppressors.",
     "whereWeAre": "Chapter 50 urged trust even while walking in darkness. Here that trust is grounded in memory: those seeking righteousness are pointed back to Abraham and Sarah's own small beginnings, repeated calls to 'awake' recall God's ancient victory over the sea, and Jerusalem is promised that the cup of staggering she has drunk will be taken from her and given to her oppressors instead. Chapter 52 answers this with Zion herself being told to awake and shake off her captivity.",
     "keyFigures": [
       {
@@ -2376,6 +2427,7 @@
   },
   "Isaiah 52": {
     "summary": "Zion is commanded to awake, put on beautiful garments, and leave captivity (Isaiah 52:1–12). A messenger announces good news and the Lord's return to Zion (Isaiah 52:7–10). The chapter closes by introducing a surprising servant who will be exalted only after shocking disfigurement, setting up the next chapter's suffering poem (Isaiah 52:13–15).",
+    "brief": "Zion is told to awake and leave captivity, a messenger announces good news, and the servant who will be exalted is introduced.",
     "whereWeAre": "Chapter 51 promised Jerusalem that her cup of suffering would pass to her oppressors. Here Zion is told to act on that promise, waking and dressing in beauty to leave captivity behind, while a messenger announces good news of peace and the chapter closes by introducing a servant who will be exalted only after shocking, almost unrecognizable disfigurement. Chapter 53 continues directly from that introduction, describing the servant's suffering and vindication in full.",
     "keyFigures": [
       {
@@ -2422,27 +2474,28 @@
       {
         "verse": 5,
         "reference": "Romans 2:24",
-        "explanation": "The declaration that God's name is blasphemed among the Gentiles."
+        "explanation": "Paul draws on Isaiah's statement that God's name is blasphemed among the nations to rebuke those whose conduct dishonors God."
       },
       {
         "verse": 7,
         "reference": "Romans 10:15",
-        "explanation": "The announcement of good news brought by those with beautiful feet."
+        "explanation": "Paul quotes Isaiah's image of the beautiful feet of a messenger bringing good news while explaining the importance of preaching the gospel."
       },
       {
         "verse": 11,
         "reference": "2 Corinthians 6:17",
-        "explanation": "The instruction to come out and be separate and touch nothing unclean."
+        "explanation": "Paul echoes Isaiah's call to leave what is unclean as he urges believers to separate from idolatry and belong to God."
       },
       {
         "verse": 15,
         "reference": "Romans 15:21",
-        "explanation": "The promise that those not told will see and understand."
+        "explanation": "Paul quotes Isaiah's words about people who had not heard coming to understand, explaining his aim to preach Christ where he was not known."
       }
     ]
   },
   "Isaiah 53": {
     "summary": "The servant is described as rejected, acquainted with grief, and suffering despite innocence (Isaiah 53:1–9). The poem interprets his suffering as bearing others' iniquities and ends with vindication and intercession (Isaiah 53:10–12). Identifying the servant has been central to distinct Jewish and Christian readings.",
+    "brief": "The servant is despised, suffers for others' sins, and is wounded for our transgressions, and is finally vindicated.",
     "whereWeAre": "Chapter 52 ended by introducing a servant disfigured beyond recognition. Here his story is told in full: rejected and acquainted with grief despite his innocence, his suffering is interpreted as bearing the iniquities of others, and the poem ends with his vindication and ongoing intercession. Chapter 54 turns from this individual suffering to Zion's own coming joy, a barren city called to sing because of what that suffering accomplished.",
     "keyFigures": [
       {
@@ -2490,12 +2543,12 @@
       {
         "verse": 1,
         "reference": "Romans 10:16",
-        "explanation": "Question about who believed the report."
+        "explanation": "Paul quotes Isaiah's question about who believed the report while explaining that not everyone has obeyed the gospel."
       },
       {
         "verse": 4,
         "reference": "Matthew 8:17",
-        "explanation": "About bearing infirmities and sicknesses."
+        "explanation": "Matthew identifies Jesus' healings as fulfilling Isaiah's words about bearing human infirmities and sicknesses."
       },
       {
         "verse": 7,
@@ -2505,17 +2558,18 @@
       {
         "verse": 9,
         "reference": "1 Peter 2:22",
-        "explanation": "The statement that no deceit was found in his mouth."
+        "explanation": "Peter applies Isaiah's description of the servant's sinlessness and lack of deceit to Jesus while describing his suffering."
       },
       {
         "verse": 12,
         "reference": "Luke 22:37",
-        "explanation": "About being counted among transgressors."
+        "explanation": "Jesus quotes Isaiah's words about being numbered with transgressors and says they must be fulfilled in him."
       }
     ]
   },
   "Isaiah 54": {
     "summary": "Barren Zion is called to sing, enlarge her tent, and cease fearing shame (Isaiah 54:1–8). God compares his commitment to Noah's covenant and promises rebuilt beauty, instructed children, security, and the failure of condemning weapons (Isaiah 54:9–17).",
+    "brief": "Barren Zion is told to sing and enlarge her tent, and God promises her everlasting kindness, a secure future, and children taught by him.",
     "whereWeAre": "Chapter 53 described the servant's suffering accomplishing something for others. Here Zion receives the benefit directly: once barren and ashamed, she is called to sing and enlarge her tent, as God compares his commitment to her with his ancient oath to Noah and promises rebuilt beauty and security no weapon can overturn. Chapter 55 extends that same promised abundance into an open invitation for anyone thirsty or poor to come and receive it.",
     "keyFigures": [
       {
@@ -2558,17 +2612,18 @@
       {
         "verse": 1,
         "reference": "Galatians 4:27",
-        "explanation": "The instruction for the barren woman to rejoice."
+        "explanation": "Paul quotes Isaiah's call for the barren woman to rejoice while discussing the children of promise through Sarah and the Jerusalem above."
       },
       {
         "verse": 13,
         "reference": "John 6:45",
-        "explanation": "The promise that all will be taught by God."
+        "explanation": "Jesus quotes Isaiah's promise that people will be taught by God while explaining how those taught by the Father come to him."
       }
     ]
   },
   "Isaiah 55": {
     "summary": "The thirsty and poor are invited to receive food and drink without payment (Isaiah 55:1–5). Hearers are called to seek the Lord and turn from wrongdoing (Isaiah 55:6–9). God's effective word is compared with rain and snow, and return is pictured with singing hills and flourishing trees (Isaiah 55:10–13).",
+    "brief": "The LORD invites the thirsty to come and drink without cost, calls the wicked to return, and promises that his word will accomplish his purpose.",
     "whereWeAre": "Chapter 54 promised Zion a rebuilt and lasting security. Here that same abundance is opened to anyone willing to receive it: the thirsty and poor are invited to food and drink without payment, called to seek the Lord while he may be found, and promised that his word accomplishes its purpose as surely as rain makes the earth grow. Chapter 56 turns this open invitation into a specific test case, welcoming foreigners and eunuchs who keep God's covenant.",
     "keyFigures": [
       {
@@ -2611,12 +2666,13 @@
       {
         "verse": 3,
         "reference": "Acts 13:34",
-        "explanation": "Promise of the sure mercies of David."
+        "explanation": "Paul cites Isaiah's promise of the sure mercies of David in proclaiming the resurrection of Jesus and God's enduring promises."
       }
     ]
   },
   "Isaiah 56": {
     "summary": "The Lord calls for justice and Sabbath faithfulness as salvation draws near (Isaiah 56:1–2). Foreigners and eunuchs devoted to the covenant are promised an enduring place in God's house of prayer for all peoples (Isaiah 56:3–8). The final oracle denounces blind and greedy watchmen (Isaiah 56:9–12).",
+    "brief": "God calls for justice and Sabbath faithfulness, welcomes faithful foreigners and eunuchs into his house of prayer, and condemns Israel’s blind, self-serving watchmen.",
     "whereWeAre": "Chapter 55 opened God's grace to anyone willing to receive it. Here that openness becomes concrete policy: foreigners and eunuchs who keep the Sabbath and hold to God's covenant are promised a lasting place in a house of prayer meant for 'all people,' even as the chapter closes denouncing Israel's own blind and greedy watchmen. Chapter 57 continues that same contrast, showing the righteous quietly disappearing while idolatry flourishes unchecked.",
     "keyFigures": [
       {
@@ -2659,22 +2715,23 @@
       {
         "verse": 7,
         "reference": "Luke 19:46",
-        "explanation": "Designation of his house as a house of prayer."
+        "explanation": "Jesus cites Isaiah's designation of God's house as a house of prayer when rebuking wrongdoing in the temple."
       },
       {
         "verse": 7,
         "reference": "Mark 11:17",
-        "explanation": "Designation of his house as a house of prayer."
+        "explanation": "Jesus quotes Isaiah's words about God's house being a house of prayer for all nations while confronting commerce in the temple."
       },
       {
         "verse": 7,
         "reference": "Matthew 21:13",
-        "explanation": "House being called a house of prayer."
+        "explanation": "Jesus quotes Isaiah's declaration that God's house is a house of prayer while driving buyers and sellers from the temple."
       }
     ]
   },
   "Isaiah 57": {
     "summary": "The righteous are taken away without their neighbors recognizing what it means (Isaiah 57:1–2). A sharp denunciation confronts idolatrous practices and unfaithfulness (Isaiah 57:3–13). The Lord then promises revival to the contrite but denies peace to the wicked (Isaiah 57:14–21).",
+    "brief": "The righteous perish unnoticed, idolatry is condemned, and the LORD promises to revive the contrite but gives no peace to the wicked.",
     "whereWeAre": "Chapter 56 denounced leaders too negligent to notice real danger. Here that same blindness shows itself again: the righteous are taken away and no one even registers what their loss means, while the chapter sharply denounces the community's idolatry before promising revival to the humble and contrite, though never peace to the wicked. Chapter 58 exposes a related blindness, a community that fasts sincerely while still oppressing the people around it.",
     "keyFigures": [
       {
@@ -2717,6 +2774,7 @@
   },
   "Isaiah 58": {
     "summary": "God exposes a community that fasts while exploiting laborers and quarreling (Isaiah 58:1–5). The fast God favors loosens oppression, feeds the hungry, shelters the homeless, and clothes the naked (Isaiah 58:6–12). Honoring the Sabbath brings delight in the Lord (Isaiah 58:13–14).",
+    "brief": "God rejects a fast that goes with oppression and calls for the kind he desires, to loose bonds, feed the hungry, and shelter the homeless.",
     "whereWeAre": "Chapter 57 promised healing to the humble but no peace to the wicked. Here that same gap between appearance and reality becomes very specific: a community fasts sincerely while still exploiting its own laborers, and God insists that the fast he actually wants loosens oppression, feeds the hungry, and shelters the homeless instead. Chapter 59 widens this same concern for justice, insisting that it is violence and injustice, not any failure of God's power, that has separated the people from him.",
     "keyFigures": [
       {
@@ -2759,6 +2817,7 @@
   },
   "Isaiah 59": {
     "summary": "The chapter insists God's power has not failed; violence, lies, and injustice have separated the people from him (Isaiah 59:1–8). A communal confession acknowledges darkness and failed justice (Isaiah 59:9–15). The Lord takes up the cause of righteousness and announces a redeemer for Zion and an enduring covenant Spirit (Isaiah 59:16–21).",
+    "brief": "The people's sins have separated them from God, who sees no justice and takes up the cause himself, promising a Redeemer for Zion.",
     "whereWeAre": "Chapter 58 named practical injustice as the real obstacle to God's blessing. Here that same point is pressed further: God's power has not grown too short to save, it is the people's own violence and lies that have separated them from him, until a communal confession of failed justice leads the Lord to take up the cause of righteousness himself, promising both a redeemer and an enduring covenant Spirit. Chapter 60 answers that promised redemption with a vision of Zion rising, finally, into glory.",
     "keyFigures": [
       {
@@ -2801,12 +2860,13 @@
       {
         "verse": 7,
         "reference": "Romans 3:15-17",
-        "explanation": "Words about feet swift to shed blood and not knowing peace."
+        "explanation": "Paul draws on Isaiah's description of feet rushing to shed blood as part of his scriptural indictment of human sin."
       }
     ]
   },
   "Isaiah 60": {
     "summary": "Zion is summoned to rise and shine because the Lord's glory has come (Isaiah 60:1–3). Nations and kings bring children, wealth, and rebuilding help to her gates (Isaiah 60:4–16). Violence ends and God becomes her everlasting light (Isaiah 60:17–22).",
+    "brief": "Zion is told to arise and shine because the LORD's glory has come, and nations will bring wealth and the LORD will be her everlasting light.",
     "whereWeAre": "Chapter 59 promised that God himself would intervene when no one else could. Here that intervention arrives as glory: Zion is summoned to rise and shine because the Lord's own glory has come, with nations and kings bringing children, wealth, and rebuilding help to her gates until violence ends and God himself becomes her everlasting light. Chapter 61 narrows this grand vision to a single anointed speaker, sent to announce that same good news directly to the poor.",
     "keyFigures": [
       {
@@ -2849,6 +2909,7 @@
   },
   "Isaiah 61": {
     "summary": "An anointed speaker announces good news to the poor, freedom to captives, and comfort to mourners (Isaiah 61:1–3). Ruins will be rebuilt and a priestly people will enjoy an enduring covenant (Isaiah 61:4–9); the chapter ends with a song of salvation and righteousness (Isaiah 61:10–11).",
+    "brief": "An anointed messenger announces good news to the poor and freedom for captives, promising that ruins will be rebuilt and God will clothe his people with salvation.",
     "whereWeAre": "Chapter 60 pictured Zion's rising glory drawing nations to her light. Here a single anointed speaker is sent to bring that same good news directly to individuals: liberty for captives, comfort for mourners, and rebuilt ruins for a people who will be called priests of the Lord. Chapter 62 continues in that speaker's own voice, refusing to stay silent until Zion's righteousness is finally visible to everyone.",
     "keyFigures": [
       {
@@ -2901,12 +2962,13 @@
       {
         "verse": 2,
         "reference": "Luke 4:19",
-        "explanation": "Proclamation of the acceptable year of the Lord; he does not quote the entire verse."
+        "explanation": "Jesus reads Isaiah's proclamation of the Lord's acceptable year in the synagogue and says the Scripture is fulfilled in his listeners' hearing."
       }
     ]
   },
   "Isaiah 62": {
     "summary": "The speaker refuses silence until Zion's righteousness shines and she receives a new name (Isaiah 62:1–5). Watchmen are appointed to keep calling on God (Isaiah 62:6–9), and the chapter summons preparations for returning people and heralds the city's redemption (Isaiah 62:10–12).",
+    "brief": "The speaker will not be silent until Zion's righteousness shines, and she is given a new name, as watchmen are set on her walls.",
     "whereWeAre": "Chapter 61 closed with a song celebrating salvation and righteousness. Here the speaker takes up that same hope as a personal commitment, refusing to stay silent until Zion's righteousness is visible and she receives a new name, while watchmen are appointed to keep calling on God and the way is prepared for her returning people. Chapter 63 turns from this patient, hopeful watching to a sudden, dramatic scene of judgment, a warrior arriving from Edom.",
     "keyFigures": [
       {
@@ -2949,6 +3011,7 @@
   },
   "Isaiah 63": {
     "summary": "A warrior coming from Edom is portrayed with red-stained garments, symbolizing judgment on hostile powers (Isaiah 63:1–6). The remainder recalls God's mercies in the exodus and wilderness, acknowledges rebellion, and pleads for the Lord to return to his people (Isaiah 63:7–19).",
+    "brief": "A vision depicts a warrior coming from Edom in bloodstained clothing to execute judgment; the people then recall God’s mercies and plead for his return.",
     "whereWeAre": "Chapter 62 ended with watchmen preparing the way for Zion's restoration. Here a strikingly different figure appears first, a warrior coming from Edom with garments stained red from judgment on hostile powers, before the chapter turns to a communal prayer that recalls God's past mercies in the exodus, confesses rebellion, and pleads for his renewed presence. Chapter 64 continues that same prayer, pressing the plea further and asking God to tear the heavens open.",
     "keyFigures": [
       {
@@ -2995,6 +3058,7 @@
   },
   "Isaiah 64": {
     "summary": "Continuing the communal prayer, the speakers long for God to tear open the heavens and act as in earlier mighty deeds (Isaiah 64:1–4). They confess uncleanness and frailty, address God as potter and father, and lament that Zion and the temple lie in ruins (Isaiah 64:5–12).",
+    "brief": "The people long for God to tear open the heavens, confess their uncleanness, call him their Father and potter, and lament the ruined temple.",
     "whereWeAre": "Chapter 63 opened a communal prayer recalling God's past mercies. Here that prayer presses further, longing for God to tear open the heavens and act as dramatically as he once did, while the speakers confess their own uncleanness, address God as both potter and father, and lament that Zion and the temple now lie in ruins. Chapter 65 answers this long prayer directly, with God describing exactly how available he has actually been to a rebellious people.",
     "keyFigures": [
       {
@@ -3037,6 +3101,7 @@
   },
   "Isaiah 65": {
     "summary": "The Lord describes being available to a rebellious people yet confronting idolatry and arrogance (Isaiah 65:1–7). The fate of faithful servants contrasts with that of those rejecting the Lord (Isaiah 65:8–16). A vision of new heavens, new earth, joyful Jerusalem, long life, and peace among animals closes the chapter Isaiah 65:17–25.",
+    "brief": "God says he reached out to a rebellious people, separates his servants from the rebellious, and promises a new heaven and new earth.",
     "whereWeAre": "Chapter 64 lamented the ruined temple and pleaded for God's intervention. Here God answers directly, describing himself as available all along to a people who simply would not turn to him, even as he distinguishes his faithful servants from those who reject him and promises, beyond all this, new heavens and a new earth where even animals live at peace. Chapter 66 closes the book with one final oracle, combining that same promised joy with a final warning.",
     "keyFigures": [
       {
@@ -3079,17 +3144,18 @@
       {
         "verse": 1,
         "reference": "Romans 10:20",
-        "explanation": "About being found by those who did not seek him."
+        "explanation": "Paul quotes Isaiah's words about being found by those who had not sought God while explaining the inclusion of the Gentiles."
       },
       {
         "verse": 2,
         "reference": "Romans 10:21",
-        "explanation": "About reaching out to a disobedient people."
+        "explanation": "Paul quotes Isaiah's picture of God stretching out his hands to a disobedient people while speaking about Israel's response."
       }
     ]
   },
   "Isaiah 66": {
     "summary": "God declares that heaven is his throne and no building contains him; he regards the humble who tremble at his word (Isaiah 66:1–4). Zion gives birth suddenly to a people and receives consolation (Isaiah 66:5–14). Judgment falls on idolatry and wickedness, while all nations are gathered to witness glory and worship in a new heavens and earth (Isaiah 66:15–24).",
+    "brief": "God declares heaven his throne, promises comfort for Jerusalem, warns of judgment against the rebellious, and speaks of new heavens and a new earth.",
     "whereWeAre": "Chapter 65 promised new heavens and a new earth beyond all present ruin. Here the book closes on that same note, combined with a final warning: God declares that no building, however grand, could ever contain him, Zion gives birth to a people suddenly and without labor, and the book ends with nations gathered from everywhere to witness God's glory, even as idolatry and wickedness still face judgment. The next book, Jeremiah, turns from Isaiah's sweeping visions to one prophet's own anguished, personal struggle to warn a nation that will not listen.",
     "keyFigures": [
       {
@@ -3136,12 +3202,12 @@
       {
         "verse": 1,
         "reference": "Acts 7:49-50",
-        "explanation": "Description of heaven as his throne and earth as his footstool."
+        "explanation": "Stephen quotes Isaiah's declaration that heaven is God's throne and earth his footstool to show that God is not confined to a man-made house."
       },
       {
         "verse": 24,
         "reference": "Mark 9:48",
-        "explanation": "The warning that the worm does not die and the fire is not quenched."
+        "explanation": "Jesus repeats Isaiah's image of the undying worm and unquenched fire when warning about the seriousness of judgment."
       }
     ]
   }

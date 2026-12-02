@@ -1,11 +1,11 @@
 import Foundation
-import OSLog
+import SQLite3
 
-/// Editorial relationship notes for retained Chapter Insights cross references.
-/// The data lives in `ChapterCrossReferenceEditorialCatalog.json`; add pair-specific
-/// explanations there as each book is reviewed.
-enum ChapterCrossReferenceEditorialCatalog {
-    struct Entry: Sendable, Codable {
+/// Editorial relationship notes for retained Chapter Insights cross references. Editors write
+/// them in `Scripts/cross_reference_notes.json` as each book is reviewed; the insights build
+/// loads them into BibleInsights.sqlite (`chapter_cross_reference_notes`).
+enum ChapterCrossReferenceEditorialCatalog: BundledSQLiteReading {
+    struct Entry: Sendable {
         let bookName: String
         let chapterNumber: Int
         let sourceVerse: Int
@@ -14,8 +14,6 @@ enum ChapterCrossReferenceEditorialCatalog {
         let targetVerse: Int
         let relationshipDescription: String
     }
-
-    nonisolated static let resourceName = "ChapterCrossReferenceEditorialCatalog"
 
     nonisolated static let entries: [Entry] = loadEntries()
 
@@ -82,26 +80,34 @@ enum ChapterCrossReferenceEditorialCatalog {
 
     // MARK: - Loading
 
-    /// Anchors bundle lookup to the bundle that contains this file, so the catalog
-    /// resolves in the app and in hosted unit tests alike.
-    private final class BundleToken {}
-
+    /// Every note, in the order the editors wrote them; the first note for a pair wins.
     private nonisolated static func loadEntries() -> [Entry] {
-        let logger = Logger(
-            subsystem: Bundle.main.bundleIdentifier ?? "The Bible",
-            category: "CrossReferenceCatalog"
-        )
-        let bundle = Bundle(for: BundleToken.self)
-        guard let url = bundle.url(forResource: resourceName, withExtension: "json") else {
-            logger.error("The cross-reference editorial catalog resource is missing.")
-            return []
-        }
-        do {
-            let data = try Data(contentsOf: url)
-            return try JSONDecoder().decode([Entry].self, from: data)
-        } catch {
-            logger.error("The cross-reference editorial catalog could not be decoded. Error: \(String(describing: error), privacy: .public)")
-            return []
-        }
+        let database = BundledSQLiteDatabase(resourceName: "BibleInsights")
+        return database.withConnection { connection in
+            let query = """
+            SELECT book_name, chapter_number, source_verse,
+                   target_book_name, target_chapter_number, target_verse, relationship_description
+            FROM chapter_cross_reference_notes
+            ORDER BY id;
+            """
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(connection, query, -1, &statement, nil) == SQLITE_OK,
+                  let statement else { return nil }
+            defer { sqlite3_finalize(statement) }
+
+            var entries: [Entry] = []
+            while sqlite3_step(statement) == SQLITE_ROW {
+                entries.append(Entry(
+                    bookName: columnText(statement, at: 0),
+                    chapterNumber: Int(sqlite3_column_int(statement, 1)),
+                    sourceVerse: Int(sqlite3_column_int(statement, 2)),
+                    targetBookName: columnText(statement, at: 3),
+                    targetChapterNumber: Int(sqlite3_column_int(statement, 4)),
+                    targetVerse: Int(sqlite3_column_int(statement, 5)),
+                    relationshipDescription: columnText(statement, at: 6)
+                ))
+            }
+            return entries
+        } ?? []
     }
 }

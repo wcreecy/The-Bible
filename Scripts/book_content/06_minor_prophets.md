@@ -4,61 +4,125 @@ When it was written: Hosea prophesied to the northern kingdom of Israel in its l
 Where: The northern kingdom of Israel, often called Ephraim, and its capital Samaria.
 The world at the time: Prosperity under Jeroboam II gave way to chaos as several kings were assassinated in quick succession. Israel turned for help to Egypt and Assyria, and in 722 BC Assyria destroyed Samaria.
 
-**A Marriage Reflects Israel's Unfaithfulness (Hosea 1:1–2:23)** — God commands Hosea to marry Gomer as a living picture of Israel's betrayal through false worship. Their children receive names of warning, yet God promises that judgment will not end his love: he will restore his people, renew mercy, and again call them his own.
+**A Marriage Reflects Israel's Unfaithfulness (Hosea 1:1–2:23)** — The word of the Lord came to Hosea, the son of Beeri, during the reigns of Uzziah, Jotham, Ahaz, and Hezekiah in Judah and Jeroboam son of Joash in Israel. God told Hosea to marry a woman described as unfaithful, because the people of the land had been unfaithful to the Lord by turning to other gods.
 
-Hosea is a prophet in the northern kingdom of Israel in its last years before Assyria destroys it. God gives him a shocking command: “Go, take unto thee a wife of whoredoms and children of whoredoms: for the land hath committed great whoredom, departing from the LORD.” Hosea's marriage will become a living picture of how Israel has been unfaithful to God by worshiping other gods. So Hosea marries a woman named Gomer.
+Hosea married Gomer, daughter of Diblaim. She conceived and bore a son, and the Lord told Hosea to name him Jezreel. The name carried a warning: God would soon punish the house of Jehu for the bloodshed at Jezreel and bring an end to the kingdom of Israel. He would break Israel's military strength in the valley of Jezreel.
 
-Gomer has three children, and God gives each one a name with a message. The first son is named Jezreel, because God will punish the family of King Jehu for the massacre Jehu committed at the city of Jezreel. The daughter is named Loruhamah, meaning not having obtained mercy, “for I will no more have mercy upon the house of Israel.” The second son is named Loammi, meaning not my people, “for ye are not my people, and I will not be your God.” But right away God adds a promise: one day, in the very place where they were told they are not his people, they will be called “the sons of the living God.”
+Gomer next bore a daughter. The Lord told Hosea to call her Lo-ruhamah, meaning “Not shown mercy,” because he would no longer continue to show mercy to the house of Israel by sparing it. Yet he said he would have mercy on Judah and save them by his own power, not through bows, swords, horses, or armies.
 
-In chapter 2, God speaks like a heartbroken husband. Israel ran after other lovers, the false god Baal, thinking Baal gave her food and wine. “For she did not know that I gave her corn, and wine, and oil.” So God will block her path and take away her harvests until she says, “I will go and return to my first husband.” Then God will win her back: “I will allure her, and bring her into the wilderness, and speak comfortably unto her.” he promises, “I will betroth thee unto me for ever.” and he reverses the children's names: “I will have mercy upon her that had not obtained mercy; and I will say to them which were not my people, Thou art my people; and they shall say, Thou art my God.”
+After Gomer had weaned her daughter, she bore another son. God said to call him Lo-ammi, meaning “Not my people.” The name expressed the broken relationship between Israel and the Lord: “You are not my people, and I will not be your God.”
 
-**Hosea Demonstrates God's Continuing Love (Hosea 3:1–5)** — Hosea is commanded to love an unfaithful woman and purchases her back, illustrating God's continuing love for Israel. The nation will live for a time without king or its former religious life, then return to seek the Lord and David their king.
+But the message did not end with rejection. God promised that Israel's people would become as numerous as the sand along the sea, too many to count. In the very place where they had been told, “You are not my people,” they would be called children of the living God. Judah and Israel would be gathered together under one leader, and the day of Jezreel would become a day of greatness rather than defeat.
 
-Gomer leaves Hosea for other men. Then God tells Hosea, “Go yet, love a woman beloved of her friend, yet an adulteress, according to the love of the LORD toward the children of Israel.” So Hosea goes and pays a price to get her back: “So I bought her to me for fifteen pieces of silver, and for an homer of barley, and an half homer of barley.” He tells her that she must stay with him and be faithful, and he will be faithful to her.
+The Lord then spoke of Israel as an unfaithful wife. He called on her children to confront their mother's unfaithfulness. She had pursued other lovers, claiming they supplied her food, water, wool, linen, oil, and drink. But she had not recognized who actually provided for her.
 
-This shows what will happen to Israel. “For the children of Israel shall abide many days without a king, and without a prince, and without a sacrifice.” They will live in exile for a long time. But afterward, “shall the children of Israel return, and seek the LORD their God, and David their king.” Just as Hosea bought back his unfaithful wife, God will buy back his unfaithful people.
+“I was the one who gave her grain, wine, and oil,” the Lord said. “I gave her silver and gold, and she used them for Baal.”
 
-**Israel Has Forgotten the Lord (Hosea 4:1–5:15)** — God brings charges of violence, dishonesty, adultery, corrupt priesthood, and idol worship against Israel. Ephraim and Judah cannot hide rebellion behind sacrifices or foreign alliances, and God warns that he will withdraw until they acknowledge their guilt and seek him.
+Because of this, God said he would block her path with thorns and walls. She would chase after her lovers but fail to reach them, until she said, “I'll return to my first husband. I was better off then than I am now.” The Lord would take away the harvests she had credited to false gods. Her celebrations would stop, and the vineyards and fig trees she had called payment from her lovers would be ruined.
 
-God brings charges against Israel as if in a court of law. “There is no truth, nor mercy, nor knowledge of God in the land.” Instead, there is cursing, lying, murder, stealing, and adultery. God especially blames the priests, who were supposed to teach his law: “My people are destroyed for lack of knowledge: because thou hast rejected knowledge, I will also reject thee.” The priests are as bad as the people, so “there shall be, like people, like priest.”
+Yet judgment would not be the last word. The Lord said he would draw her into the wilderness and speak kindly to her. He would give her vineyards again and turn the Valley of Achor, a place associated with trouble, into a doorway of hope. She would respond as she had in the days when she came out of Egypt.
 
-The people ask wooden idols for advice. They sacrifice on the hilltops and join in the sexual immorality of pagan worship. God says, “Ephraim is joined to idols: let him alone.” Ephraim is another name for the northern kingdom. When Israel and Judah see how sick they are, they run to Assyria for help instead of to God, but the king of Assyria cannot heal them. So God will be like a lion tearing its prey. Then he will go back to his place “till they acknowledge their offence, and seek my face.”
+In that day, God said, she would no longer call him by a name associated with Baal. He would remove the names of false gods from her speech. He promised peace and safety, and declared, “I will take you as my wife forever—in righteousness, justice, loving kindness, mercy, and faithfulness. Then you will know the Lord.”
 
-**God Desires Mercy Rather Than Empty Worship (Hosea 6:1–7:16)** — Israel speaks of returning, but its devotion fades quickly like morning dew. God desires mercy and knowledge of him rather than empty sacrifice, while the nation continues deceit, corrupt leadership, and trust in Egypt and Assyria instead of sincere repentance.
+Even the names of Hosea's children would be answered with mercy. God would have compassion on the one called “Not shown mercy.” To those called “Not my people,” he would say, “You are my people,” and they would answer, “You are my God.”
 
-The people seem to repent. They say, “Come, and let us return unto the LORD: for he hath torn, and he will heal us.” “After two days will he revive us: in the third day he will raise us up.” But their promises do not last. God says sadly, “O Ephraim, what shall I do unto thee?... for your goodness is as a morning cloud, and as the early dew it goeth away.” Then he tells them what he really wants: “For I desired mercy, and not sacrifice; and the knowledge of God more than burnt offerings.” Jesus quoted this verse twice.
+**Hosea Demonstrates God's Continuing Love (Hosea 3:1–5)** — The Lord spoke to Hosea again. He told him to go and love a woman who was loved by another yet was unfaithful, just as the Lord loved the Israelites even while they turned toward other gods and delighted in offerings associated with their worship.
 
-Chapter 7 shows a nation falling apart. The palace is full of plots, and leaders burn with anger like an oven. King after king is murdered, “there is none among them that calleth unto me.” Israel has mixed with other nations until “Ephraim is a cake not turned,” like a pancake burned on one side and raw on the other. Foreigners are draining its strength, “yea, gray hairs are here and there upon him, yet he knoweth not.” Israel is “like a silly dove without heart,” flying back and forth between Egypt and Assyria for help, instead of turning to God.
+Hosea bought the woman for fifteen pieces of silver and a measure of barley amounting to one and a half homers. He told her, “You must remain with me for many days. You must not be unfaithful or belong to another man. I will do the same toward you.”
 
-**Israel Reaps the Consequences of Rebellion (Hosea 8:1–10:15)** — Israel has broken God's covenant, made idols, and trusted in leaders, wealth, and military strength. Having sown the wind, it will reap the whirlwind through invasion, exile, failed prosperity, and the destruction of its false security.
+Through this act, God spoke of what lay ahead for Israel. For many days the Israelites would live without a king or prince, without sacrifices or sacred pillars, and without the priestly garment or household idols they had relied on. Their familiar political and religious life would be taken away.
 
-An alarm sounds because Israel has broken God's covenant. “They have set up kings, but not by me.” They worship a golden calf at Samaria, but a craftsman made it, “therefore it is not God.” Then comes a famous warning: “For they have sown the wind, and they shall reap the whirlwind.” What they planted will come back much bigger and more destructive.
+But afterward, God said, the Israelites would return. They would seek the Lord their God and David their king, coming with reverence to the Lord and his goodness in days to come.
 
-Israel has forgotten its Maker and trusted in alliances and strong cities. So the people will be taken captive to Assyria. God remembers when he first found Israel: “I found Israel like grapes in the wilderness.” But they turned to Baal, and now “they shall be wanderers among the nations.” Israel is like “an empty vine.” The richer it became, the more altars it built for idols. Their idols will be carried off, and the people will be so terrified that they will say “to the mountains, Cover us; and to the hills, Fall on us.” Jesus repeated these words on the way to the cross.
+**Israel Has Forgotten the Lord (Hosea 4:1–5:15)** — “Listen to the word of the Lord, people of Israel,” Hosea declared. The Lord had a charge against those living in the land: truth, mercy, and knowledge of God were missing. In their place were swearing, lying, murder, stealing, and adultery. Violence followed violence, and the land itself mourned under the wrongdoing of its people.
 
-Yet God still calls them to change: “Sow to yourselves in righteousness, reap in mercy; break up your fallow ground: for it is time to seek the LORD.” But they have done the opposite: “Ye have plowed wickedness, ye have reaped iniquity.”
+God turned his accusation toward the priests. They had rejected the knowledge they were meant to teach, and the people were suffering for lack of it. As their numbers increased, so did their sin. Instead of turning the people away from wrongdoing, the priests benefited from it. God warned that priests and people alike would be held accountable.
 
-**A Father's Love for a Rebellious Nation (Hosea 11:1–12:14)** — God remembers loving Israel as a child and bringing it from Egypt, even though the people turned to Baal. Judgment through Assyria is coming, but his compassion remains; Israel is called to return, practice mercy and justice, and wait on God.
+The Israelites sought answers from carved wood and asked their staffs for guidance. They offered sacrifices on mountains and under shady trees. Their worship had become mixed with unfaithfulness, and their households were being drawn into the same corruption. Hosea warned Judah not to follow Israel into its guilt. He named Gilgal and Beth-aven as places where Israel's worship had become unfaithful to the Lord.
 
-This is one of the most tender chapters in the Bible. God speaks as a loving father: “When Israel was a child, then I loved him, and called my son out of Egypt.” Matthew applies this verse to Jesus coming back from Egypt as a child. God taught Israel to walk, holding them by the arms. “I drew them with cords of a man, with bands of love.” But the more God called them, the more they ran to other gods.
+“Ephraim is joined to idols,” came the warning. Ephraim, one of Israel's leading tribes, was used as a name for the northern kingdom. Its people would chase after worship and pleasures that could never satisfy them.
 
-So Assyria will rule over them. But then God's heart breaks: “How shall I give thee up, Ephraim? how shall I deliver thee, Israel?... mine heart is turned within me.” he will not destroy them completely, “for I am God, and not man; the Holy One in the midst of thee.” One day his children will come home trembling, like birds flying back from Egypt and Assyria.
+The message then turned toward Israel's leaders and priests, and even the royal household. They were responsible for leading people into a trap rather than into justice. God knew Ephraim's wrongdoing; Israel could not hide from him. Pride stood in the way of repentance, and even when they sought the Lord with sacrifices, they would not find him, because he had withdrawn from them.
 
-In chapter 12, Hosea reminds Israel of its ancestor Jacob. Jacob grabbed his brother's heel in the womb and later wrestled with God and wept, asking for his blessing. Israel is like Jacob in his deceit, but not in his seeking God. So God calls, “turn thou to thy God: keep mercy and judgment, and wait on thy God continually.”
+The approaching judgment would affect Judah as well. Its leaders had moved boundaries, and God warned that he would pour out his anger. When Ephraim saw its sickness and Judah saw its wound, they sought help from the powerful king of Assyria. But no foreign ruler could heal the damage that their rebellion had brought.
 
-**The Downfall of a Once-Prosperous Kingdom (Hosea 13:1–16)** — Ephraim's pride, prosperity, and idol worship have led it to forget the God who cared for Israel from Egypt onward. Earthly rulers cannot save the nation, and Samaria faces the severe consequences of rebellion, though God alone remains its true help.
+The Lord compared himself to a lion that seizes its prey and carries it away where no one can rescue it. Then he said he would return to his place until they admitted their guilt and sought him. In their suffering, they might finally seek his face.
 
-Ephraim was once honored among the tribes, but it turned to Baal. Now “they sin more and more,” making idols of silver and saying, “Let the men that sacrifice kiss the calves.” So they will vanish like morning mist, like chaff blown away, and like smoke from a chimney.
+**God Desires Mercy Rather Than Empty Worship (Hosea 6:1–7:16)** — “Come, let us return to the Lord,” the call began. “He has torn us, but he will heal us. He has wounded us, but he will bandage us. After two days he will revive us; on the third day he will raise us up, and we will live before him. Let us press on to know the Lord.” His coming was described as certain as the dawn and refreshing as rain upon the earth.
 
-God reminds them, “Yet I am the LORD thy God from the land of Egypt, and thou shalt know no god but me: for there is no saviour beside me.” he cared for them in the desert, but when they became full and comfortable, “their heart was exalted; therefore have they forgotten me.” Now he will meet them “as a bear that is bereaved of her whelps,” a mother bear whose cubs have been stolen. “O Israel, thou hast destroyed thyself; but in me is thine help.”
+Yet the Lord answered with sorrow over how quickly their devotion disappeared. “What shall I do with you, Ephraim? What shall I do with you, Judah? Your faithfulness is like a morning cloud, like dew that vanishes early.” The prophets had spoken words of judgment because the people had not listened.
 
-Yet even here there is a flash of hope: “I will ransom them from the power of the grave; I will redeem them from death: O death, I will be thy plagues; O grave, I will be thy destruction.” Paul echoes these words in his chapter on the resurrection. But the chapter ends with the terrible reality of the coming Assyrian conquest: “Samaria shall become desolate; for she hath rebelled against her God.”
+“I want mercy, not sacrifice,” God said, “and knowledge of God rather than burnt offerings.” Their offerings could not make up for lives filled with betrayal. Gilead was marked by bloodshed, and even priests were described as a band of robbers who committed violence on the road to Shechem. Israel had become defiled, and Judah too faced an appointed harvest of judgment.
 
-**God Promises Healing and Restoration (Hosea 14:1–9)** — Hosea closes by calling Israel to return, reject trust in Assyria, military power, and idols, and seek forgiveness. God promises healing, free love, and renewed fruitfulness, while the final words distinguish those who walk in God's ways from those who stumble in rebellion.
+Whenever God would have healed Israel, more wrongdoing came into view. Deception filled the streets, and thieves and raiders were at work. The people acted as though God did not see them, but he said their sins surrounded them and stood before his face.
 
-Hosea's book ends with an invitation. “O Israel, return unto the LORD thy God; for thou hast fallen by thine iniquity. Take with you words, and turn to the LORD: say unto him, Take away all iniquity, and receive us graciously.” He even gives them the words to pray, confessing that Assyria cannot save them and promising never again to call idols their gods.
+The king and his officials took pleasure in lies. Their anger smoldered like an oven, breaking into the violence of political plots. Rulers fell, yet no one called on the Lord for help.
 
-God answers with grace: “I will heal their backsliding, I will love them freely: for mine anger is turned away from him. I will be as the dew unto Israel: he shall grow as the lily.” Israel will become like a beautiful, fragrant olive tree. Ephraim will say, “What have I to do any more with idols?” The book ends with a word for every reader: “Who is wise, and he shall understand these things?... for the ways of the LORD are right, and the just shall walk in them: but the transgressors shall fall therein.”
+Ephraim mixed freely among other nations but did not see how this was weakening it. God compared the nation to a cake cooked on only one side. Strangers had consumed its strength, and it did not notice. Gray hairs had appeared, yet it did not recognize its decline. Israel's pride testified against it, but the people still would not return to their God.
+
+Instead, Ephraim fluttered like a foolish dove, calling first to Egypt and then to Assyria. They cried out on their beds and gathered for grain and wine, but their hearts did not turn toward the Lord. God had taught and strengthened them, yet they planned evil against him. They were like a faulty bow that could not shoot straight. Their leaders would fall, and the nation would face the consequences of its misplaced trust.
+
+**Israel Reaps the Consequences of Rebellion (Hosea 8:1–10:15)** — “Put the trumpet to your mouth!” The warning was urgent. An enemy was coming against the Lord's people because they had broken his covenant and rebelled against his law. They cried, “My God, we know you,” but their actions showed otherwise. They had rejected what was good, and an enemy would pursue them.
+
+“They have appointed kings, but not through me,” the Lord said. They used their silver and gold to make idols. Hosea spoke against the calf worshiped in Samaria: it had been made by a craftsman and could not be God. It would be broken to pieces.
+
+“They have planted the wind, and they will harvest the whirlwind.” Their fields would produce no lasting grain, and whatever did grow would be swallowed up by foreigners. Israel had gone among the nations seeking protection, making agreements that would not save it. The more altars it built, the more places it had to sin. Though God had given his law, the people treated it as something strange. They offered sacrifices and ate the meat, but the Lord did not accept their worship.
+
+Israel had forgotten its Maker and built palaces, while Judah had multiplied fortified cities. But walls and wealth could not shield them from the judgment God announced.
+
+“Do not celebrate, Israel, as the nations do,” Hosea warned. Their harvest festivals could no longer be occasions of gladness, because they had turned from the Lord. The days of punishment were coming. Their food and offerings would be made unclean by exile, and their feasts could no longer be celebrated as before. Egypt and Assyria stood ahead as places of suffering rather than rescue.
+
+God remembered finding Israel like grapes in the wilderness, like the first ripe fruit on a fig tree. But at Baal-peor the people had given themselves to shameful worship. Their glory would fade, and the loss of children would become part of their sorrow. Hosea's words included a painful cry about the suffering of the coming days. God spoke of driving them from his house because of their wickedness, and they would wander among the nations.
+
+Israel had been like a spreading vine, producing fruit for itself. But the more prosperous it became, the more altars and sacred pillars it made. Its heart had become divided. The people spoke false words, made dishonest agreements, and watched injustice grow like poisonous plants in a field.
+
+The calf at Beth-aven would be carried away, and its worshipers would mourn. Israel's king would disappear like foam on water. The high places where they had sinned would be covered with thorns and weeds. Terrified, the people would call to the mountains, “Cover us!” and to the hills, “Fall on us!”
+
+Still the Lord called them to another way: “Plant righteousness for yourselves and harvest mercy. Break up your hard ground, because it is time to seek the Lord, until he comes and rains righteousness on you.” But they had planted wickedness, harvested injustice, and eaten the fruit of lies. Because they trusted their own strength and many soldiers, war would rise against their cities. Their fortresses would fall, and the king of Israel would be cut off.
+
+**A Father's Love for a Rebellious Nation (Hosea 11:1–12:14)** — “When Israel was a child, I loved him, and I called my son out of Egypt,” the Lord said.
+
+But the more Israel was called, the farther the people turned away. They offered sacrifices to Baal and burned incense to carved images. They did not recognize the one who had cared for them.
+
+“I taught Ephraim to walk,” God said, “taking them by their arms, but they did not know that I healed them.” He had drawn them with kindness and love, lifting the burden from them and providing food. Yet the people refused to return to him. They would fall under Assyria's power, and the sword would strike their cities because of their own plans.
+
+Even as God spoke of judgment, he also spoke of deep compassion. “How can I give you up, Ephraim? How can I hand you over, Israel?” He mentioned Admah and Zeboim, cities associated with destruction. His heart turned within him, and his compassion was stirred. He declared that he would not carry out the full fierceness of his anger to destroy Ephraim, for he was God and not a man, the Holy One among them.
+
+The Lord spoke of a day when his people would follow him again. He would roar like a lion, and his children would come trembling from the west, from Egypt, and from Assyria. He would settle them in their homes.
+
+Still, deceit surrounded him. Ephraim chased after the wind, multiplying lies and violence, making an agreement with Assyria while sending oil to Egypt. Judah also faced the Lord's charge, and God would repay Jacob's descendants according to their ways.
+
+Hosea remembered Jacob, Israel's ancestor. Even before birth, Jacob grasped his brother's heel. Later he struggled for a blessing, wept, and sought favor. At Bethel God had spoken with him. The Lord, the God of hosts, was still the one whom his people were called to seek.
+
+“So return to your God,” came the appeal. “Keep mercy and justice, and wait for your God continually.”
+
+But Ephraim boasted of wealth gained through dishonest dealing. Its merchants used false scales, yet the people insisted no one could find wrongdoing in them. The Lord reminded them that he had been their God since Egypt and had spoken through prophets, giving visions and messages. He had brought Israel out of Egypt through a prophet and cared for them through a prophet. Yet the nation had provoked him bitterly, and its guilt would not be overlooked.
+
+**The Downfall of a Once-Prosperous Kingdom (Hosea 13:1–16)** — There had been a time when Ephraim's words carried weight and the tribe was honored in Israel. But when it turned to Baal, it became guilty. Now the people continued making silver idols with their own skill, telling worshipers to offer sacrifices and kiss the calves.
+
+God said they would disappear like morning mist, like dew that quickly evaporates, like chaff blown from a threshing floor, and like smoke escaping through a window.
+
+“Yet I have been the Lord your God since the land of Egypt,” he said. “You must know no god besides me, because there is no savior apart from me.” He had known them in the wilderness, in the dry land. When they had pasture and plenty, they were satisfied. But as they grew full, they became proud and forgot him.
+
+Because of this, God spoke of judgment using the fierce images of a lion, a leopard, and a bear robbed of its cubs. The nation that had rejected his protection could not protect itself.
+
+“Israel, you have destroyed yourself,” he said, “but your help is in me.” Where was the king who could save them now? Where were the rulers they had once demanded? God had given them a king in his anger and taken him away in his wrath.
+
+Ephraim's guilt was stored up, and the nation was compared to a child who did not come forth when the time of birth arrived. The Lord spoke of ransom from the power of the grave and redemption from death, calling out to death and the grave. Yet the words were followed by the announcement that compassion would be hidden from his sight. Judgment was still approaching.
+
+Though Ephraim had flourished among his brothers, a scorching east wind would come from the Lord and dry up his spring. His treasures would be plundered. Samaria would bear its guilt for rebelling against God, and Hosea did not soften the terrible violence described in the warning against the city.
+
+**God Promises Healing and Restoration (Hosea 14:1–9)** — “Israel, return to the Lord your God,” Hosea pleaded, “because your sin has brought you down.”
+
+They did not need to come with boasts or claims of innocence. They were told to bring words of confession: “Take away all our wrongdoing and receive us graciously, so that we may offer the praise of our lips.” They were to admit that Assyria could not save them, that horses and military power were not their hope, and that they would no longer call the work of their hands their gods. The fatherless found mercy in the Lord.
+
+Then came God's promise: “I will heal their unfaithfulness. I will love them freely, because my anger has turned away from them.”
+
+He would be like dew to Israel. The people would blossom like a lily and put down roots like the trees of Lebanon. Their branches would spread, their beauty would be like an olive tree, and their fragrance like Lebanon. Those who lived under God's care would flourish like grain and blossom like a vine, with a reputation like the wine of Lebanon.
+
+Ephraim would turn away from idols. The Lord would hear and care for him. God compared himself to a flourishing evergreen tree, the source from which his people's fruitfulness came.
+
+The closing words called for wisdom and understanding: “Who is wise enough to understand these things? Who has understanding enough to know them? The ways of the Lord are right. Those who are righteous walk in them, but rebels stumble in them.”
 
 # Joel
 When it happened: Joel gives no date. Suggestions range from the 800s BC to after the exile; the book assumes the temple and its priests are functioning and mentions trade with the Greeks (Joel 3:6).
@@ -66,47 +130,95 @@ When it was written: Nothing more is known about Joel than his father's name (Jo
 Where: Judah and Jerusalem.
 The world at the time: A devastating plague of locusts and a drought had ruined the land's crops, so that even the offerings at the temple had stopped. Joel saw in this disaster a warning of the coming day of the LORD.
 
-**A Devastating Plague Strikes the Land (Joel 1:1–20)** — A severe locust plague, drought, and fire destroy Judah's crops, leaving fields, animals, homes, and temple offerings in distress. Joel calls priests, elders, and all the people to mourn, fast, gather at the temple, and cry out to the Lord.
+**A Devastating Plague Strikes the Land (Joel 1:1–20)** — The word of the Lord came to Joel, the son of Pethuel. He called the elders and everyone living in the land to listen. Had anything like this happened in their lifetime or in the days of their ancestors? They were to tell their children, and their children were to pass the account down to the generations that followed.
 
-A terrible disaster has struck the land of Judah. Joel asks the old men if they have ever seen anything like it. “Tell ye your children of it, and let your children tell their children.” Wave after wave of locusts has swept through, eating everything: “That which the palmerworm hath left hath the locust eaten; and that which the locust hath left hath the cankerworm eaten; and that which the cankerworm hath left hath the caterpiller eaten.” These may be different kinds of locusts, or the same insects at different stages of growth.
+What one swarm of locusts had left behind, another had eaten. More came after them, until the land was stripped of its crops. Joel described the swarm as a powerful nation with teeth like a lion's. It had ruined the vines, torn the bark from the fig trees, and left their branches bare and white.
 
-The locusts are like an invading army with lion's teeth. They strip the vines and the fig trees bare. “The field is wasted, the land mourneth.” With no grain or wine left, even the daily offerings at the temple have stopped. A drought makes it worse, and fire burns the pastures. Even the animals cry out because there is no water.
+“Wake up and weep, you who drink wine,” Joel called. “Mourn, because the new wine has been taken from your mouths.” He called the people to grieve like a young woman mourning the husband she had been promised.
 
-Joel calls the priests to put on sackcloth and mourn. He tells them, “Sanctify ye a fast, call a solemn assembly... and cry unto the LORD.” This disaster is a warning of something worse: “Alas for the day! for the day of the LORD is at hand.”
+The fields were ruined. Grain had been destroyed, and the vines and fruit trees had dried up. Wheat and barley were gone, leaving farmers and vineyard workers with nothing to harvest. Even the grain offerings and drink offerings had stopped at the house of the Lord. The priests who served there mourned because there was nothing to bring.
 
-**The Approaching Day of the Lord (Joel 2:1–11)** — Joel sounds an alarm in Zion and describes the approaching day of the Lord as an overwhelming force that leaves a fruitful land desolate. The passage uses locust-like and army-like imagery and presents the judgment as coming under God's authority.
+“Put on sackcloth and mourn, you priests,” Joel said. “Spend the night in mourning, you who serve at the altar. Declare a fast. Call everyone together—elders and all who live in the land—and cry out to the Lord your God.”
 
-“Blow ye the trumpet in Zion, and sound an alarm in my holy mountain.” The day of the LORD is coming, “A day of darkness and of gloominess.” Joel describes a great army sweeping across the land. In front of it the land is like the garden of Eden, but behind it is a desert. The soldiers look like horses and run like war horses. They climb walls, never break ranks, and “enter in at the windows like a thief.”
+The devastation also pointed toward a greater warning. “How terrible that day will be! The day of the Lord is near. It will come with destruction from the Almighty.”
 
-Joel may be describing the locusts as if they were an army, or a human army coming like a swarm of locusts. Either way, God is the one leading it: “the LORD shall utter his voice before his army.” “For the day of the LORD is great and very terrible; and who can abide it?”
+Food had vanished before their eyes, and joy and gladness had disappeared from God's house. Seed lay dried beneath the ground, storehouses stood empty, and barns were broken down because there was no grain. Herds of cattle wandered in distress because there was no pasture, and flocks of sheep suffered too.
 
-**God Calls His People to Return (Joel 2:12–17)** — Even as judgment approaches, God calls the people to return with all their hearts through fasting, mourning, and prayer. he seeks hearts changed within, not only outward signs of grief, and summons every part of the nation to seek his mercy.
+Joel himself cried to the Lord. Fire had consumed the open pastures, and flames had burned the trees of the field. Even wild animals cried out to God. The streams had dried up, and the grazing land had been burned.
 
-But it is not too late. God says, “turn ye even to me with all your heart, and with fasting, and with weeping, and with mourning: And rend your heart, and not your garments.” People tore their clothes to show grief, but God wants their hearts to change, not just their clothes. “Turn unto the LORD your God: for he is gracious and merciful, slow to anger, and of great kindness.” “Who knoweth if he will return and repent, and leave a blessing behind him?”
+**The Approaching Day of the Lord (Joel 2:1–11)** — “Blow the trumpet in Zion!” came the warning. “Sound the alarm on God's holy mountain. Let everyone in the land tremble, because the day of the Lord is coming. It is near.”
 
-Joel calls everyone to gather at the temple, the elders, the children, and even nursing babies. Even a bride and groom must leave their wedding. The priests should weep between the porch and the altar and pray, “Spare thy people, O LORD, and give not thine heritage to reproach,” so the nations will not ask, “Where is their God?”
+Joel described a day of darkness and thick clouds, when a great and powerful force would spread across the mountains like morning light. Nothing like it had been seen before, and nothing like it would come again for generations.
 
-**God Promises to Restore the Land (Joel 2:18–27)** — God promises pity for his people, renewed grain, wine, oil, rain, and fruitful fields. he will remove the destructive force and restore the years consumed by locusts, so Judah will know that the Lord is present among them.
+Fire devoured what lay ahead, and flames followed behind. Before the force passed through, the land looked like a garden full of life. Afterward, it was a barren wilderness. Nothing escaped.
 
-God answers their prayer. “Then will the LORD be jealous for his land, and pity his people.” he will send grain, wine, and oil again and drive the invading army away into the desert. Joel speaks comfort to the land and the animals: “Fear not, O land; be glad and rejoice: for the LORD will do great things.” The rains will come, the threshing floors will be full of wheat, and the barrels will overflow with wine and oil.
+They looked like horses rushing into battle. They raced over the mountaintops with a noise like chariots, like fire crackling through dry plants, like an army ready to fight. People shook with fear at the sight. Faces grew pale.
 
-Then God makes a promise that has comforted many people after hard times: “And I will restore to you the years that the locust hath eaten.” The people will eat until they are full and praise God, who has done wonders for them. “And ye shall know that I am in the midst of Israel... and my people shall never be ashamed.”
+They charged like warriors and climbed walls like soldiers. Each followed its own path without breaking ranks. They did not crowd one another or turn aside. They rushed into the city, ran along its walls, climbed into houses, and entered through windows like thieves.
 
-**God Promises to Pour Out His Spirit (Joel 2:28–32)** — God promises to pour out his Spirit on people of every generation and social position, with sons and daughters prophesying and servants included. Signs will precede the day of the Lord, yet everyone who calls on the Lord's name will find deliverance.
+The earth trembled before them, and the heavens shook. The sun and moon grew dark, and the stars withheld their light.
 
-Then God promises something even greater than a good harvest: “And it shall come to pass afterward, that I will pour out my spirit upon all flesh; and your sons and your daughters shall prophesy, your old men shall dream dreams, your young men shall see visions.” his Spirit will come even on servants, men and women alike.
+Above the terrible force, the Lord gave his voice. His army was vast, and the one who carried out his command was powerful. The day of the Lord would be great and dreadful. Who could endure it?
 
-There will be signs in the sky: “The sun shall be turned into darkness, and the moon into blood, before the great and the terrible day of the LORD come. And it shall come to pass, that whosoever shall call on the name of the LORD shall be delivered.” On the day of Pentecost, when the Holy Spirit came on Jesus' followers, Peter stood up and quoted this passage, saying, “this is that which was spoken by the prophet Joel” (Acts 2:16).
+**God Calls His People to Return (Joel 2:12–17)** — Even with this warning hanging over the land, the Lord called his people back.
 
-**The Nations Face God's Judgment (Joel 3:1–16)** — God gathers nations for judgment because they scattered his people, divided their land, and traded their lives. The valley of Jehoshaphat becomes a place of divine judgment, while the Lord is a refuge for Israel amid the shaking of heaven and earth.
+“Return to me with all your heart,” he said, “with fasting, weeping, and mourning. Tear your hearts, not merely your clothes.”
 
-When God restores his people, he will also judge the nations that hurt them. he will gather them in “the valley of Jehoshaphat,” a name that means the LORD judges. These nations scattered God's people and divided up their land. They even traded children for prostitutes and wine. Tyre, Sidon, and the Philistines stole the treasures of God's temple and sold the people of Judah as slaves to the Greeks. God will pay them back.
+Tearing clothing was a public sign of grief. But the people were not to stop with an outward display. They were to turn back to the Lord their God, who was gracious and merciful, slow to anger, full of kindness, and willing to hold back disaster.
 
-Then God calls the nations to prepare for war. In a reversal of Isaiah's famous promise of peace, he says, “Beat your plowshares into swords, and your pruninghooks into spears.” Huge crowds gather for judgment: “Multitudes, multitudes in the valley of decision: for the day of the LORD is near in the valley of decision.” The sun and moon will go dark, and “The LORD also shall roar out of Zion.” But for his own people, “the LORD will be the hope of his people, and the strength of the children of Israel.”
+“Who knows?” Joel asked. “Perhaps he will turn and show mercy, leaving a blessing behind so that grain and drink offerings can be brought to the Lord again.”
 
-**The Lord Dwells With His People (Joel 3:17–21)** — Joel ends with Jerusalem made holy, Judah restored to abundant fruitfulness, and the Lord dwelling in Zion. Egypt and Edom face judgment for violence against Judah, while God promises an enduring future for his people.
+Once more he called for a trumpet to sound in Zion. The people were to set apart a fast and gather for a solemn assembly. The elders were to come, along with children and nursing babies. Even a bridegroom was to leave his room and a bride her chamber. No part of the community was to remain apart from this call to seek the Lord.
 
-Joel ends with a beautiful picture of the future. “So shall ye know that I am the LORD your God dwelling in Zion, my holy mountain.” The land that the locusts ruined will overflow with good things: “the mountains shall drop down new wine, and the hills shall flow with milk, and all the rivers of Judah shall flow with waters.” A spring will flow out of the temple. Egypt and Edom will be desolate because of their violence against Judah. “But Judah shall dwell for ever, and Jerusalem from generation to generation.” The book ends, “for the LORD dwelleth in Zion.”
+The priests were to stand between the temple entrance and the altar and weep. Joel gave them the words to pray: “Spare your people, Lord. Do not let the nations make your people an object of shame. Why should other peoples say, ‘Where is their God?’”
+
+**God Promises to Restore the Land (Joel 2:18–27)** — The Lord responded with concern for his land and compassion for his people. He promised to send grain, new wine, and oil so they would have enough to eat. They would no longer be disgraced among the nations.
+
+He would drive the threatening force away from them, sending it toward a barren and deserted land, with its front toward the eastern sea and its rear toward the western sea. Its stench would rise as it perished, despite the great things it had done.
+
+“Do not be afraid, land,” came the message. “Be glad and rejoice, because the Lord will do great things.”
+
+Even the animals of the field were told not to fear. The pastures would grow green again, the trees would bear fruit, and the fig trees and vines would produce their harvests.
+
+The people of Zion were to rejoice in the Lord their God. He would give them rain, including the early and later rains in their seasons. Grain would fill the threshing floors, and the presses would overflow with wine and oil.
+
+“I will restore the years eaten by the locusts,” the Lord promised, naming the destroying swarms as the great army he had sent among them. The people would eat plenty, be satisfied, and praise the name of the Lord, who had dealt wonderfully with them.
+
+He repeated his promise that his people would no longer be put to shame. They would know that he was present among Israel, that he alone was the Lord their God, and that there was no other.
+
+**God Promises to Pour Out His Spirit (Joel 2:28–32)** — Afterward, the Lord said, he would pour out his Spirit on all kinds of people.
+
+“Your sons and daughters will prophesy. Your old men will dream dreams, and your young men will see visions. Even on male and female servants, I will pour out my Spirit in those days.”
+
+He also spoke of wonders in the heavens and on the earth: blood, fire, and columns of smoke. The sun would turn dark and the moon would appear like blood before the great and terrible day of the Lord arrived.
+
+Yet the promise of rescue stood alongside the warning. “Everyone who calls on the name of the Lord will be delivered.” Joel spoke of deliverance in Mount Zion and Jerusalem, among the survivors whom the Lord would call.
+
+**The Nations Face God's Judgment (Joel 3:1–16)** — The Lord spoke of a time when he would bring back the captives of Judah and Jerusalem. He would gather the nations and bring them down to the valley of Jehoshaphat, where he would judge them for what they had done to his people Israel.
+
+They had scattered Israel among the nations and divided up the land. They had cast lots for the people, trading a boy to obtain a prostitute and selling a girl for wine to drink.
+
+The Lord then addressed Tyre, Sidon, and the regions of Philistia. “What are you trying to do against me? Are you paying me back for something? If you try to repay me, I will quickly bring your actions back on your own heads.”
+
+They had carried away his silver and gold and placed his treasures in their temples. They had sold the people of Judah and Jerusalem to the Greeks, taking them far from their homeland. God announced that he would bring his people back from where they had been sold. Their captors would face a corresponding judgment, and the people of Judah would sell the sons and daughters of those nations to the Sabeans, a distant people. The Lord had spoken.
+
+Then came a summons for the nations to prepare for war. Warriors were to wake and come forward. Instead of using metal for farming, they were told to beat their plowshares into swords and their pruning hooks into spears. Even the weak were to say, “I am strong.” The nations were to gather quickly in the valley, where the Lord would sit to judge them.
+
+“Put in the sickle, because the harvest is ready,” came the call. “Come and tread the grapes, because the winepress is full and the vats overflow.” The image showed how great the wickedness of the nations had become.
+
+Crowds upon crowds filled the valley of decision, because the day of the Lord was near. The sun and moon grew dark, and the stars no longer shone. The Lord roared from Zion and raised his voice from Jerusalem, making heaven and earth shake.
+
+But the Lord would be a refuge for his people, a place of strength for the children of Israel.
+
+**The Lord Dwells With His People (Joel 3:17–21)** — “You will know that I am the Lord your God, living in Zion, my holy mountain,” the Lord declared. Jerusalem would be holy, and strangers would no longer pass through it as before.
+
+In that day, the mountains would drip with new wine, the hills would flow with milk, and the streams of Judah would run with water. A spring would come from the house of the Lord and water the valley of Shittim.
+
+But Egypt would become desolate, and Edom would become a barren wilderness because of their violence against the people of Judah, in whose land they had shed innocent blood.
+
+Judah, by contrast, would remain inhabited, and Jerusalem would endure from generation to generation. The Lord spoke of cleansing the bloodguilt he had not yet cleansed.
+
+And the closing promise remained: the Lord would live in Zion.
 
 # Amos
 When it happened: In the days of Uzziah king of Judah and Jeroboam II king of Israel, "two years before the earthquake" (Amos 1:1)—about 760 BC.
@@ -114,63 +226,147 @@ When it was written: Amos was not a professional prophet but "an herdman, and a 
 Where: Amos came from Tekoa, south of Bethlehem, but preached in the northern kingdom, at the royal shrine of Bethel and in Samaria.
 The world at the time: Under Jeroboam II, Israel was prosperous and secure. The wealthy built winter houses and summer houses decorated with ivory (Amos 3:15), while the poor were cheated and oppressed.
 
-**God Announces Judgment Against the Nations (Amos 1:1–2:16)** — Amos, a herdsman from Tekoa, announces judgment against surrounding nations for cruelty and violence, then against Judah and Israel. Israel's prosperity hides oppression of the poor, corrupt worship, and rejection of God's commands, so military strength and wealth will not save it.
+**God Announces Judgment Against the Nations (Amos 1:1–2:16)** — Amos cared for sheep in Tekoa, a town in Judah. He received the words he would speak about Israel during the reigns of Uzziah, king of Judah, and Jeroboam, son of Joash, king of Israel, two years before an earthquake. Though Amos lived in Judah, much of his message was for the northern kingdom of Israel, where Samaria was the capital.
 
-Amos is not a professional prophet. He is a shepherd and fig farmer from Tekoa, a small town in Judah. God sends him north to preach to Israel during a time when the nation is rich and comfortable. His book begins, “The LORD will roar from Zion.”
+“The Lord roars from Zion,” Amos announced, “and speaks with a powerful voice from Jerusalem.” Even the shepherds' pastures would mourn, and the top of Mount Carmel would dry up.
 
-Amos starts by announcing God's judgment on Israel's neighbors, one after another. Each message begins the same way: “For three transgressions of Damascus, and for four, I will not turn away the punishment thereof.” This means their sins have piled up beyond counting. Syria was cruel to Gilead. Gaza and Tyre sold whole villages as slaves. Edom chased his brother with the sword. Ammon ripped open pregnant women to grab more land. Moab burned the bones of Edom's king. The people of Israel listening would have cheered each time. Amos even condemns Judah, his own homeland.
+The Lord first spoke against the nations around Israel. Damascus, the leading city of Syria, would be punished for crushing the people of Gilead with terrible cruelty. Gaza would face judgment for taking entire groups of captives and handing them over to Edom. Tyre had done the same, forgetting an agreement of brotherhood. Edom had pursued his brother with the sword and would not let go of his anger. The Ammonites had torn open pregnant women in Gilead to expand their territory. Moab had burned the bones of Edom's king into lime.
 
-Then Amos turns to Israel itself. “For three transgressions of Israel, and for four.” Israel's sins are injustice against the poor: “they sold the righteous for silver, and the poor for a pair of shoes.” They crush the poor into the dust. A father and son both sleep with the same girl. God reminds them how he brought them out of Egypt and gave them prophets, but they told the prophets, “Prophesy not.” So judgment will come, and even the bravest warrior “shall flee away naked in that day.”
+Again and again the Lord declared that he would not turn away their punishment. Fires would consume fortresses, rulers would fall, and peoples would be carried into exile.
 
-**Israel Must Answer for Its Unfaithfulness (Amos 3:1–4:13)** — God reminds Israel that being chosen brings greater responsibility, not protection from judgment. Amos exposes Samaria's violence, luxury, and empty worship, recalling famine, drought, disease, and losses that failed to lead the people back to God.
+Then the warning came to Judah. Its people had rejected the Lord's law, failed to keep his commandments, and followed lies as their ancestors had done. Fire would consume Jerusalem's palaces.
 
-God tells Israel, “You only have I known of all the families of the earth: therefore I will punish you for all your iniquities.” Being God's chosen people does not mean they can get away with sin. It means they are more responsible. Amos asks a series of questions to show that every effect has a cause. “Can two walk together, except they be agreed?” Does a lion roar if it has caught nothing? In the same way, when God speaks, a prophet must prophesy: “The lion hath roared, who will not fear? the Lord GOD hath spoken, who can but prophesy?”
+Finally Amos turned to Israel itself.
 
-Amos speaks to the wealthy people of Samaria, who have “the winter house with the summer house” and “houses of ivory.” He calls the rich women “ye kine of Bashan,” fat cows, “which oppress the poor, which crush the needy, which say to their masters, Bring, and let us drink.”
+“They sell an innocent person for silver,” the Lord said, “and someone in need for a pair of sandals.” They trampled the poor, denied justice to the oppressed, and committed sexual wrongdoing. They stretched out beside altars on clothing taken as security for debts and drank wine bought through fines inside the houses of their gods.
 
-God lists all the ways he tried to get their attention. he sent famine: “I also have given you cleanness of teeth in all your cities.” he sent drought, crop disease, locusts, plague, and military defeat. After each one comes the same sad refrain: “yet have ye not returned unto me, saith the LORD.” So God gives a final warning: “prepare to meet thy God, O Israel.”
+God reminded them what he had done for them. He had destroyed the Amorites before them, brought them out of Egypt, led them through the wilderness for forty years, and given them the land. He had raised up prophets and Nazirites, people set apart for special devotion to him. But Israel had made the Nazirites drink wine and ordered the prophets not to speak.
 
-**Seek the Lord and Live (Amos 5:1–27)** — Amos mourns Israel's coming fall while inviting the people to seek the Lord, reject evil, and establish justice in their courts. God rejects festivals and sacrifices detached from righteousness and warns that the day of the Lord will be darkness for an unfaithful nation.
+Now the weight of coming judgment would press them down like a heavily loaded wagon. The swift would not escape by speed, the strong would not save themselves by strength, and even the bravest warrior would flee.
 
-Amos sings a funeral song for Israel, as if the nation were already dead. But then he gives God's invitation: “Seek ye me, and ye shall live.” They must not seek God at their idol shrines in Bethel and Gilgal, but seek the God who made the stars.
+**Israel Must Answer for Its Unfaithfulness (Amos 3:1–4:13)** — “Listen to what the Lord has spoken against you, people of Israel,” Amos declared, addressing the whole family God had brought up from Egypt.
 
-Israel's courts are corrupt. The rich take bribes and turn away the poor. “Seek good, and not evil, that ye may live.” “Hate the evil, and love the good, and establish judgment in the gate.” The city gate was where trials were held.
+“You alone have I known among all the families of the earth. That is why I will hold you accountable for all your wrongdoing.”
 
-Many people in Israel were looking forward to “the day of the LORD,” expecting it to be a day of victory for them. Amos warns, “Woe unto you that desire the day of the LORD!... the day of the LORD is darkness, and not light.” It will be like a man who runs from a lion, only to meet a bear. He escapes into his house and leans his hand on the wall, and a snake bites him.
+Amos asked the people to think about familiar things. Would two people walk together without agreeing to meet? Would a lion roar in the forest without prey? Would a trap spring shut if nothing had caught it? When a trumpet sounded in a city, people trembled because danger was near. So when the Lord spoke, Amos could not remain silent.
 
-God says he hates their religious festivals and sacrifices: “I hate, I despise your feast days... Take thou away from me the noise of thy songs.” What he wants is this: “But let judgment run down as waters, and righteousness as a mighty stream.” Martin Luther King Jr. famously quoted this verse in his speeches.
+“An angry lion has roared. Who would not be afraid? The Lord God has spoken. Who can refuse to prophesy?”
 
-**The Comfortable Are Warned of Exile (Amos 6:1–14)** — Leaders and wealthy citizens who feel secure in Zion and Samaria are condemned for luxury and indifference to Israel's ruin. Their feasting, pride, and confidence in military power will end in captivity and national destruction.
+God called witnesses from the palaces of Ashdod and Egypt to look at Samaria. They would see confusion, oppression, and violence. The people stored up what they had gained through robbery in their strongholds, but their fortresses would not protect them. An enemy would surround the land, tear down its defenses, and plunder its palaces. Even the decorated houses and the altars at Bethel would be struck.
 
-“Woe to them that are at ease in Zion, and trust in the mountain of Samaria.” Amos describes Israel's rich and powerful people. They “lie upon beds of ivory,” eat the best lambs and calves, play music, and “drink wine in bowls.” They rub themselves with the finest lotions, “but they are not grieved for the affliction of Joseph.” They do not care that their nation is falling apart. So they will be the first to go into exile. God says he hates their pride and their palaces. Their injustice is as unnatural as horses running on rocks, for “ye have turned judgment into gall, and the fruit of righteousness into hemlock,” both bitter and poisonous. God will raise up a nation to crush them.
+The wealthy women living on Samaria's hill were compared to the well-fed cattle of Bashan. They oppressed the poor, crushed those in need, and demanded drinks from those who served them. The Lord swore that the day would come when they would be taken away with hooks.
 
-**Amos Sees Visions of Coming Judgment (Amos 7:1–8:3)** — God shows Amos locusts and fire, then relents when Amos pleads. A plumbline and basket of summer fruit announce that Israel's judgment is now near. When Amaziah tries to silence Amos at Bethel, Amos reaffirms his calling and declares judgment.
+Then Amos spoke with bitter irony: “Go to Bethel and sin. Go to Gilgal and multiply your wrongdoing. Bring your sacrifices every morning and your tithes every three days. Make a show of your offerings, because this is what you love to do.” Their religious activity did not excuse the way they lived.
 
-God shows Amos a series of visions. First, a swarm of locusts eating the crops. Amos begs, “O Lord GOD, forgive, I beseech thee: by whom shall Jacob arise? for he is small.” And “The LORD repented for this: It shall not be.” Next, a great fire that dries up the sea. Again Amos pleads, and again God relents.
+The Lord recalled the troubles he had already sent. The people had known empty stomachs and lack of bread. Rain had fallen on one city while another went dry, and people had walked from town to town searching for water. Crops had suffered from blight, mildew, and locusts. Disease and war had taken lives. Some had barely escaped destruction like a burning stick pulled from a fire.
 
-Then Amos sees the Lord standing beside a wall, holding a plumbline, a weight on a string that builders use to check whether a wall is straight. God says he is setting a plumbline among his people. Israel is crooked and will be torn down. “I will not again pass by them any more.”
+After each warning came the same words: “Yet you have not returned to me.”
 
-At this point, Amaziah, the priest at the royal shrine at Bethel, sends a message to King Jeroboam, accusing Amos of plotting against him: “the land is not able to bear all his words.” He tells Amos to go back to Judah and earn his living there. “But prophesy not again any more at Bethel: for it is the king's chapel.” Amos answers, “I was no prophet, neither was I a prophet's son; but I was an herdman, and a gatherer of sycomore fruit: And the LORD took me as I followed the flock.” Because Amaziah tried to silence God's word, Amos announces disaster on his family.
+“Prepare to meet your God, Israel,” the Lord said. He was the one who formed the mountains, created the wind, revealed his thoughts to human beings, and ruled over the heights of the earth.
 
-In the fourth vision, God shows Amos “a basket of summer fruit,” fruit that is ripe and about to spoil. In Hebrew, the word for summer fruit sounds like the word for end. “The end is come upon my people of Israel.”
+**Seek the Lord and Live (Amos 5:1–27)** — Amos raised a song of mourning over Israel as though the nation had already fallen.
 
-**Greed and Dishonesty Bring Devastation (Amos 8:4–14)** — God condemns merchants who exploit the poor through false measures and dishonest scales. Their greed will bring mourning and darkness, followed by a famine of hearing God's word as people search for the message they had rejected.
+“Fallen is the virgin of Israel. She will not rise again. She lies abandoned on her land, with no one to lift her up.” A city that sent a thousand men into battle would have only a hundred left; one that sent a hundred would have only ten.
 
-Amos speaks to the greedy merchants who cheat the poor. They can hardly wait for the holy days to be over so they can get back to business. They use false measures, “making the ephah small, and the shekel great, and falsifying the balances by deceit,” cheating customers on both the amount and the price. They even sell the leftover chaff mixed with the wheat. They want to “buy the poor for silver, and the needy for a pair of shoes.” God swears, “Surely I will never forget any of their works.”
+Yet the Lord still called to the people: “Seek me and live.” They were not to look for safety in the worship centers at Bethel, Gilgal, or Beersheba. The Lord who made the stars, turned darkness into morning, and called the waters of the sea over the earth was the one they needed to seek.
 
-On that day, God will make the sun go down at noon and turn their feasts into funerals. But the worst punishment of all will be a different kind of famine: “I will send a famine in the land, not a famine of bread, nor a thirst for water, but of hearing the words of the LORD.” People will wander from sea to sea looking for a word from God, “and shall not find it.”
+The people had made justice bitter. They hated anyone who corrected wrongdoing at the city gate, where legal decisions were made, and despised those who spoke truthfully. They took grain from the poor and forced heavy payments from them. They built fine houses and planted pleasant vineyards, but God warned that they would not live in those houses or drink the wine of those vineyards. Their offenses were many: they accepted bribes, oppressed the innocent, and pushed aside those in need.
 
-**No One Can Escape God's Judgment (Amos 9:1–10)** — Amos sees the Lord declaring that no hiding place, sacred building, or captivity can shield persistent sinners. Israel will be sifted among the nations, and those who confidently deny coming disaster will fall under judgment.
+“Seek what is good, not what is evil, so that you may live,” Amos urged. “Hate evil, love good, and establish justice at the gate.” Perhaps the Lord would show mercy to the remnant of Joseph, the descendants of that family who formed much of northern Israel.
 
-In his last vision, Amos sees the Lord standing beside the altar, ordering the temple to be struck so that it collapses on the worshipers. No one will escape God's judgment. “Though they dig into hell, thence shall mine hand take them; though they climb up to heaven, thence will I bring them down.” Even if they hide at the bottom of the sea or go into captivity, God will find them.
+But sorrow was coming to streets, squares, and vineyards. The Lord would pass through the land in judgment.
 
-Israel thinks it is special because God brought it out of Egypt. But God says, “Are ye not as children of the Ethiopians unto me, O children of Israel?” he has also guided other nations' movements, like the Philistines and the Syrians. Still, God will not completely destroy his people. he will shake them among the nations like grain in a sieve, “yet shall not the least grain fall upon the earth.” The faithful will be kept safe, but the sinners who say disaster will never come will die by the sword.
+Some people longed for the day of the Lord, expecting it to bring them victory. Amos warned them that it would bring darkness rather than light. It would be like escaping from a lion only to meet a bear, or reaching home, resting a hand against the wall, and being bitten by a snake.
 
-**God Promises to Restore His People (Amos 9:11–15)** — After judgment, God promises to raise David's fallen house, restore his people, and renew the land with extraordinary abundance. The returned people will rebuild cities, plant vineyards and gardens, and be established securely in their inheritance.
+God rejected their festivals, solemn gatherings, burnt offerings, and songs. He would not accept beautiful worship from people who continued to practice injustice.
 
-After all the warnings, the book ends with hope. “In that day will I raise up the tabernacle of David that is fallen, and close up the breaches thereof; and I will raise up his ruins, and I will build it as in the days of old.” David's royal family will be restored. At the Jerusalem council in Acts 15, James quoted this verse to show that God planned to include Gentiles among his people.
+“Let justice flow like water,” he said, “and righteousness like a stream that never runs dry.”
 
-The land will be so fruitful that “the plowman shall overtake the reaper.” The harvest will be so big that the farmers will still be gathering it when it is time to plant again. “The mountains shall drop sweet wine.” God will bring his people back from exile, and they will rebuild their cities, plant vineyards, and enjoy their fruit. And they will never be uprooted again: “I will plant them upon their land, and they shall no more be pulled up out of their land which I have given them, saith the LORD thy God.”
+He reminded Israel of its years in the wilderness and confronted its devotion to false gods. Because of its idolatry and unfaithfulness, the nation would be carried into exile beyond Damascus.
+
+**The Comfortable Are Warned of Exile (Amos 6:1–14)** — “How terrible it will be for those who live comfortably in Zion and feel secure on the mountain of Samaria,” Amos warned. The leaders of these prominent places believed they were safe, and others came to them for guidance.
+
+He told them to look at the cities of Calneh and Hamath, and at Gath of the Philistines. Were their territories greater than Israel's? Were they beyond danger? Israel's leaders pushed the thought of disaster far away while their own violence brought it closer.
+
+They lay on beds decorated with ivory, stretched out on couches, and ate choice lambs and calves. They entertained themselves with music, drank wine from large bowls, and used fine oils. Yet they did not grieve over the ruin of Joseph's descendants, the people to whom they belonged.
+
+Because they had made comfort their security, they would be among the first taken into captivity. Their feasting would end. The Lord declared that he hated Jacob's pride and despised its strongholds. He would hand over the city and everything in it.
+
+Amos pictured the terrible destruction ahead. Even if ten people remained in a house, they would die. When a relative came to remove the dead, someone hidden inside would answer that no one else was there and warn against speaking the Lord's name. Great houses would be broken apart, and smaller houses shattered.
+
+Then Amos challenged the people's twisted sense of justice. Horses do not run across sharp rocks, and oxen are not meant to plow the sea. Yet Israel had turned justice into poison and the fruit of righteousness into bitterness.
+
+The people celebrated their victories and trusted in their own strength. But the Lord said he would raise up a nation against them, bringing oppression across their territory, from the northern entrance near Hamath to the southern border.
+
+**Amos Sees Visions of Coming Judgment (Amos 7:1–8:3)** — The Lord showed Amos a vision. A swarm of locusts was forming just as the later crop began to grow, after the king's share had been cut. The insects ate the plants of the land.
+
+Amos cried, “Lord God, please forgive! How can Jacob survive? He is so small.”
+
+The Lord held back that judgment. “It will not happen,” he said.
+
+Then Amos saw a second vision. The Lord called for judgment by fire, and the fire consumed the great deep and began eating away the land.
+
+Again Amos pleaded, “Lord God, please stop! How can Jacob survive? He is so small.”
+
+The Lord held back that judgment too.
+
+In another vision the Lord stood beside a wall with a plumb line, a cord with a weight used to check whether something is straight. He held a plumb line in his hand.
+
+“What do you see, Amos?” the Lord asked.
+
+“A plumb line,” Amos answered.
+
+The Lord said he was setting a plumb line among his people Israel and would no longer pass over their wrongdoing. The high places where Isaac's descendants worshiped would be destroyed, Israel's sanctuaries would be laid waste, and the Lord would rise against the house of Jeroboam with the sword.
+
+Amaziah, the priest at Bethel, sent a message to King Jeroboam of Israel. He accused Amos of conspiring against the king and said the land could not bear his words. Amos had declared that Jeroboam would die by the sword and Israel would be taken from its land.
+
+Then Amaziah confronted Amos directly. “Go away, you seer! Run back to Judah. Earn your bread there and prophesy there. Do not prophesy at Bethel again. This is the king's sanctuary and the royal residence.”
+
+Amos replied, “I was not a prophet or the son of a prophet. I cared for livestock and gathered sycamore figs. But the Lord took me from following the flock and told me, ‘Go, prophesy to my people Israel.’”
+
+Because Amaziah had ordered him to stop speaking God's message, Amos announced a severe judgment against Amaziah's family and his land, and repeated that Israel would go into exile.
+
+The Lord then showed Amos a basket of summer fruit.
+
+“What do you see, Amos?” he asked.
+
+“A basket of summer fruit,” Amos answered.
+
+The Lord said, “The end has come upon my people Israel. I will not pass over them anymore.” The word for summer fruit sounded like the word for end, making the vision a warning that Israel's time was running out. Songs in the palace would turn into cries of grief, and dead bodies would be everywhere. Silence would fall.
+
+**Greed and Dishonesty Bring Devastation (Amos 8:4–14)** — “Listen to this, you who trample the needy and seek to do away with the poor,” Amos declared.
+
+The merchants were impatient for the new moon and Sabbath days to pass so they could begin selling grain again. They planned to make their measures smaller and their prices greater. They would rig their scales, sell even the sweepings left with the wheat, and take advantage of people so poor they could be bought for silver or a pair of sandals.
+
+The Lord swore that he would never forget what they had done. The land would tremble and everyone in it would mourn. He spoke of the earth rising and falling like the Nile River in flood.
+
+“In that day,” the Lord said, “I will make the sun go down at noon and darken the earth in broad daylight.” Celebrations would become mourning, joyful songs would become laments, and grief would be as bitter as mourning for an only son.
+
+Another kind of hunger would come, worse than a lack of food or water: a famine of hearing the words of the Lord. People would wander from sea to sea, searching from one place to another for God's word, but they would not find it. Even strong young men and women would faint from thirst.
+
+Those who swore by the false worship of Samaria, Dan, and Beersheba would fall and never rise again.
+
+**No One Can Escape God's Judgment (Amos 9:1–10)** — Amos saw the Lord standing beside the altar. The Lord commanded that the tops of the supporting pillars be struck so the thresholds would shake and the building would fall upon the people. Those who survived would not escape the sword.
+
+“Even if they dig down to the realm of the dead, my hand will take them from there,” the Lord said. “Even if they climb into heaven, I will bring them down.” They could hide on the heights of Carmel, try to escape into the depths of the sea, or be carried into captivity by enemies, but none of those places could hide them from God's judgment.
+
+The Lord God of hosts could touch the earth and make it melt so that its people mourned. He ruled the heavens and the waters, and could summon the sea over the land.
+
+Israel had trusted in the fact that God brought its people out of Egypt. But God reminded them that his rule was not limited to Israel's history. He had also brought the Philistines from Caphtor and the Syrians from Kir.
+
+His eyes were on the sinful kingdom, and he would destroy its power from the earth. Yet he declared that he would not completely destroy the house of Jacob. He would sift Israel among the nations as grain is shaken in a sieve. Not even the smallest grain would fall to the ground. Those who persisted in sin and insisted that disaster could never reach them would die by the sword.
+
+**God Promises to Restore His People (Amos 9:11–15)** — After the words of judgment came a promise.
+
+“In that day,” the Lord said, “I will raise up David's fallen shelter. I will repair its broken walls, raise up what has collapsed, and rebuild it as it was long ago.” The people would possess the remnant of Edom and the nations called by the Lord's name. God himself would bring this about.
+
+Then the Lord described a land overflowing with life. The harvest would be so abundant that the one plowing the ground would catch up with the one still gathering the grain. The one planting grapes would come upon the one still pressing the grapes from the previous harvest. Sweet wine would flow from the mountains, and the hills would seem to melt with abundance.
+
+“I will bring back my people Israel from captivity,” the Lord promised. “They will rebuild ruined cities and live in them. They will plant vineyards and drink their wine. They will make gardens and eat their fruit.”
+
+God would plant them in the land he had given them, and they would no longer be pulled up from it.
+
+The book that began with the Lord roaring in judgment ended with the Lord promising that his people would once again have a home.
 
 # Obadiah
 When it happened: Most likely soon after Babylon destroyed Jerusalem in 586 BC, when Edom joined in the plunder (Obadiah 1:11–14); some date it earlier.
@@ -178,25 +374,49 @@ When it was written: At 21 verses, it is the shortest book in the Old Testament.
 Where: The message concerns Edom, the rugged mountain country south and east of the Dead Sea, around Mount Seir.
 The world at the time: The Edomites were descended from Esau, Jacob's brother, and had a long history of hostility toward Israel. When Jerusalem fell, Edom rejoiced and took part in the looting (compare Psalm 137:7).
 
-**Edom's Pride Leads to Its Downfall (Obadiah 1:1–9)** — God announces judgment against Edom, Esau's descendants, for trusting in mountain strongholds, wealth, allies, and wisdom. Their elevated settlements and warriors cannot protect them; hidden treasures will be taken, allies will deceive them, and the Lord will bring them down.
+**Edom's Pride Leads to Its Downfall (Obadiah 1:1–9)** — Obadiah received a vision concerning Edom, the nation descended from Esau, the brother of Jacob. The Lord had sent a message among the nations, calling them to rise up against Edom in battle.
 
-Obadiah is the shortest book in the Old Testament, just twenty-one verses. It is a message against Edom, the nation descended from Esau, Jacob's twin brother. The Edomites lived in rugged mountains south and east of the Dead Sea, with cities built high among the cliffs. They felt completely safe. God says, “The pride of thine heart hath deceived thee, thou that dwellest in the clefts of the rock, whose habitation is high; that saith in his heart, Who shall bring me down to the ground?”
+The people of Edom lived among rocky heights and trusted in the safety of their mountain homes. But the Lord said, “I will make you small among the nations. You will be greatly despised.”
 
-God answers that question: “Though thou exalt thyself as the eagle, and though thou set thy nest among the stars, thence will I bring thee down.” If thieves came, they would take only what they wanted. If grape pickers came, they would leave a few grapes. But Edom will be completely stripped bare. Even Edom's allies will turn against it, and its famous wise men and mighty warriors will be destroyed.
+Then he confronted their pride. “You live in the clefts of the rock, high above the ground. You tell yourselves, ‘Who could ever bring us down?’ Your pride has deceived you. Even if you rise as high as an eagle and build your nest among the stars, I will bring you down from there.”
 
-**Edom Betrays Its Brother Judah (Obadiah 1:10–14)** — Edom is condemned for violence against Judah, its related nation, during Jerusalem's disaster. Rather than helping, Edom rejoiced, entered the city for gain, seized possessions, cut off fugitives, and delivered survivors to enemies.
+If thieves broke into a house, they would take what they wanted and leave. If people gathered grapes, they would leave a few behind. But Edom would be searched thoroughly. Even its hidden treasures would be uncovered.
 
-Why is God judging Edom? Because of how it treated its brother nation, Judah. “For thy violence against thy brother Jacob shame shall cover thee, and thou shalt be cut off for ever.” When Babylon attacked Jerusalem, Edom stood by and watched. “Even thou wast as one of them.”
+Those who had made peace with Edom would betray it. Its allies would force it toward its borders, and those who had shared its food would lay a trap for it. Edom would not see the danger coming.
 
-Obadiah lists what Edom did wrong. They gloated over Judah's misfortune and laughed at their brothers on the day of their destruction. They marched into Jerusalem's gates and grabbed its treasures. Worst of all, they stood at the crossroads to catch Jews who were trying to escape and handed them over to the enemy. Psalm 137 also remembers how the Edomites cheered when Jerusalem fell.
+The Lord declared that he would destroy the wise people of Edom and take away understanding from the mountains of Esau. Its warriors, including those from Teman, would lose courage. The people who had counted on wisdom, alliances, and strength would not be able to save themselves.
 
-**The Day of the Lord Approaches (Obadiah 1:15–16)** — Obadiah widens the warning to all nations: the day of the Lord is near, and what violent nations have done will return upon them. No strength, wealth, wisdom, or alliance can place a people beyond God's judgment.
+**Edom Betrays Its Brother Judah (Obadiah 1:10–14)** — The Lord explained why shame and destruction were coming upon Edom: “Because of your violence against your brother Jacob, you will be covered with shame and cut off forever.”
 
-Obadiah's message widens to all the nations. “For the day of the LORD is near upon all the heathen: as thou hast done, it shall be done unto thee: thy reward shall return upon thine own head.” Edom will be treated the way it treated others. The nations celebrated and drank on God's holy mountain when Jerusalem fell. Now they will drink the cup of God's judgment, “and they shall be as though they had not been.”
+Edom and Judah came from related families, but when disaster struck Jerusalem, Edom had not acted like a brother. Foreigners carried away the city's wealth and entered its gates, dividing Jerusalem by casting lots. Edom stood apart and watched. By doing so, it had become like one of the attackers.
 
-**God Promises Deliverance for His People (Obadiah 1:17–21)** — God promises holiness and deliverance on Mount Zion, the restoration of Israel's inheritance, and judgment on Edom. The prophecy closes with displaced people returning, Mount Esau judged, and the declaration that the kingdom belongs to the Lord.
+“You should not have looked with pleasure on your brother's day of disaster,” the message continued. “You should not have celebrated when the people of Judah were destroyed or spoken proudly while they suffered.”
 
-But for God's people, there is hope. “But upon mount Zion shall be deliverance, and there shall be holiness; and the house of Jacob shall possess their possessions.” The roles will be reversed. Israel will be like a fire, and Edom like dry straw that burns up. God's scattered people will come home and take back their land in every direction, including the mountains of Edom. The book ends with a short but powerful statement: “and the kingdom shall be the LORD'S.” Proud nations may rise and fall, but in the end God rules over all.
+Edom had gone through the gates of God's people during their calamity. Its people had looked on Judah's misery and taken possessions during the destruction. They had stood at the crossroads to cut off those trying to escape and handed over survivors in the day of trouble.
+
+The Lord's warning named these wrongs plainly. Edom had rejoiced at its brother's suffering, taken advantage of the ruined city, and helped prevent people from escaping.
+
+**The Day of the Lord Approaches (Obadiah 1:15–16)** — But the warning did not stop with Edom.
+
+“The day of the Lord is near for all nations,” Obadiah declared. “As you have done to others, so it will be done to you. What you have done will come back upon your own head.”
+
+God's judgment would not be limited to one proud nation. The Lord spoke of how they had drunk on his holy mountain and said that the nations would drink continually in turn. The image was one of judgment so complete that they would be as though they had never existed.
+
+The people who had treated Judah's disaster as a chance for celebration and gain would now face the judgment of the Lord themselves.
+
+**God Promises Deliverance for His People (Obadiah 1:17–21)** — Yet Mount Zion, the place of Jerusalem, would not remain without hope.
+
+“On Mount Zion there will be deliverance,” the Lord declared. “It will be holy, and the house of Jacob will take possession of what belongs to them.”
+
+The descendants of Jacob would be like a fire, and the descendants of Joseph like a flame. The house of Esau would be like dry straw before them. The fire would consume it, and no one from the house of Esau would remain. The Lord himself had spoken.
+
+The prophecy then looked toward the return and possession of lands. People from the south would possess the mountains of Esau. Those from the lowlands would possess the land of the Philistines. The descendants of Israel would take possession of the territory of Ephraim and Samaria, and Benjamin would possess Gilead.
+
+The people carried away from Israel would possess land as far as Zarephath. Captives from Jerusalem who were in Sepharad would possess the towns of the south.
+
+Deliverers would go up to Mount Zion to judge the mountains of Esau. And after the warnings against pride and violence, after the promises of deliverance and return, the vision ended with these words:
+
+“The kingdom will belong to the Lord.”
 
 # Jonah
 When it happened: Jonah the son of Amittai prophesied during the reign of Jeroboam II of Israel (2 Kings 14:25), roughly 790–750 BC.
@@ -204,21 +424,69 @@ When it was written: The book tells Jonah's story in the third person, and the d
 Where: Joppa on the coast of Israel, the Mediterranean Sea, and Nineveh, the great city of Assyria on the Tigris River.
 The world at the time: Assyria was Israel's most feared enemy, known for its cruelty in war. Within a few decades it would destroy the northern kingdom.
 
-**Jonah Runs Away from God's Command (Jonah 1:1–17)** — God sends Jonah to warn Nineveh, but he boards a ship for Tarshish instead. A violent storm exposes his flight, and Jonah tells the sailors to throw him overboard. The sea becomes calm, the sailors fear the Lord, and God prepares a great fish to swallow Jonah.
+**Jonah Runs Away from God's Command (Jonah 1:1–17)** — The Lord spoke to Jonah, the son of Amittai. “Get up and go to Nineveh, that great city. Speak out against it, because its wickedness has come before me.”
 
-God tells Jonah, “Arise, go to Nineveh, that great city, and cry against it; for their wickedness is come up before me.” Nineveh was the capital of Assyria, Israel's cruelest enemy. Instead, “Jonah rose up to flee unto Tarshish from the presence of the LORD.” He goes down to the port of Joppa, pays his fare, and boards a ship sailing the opposite direction. Then “the LORD sent out a great wind into the sea,” and the storm is so strong that the ship is about to break apart. The sailors are terrified. Each one prays to his own god, and they throw cargo overboard. Meanwhile, Jonah is below deck, “fast asleep.” The captain wakes him: “What meanest thou, O sleeper? arise, call upon thy God.” The sailors cast lots to find out who is to blame, and the lot falls on Jonah. He admits, “I am an Hebrew; and I fear the LORD, the God of heaven, which hath made the sea and the dry land,” and that he is running from him. He tells them, “Take me up, and cast me forth into the sea; so shall the sea be calm unto you.” The sailors row hard to reach land, but they cannot. Finally they pray to the LORD not to hold them guilty, and they throw Jonah over. At once “the sea ceased from her raging.” The pagan sailors now fear the LORD and offer him sacrifices. “Now the LORD had prepared a great fish to swallow up Jonah. And Jonah was in the belly of the fish three days and three nights.” Jesus later pointed to this as a sign of his own three days in the grave (Matthew 12:40).
+But Jonah set out to flee from the Lord. He went down to the port of Joppa, where he found a ship bound for Tarshish. He paid his fare and went aboard.
 
-**Jonah Prays from Inside the Great Fish (Jonah 2:1–10)** — Inside the great fish, Jonah prays to God from the edge of death, remembers that the Lord heard him, and declares that salvation belongs to the Lord. God then commands the fish to put Jonah onto dry land.
+The Lord sent a powerful wind over the sea. The storm grew so fierce that the ship was in danger of breaking apart. Terrified, the sailors cried out to their own gods and threw cargo into the sea to lighten the ship. Meanwhile, Jonah had gone below deck and fallen fast asleep.
 
-“Then Jonah prayed unto the LORD his God out of the fish's belly.” His prayer reads like a psalm. He remembers sinking into the deep: “all thy billows and thy waves passed over me,” and “the weeds were wrapped about my head.” He felt cut off from God: “I am cast out of thy sight; yet I will look again toward thy holy temple.” But at the edge of death, “When my soul fainted within me I remembered the LORD,” and God heard him. Jonah promises to give thanks and keep his vows, and he ends with the heart of the book: “Salvation is of the LORD.” Then “the LORD spake unto the fish, and it vomited out Jonah upon the dry land.”
+The captain found him there. “How can you sleep at a time like this?” he asked. “Get up and call on your God. Perhaps he will take notice of us so we won't die.”
 
-**Nineveh Hears God's Warning and Repents (Jonah 3:1–10)** — God sends Jonah to Nineveh again, and he announces that the city will be overthrown in forty days. The people and king respond with fasting, sackcloth, and a turn from evil and violence, so God relents from the announced destruction.
+The sailors decided to cast lots, a way of making a selection by chance, to discover who was responsible for their trouble. The lot fell on Jonah. They questioned him about his work, his homeland, and his people.
 
-“And the word of the LORD came unto Jonah the second time.” This time Jonah obeys. Nineveh is so large that it takes three days to walk across it. Jonah walks one day into the city and gives a short message: “Yet forty days, and Nineveh shall be overthrown.” The response is amazing. “So the people of Nineveh believed God, and proclaimed a fast, and put on sackcloth, from the greatest of them even to the least of them.” When the king hears, he gets up from his throne, takes off his royal robe, puts on sackcloth, and sits in ashes. He orders everyone, even the animals, to fast and wear sackcloth: “let them turn every one from his evil way, and from the violence that is in their hands. Who can tell if God will turn and repent?” And God does. “God saw their works, that they turned from their evil way; and God repented of the evil, that he had said that he would do unto them; and he did it not.”
+“I'm a Hebrew,” Jonah answered. “I worship the Lord, the God of heaven, who made the sea and the dry land.”
 
-**Jonah Struggles with God's Mercy (Jonah 4:1–11)** — Jonah becomes angry when God spares Nineveh. Through a plant that gives shade and quickly dies, God exposes Jonah's concern for what he did not create and contrasts it with his own compassion for Nineveh's people and animals.
+The men were even more frightened. Jonah had told them he was fleeing from the Lord. “Why have you done this?” they asked. As the sea grew rougher, they wanted to know what they should do to him to make it calm.
 
-Jonah should be happy, but “it displeased Jonah exceedingly, and he was very angry.” Now he explains why he ran away in the first place: “for I knew that thou art a gracious God, and merciful, slow to anger, and of great kindness.” He did not want his enemies to be forgiven. He even asks God to take his life. God answers with a question: “Doest thou well to be angry?” Jonah leaves the city and sits on a hill to the east, waiting to see if Nineveh will still be destroyed. God makes a leafy plant grow up over him for shade, “So Jonah was exceeding glad of the gourd.” But the next morning God sends a worm to kill the plant, and then a hot east wind. As the sun beats on his head, Jonah again wants to die. God asks if he is right to be angry about the plant, and Jonah says, “I do well to be angry, even unto death.” God's final words make the point. Jonah cared about a plant he did not plant or grow, “which came up in a night, and perished in a night.” “And should not I spare Nineveh, that great city, wherein are more than sixscore thousand persons that cannot discern between their right hand and their left hand; and also much cattle?” Sixscore thousand is 120,000. The book ends there, with God's question left for Jonah, and the reader, to answer.
+“Pick me up and throw me into the sea,” Jonah said. “Then the sea will become calm for you. I know this terrible storm has come upon you because of me.”
+
+Instead, the sailors rowed hard, trying to reach dry land. But the storm was too fierce. They cried out to the Lord, asking him not to let them die because of Jonah or hold them guilty for taking an innocent life. They acknowledged that the Lord had done as he pleased.
+
+Then they lifted Jonah and threw him overboard. The raging sea became calm. The men stood in great fear of the Lord, offered him a sacrifice, and made vows to him.
+
+But the Lord had prepared a great fish to swallow Jonah. He remained inside the fish for three days and three nights.
+
+**Jonah Prays from Inside the Great Fish (Jonah 2:1–10)** — From inside the fish, Jonah prayed to the Lord his God.
+
+“In my distress I cried out to the Lord, and he answered me. From the depths of the grave I cried for help, and you heard my voice.
+
+“You cast me into the depths, into the heart of the seas. The currents surrounded me, and all your waves swept over me. I thought I had been driven out of your sight, yet I would look again toward your holy temple.
+
+“The waters closed around me, threatening my life. The deep surrounded me, and seaweed wrapped around my head. I went down to the roots of the mountains. It seemed as though the earth had shut me in forever. Yet you brought my life up from destruction, Lord my God.
+
+“When my strength was failing, I remembered the Lord, and my prayer reached you in your holy temple. Those who cling to worthless idols turn away from their own mercy. But I will offer sacrifices to you with thanksgiving. I will keep the vows I have made. Salvation belongs to the Lord.”
+
+Then the Lord commanded the fish, and it vomited Jonah onto dry land.
+
+**Nineveh Hears God's Warning and Repents (Jonah 3:1–10)** — The Lord spoke to Jonah a second time. “Get up and go to Nineveh, that great city. Proclaim the message I give you.”
+
+This time Jonah obeyed. Nineveh was an enormous city, described as a three-day journey. Jonah went a day's journey into it and announced, “In forty days, Nineveh will be overthrown!”
+
+The people of Nineveh believed God. They proclaimed a fast and put on sackcloth, rough clothing worn as a sign of mourning, from the greatest among them to the least.
+
+When the news reached the king of Nineveh, he rose from his throne, removed his royal robe, covered himself with sackcloth, and sat in ashes. He and his nobles issued a decree throughout the city. Neither people nor animals were to eat or drink. Both people and animals were to be covered with sackcloth, and the people were to cry earnestly to God.
+
+“Everyone must turn away from their evil ways and the violence they have committed,” the decree said. “Who knows? God may turn from his fierce anger and spare us from destruction.”
+
+God saw what the people did and how they turned away from their evil ways. He held back the disaster he had said he would bring upon them.
+
+**Jonah Struggles with God's Mercy (Jonah 4:1–11)** — Jonah was deeply displeased when God spared Nineveh. He became angry and prayed to the Lord.
+
+“Lord, isn't this what I said would happen while I was still in my own country? That's why I fled toward Tarshish. I knew you were gracious and merciful, slow to anger, full of kindness, and willing to hold back disaster. Now, Lord, please take my life. I'd rather die than live.”
+
+“Is it right for you to be angry?” the Lord asked.
+
+Jonah went out of the city and sat on its eastern side. He built himself a shelter and sat in its shade, waiting to see what would happen to Nineveh.
+
+The Lord God prepared a plant that grew up over Jonah, shading his head and relieving his discomfort. Jonah was delighted with the plant. But at dawn the following day, God prepared a worm that attacked the plant, and it withered.
+
+When the sun rose, God sent a scorching east wind. The sun beat down on Jonah's head until he grew faint. Again he wished to die. “It would be better for me to die than to live,” he said.
+
+God asked him, “Is it right for you to be angry about the plant?”
+
+“Yes,” Jonah answered. “I have every right to be angry, even to the point of death.”
+
+Then the Lord said, “You cared about this plant, though you didn't work for it or make it grow. It came up in a night and died in a night. Shouldn't I have compassion on Nineveh, that great city, where there are more than 120,000 people who cannot tell their right hand from their left, and also many animals?”
 
 # Micah
 When it happened: In the days of Jotham, Ahaz, and Hezekiah, kings of Judah (Micah 1:1)—roughly 740–700 BC. Jeremiah 26:18 recalls Micah preaching in Hezekiah's reign.
@@ -226,33 +494,93 @@ When it was written: Micah came from Moresheth, a country town in the Judean foo
 Where: Moresheth in the lowlands of Judah; his messages concern both Samaria and Jerusalem.
 The world at the time: Micah lived at the same time as Isaiah, under the shadow of Assyria, which destroyed Samaria in 722 BC. In Judah, the powerful were seizing the fields and houses of the poor (Micah 2:2).
 
-**God Announces Judgment Against Israel and Judah (Micah 1:1–16)** — Micah warns both northern Israel and Judah that idolatry and disobedience will bring destruction. Samaria will be reduced to rubble, and the wound of Israel's rebellion will reach Judah and Jerusalem, bringing suffering and captivity to towns and families.
+**God Announces Judgment Against Israel and Judah (Micah 1:1–16)** — Micah came from Moresheth, and the Lord's message came to him during the reigns of Jotham, Ahaz, and Hezekiah, kings of Judah. What he saw concerned Samaria, the capital of Israel's northern kingdom, and Jerusalem, the capital of Judah.
 
-Micah calls the whole earth to listen as God comes to court: “Hear, all ye people; hearken, O earth.” The LORD comes down from heaven, and “the mountains shall be molten under him... as wax before the fire.” The cause is the sin of his own people. Their capital cities are the center of it: “What is the transgression of Jacob? is it not Samaria? and what are the high places of Judah? are they not Jerusalem?” God will turn Samaria into “an heap of the field” and smash its idols. Micah is so grieved that he says, “I will wail and howl, I will go stripped and naked,” because “her wound is incurable; for it is come unto Judah.” He then lists about a dozen towns near his own home in Judah. In Hebrew, each town's name makes a sad pun about what will happen to it. The chapter ends by telling the people to shave their heads in mourning, “for they are gone into captivity from thee.”
+“Listen, all you peoples! Let the earth and everyone in it pay attention. The Lord God will be a witness against you from his holy temple.”
 
-**The Powerful Take What Belongs to Others (Micah 2:1–13)** — God condemns powerful people who seize fields, houses, and families' inheritance through injustice. Though people prefer messages of comfort, God promises judgment and also a future gathering of the scattered remnant, with the Lord himself leading them.
+The Lord was coming down from his dwelling place. Mountains would melt beneath him like wax near a fire, and valleys would split apart like ground beneath rushing water. All this was because of the sins of Israel and Judah. Samaria had become a center of Israel's rebellion, and Jerusalem was associated with Judah's places of false worship.
 
-“Woe to them that devise iniquity, and work evil upon their beds!” These are rich and powerful people who lie awake planning how to grab more. When morning comes, they do it, simply because they can. “They covet fields, and take them by violence; and houses, and take them away.” Families lose the land God gave them. So God will take the land from these land-grabbers. The people do not want to hear it. They tell Micah, “Prophesy ye not.” Micah says what they really want is a preacher who promises good times: “I will prophesy unto thee of wine and of strong drink; he shall even be the prophet of this people.” Yet the chapter ends with hope. God says, “I will surely gather the remnant of Israel,” like sheep in a fold. “The breaker,” one who breaks open the way, will go before them through the gate, “and their king shall pass before them, and the LORD on the head of them.”
+“I will turn Samaria into a heap of ruins in a field,” the Lord declared. Its stones would be poured down into the valley, and its foundations laid bare. Its carved idols would be smashed, and the wealth it had gained through unfaithfulness would be burned.
 
-**Corrupt Leaders Bring Jerusalem Toward Ruin (Micah 3:1–12)** — Micah exposes rulers, priests, and prophets who exploit the people, accept bribes, and sell religious messages for gain. Their claim that God will protect Jerusalem is false; because of their corruption, Zion and Jerusalem will become ruins.
+Micah mourned over the coming disaster. “I will cry out and weep. I will go stripped and naked.” He said that Samaria's wound could not be healed and had reached even the gate of Jerusalem.
 
-Micah speaks to Israel's leaders: “Is it not for you to know judgment?” Instead, they “hate the good, and love the evil.” In a shocking picture, he says they treat the poor like meat for a stew. They skin them, break their bones, and “chop them in pieces, as for the pot.” The false prophets are no better. They cry “Peace” to anyone who feeds them, and they declare war on anyone who does not. But Micah says, “truly I am full of power by the spirit of the LORD... to declare unto Jacob his transgression, and to Israel his sin.” Everyone in power is for sale: “The heads thereof judge for reward, and the priests thereof teach for hire, and the prophets thereof divine for money.” Still, they feel safe and say, “Is not the LORD among us? none evil can come upon us.” Micah gives them God's answer: “Therefore shall Zion for your sake be plowed as a field, and Jerusalem shall become heaps.” A hundred years later, people still remembered this warning. It saved the prophet Jeremiah's life when his enemies wanted to kill him for saying the same thing (Jeremiah 26:18).
+He called on the towns of Judah to mourn. The people of Beth-le-aphrah were to roll in the dust. The residents of Maroth waited anxiously for good news, but disaster had come from the Lord to Jerusalem's gate. Lachish was told to harness its horses to its chariots; it had been a beginning of sin for the people of Zion. Other towns would face shame, loss, and the arrival of a conqueror.
 
-**God Promises Peace and a Restored Kingdom (Micah 4:1–13)** — After announcing destruction, Micah foresees nations seeking God's instruction and turning weapons into tools for cultivation. God will gather the weak and scattered, but Jerusalem will first experience distress and exile in Babylon before promised deliverance.
+“Shave your heads in mourning for the children you love,” Micah said, “because they will be taken away from you into captivity.”
 
-Right after saying the temple hill will become a ruin, Micah sees it raised up high “in the last days.” Nations stream to it, saying, “Come, and let us go up to the mountain of the LORD... and he will teach us of his ways, and we will walk in his paths.” Then comes one of the Bible's most famous pictures of peace: “they shall beat their swords into plowshares, and their spears into pruninghooks: nation shall not lift up a sword against nation, neither shall they learn war any more.” Plowshares and pruning hooks are farm tools, so weapons will be turned into tools for growing food. “But they shall sit every man under his vine and under his fig tree; and none shall make them afraid.” Isaiah records nearly the same words (Isaiah 2:2–4). God promises to gather the lame and the outcast and make them strong. But first, Jerusalem must suffer like a woman in labor: “thou shalt go even to Babylon; there shalt thou be delivered; there the LORD shall redeem thee.” Micah names Babylon more than a century before it took Judah captive.
+**The Powerful Take What Belongs to Others (Micah 2:1–13)** — “Trouble is coming to those who lie in bed planning evil!” Micah warned. When morning came, they carried out their plans because they had the power to do so. If they wanted someone's field, they seized it. If they wanted a house, they took it. They oppressed people and took away their family's inheritance.
 
-**A Ruler Will Come from Bethlehem (Micah 5:1–15)** — God promises a future ruler from Bethlehem who will shepherd Israel in the Lord's strength and bring security. The prophecy also calls people away from trust in military power, fortified cities, sorcery, idols, and false worship.
+The Lord had plans of his own against them. “I am preparing a disaster for this family from which you cannot free yourselves. You will no longer walk proudly.” In that day, their loss would become the subject of a bitter song. The land they had possessed would be taken away, and they would have no one to assign them a share among the Lord's people.
 
-Jerusalem is under siege, and its ruler is humiliated, struck “with a rod upon the cheek.” But God points to a small town: “But thou, Bethlehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel; whose goings forth have been from of old, from everlasting.” Bethlehem was King David's hometown. Seven hundred years later, when wise men came looking for the newborn King of the Jews, the priests quoted this verse to show he would be born in Bethlehem (Matthew 2:5–6). This ruler “shall stand and feed in the strength of the LORD,” like a shepherd. He will be great “unto the ends of the earth,” and “this man shall be the peace.” God's scattered people will live among the nations like dew from heaven and like a lion among sheep. Then God will remove everything Israel trusted in place of him: its horses and chariots, its fortified cities, its witchcraft, and its idols, “and thou shalt no more worship the work of thine hands.”
+But people did not want to hear such warnings. They told the prophets to stop speaking. The Lord asked whether his words did not bring good to those who lived uprightly. Yet his own people had risen like an enemy. They stripped clothing from unsuspecting travelers and drove women out of homes they loved, taking away his glory from their children forever.
 
-**What God Truly Requires of His People (Micah 6:1–16)** — God recalls his past faithfulness to Israel and rejects the idea that costly offerings can replace obedience. he requires justice, mercy, and humility, while warning that dishonest trade, violence, and idolatrous practices will bring loss and disgrace.
+“Get up and leave,” the message warned. “This is not your resting place, because it has been made unclean.” A prophet who went around telling lies and promising wine and strong drink would be just the kind of prophet the people wanted.
 
-God takes his people to court, with the mountains as witnesses. But he speaks like a hurt friend: “O my people, what have I done unto thee? and wherein have I wearied thee? testify against me.” He reminds them how he brought them out of Egypt, sent them Moses, Aaron, and Miriam, and turned Balaam's curse into a blessing. The people respond by asking what they should bring to make God happy: “shall I come before him with burnt offerings...? Will the LORD be pleased with thousands of rams, or with ten thousands of rivers of oil? shall I give my firstborn for my transgression?” Micah answers with one of the best-known verses in the Old Testament: “He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?” God then exposes cheating in the marketplace, with “wicked balances” and “the bag of deceitful weights,” along with violence and lies. Because of this, they will work and not enjoy the results: “Thou shalt sow, but thou shalt not reap.”
+Yet God also promised to gather his people. “I will surely gather all of you, Jacob. I will bring together those who remain of Israel, like sheep gathered into a fold.” The place would be noisy with the crowd of people. One who broke open the way would go ahead of them, and they would pass through the gate. Their king would lead them, with the Lord at their head.
 
-**God Will Forgive and Restore His People (Micah 7:1–20)** — Micah mourns widespread corruption and broken trust, yet waits for the God of salvation. He ends by praising God's mercy, forgiveness, and faithfulness to his covenant with Jacob and Abraham, promising that sin will not have the final word.
+**Corrupt Leaders Bring Jerusalem Toward Ruin (Micah 3:1–12)** — Micah turned to the rulers of Israel. “Aren't you the ones who are supposed to know what justice is? Yet you hate what is good and love what is evil.”
 
-Micah feels like someone who goes to the garden after the harvest and finds nothing left to eat. “The good man is perished out of the earth: and there is none upright among men.” Officials and judges take bribes. No one can be trusted, not even a friend or a spouse: “a man's enemies are the men of his own house,” a line Jesus later quoted (Matthew 10:36). But Micah turns to God: “Therefore I will look unto the LORD; I will wait for the God of my salvation: my God will hear me.” He tells his enemy, “Rejoice not against me, O mine enemy: when I fall, I shall arise; when I sit in darkness, the LORD shall be a light unto me.” God promises that the walls will be rebuilt and that people will come from far away. Micah's name means Who is like the LORD, and he closes the book by asking the same question: “Who is a God like unto thee, that pardoneth iniquity... he retaineth not his anger for ever, because he delighteth in mercy.” God “will subdue our iniquities; and thou wilt cast all their sins into the depths of the sea.” he will keep the promises he made long ago to Abraham and Jacob.
+He pictured their cruelty as if they were tearing the skin from his people, breaking their bones, and chopping their flesh into pieces for a cooking pot. When those leaders cried to the Lord for help, he would not answer them. He would hide his face because of the evil they had done.
+
+The prophets who misled the people announced peace when they were given food, but declared war against anyone who gave them nothing. The Lord warned that darkness would come over them. They would have no vision or answer from God, and they would be ashamed.
+
+Micah spoke differently. “I am filled with power by the Spirit of the Lord, with justice and strength, to tell Jacob about his rebellion and Israel about his sin.”
+
+Jerusalem was being built with bloodshed and wrongdoing. Its rulers accepted payment to give favorable judgments, its priests taught for money, and its prophets gave predictions for a price. Yet they still claimed to depend on the Lord. “Isn't the Lord among us?” they said. “No disaster can happen to us.”
+
+Micah told them what their corruption would bring: Zion would be plowed like a field, Jerusalem would become a pile of ruins, and the mountain where the temple stood would become like a wooded hill.
+
+**God Promises Peace and a Restored Kingdom (Micah 4:1–13)** — In the last days, the mountain of the Lord's house will be established above the other mountains, and peoples will flow toward it. Many nations will say, “Come, let's go up to the mountain of the Lord, to the house of the God of Jacob. He will teach us his ways, and we will walk in his paths.”
+
+God's instruction will go out from Zion and his word from Jerusalem. He will judge between many peoples and settle disputes among strong nations far away. They will hammer their swords into tools for plowing and their spears into tools for pruning plants. Nations will no longer fight one another or train for war. Each person will sit beneath his own vine and fig tree, and no one will frighten him. The Lord of hosts has spoken.
+
+Though other peoples walk in the names of their gods, Micah declares, “We will walk in the name of the Lord our God forever.”
+
+The Lord promises to gather those who limp, those who have been driven away, and those he has afflicted. He will make the injured into a surviving remnant and the scattered into a strong nation. He will reign over them on Mount Zion, and Jerusalem's former rule will return.
+
+But Jerusalem must first face great pain. “Why are you crying out?” Micah asks. “Is there no king among you? Has your adviser died?” Like a woman in labor, the people of Zion will suffer. They will leave the city, live in the open fields, and go as far as Babylon. Yet there the Lord will rescue them from their enemies.
+
+Many nations gather against Zion, eager to see it dishonored. But they do not understand the Lord's plans. He has gathered them like bundles of grain on a threshing floor. Zion is called to rise and thresh, with strength pictured as iron horns and bronze hooves. The wealth of those nations will be devoted to the Lord of all the earth.
+
+**A Ruler Will Come from Bethlehem (Micah 5:1–15)** — A siege is set against the people, and Israel's judge will be struck on the cheek with a rod. Yet the Lord points to Bethlehem Ephratah, a small place among the clans of Judah.
+
+“From you will come forth for me one who will rule Israel, whose origins are from ancient times, from everlasting.”
+
+Israel will be given up until the time when the woman in labor gives birth. Then the rest of the ruler's brothers will return to the people of Israel. He will stand and care for his flock in the Lord's strength and in the majesty of the name of his God. They will live securely, for his greatness will reach the ends of the earth.
+
+He will be their peace. When the Assyrian invades their land and enters their palaces, seven shepherds and eight leaders will rise against him. They will rule the land of Assyria and the land of Nimrod with the sword, and the promised ruler will deliver Israel from the invasion.
+
+Those who remain of Jacob will be among many peoples like dew from the Lord and showers on the grass, which do not wait for human beings. They will also be like a lion among the animals of the forest or a young lion among flocks of sheep. Their enemies will be cut off.
+
+“In that day,” the Lord says, “I will remove your horses and destroy your chariots. I will cut off your cities and tear down your strongholds.” He will remove sorcery and fortune-telling, destroy carved images and sacred pillars, and uproot the objects used in idol worship. The people will no longer bow down to the work of their own hands. God will also bring judgment on the nations that have not obeyed.
+
+**What God Truly Requires of His People (Micah 6:1–16)** — The Lord calls the mountains and hills to hear his case against Israel. “My people, what have I done to you? How have I worn you out? Answer me.”
+
+He reminds them that he brought them out of Egypt and redeemed them from slavery. He sent Moses, Aaron, and Miriam ahead of them. They are to remember what Balak, king of Moab, planned and how Balaam son of Beor answered him, as well as what happened from Shittim to Gilgal, so they may recognize the Lord's righteous acts.
+
+A question rises in response: “What should I bring when I come before the Lord and bow before God on high? Should I come with burnt offerings or year-old calves? Would the Lord be pleased with thousands of rams or ten thousand rivers of oil? Should I give my firstborn child for my rebellion?”
+
+The answer is clear: “He has shown you what is good. What does the Lord require of you? To act justly, to love mercy, and to walk humbly with your God.”
+
+The Lord calls out to the city, exposing wealth gained through wickedness, dishonest measures, and false weights used in trade. Its rich people are full of violence, and its inhabitants tell lies.
+
+Because of their sins, God warns that they will eat but not be satisfied. They will try to save things but will not keep them safe. They will plant crops but not harvest them, press olives but not use the oil, and crush grapes but not drink the wine. They have followed the practices of Omri and the household of Ahab, former kings of Israel. Their land will become a place of ruin, and its people will bear disgrace.
+
+**God Will Forgive and Restore His People (Micah 7:1–20)** — “How miserable I am!” Micah cries. He feels like someone looking for fruit after the harvest, finding no cluster of grapes and none of the early figs he longs for. Faithful people have disappeared from the land, and upright people are nowhere to be found. People lie in wait to shed blood, and they hunt one another like prey.
+
+Officials demand rewards, judges accept bribes, and powerful people announce their wicked desires. Together they weave their schemes. Even the best among them is like a thornbush. The day of punishment is coming, and confusion will follow.
+
+Trust has broken down even within families. Friends cannot be relied on, and a person must guard his words even with the wife who lies beside him. Sons dishonor fathers, daughters rise against mothers, and enemies are found within one's own household.
+
+“But I will look to the Lord,” Micah says. “I will wait for the God who saves me. My God will hear me.”
+
+A voice of hope rises against the enemy: “Do not celebrate my suffering. When I fall, I will rise. When I sit in darkness, the Lord will be my light. I will bear the Lord's anger because I have sinned against him, until he takes up my case and brings me into the light.” The enemy who mocked, asking where God was, will be covered with shame.
+
+A day is coming when the walls will be built and people will come from distant lands, from Assyria and fortified cities, from sea to sea and mountain to mountain. Yet the land will be desolate because of the deeds of its inhabitants.
+
+The prophet asks God to shepherd his people with his staff, to let his flock feed in Bashan and Gilead as in earlier days. The Lord promises to show wonderful things like those seen when Israel came out of Egypt. Nations will see and be ashamed of their strength. They will come trembling from their hiding places and fear the Lord.
+
+“Who is a God like you, who forgives wrongdoing and passes over the rebellion of those who remain of his inheritance? You do not stay angry forever, because you delight in mercy. You will have compassion on us again, overcome our sins, and cast them into the depths of the sea. You will show faithfulness to Jacob and mercy to Abraham, just as you swore to our ancestors long ago.”
 
 # Nahum
 When it happened: After the fall of the Egyptian city of Thebes, called No (Nahum 3:8), in 663 BC, and before the fall of Nineveh in 612 BC.
@@ -260,25 +588,57 @@ When it was written: The book calls itself "The book of the vision of Nahum the 
 Where: The message concerns Nineveh, the capital of the Assyrian Empire.
 The world at the time: Assyria had destroyed the northern kingdom of Israel and dominated Judah for a century. In 612 BC Nineveh fell to the Babylonians and the Medes.
 
-**The Lord Announces Judgment Against Nineveh (Nahum 1:1–15)** — Nahum declares that the Lord is slow to anger yet will not leave wickedness unpunished. Nineveh's power cannot protect it, while God is a refuge for those who trust him and promises Judah relief from Assyrian oppression.
+**The Lord Announces Judgment Against Nineveh (Nahum 1:1–15)** — Nahum, a prophet from Elkosh, received a vision concerning Nineveh, the great city of Assyria.
 
-About a hundred years after Nineveh repented at Jonah's preaching, the city had returned to its cruelty. Nahum's message is that God will now judge it. “God is jealous, and the LORD revengeth.” In other words, he will not let evil win. “The LORD is slow to anger, and great in power, and will not at all acquit the wicked.” Storms, mountains, and seas shake before him: “Who can stand before his indignation?” Yet the same God is safe shelter for his people: “The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him.” he tells Judah, which had suffered under Assyria for a century, “now will I break his yoke from off thee, and will burst thy bonds in sunder.” Nahum pictures a messenger running over the hills with the news: “Behold upon the mountains the feet of him that bringeth good tidings, that publisheth peace!” Isaiah used similar words (Isaiah 52:7).
+The Lord is jealous and takes vengeance on his enemies. He is slow to anger and great in power, but he will not let the guilty go unpunished. His way is in the whirlwind and the storm, and the clouds are like dust beneath his feet. At his command the sea dries up, and rivers run dry. The mountains tremble, the hills melt, and the earth shakes before him.
 
-**An Overwhelming Army Comes Against Nineveh (Nahum 2:1–13)** — Nahum pictures an attacking army overwhelming Nineveh's defenses, scattering its people, and taking its silver and gold. Assyria, once like a lion's den filled with prey from conquered nations, will become empty because the Lord stands against it.
+Who can stand before his anger? His fury pours out like fire, and rocks break apart before him. Yet the Lord is good. He is a strong shelter in times of trouble, and he knows those who trust in him. With an overwhelming flood he will bring destruction upon his enemies and pursue them into darkness.
 
-Nahum describes the attack on Nineveh as if he is watching it happen. The enemy soldiers carry red shields and wear scarlet. “The chariots shall rage in the streets... they shall seem like torches, they shall run like the lightnings.” Nineveh's defenders rush to the wall, but “The gates of the rivers shall be opened, and the palace shall be dissolved.” Ancient writers later reported that floodwaters helped break Nineveh's walls. The people flee, and officers shout “Stand, stand,” but no one turns back. The invaders cry, “Take ye the spoil of silver, take the spoil of gold.” Then the city is “empty, and void, and waste.” Nahum mocks Assyria, whose kings liked to compare themselves to lions: “Where is the dwelling of the lions?” The lion used to fill its den with prey torn from other nations. Now God says, “Behold, I am against thee... and the sword shall devour thy young lions.”
+What are you plotting against the Lord? He will bring it to an end. His enemies will be consumed like dry straw, even as they tangle together like thorns and become drunk with wine. From Nineveh has come someone who plots evil against the Lord.
 
-**Nineveh's Violence Leads to Its Destruction (Nahum 3:1–7)** — God condemns Nineveh as a city of bloodshed, lies, plunder, and corrupting influence. The city's violence is met with battle and devastation, and the proud capital will be publicly exposed, shamed, and left without comfort.
+The Lord speaks of those who oppress Judah: even though they are strong and numerous, they will be cut down. Then he gives Judah a promise. “Though I have afflicted you, I will afflict you no more. Now I will break his yoke from your neck and tear apart the chains that bind you.”
 
-“Woe to the bloody city! it is all full of lies and robbery.” Nahum fills the scene with sound and motion: “The noise of a whip, and the noise of the rattling of the wheels, and of the pransing horses, and of the jumping chariots.” Swords flash, and there are so many dead that soldiers stumble over the bodies. Nineveh is pictured as a prostitute and witch who lured and enslaved whole nations. Now God will expose her to shame before the world. When people see her ruins, they will say, “Nineveh is laid waste: who will bemoan her?” No one will be sorry to see her go.
+Against the enemy the Lord gives another command: his name will no longer have descendants to carry it on. The carved and cast images in the temple of his gods will be destroyed. God will prepare his grave, for he is contemptible.
 
-**No Stronghold Can Save the City (Nahum 3:8–13)** — Nahum points to the fall of No, a well-defended city with strong allies, to challenge Nineveh's confidence. Its fortifications, soldiers, gates, and allies will prove no stronger when God's judgment arrives.
+Look toward the mountains! A messenger comes bringing good news and announcing peace. Judah can celebrate its appointed feasts and fulfill its vows. The wicked enemy will no longer pass through the land; he will be completely cut off.
 
-Nahum asks Nineveh, “Art thou better than populous No?” No was the great Egyptian city of Thebes. It sat among the waters of the Nile and had powerful allies in Ethiopia, Egypt, and Libya. Yet Assyria itself had conquered Thebes in 663 BC. “Yet was she carried away, she went into captivity.” Her children were killed and her leaders were put in chains. Nineveh will fare no better. Its fortresses are like fig trees with ripe figs: shake them, and the fruit falls right into the eater's mouth. Its soldiers will lose their courage, and “the gates of thy land shall be set wide open unto thine enemies.”
+**An Overwhelming Army Comes Against Nineveh (Nahum 2:1–13)** — An attacker is coming against Nineveh. Guard the fortress! Watch the road, gather your strength, and prepare to defend yourselves. The Lord will restore the splendor of Jacob and Israel, whose enemies have emptied them and ruined their branches.
 
-**Nineveh Cannot Escape Its Final Defeat (Nahum 3:14–19)** — Nineveh's preparations for siege will fail as fire and sword consume it and its leaders disappear. The city's wound is beyond healing, and nations harmed by Assyria's continual cruelty will rejoice at the end of its oppression.
+The shields of the attacking warriors are red, and their soldiers are dressed in scarlet. Their chariots flash as they prepare for battle. Chariots race wildly through the streets and rush back and forth in the open spaces. They look like blazing torches and dart like lightning.
 
-With bitter humor, Nahum tells Nineveh to get ready for the siege. They should draw water, strengthen the walls, and make bricks. It will not help: “There shall the fire devour thee; the sword shall cut thee off.” Assyria's merchants and officials are like a swarm of locusts. When the sun comes up, they fly away and no one can find them. The book ends with words to the king himself: “Thy shepherds slumber, O king of Assyria... thy people is scattered upon the mountains, and no man gathereth them. There is no healing of thy bruise; thy wound is grievous.” Everyone who hears the news will clap for joy, “for upon whom hath not thy wickedness passed continually?” Nineveh fell in 612 BC and was never rebuilt.
+Nineveh calls upon its officers, but they stumble as they hurry toward the wall. A protective defense is prepared. The river gates open, and the palace collapses. Captives are led away, and servant women moan like doves, beating their chests in grief.
+
+Nineveh is like a pool of water, but its people are fleeing. “Stop! Stop!” comes the cry, yet no one turns back. Silver and gold are carried away. The city's stores of precious things seem endless, but what was once so wealthy is left empty and ruined. Hearts melt with fear, knees shake, and faces lose their color.
+
+Where is the lions' den now, the place where lions and their young once lived without fear? The lion tore apart prey to feed its young and filled its dens with what it had taken. Nineveh, too, had gathered wealth from its victims.
+
+“I am against you,” declares the Lord of hosts. “I will burn your chariots in smoke, and the sword will devour your young lions. I will cut off your prey from the earth, and the voices of your messengers will no longer be heard.”
+
+**Nineveh's Violence Leads to Its Destruction (Nahum 3:1–7)** — Disaster awaits the city of bloodshed! Nineveh is full of lies and stolen goods, and its plundering never stops.
+
+Hear the crack of the whip and the rattle of wheels. Horses charge forward, and chariots leap along. Riders attack with flashing swords and shining spears. The dead lie in heaps, too many to count, and people stumble over their bodies.
+
+Nineveh is pictured as an alluring prostitute skilled in sorcery, selling nations through her prostitution and families through her spells. Now the Lord announces that he is against her.
+
+“I will lift your skirts over your face and show the nations your nakedness and the kingdoms your shame. I will throw filthy things upon you, treat you with contempt, and make a spectacle of you.”
+
+Everyone who sees Nineveh will shrink away and say, “Nineveh is devastated! Who will mourn for her?” Where will anyone find people willing to comfort her?
+
+**No Stronghold Can Save the City (Nahum 3:8–13)** — “Are you better than No?” Nahum asks Nineveh. No, also known as Thebes, was a city in Egypt surrounded by waterways that served as its defenses. Egypt and Ethiopia supplied its strength, and Put and the Libyans came to its aid.
+
+Yet even that city was taken into captivity. Its young children were dashed to pieces at street corners. Its conquerors cast lots for its honored men, and its great leaders were bound in chains.
+
+Nineveh will also become drunk and hide itself. It will seek shelter from its enemies. Its fortresses will be like fig trees bearing the first ripe fruit: shake the branches, and the figs fall straight into the mouth of whoever is ready to eat them.
+
+Its troops will become powerless to defend it. The gates of its land will stand wide open to its enemies, and fire will consume the bars that once kept them shut.
+
+**Nineveh Cannot Escape Its Final Defeat (Nahum 3:14–19)** — Draw water for the siege! Strengthen your defenses, tread the clay, and prepare your bricks. Even with all these preparations, fire will consume you and the sword will cut you down. Like locusts, they will devour you. Multiply yourselves like swarms of insects if you can!
+
+Nineveh has more merchants than the stars in the sky, yet they are like locusts that strip the land and fly away. Its leaders and commanders are like swarms of locusts settling on walls on a cold day. When the sun rises, they disappear, and no one knows where they have gone.
+
+Your shepherds are asleep, king of Assyria, and your nobles lie still. Your people are scattered across the mountains, with no one to gather them.
+
+There is no healing for your injury. Your wound is severe. Everyone who hears the news about you will clap their hands, for who has not suffered from your continual cruelty?
 
 # Habakkuk
 When it happened: Likely just before Babylon invaded Judah, around 610–600 BC, since God says he is raising up the Chaldeans (Habakkuk 1:6).
@@ -286,29 +646,55 @@ When it was written: The book records a dialogue between the prophet and God (ch
 Where: Judah.
 The world at the time: After the reforms of King Josiah, Judah slid back into violence and injustice. Meanwhile the Chaldeans, the Babylonians, were rising to replace Assyria as the great power of the region.
 
-**Habakkuk Questions Why God Allows Injustice (Habakkuk 1:1–11)** — Habakkuk cries out over violence, twisted justice, and corruption in Judah. God answers that he is raising the fierce Babylonians to bring judgment, though their swift conquests and pride reveal that they too are violent and corrupt.
+**Habakkuk Questions Why God Allows Injustice (Habakkuk 1:1–11)** — “How long, Lord, must I cry for help before you hear me?” Habakkuk asked. “I cry out to you about violence, but you do not save. Why do you make me look at wrongdoing and suffering? Destruction and violence are all around me. People quarrel and fight. The law has lost its power, and justice never comes through as it should. The wicked surround the righteous, and justice is twisted.”
 
-Habakkuk does something unusual for a prophet. Instead of speaking to the people for God, he speaks to God for himself, and he complains. “O LORD, how long shall I cry, and thou wilt not hear! even cry out unto thee of violence, and thou wilt not save!” He sees fighting and injustice everywhere in Judah. “The law is slacked, and judgment doth never go forth,” because the wicked surround the righteous. God answers, but not in the way Habakkuk expects: “I will work a work in your days, which ye will not believe, though it be told you. For, lo, I raise up the Chaldeans, that bitter and hasty nation.” The Chaldeans are the Babylonians. God describes their army as faster than leopards and fiercer than wolves. They swoop down like eagles, laugh at kings, and capture cities. But they make their own strength their god.
+The Lord answered with a warning. “Look among the nations and be astonished. I am going to do something in your lifetime that you would not believe even if someone told you about it. I am raising up the Chaldeans, the fierce and swiftly moving people of Babylon. They march across the earth to seize homes that do not belong to them.”
 
-**The Prophet Struggles with God's Answer (Habakkuk 1:12–2:1)** — Habakkuk knows God is holy and just, yet asks how he can use a nation more wicked than Judah to punish his people. He compares Babylon to fishermen gathering nations in nets, then waits attentively for God's response.
+Their horses would be faster than leopards and fiercer than wolves hunting in the evening. Their riders would come from far away, swooping down like eagles rushing toward their prey. They would gather captives like sand, mock kings, and laugh at fortified cities. They would pile up earth against the defenses and capture them. Yet the conqueror would be guilty, treating his own strength as his god.
 
-Habakkuk is even more confused now. He knows God is holy: “Thou art of purer eyes than to behold evil.” So how can God use people more wicked than Judah to punish Judah? “wherefore lookest thou upon them that deal treacherously, and holdest thy tongue when the wicked devoureth the man that is more righteous than he?” He compares Babylon to a fisherman who drags whole nations out of the sea with hooks and nets. Then the fisherman worships his net: “they sacrifice unto their net,” because it makes them rich. Habakkuk does not walk away from God with his questions. He waits for an answer: “I will stand upon my watch, and set me upon the tower, and will watch to see what he will say unto me.”
+**The Prophet Struggles with God's Answer (Habakkuk 1:12–2:1)** — “Lord, my God, my Holy One, haven't you existed from everlasting?” Habakkuk asked. “We will not die. You have appointed them to carry out judgment and correction. Your eyes are too pure to look approvingly on evil. Why, then, do you watch those who act treacherously and remain silent when the wicked swallow up people more righteous than themselves?”
 
-**The Righteous Will Live by Faith (Habakkuk 2:2–5)** — God commands Habakkuk to write the vision clearly and wait for its appointed fulfillment. The proud conqueror is not upright and will fall, but the righteous will live through faithful trust in God rather than confidence in power and gain.
+He pictured people as fish in the sea, with no ruler to protect them. The conqueror caught them with hooks and swept them into his nets. He rejoiced over his catch and even offered sacrifices to his nets, because they brought him wealth and plentiful food.
 
-God answers: “Write the vision, and make it plain upon tables, that he may run that readeth it.” In other words, write it so clearly that someone can read it at a glance and run to tell others. The answer may take time, but it will come: “though it tarry, wait for it; because it will surely come, it will not tarry.” Then God draws a line between two kinds of people. The proud Babylonian is puffed up and not right inside, “but the just shall live by his faith.” “The just” means the righteous person, who will live by trusting God. Paul quoted this line in Romans and Galatians to explain that people are made right with God through faith (Romans 1:17; Galatians 3:11). Hebrews quotes it too (Hebrews 10:38). Meanwhile the proud conqueror is like a drunk who is never satisfied, gathering nation after nation.
+“Will he keep emptying his net and killing nations without mercy?” Habakkuk asked. He declared that he would take his place on the watchtower and watch for God's answer, ready to consider how he should respond when corrected.
 
-**Babylon's Cruelty Will Not Go Unpunished (Habakkuk 2:6–20)** — God pronounces woes against those who gain wealth through violence, build cities by bloodshed, exploit neighbors, destroy creation, and trust idols. Babylon's victories do not excuse its wickedness, and the earth will know God's glory.
+**The Righteous Will Live by Faith (Habakkuk 2:2–5)** — The Lord answered Habakkuk. “Write down the vision clearly on tablets so that whoever reads it may run. The vision is for an appointed time. It speaks of the end and will not prove false. Even if it seems slow in coming, wait for it. It will surely come.”
 
-The nations Babylon crushed will sing a song mocking it. The song has five “woes.” The first is against the one who steals: “Woe to him that increaseth that which is not his! how long?” The robbed nations will one day rise up and rob him back. The next is against the one who builds his house with dishonest gain. Even the building will testify against him: “the stone shall cry out of the wall, and the beam out of the timber shall answer it.” Then comes “Woe to him that buildeth a town with blood.” In the middle of these woes, God gives a promise: “For the earth shall be filled with the knowledge of the glory of the LORD, as the waters cover the sea.” Another woe condemns the one who gets his neighbor drunk to shame him. The last woe mocks people who pray to idols, saying “to the wood, Awake; to the dumb stone, Arise.” They are covered in gold and silver, “and there is no breath at all in the midst of it.” The chapter ends with a contrast: “But the LORD is in his holy temple: let all the earth keep silence before him.”
+God contrasted the proud person, whose soul was not upright, with the righteous: “The righteous will live by their faith.”
 
-**Habakkuk Remembers God's Mighty Works (Habakkuk 3:1–15)** — In a poetic prayer, Habakkuk asks God to remember mercy amid judgment and recalls his power over creation and his past deliverance of his people. Mountains, seas, and nations tremble before the God whose authority surpasses every earthly army.
+The arrogant conqueror was never content. Like death itself, he could never be satisfied. He gathered nations and peoples to himself, always wanting more.
 
-Chapter 3 is a prayer set to music, like a psalm. Habakkuk has heard what God plans to do, and it scares him. He asks, “O LORD, revive thy work in the midst of the years... in wrath remember mercy.” Then he remembers how God came to rescue his people in the past, from the wilderness of Sinai: “God came from Teman, and the Holy One from mount Paran... His glory covered the heavens, and the earth was full of his praise.” When God appears, mountains crumble and nations tremble: “the everlasting mountains were scattered, the perpetual hills did bow: his ways are everlasting.” Habakkuk recalls the sea and the rivers splitting at God's command, as they did at the Red Sea and the Jordan, and the sun and moon standing still, as in Joshua's day. God marched out to save his people and crush the wicked.
+**Babylon's Cruelty Will Not Go Unpunished (Habakkuk 2:6–20)** — The peoples he had conquered would one day mock him. “How long will you keep piling up what belongs to others?” they would ask. Those he had plundered would suddenly rise against him and take his possessions. Because he had shed blood and committed violence against lands, cities, and their inhabitants, the survivors would plunder him in return.
 
-**Habakkuk Chooses to Rejoice in the Lord (Habakkuk 3:16–19)** — Though he trembles at the approaching disaster and imagines failed crops and empty herds, Habakkuk chooses to rejoice in the God of his salvation. His strength rests in the Lord, who enables him to stand through coming hardship.
+God warned the one who gained wealth dishonestly for his household, hoping to set his home high above danger. By destroying many peoples, he had brought shame on his own house. Even the stones in its walls would cry out, and the wooden beams would answer them.
 
-Just thinking about the coming invasion makes Habakkuk shake: “my lips quivered at the voice: rottenness entered into my bones.” Still, he decides to wait quietly for God. Then he writes one of the most faith-filled passages in the Bible. Even if everything fails, he will trust God: “Although the fig tree shall not blossom, neither shall fruit be in the vines; the labour of the olive shall fail, and the fields shall yield no meat; the flock shall be cut off from the fold, and there shall be no herd in the stalls: Yet I will rejoice in the LORD, I will joy in the God of my salvation.” The book that began with “how long?” ends with confidence: “The LORD God is my strength, and he will make my feet like hinds' feet, and he will make me to walk upon mine high places.” A hind is a female deer that can climb steep, rocky hills without falling.
+“Disaster awaits anyone who builds a town through bloodshed and establishes a city through wrongdoing!” The nations would wear themselves out working for what would be consumed by fire. But the earth would be filled with the knowledge of the Lord's glory, just as water covers the sea.
+
+Another warning came against anyone who made a neighbor drunk in order to look on his nakedness. The one who brought shame on others would drink from the cup in the Lord's hand and be covered with shame himself. The violence done to Lebanon, the destruction of animals, and the bloodshed and violence against people and their cities would come back upon him.
+
+What good was a carved image made by human hands? Its maker trusted in something that could not even speak. How foolish to tell a piece of wood to wake up or a silent stone to rise and teach! It might be covered with gold and silver, but there was no breath in it.
+
+The Lord, however, is in his holy temple. Let the whole earth be silent before him.
+
+**Habakkuk Remembers God's Mighty Works (Habakkuk 3:1–15)** — Habakkuk lifted a prayer to God, a prayer meant to be sung.
+
+“Lord, I have heard what you have made known, and I am afraid. Renew your work in our time and make it known. In your anger, remember mercy.”
+
+In the prayer, God comes from Teman, and the Holy One comes from Mount Paran. His glory covers the heavens, and the earth is filled with his praise. Light shines from him, and his power is hidden there. Disease goes before him. He stands and measures the earth, and nations tremble at his glance. Ancient mountains break apart, and age-old hills bow down. His ways are everlasting.
+
+Habakkuk pictures the tents of Cushan in distress and the curtains of Midian trembling. “Were you angry with the rivers, Lord? Was your anger against the sea when you rode on your horses and chariots of salvation?”
+
+God uncovers his bow, and rivers divide the earth. Mountains tremble at the sight of him, waters rush past, and the deep raises its voice. The sun and moon stand still as his arrows flash and his spear shines brightly. He marches through the land in anger and defeats the nations.
+
+“You went out to save your people, to save your anointed one. You struck the head of the house of the wicked.” The enemy had rushed out like a whirlwind, eager to scatter and secretly devour the poor, but God struck the enemy with his own weapons. He rode through the sea on his horses, through the surging waters.
+
+**Habakkuk Chooses to Rejoice in the Lord (Habakkuk 3:16–19)** — When Habakkuk heard these things, his whole body trembled. His lips shook, weakness entered his bones, and he trembled where he stood. He spoke of resting in the day of trouble, when the invader would come against the people.
+
+“Even if the fig trees do not blossom and the vines produce no grapes, even if the olive harvest fails and the fields grow no food, even if the sheep disappear from their pens and the cattle stalls stand empty, I will still rejoice in the Lord. I will find joy in the God who saves me.
+
+“The Lord God is my strength. He makes my feet like the feet of a deer and enables me to walk on high places.”
+
+The prayer ends with an instruction for the music leader, to accompany it with stringed instruments.
 
 # Zephaniah
 When it happened: In the days of Josiah king of Judah (Zephaniah 1:1), who reigned 640–609 BC—likely before Josiah's reforms began in earnest.
@@ -316,29 +702,69 @@ When it was written: Zephaniah's family line is traced back four generations to 
 Where: Jerusalem and Judah.
 The world at the time: After the long reign of Manasseh, idolatry was widespread in Judah—the worship of Baal, the host of heaven, and Malcham (Zephaniah 1:4–5). Assyria's power was beginning to fade.
 
-**God Warns Judah of Coming Judgment (Zephaniah 1:1–13)** — During Josiah's reign, Zephaniah warns Judah and Jerusalem that idol worship, corrupt leadership, violence, deceit, and refusal to seek God will bring judgment. Wealth and comfort cannot protect people who assume that the Lord will never act.
+**God Warns Judah of Coming Judgment (Zephaniah 1:1–13)** — During the reign of King Josiah of Judah, the Lord gave a message to Zephaniah, the son of Cushi. It began with a sweeping warning.
 
-Zephaniah begins with a warning as big as the Flood: “I will utterly consume all things from off the land, saith the LORD.” People, animals, birds, and fish will all be swept away. Then God narrows his aim to Judah and Jerusalem. he will remove what is left of Baal worship, the idol priests, and “them that worship the host of heaven upon the housetops.” he will also judge those who try to worship both the LORD and the god Malcham, and those who simply never seek God at all. Royal officials who copy foreign fashions and servants who fill their masters' houses “with violence and deceit” will be punished. God says, “I will search Jerusalem with candles,” looking into every dark corner. he is after the comfortable people who are “settled on their lees.” Lees are the dregs at the bottom of a wine jar, so these people are like wine left to sit until it turns thick and stale. They say in their heart, “The LORD will not do good, neither will he do evil.” They think God does nothing. Their houses and vineyards will go to others.
+“I will sweep away everything from the face of the land,” the Lord said. “I will sweep away people and animals, the birds of the sky and the fish of the sea. I will remove the things that lead the wicked into sin, and I will cut off humanity from the land.”
 
-**The Great Day of the Lord Approaches (Zephaniah 1:14–2:3)** — Zephaniah describes the day of the Lord as a near time of wrath, darkness, distress, and destruction that neither wealth nor defenses can prevent. Before it arrives, the humble are called to seek the Lord, righteousness, and humility.
+God turned his attention to Judah and Jerusalem. He would destroy what remained of the worship of Baal and remove the priests associated with idolatry. Some people worshiped the stars on their rooftops. Others pledged themselves to the Lord while also swearing by Malcham, a false god. Still others had turned away from the Lord and no longer sought him or asked for his guidance.
 
-“The great day of the LORD is near, it is near, and hasteth greatly.” Zephaniah piles up words to describe it: “That day is a day of wrath, a day of trouble and distress, a day of wasteness and desolation, a day of darkness and gloominess, a day of clouds and thick darkness.” These lines later inspired a famous medieval hymn called Dies Irae, which is Latin for Day of Wrath. Trumpets sound against walled cities and high towers. People stumble around like blind men. Money will not help: “Neither their silver nor their gold shall be able to deliver them in the day of the LORD'S wrath.” But there is still time. Zephaniah urges the nation to gather before the day comes. “Seek ye the LORD, all ye meek of the earth... seek righteousness, seek meekness: it may be ye shall be hid in the day of the LORD'S anger.”
+“Be silent before the Lord God, because the day of the Lord is near.” The Lord had prepared a sacrifice and set apart his guests. On that day he would punish the officials, the king's sons, and those dressed in foreign clothing. He would also punish those who leaped over the threshold and filled their masters' houses with violence and deceit.
 
-**Judgment Reaches the Surrounding Nations (Zephaniah 2:4–15)** — Philistia, Moab, Ammon, Ethiopia, and Assyria face judgment for pride and hostility. Nineveh's confidence and greatness will become desolation, while God promises that the remnant of Judah will inherit and find pasture in lands once held by enemies.
+Cries would rise from Jerusalem's Fish Gate, and a great crash would be heard from the hills. The merchants and those who traded in silver would be cut off.
 
-The judgment reaches Judah's neighbors in every direction. To the west, the Philistine cities of Gaza, Ashkelon, Ashdod, and Ekron will be emptied, and their coast will become pasture for Judah's shepherds. To the east, Moab and Ammon mocked God's people, so they will become like Sodom and Gomorrah, a land of weeds and salt pits. To the far south, the Ethiopians will fall by the sword. To the north, mighty Assyria will be destroyed: God “will make Nineveh a desolation, and dry like a wilderness.” Wild animals and birds will nest in the ruins of its palaces. This is the proud city “that said in her heart, I am, and there is none beside me: how is she become a desolation, a place for beasts to lie down in!” Nineveh fell in 612 BC, just as Zephaniah said.
+“At that time I will search Jerusalem with lamps,” the Lord said. He would punish those who had become comfortable and complacent, like wine left undisturbed on its sediment. They said to themselves, “The Lord won't do anything good or bad.” Their wealth would be taken and their houses left empty. They would build houses but never live in them, and plant vineyards but never drink their wine.
 
-**Jerusalem Refuses to Listen to God (Zephaniah 3:1–8)** — Jerusalem's leaders, judges, prophets, and priests are corrupt, and the city refuses correction despite God's constant righteousness and warnings through other nations' falls. God therefore announces judgment against the rebellious city and gathered kingdoms.
+**The Great Day of the Lord Approaches (Zephaniah 1:14–2:3)** — The great day of the Lord is near, approaching quickly. Even mighty warriors will cry out bitterly. It will be a day of anger, trouble, and distress, a day of ruin and darkness. Thick clouds will gather, and the sound of trumpets and battle cries will rise against fortified cities and high towers.
 
-Then Zephaniah turns back to Jerusalem: “Woe to her that is filthy and polluted, to the oppressing city!” “She obeyed not the voice; she received not correction; she trusted not in the LORD; she drew not near to her God.” Her leaders are like wild animals. “Her princes within her are roaring lions; her judges are evening wolves,” so greedy they leave nothing until morning. Her prophets are reckless liars, and her priests have made the temple unclean. Yet the whole time, God has been right there in the city: “every morning doth he bring his judgment to light, he faileth not; but the unjust knoweth no shame.” God had wiped out other nations as a warning, hoping Jerusalem would learn, but it only became more eager to do wrong. So he tells the faithful, “wait ye upon me,” for he will gather the nations and pour out his anger on the whole earth.
+“I will bring distress upon people,” the Lord said. “They will walk like blind men because they have sinned against me.” Their blood will be poured out like dust, and their flesh like waste. Neither silver nor gold will be able to rescue them on the day of the Lord's anger. The fire of his jealousy will consume the land, bringing a sudden end to its inhabitants.
 
-**God Promises to Gather a Humble People (Zephaniah 3:9–13)** — After judgment, God promises purified worship among peoples from distant lands and a humble remnant in Jerusalem. These survivors will trust in his name, reject lies and wrongdoing, and live securely like sheep resting without fear.
+Yet a call goes out to the nation: gather together before the decree takes effect, before the day passes like chaff blown away by the wind, and before the Lord's fierce anger comes upon you.
 
-After the fire of judgment, God promises a new beginning: “For then will I turn to the people a pure language, that they may all call upon the name of the LORD, to serve him with one consent.” This is a reversal of the tower of Babel, where God confused the languages. Worshipers will come with offerings from as far away as Ethiopia. The proud will be removed from Jerusalem, and in their place, “I will also leave in the midst of thee an afflicted and poor people, and they shall trust in the name of the LORD.” This humble remnant “shall not do iniquity, nor speak lies.” Like sheep, “they shall feed and lie down, and none shall make them afraid.”
+Seek the Lord, all you humble people of the earth who have followed his commands. Seek what is right and seek humility. Perhaps you will be sheltered on the day of the Lord's anger.
 
-**The Lord Rejoices Over His Restored People (Zephaniah 3:14–20)** — God promises to remove shame, gather the scattered, defeat oppressors, and dwell among his people. Zion is called to rejoice because the Lord will save, restore, and honor those once weak, grieving, and disgraced.
+**Judgment Reaches the Surrounding Nations (Zephaniah 2:4–15)** — Gaza will be abandoned, and Ashkelon will become a wasteland. The people of Ashdod will be driven out at noon, and Ekron will be uprooted. The Lord's warning reaches the inhabitants of the coast, the land of the Philistines. Their towns will be destroyed until no one remains there.
 
-The book that began with “a day of wrath” ends with a song of joy: “Sing, O daughter of Zion; shout, O Israel; be glad and rejoice with all the heart.” God has taken away their punishment and driven out their enemy, and “the king of Israel, even the LORD, is in the midst of thee.” Jerusalem is told, “Fear thou not.” Then comes one of the most tender verses in the prophets: “The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.” In other words, God himself sings over his people. he will rescue the lame, gather the outcasts, and turn their shame into praise. “For I will make you a name and a praise among all people of the earth, when I turn back your captivity before your eyes, saith the LORD.”
+But the coast will become a place for shepherds and their flocks. The survivors of Judah will pasture their animals there and rest in the houses of Ashkelon in the evening. The Lord their God will care for them and restore their fortunes.
+
+“I have heard the insults of Moab and the taunts of the people of Ammon,” the Lord said. They had mocked his people and boasted against their territory. God swore that Moab would become like Sodom and Ammon like Gomorrah, a place of weeds and salt pits, a lasting wasteland. The survivors of his people would take possession of their land. This would be the result of their pride against the people of the Lord of hosts.
+
+The Lord will bring terror upon them and reduce the gods of the earth to nothing. People in distant lands will worship him, each from their own place. The Ethiopians, too, will be killed by his sword.
+
+Then God will stretch out his hand toward the north and destroy Assyria. Nineveh, once a city full of joy and confidence, will become as dry as a wilderness. Flocks and wild creatures will rest among its ruins, and birds will settle on the tops of its pillars. Their cries will echo through the windows, and the city's cedar woodwork will be exposed.
+
+This was the city that said to itself, “I am the one, and there is no other besides me.” How desolate it will become, a resting place for animals! Everyone passing by will hiss and shake a hand at it.
+
+**Jerusalem Refuses to Listen to God (Zephaniah 3:1–8)** — Trouble awaits the rebellious and polluted city of Jerusalem, where people oppress one another. She has refused to listen or accept correction. She has not trusted the Lord or drawn near to her God.
+
+Her officials are like roaring lions, and her judges are like wolves that devour their prey in the evening, leaving nothing until morning. Her prophets are reckless and unfaithful. Her priests have treated holy things with disrespect and violated the law.
+
+Yet the Lord is righteous in the middle of the city. He does nothing wrong. Every morning he brings his justice to light without fail, but the wicked know no shame.
+
+“I have cut off nations,” the Lord said. “Their towers are ruined, their streets are empty, and their cities have no inhabitants. I said, ‘Surely you will fear me and accept correction.’ Then your home would not be destroyed according to all the punishment I had appointed for you.”
+
+Instead, the people rose early and eagerly continued their corrupt ways.
+
+“Therefore wait for me,” the Lord said, “until the day I rise to seize the prey.” He had determined to gather nations and assemble kingdoms, pouring out his anger upon them. The whole earth would be consumed by the fire of his jealousy.
+
+**God Promises to Gather a Humble People (Zephaniah 3:9–13)** — “Then I will give the peoples purified speech,” the Lord promised, “so that they may all call upon my name and serve me together.” Even from beyond the rivers of Ethiopia, his scattered worshipers would bring him offerings.
+
+Jerusalem would no longer be ashamed because of all the ways she had rebelled against God. He would remove those who rejoiced in their pride, and the people would no longer behave arrogantly on his holy mountain.
+
+“I will leave among you a humble and poor people, and they will trust in the name of the Lord.”
+
+Those who remained of Israel would no longer do wrong, speak lies, or deceive one another. Like sheep feeding and lying down in peace, they would be able to rest with no one to make them afraid.
+
+**The Lord Rejoices Over His Restored People (Zephaniah 3:14–20)** — Sing, people of Zion! Shout for joy, Israel! Rejoice with all your heart, Jerusalem! The Lord has taken away your judgments and driven out your enemy. The Lord himself, the King of Israel, is among you, and you will no longer see disaster.
+
+On that day Jerusalem will hear these words: “Do not be afraid, Zion. Do not let your hands grow weak.”
+
+The Lord your God is among you. He is mighty, and he will save you. He will rejoice over you with gladness, rest in his love, and rejoice over you with singing.
+
+The Lord promises to gather those who grieve because they have been unable to attend the appointed gatherings, bearing the burden of disgrace.
+
+“At that time I will deal with all who oppress you,” he says. “I will rescue those who are lame and gather those who have been driven away. I will give them praise and honor in every land where they have suffered shame.
+
+“At that time I will bring you home and gather you together. I will give you honor and praise among all the peoples of the earth when I restore your fortunes before your very eyes.”
 
 # Haggai
 When it happened: In the second year of King Darius of Persia (520 BC), between the sixth and ninth months (Haggai 1:1; 2:10).
@@ -346,21 +772,55 @@ When it was written: His four messages are each dated to the day (Haggai 1:1; 2:
 Where: Jerusalem.
 The world at the time: The first exiles had returned from Babylon eighteen years earlier, but opposition had stopped the rebuilding of the temple (Ezra 4–5). Zerubbabel was governor of Judah, and Joshua was high priest.
 
-**God Calls His People to Rebuild the Temple (Haggai 1:1–15)** — Returned exiles in Judah have neglected the ruined temple while completing their own homes. Through Haggai, God connects their poor harvests to misplaced priorities, calls them to rebuild, and assures Zerubbabel, Joshua, and the people that he is with them when they obey.
+**God Calls His People to Rebuild the Temple (Haggai 1:1–15)** — In the second year of King Darius, on the first day of the sixth month, the Lord gave a message to the prophet Haggai. He was to deliver it to Zerubbabel, the governor of Judah, and Joshua, the high priest.
 
-In 520 BC, Haggai brings God's word to Zerubbabel the governor and Joshua the high priest. The people are saying, “The time is not come, the time that the LORD'S house should be built.” God answers with a sharp question: “Is it time for you, O ye, to dwell in your cieled houses, and this house lie waste?” Cieled houses had fine wooden paneling. The people had nice homes, while God's temple was still a pile of ruins. Twice God says, “Consider your ways.” They have worked hard but have little to show for it: “Ye have sown much, and bring in little; ye eat, but ye have not enough... and he that earneth wages earneth wages to put it into a bag with holes.” The reason is simple: “Because of mine house that is waste, and ye run every man unto his own house.” So God sent drought on their crops. his command is clear: “Go up to the mountain, and bring wood, and build the house.” This time the people listen. Haggai brings a short but powerful message, “I am with you, saith the LORD,” and God stirs up the spirit of the leaders and the people. Just twenty-three days later, they start working on the temple.
+“These people say the time has not yet come to rebuild the Lord's house,” God said. “But is it time for you to live in your own paneled houses while my house lies in ruins?”
 
-**God Encourages the Builders with a Greater Promise (Haggai 2:1–9)** — Some builders remember Solomon's temple and see the new work as small by comparison, but God commands them to be strong because his Spirit remains with them. he promises to fill his house with glory and give peace beyond what its outward appearance suggests.
+God asked the people to think carefully about the way they were living. They had planted much but harvested little. They ate without having enough and drank without being satisfied. Their clothes did not keep them warm, and the money they earned seemed to disappear as though they had put it into a bag full of holes.
 
-About a month into the work, the builders grow discouraged. A few of the oldest people had seen Solomon's magnificent temple before Babylon destroyed it, about seventy years earlier. God asks, “Who is left among you that saw this house in her first glory? and how do ye see it now? is it not in your eyes in comparison of it as nothing?” But he tells them, “Yet now be strong, O Zerubbabel... and be strong, O Joshua... and be strong, all ye people of the land, saith the LORD, and work: for I am with you.” “My spirit remaineth among you: fear ye not.” Then God makes a great promise. he will soon “shake the heavens, and the earth,” and “I will shake all nations, and the desire of all nations shall come: and I will fill this house with glory.” They should not worry that they lack gold. “The silver is mine, and the gold is mine, saith the LORD of hosts.” “The glory of this latter house shall be greater than of the former... and in this place will I give peace.” Hebrews 12:26 quotes the promise of God shaking heaven and earth.
+“Think carefully about your ways,” the Lord said again. “Go up into the mountains, bring back wood, and build my house. I will take pleasure in it and be glorified.”
 
-**God Calls for Holiness and Promises Blessing (Haggai 2:10–19)** — Questions about ceremonial holiness and uncleanness reveal that religious activity cannot replace obedient lives. God recalls failed harvests before the rebuilding resumed, then promises blessing from that day forward although the fields have not yet shown its results.
+The people had expected much, but little had come of their efforts. Even what they brought home, God had blown away. “Why?” he asked. “Because my house lies in ruins while each of you hurries to your own house.” The heavens had withheld their dew, and God had called for a drought upon the land, its grain, wine, oil, livestock, and the work of the people.
 
-Two months later, Haggai asks the priests two questions about the law. If holy meat touches other food, does the food become holy? The priests say no. But if a person made unclean by touching a dead body touches food, does it become unclean? They say yes. Holiness does not spread by touch, but uncleanness does. Haggai explains, “So is this people, and so is this nation before me... and that which they offer there is unclean.” Their sacrifices could not make them holy while they ignored God's house. God reminds them of the years before they started rebuilding. A pile of grain that should have been twenty measures had only ten. he struck their crops “with blasting and with mildew and with hail,” yet they did not turn to him. Now, from the day the foundation was laid, things will change. The seed is not yet planted, and the trees have not yet produced fruit, but God promises, “from this day will I bless you.”
+Zerubbabel, Joshua, and the rest of the people listened to the Lord and obeyed the message he had sent through Haggai. They feared the Lord. Then Haggai brought them another message from God: “I am with you.”
 
-**God Promises to Establish Zerubbabel (Haggai 2:20–23)** — God promises Zerubbabel that he will shake creation and overthrow earthly kingdoms. Though Zerubbabel serves as governor under Persia, God chooses this descendant of David's royal line and makes him like a signet ring, a sign of his continuing purpose.
+The Lord stirred the spirits of Zerubbabel, Joshua, and the people, and they came together to work on his house. It was the twenty-fourth day of the sixth month, still in the second year of Darius.
 
-On the same day, Haggai brings a final message just for Zerubbabel, the governor and a grandson of King Jehoiachin. God says, “I will shake the heavens and the earth; And I will overthrow the throne of kingdoms,” throwing down chariots and riders. Then he makes a personal promise: “In that day, saith the LORD of hosts, will I take thee, O Zerubbabel, my servant... and will make thee as a signet: for I have chosen thee.” A signet ring was a king's seal, used to sign official orders. Years before, God had told Zerubbabel's grandfather Jehoiachin, also called Coniah, that even if he were a signet ring on God's hand, God would pull it off (Jeremiah 22:24). Now God puts the ring back on. David's royal line still has a future, and both Matthew and Luke list Zerubbabel among the ancestors of Jesus (Matthew 1:12; Luke 3:27).
+**God Encourages the Builders with a Greater Promise (Haggai 2:1–9)** — On the twenty-first day of the seventh month, the Lord spoke through Haggai again. This time he asked Zerubbabel, Joshua, and the people a question.
+
+“Who among you is left who saw this house in its former glory? How does it look to you now? Doesn't it seem like nothing compared with what it was before?”
+
+But God told them not to lose heart. “Be strong, Zerubbabel. Be strong, Joshua. Be strong, all you people of the land, and work, because I am with you. In keeping with the promise I made to you when you came out of Egypt, my Spirit remains among you. Do not be afraid.”
+
+The Lord promised that in a little while he would shake the heavens, the earth, the sea, and the dry land. He would shake all nations, and what the nations desired would come. He would fill his house with glory.
+
+“The silver is mine, and the gold is mine,” the Lord declared. “The glory of this house in its latter days will be greater than its former glory, and in this place I will give peace.”
+
+**God Calls for Holiness and Promises Blessing (Haggai 2:10–19)** — On the twenty-fourth day of the ninth month, God told Haggai to ask the priests about the law.
+
+“If someone carries meat set apart as holy in a fold of his clothing, and that fold touches bread, stew, wine, oil, or other food, does the food become holy?”
+
+“No,” the priests answered.
+
+Then Haggai asked, “If someone has become unclean through contact with a dead body and touches any of these foods, does it become unclean?”
+
+“It becomes unclean,” they replied. Being unclean in this sense meant being unfit for certain acts of worship under the law.
+
+Haggai delivered God's response: “That is how this people and this nation are before me. So is everything their hands do, and what they offer there is unclean.”
+
+God asked them to remember what life had been like before stone was laid upon stone in the temple. When someone came expecting twenty measures of grain, there were only ten. When someone went to draw fifty measures from a winepress, there were only twenty. God had struck their crops with scorching, mildew, and hail, yet the people had not turned to him.
+
+Now he called their attention to this day, the twenty-fourth day of the ninth month, and to the laying of the temple's foundation. Was the seed still in the barn? The vines, fig trees, pomegranate trees, and olive trees had not yet produced their fruit. Even so, God gave them a promise: “From this day on, I will bless you.”
+
+**God Promises to Establish Zerubbabel (Haggai 2:20–23)** — Later that same day, the Lord gave Haggai another message, this time for Zerubbabel himself.
+
+“I will shake the heavens and the earth,” God said. “I will overthrow the thrones of kingdoms and destroy the strength of the kingdoms of the nations. I will overturn the chariots and their riders. Horses and riders will fall, each man by the sword of his brother.”
+
+Then the Lord made a personal promise to the governor.
+
+“On that day, Zerubbabel, son of Shealtiel, my servant, I will take you and make you like a signet ring, because I have chosen you.”
+
+A signet was a seal used to mark something with the authority of its owner. The Lord's promise to Zerubbabel was that he had chosen him.
 
 # Zechariah
 When it happened: Zechariah began prophesying in the eighth month of the second year of Darius (520 BC; Zechariah 1:1), and his dated messages continue into Darius's fourth year (518 BC; Zechariah 7:1). Chapters 9–14 are undated.
@@ -368,41 +828,129 @@ When it was written: Zechariah came from a priestly family; his grandfather Iddo
 Where: Jerusalem.
 The world at the time: Like Haggai, Zechariah encouraged the returned exiles to finish rebuilding the temple under Zerubbabel the governor and Joshua the high priest, in the Persian province of Judah.
 
-**God Calls His People to Return (Zechariah 1:1–6)** — To returned exiles rebuilding in Jerusalem, God calls for repentance and warns them to learn from ancestors who ignored earlier prophets. If they return to him, he promises to return to them; rebuilding the city must include renewed faithfulness.
+**God Calls His People to Return (Zechariah 1:1–6)** — In the eighth month of the second year of King Darius, the Lord spoke to Zechariah, the son of Berechiah and grandson of Iddo. The Lord had been deeply displeased with the people's ancestors, and now he gave their descendants a message.
 
-Zechariah begins preaching in 520 BC, only two months after Haggai. His first message is a call to come back to God: “Turn ye unto me, saith the LORD of hosts, and I will turn unto you.” He warns the people not to repeat the mistakes of their ancestors: “Be ye not as your fathers, unto whom the former prophets have cried... but they did not hear.” Then he asks, “Your fathers, where are they? and the prophets, do they live for ever?” Both the ancestors and the prophets were gone, but God's words had come true. Even their ancestors finally admitted that God had treated them just as he had warned.
+“Return to me, and I will return to you,” said the Lord of hosts. “Don't be like your ancestors. The earlier prophets called to them, telling them to turn away from their evil ways and deeds, but they refused to listen to me.”
 
-**Visions of Jerusalem's Coming Restoration (Zechariah 1:7–2:13)** — Night visions of horses, horns, craftsmen, and a measured city promise mercy for Jerusalem, judgment on powers that scattered God's people, and a future city too full for ordinary walls. God himself will be a wall of fire and dwell within it.
+Where were those ancestors now? Even the prophets did not live forever. Yet the words and commands God had given his servants had caught up with the people. They finally acknowledged that the Lord had dealt with them just as he had warned, according to their ways and deeds.
 
-In one night, Zechariah sees eight visions, and an angel explains each one. In the first, a man on a red horse stands among myrtle trees in a valley, with other horses behind him. They have patrolled the earth and report that the whole world is at rest. But Jerusalem is still in ruins, so the angel asks, “O LORD of hosts, how long wilt thou not have mercy on Jerusalem?” God answers with comfort: “I am jealous for Jerusalem and for Zion with a great jealousy... I am returned to Jerusalem with mercies: my house shall be built in it.” In the second vision, four horns stand for the nations that scattered God's people, and four craftsmen come to break them. In the third, a young man goes out with a measuring line to mark off Jerusalem's walls. An angel stops him, because the city will have so many people that it will be like “towns without walls.” God says, “For I... will be unto her a wall of fire round about, and will be the glory in the midst of her.” God calls the exiles still in Babylon to come home, for “he that toucheth you toucheth the apple of his eye.” The apple of the eye is the pupil, the part a person protects most. “Sing and rejoice, O daughter of Zion: for, lo, I come, and I will dwell in the midst of thee.” Many nations will join themselves to the LORD.
+**Visions of Jerusalem's Coming Restoration (Zechariah 1:7–2:13)** — On the twenty-fourth day of the eleventh month of that same year, Zechariah saw a vision at night. A man riding a red horse stood among myrtle trees in a low place. Behind him were red, speckled, and white horses.
 
-**God Cleanses the High Priest and Encourages Zerubbabel (Zechariah 3:1–4:14)** — Joshua the high priest is cleansed despite Satan's accusation, and God promises his coming Branch. A lampstand and olive trees bring encouragement to Zerubbabel: the temple will be completed not by human might but by God's Spirit, and small beginnings are not to be despised.
+“What are these, my lord?” Zechariah asked. The angel speaking with him promised to show him. The man among the trees explained that the Lord had sent them to patrol the earth. They reported that the whole earth was quiet and at rest.
 
-In the fourth vision, Joshua the high priest stands before the angel of the LORD in filthy clothes. Satan stands beside him to accuse him. But “the LORD said unto Satan, The LORD rebuke thee, O Satan... is not this a brand plucked out of the fire?” A brand is a burning stick pulled out of the fire just in time. The angel commands, “Take away the filthy garments from him,” and tells Joshua, “Behold, I have caused thine iniquity to pass from thee.” They dress him in clean robes and a clean turban. God promises, “I will bring forth my servant the BRANCH,” a coming king from David's family tree, and says, “I will remove the iniquity of that land in one day.” In the fifth vision, Zechariah sees a golden lampstand fed with oil by two olive trees. The message is for Zerubbabel, who faced a mountain of problems in rebuilding the temple: “Not by might, nor by power, but by my spirit, saith the LORD of hosts.” The mountain will become flat ground, and Zerubbabel will finish the temple as the people shout, “Grace, grace unto it.” His hands laid the foundation, and “his hands shall also finish it.” Some people looked down on the small new temple, but God asks, “For who hath despised the day of small things?” The two olive trees are “the two anointed ones,” most likely Zerubbabel and Joshua.
+The angel of the Lord asked, “Lord of hosts, how long will you withhold mercy from Jerusalem and the cities of Judah, against which you have been angry these seventy years?”
 
-**God Removes Wickedness from the Land (Zechariah 5:1–6:15)** — A flying scroll brings judgment on thieves and false swearers, while wickedness is carried to Shinar. Four chariots go out under God's authority, and crowns placed on Joshua point toward the Branch who will build the Lord's temple and unite royal honor with priestly peace.
+The Lord answered with comforting words. He cared deeply for Jerusalem and Zion and was angry with the nations that had made her suffering worse. “I have returned to Jerusalem with mercy,” he said. “My house will be rebuilt there.” His cities would prosper again, and he would comfort Zion.
 
-In the sixth vision, Zechariah sees a huge flying scroll, thirty feet long and fifteen feet wide. It is God's curse, flying into the houses of thieves and of those who lie under oath, and it destroys them. In the seventh vision, a woman named “Wickedness” sits inside a large measuring basket. An angel shoves her down and slams a heavy lead lid on top. Then two women with wings like a stork carry the basket away to Shinar, the land of Babylon. Sin is being removed from God's land and sent back where it belongs. In the eighth vision, four chariots pulled by red, black, white, and spotted horses come out from between two bronze mountains. They are “the four spirits of the heavens,” going out over the whole earth for God. Afterward, God tells Zechariah to make a crown of silver and gold and place it on Joshua the high priest. he announces, “Behold the man whose name is The BRANCH... and he shall build the temple of the LORD.” This coming one “shall sit and rule upon his throne; and he shall be a priest upon his throne.” He will be both king and priest, two roles that were always kept separate in Israel. Christians see this fulfilled in Jesus.
+Zechariah looked up and saw four horns. The angel explained that these were the powers that had scattered Judah, Israel, and Jerusalem. Then the Lord showed him four craftsmen who had come to terrify and overthrow those powers.
 
-**True Worship Requires Justice and Mercy (Zechariah 7:1–8:23)** — God questions whether the people's fasting was truly for him and recalls that earlier generations rejected justice and compassion. he promises Jerusalem's restoration, truth, security, and blessing, but still commands honest judgment, truth, and care for the vulnerable.
+Next Zechariah saw a man carrying a measuring line. “Where are you going?” he asked. The man was going to measure Jerusalem. Another angel came to meet the angel who spoke with Zechariah, bringing a message for the young man: Jerusalem would be inhabited like villages without walls because of the crowds of people and livestock within it.
 
-Two years later, men come from Bethel to ask a question. For seventy years they have fasted every summer to mourn the temple's destruction. Now that it is being rebuilt, should they keep fasting? God answers with questions of his own: “When ye fasted and mourned... did ye at all fast unto me, even to me?” What he wants is the same thing the earlier prophets preached: “Execute true judgment, and shew mercy and compassions every man to his brother: And oppress not the widow, nor the fatherless, the stranger, nor the poor.” Their ancestors refused to listen and “made their hearts as an adamant stone,” as hard as diamond, so God scattered them “with a whirlwind among all the nations.” But chapter 8 is full of hope. God says, “I am returned unto Zion,” and Jerusalem “shall be called a city of truth.” he paints a peaceful picture: “There shall yet old men and old women dwell in the streets of Jerusalem... And the streets of the city shall be full of boys and girls playing.” God will bring his people home “from the east country, and from the west country.” he tells them to “Speak ye every man the truth to his neighbour,” and he promises that their sad fasts will become “joy and gladness, and cheerful feasts.” Someday people from many nations will come to Jerusalem to seek God. “Ten men... shall take hold of the skirt of him that is a Jew, saying, We will go with you: for we have heard that God is with you.”
+“I will be a wall of fire around her,” the Lord promised, “and I will be her glory within.” He called those living in the land of the north to flee and told Zion to escape from Babylon. Whoever touched his people touched the pupil of his eye, something precious and closely guarded. Those who had plundered them would themselves be plundered.
 
-**A Coming King Brings Peace (Zechariah 9:1–10:12)** — God announces judgment on surrounding nations and promises a righteous, humble king arriving in Jerusalem on a donkey. he will protect and gather his scattered people, strengthen Judah, and call them away from false gods and failed shepherds.
+“Sing and rejoice, daughter of Zion, because I am coming to live among you.” Many nations would join themselves to the Lord and become his people. Judah would be his inheritance in the holy land, and he would again choose Jerusalem. All people were called to be silent before him, for he had risen from his holy dwelling.
 
-Chapter 9 begins a new section of the book, with no dates. God announces judgment on the cities around Israel, including Damascus, Tyre, Sidon, and the Philistines. Then comes one of the most famous prophecies in the Old Testament: “Rejoice greatly, O daughter of Zion; shout, O daughter of Jerusalem: behold, thy King cometh unto thee: he is just, and having salvation; lowly, and riding upon an ass, and upon a colt the foal of an ass.” Kings usually rode warhorses, but this King comes humbly on a donkey. Jesus fulfilled this when he rode into Jerusalem on Palm Sunday (Matthew 21:4–5; John 12:14–15). He will remove chariots and war horses, “and he shall speak peace unto the heathen: and his dominion shall be from sea even to sea.” God will save his people, and they will shine “as the stones of a crown.” In chapter 10, God tells the people to ask him, not idols or fortune-tellers, for rain. The people had wandered like sheep “because there was no shepherd,” so God is angry with their bad leaders. he will strengthen Judah and save the house of Joseph, the northern tribes. “I will hiss for them, and gather them,” calling them home like a shepherd whistling for his flock.
+**God Cleanses the High Priest and Encourages Zerubbabel (Zechariah 3:1–4:14)** — Zechariah was shown Joshua, the high priest, standing before the angel of the Lord. Satan stood at Joshua's right side to accuse him.
 
-**The Rejected Shepherd and the Scattered Flock (Zechariah 11:1–17)** — Through the image of a shepherd and a flock marked for slaughter, God exposes corrupt leadership and rejection of his care. Zechariah receives thirty pieces of silver, breaks staffs called Beauty and Bands, and warns of a foolish shepherd who neglects the vulnerable.
+“The Lord rebuke you, Satan,” the Lord said. “Isn't this man like a burning stick pulled from the fire?”
 
-This is one of the hardest chapters in the book to understand. God tells Zechariah to act out the part of a shepherd over “the flock of the slaughter,” sheep whose owners are killing and selling them for profit. Zechariah takes two staffs, a shepherd's walking sticks. He names one Beauty, which stands for God's favor, and the other Bands, which stands for the unity of Israel and Judah. He gets rid of three bad shepherds, but the flock rejects him. So he breaks the staff called Beauty. Then he asks for his wages: “So they weighed for my price thirty pieces of silver.” Thirty pieces of silver was the price paid for a slave (Exodus 21:32), an insult. God says sarcastically, “Cast it unto the potter: a goodly price that I was prised at of them.” Zechariah throws the silver to the potter in the temple. Five hundred years later, Judas was paid thirty pieces of silver to betray Jesus. He threw the money down in the temple, and the priests used it to buy a potter's field (Matthew 27:3–10). Zechariah then breaks the second staff, Bands. Finally God warns that he will raise up a worthless shepherd who does not care for the flock: “Woe to the idol shepherd that leaveth the flock!”
+Joshua was wearing filthy clothes. The angel ordered those standing nearby to remove them. “See, I have taken away your guilt,” he told Joshua, promising to dress him in fine clothing. At Zechariah's request they placed a clean turban on his head and clothed him.
 
-**Jerusalem Faces Conflict and Receives God's Mercy (Zechariah 12:1–13:9)** — God promises to defend Jerusalem, pour out grace and supplication, and open a fountain for cleansing from sin. Idols and false prophecy will be removed; after a shepherd is struck and the flock scattered, a refined remnant will call God their own.
+The angel told Joshua that if he walked in God's ways and kept his commands, he would oversee God's house and courts and have access among those standing there. The Lord promised to bring forth his servant called the Branch. He spoke of a stone with seven eyes set before Joshua and promised to remove the guilt of the land in a single day. People would invite their neighbors to sit beneath their vines and fig trees.
 
-In a future battle, all nations will come against Jerusalem, but God will make the city “a burdensome stone for all people.” Anyone who tries to lift it will be hurt. God will defend Jerusalem so well that the weakest person there will be as strong as David. Then something surprising happens. God says, “I will pour upon the house of David, and upon the inhabitants of Jerusalem, the spirit of grace and of supplications: and they shall look upon me whom they have pierced, and they shall mourn for him, as one mourneth for his only son.” John's Gospel connects this verse to the soldier who pierced Jesus' side at the cross (John 19:37). The whole land will mourn, family by family. Then God promises, “In that day there shall be a fountain opened to the house of David and to the inhabitants of Jerusalem for sin and for uncleanness.” he will wipe out idols and false prophets from the land. Then God says, “Awake, O sword, against my shepherd... smite the shepherd, and the sheep shall be scattered.” On the night he was arrested, Jesus quoted this verse to warn his disciples that they would run away (Matthew 26:31). Only a third of the people will survive, but God will refine them like silver and gold. “They shall call on my name, and I will hear them: I will say, It is my people: and they shall say, The LORD is my God.”
+The angel returned and woke Zechariah as though waking him from sleep. “What do you see?” he asked.
 
-**The Lord Reigns Over All the Earth (Zechariah 14:1–21)** — Zechariah closes with nations attacking Jerusalem and the Lord intervening in decisive judgment. Living waters flow from the city, the Lord is King over all the earth, nations come to worship him, and holiness extends into ordinary life throughout Jerusalem and Judah.
+Zechariah saw a golden lampstand with a bowl above it, seven lamps, and pipes supplying them. Two olive trees stood beside it. He asked what these things meant.
 
-The book ends with a dramatic picture of the day of the LORD. All nations attack Jerusalem, and the city is captured. Then “shall the LORD go forth, and fight against those nations.” “And his feet shall stand in that day upon the mount of Olives,” which will split in two, opening a valley for his people to escape. That day will be unlike any other: “at evening time it shall be light.” “Living waters shall go out from Jerusalem,” flowing east to the Dead Sea and west to the Mediterranean all year long. Then the great announcement: “And the LORD shall be king over all the earth: in that day shall there be one LORD, and his name one.” Jerusalem will be raised up and live in safety forever, while a terrible plague strikes its attackers. Survivors from the nations will come year after year “to worship the King, the LORD of hosts, and to keep the feast of tabernacles.” Even ordinary things will be holy. The bells on the horses will say, “HOLINESS UNTO THE LORD,” the same words once engraved on the high priest's gold headband, and every cooking pot in Jerusalem will be as holy as the temple bowls.
+The angel brought him a message for Zerubbabel, the governor of Judah: “Not by might or by power, but by my Spirit, says the Lord of hosts.” The great mountain before Zerubbabel would become level ground. He would bring out the final stone amid cries of blessing. His hands had laid the foundation of God's house, and his hands would finish it.
+
+Who had looked down on the day of small beginnings? They would rejoice to see the measuring tool in Zerubbabel's hand. The seven eyes of the Lord ranged throughout the earth.
+
+Zechariah asked again about the olive trees and the branches pouring golden oil through two pipes. The angel answered, “These are the two anointed ones who stand beside the Lord of all the earth.”
+
+**God Removes Wickedness from the Land (Zechariah 5:1–6:15)** — Zechariah looked up and saw a flying scroll, twenty cubits long and ten cubits wide. The angel explained that it carried a curse going out across the land against thieves and those who swore falsely by God's name. It would enter their houses and consume even the wood and stones.
+
+Then the angel showed Zechariah a large measuring basket. A round piece of lead was lifted, revealing a woman sitting inside. “This is wickedness,” the angel said. He pushed her into the basket and placed the heavy lead covering over its opening.
+
+Two women appeared with wings like those of a stork. The wind was in their wings as they lifted the basket between earth and sky. Zechariah asked where they were taking it. The angel said they were going to build a house for it in Shinar, where it would be set on its own base.
+
+Zechariah then saw four chariots coming out between two mountains of bronze. They were drawn by red, black, white, and spotted horses. The angel explained that they were the four spirits of heaven going out after standing before the Lord of all the earth. The black horses went north, with the white ones following, and the spotted horses went south. The horses described as bay went out to patrol the earth. The Lord said that those going north had quieted his spirit in the north country.
+
+Afterward the Lord instructed Zechariah to receive gifts from men who had come from Babylon and go to the house of Josiah son of Zephaniah. He was to make crowns of silver and gold and set them on Joshua the high priest's head.
+
+“Here is the man whose name is the Branch,” the Lord said. “He will grow up from his place and build the temple of the Lord. He will bear royal glory and sit and rule on his throne. He will be a priest on his throne, and there will be a counsel of peace between the two.”
+
+The crowns would remain in the temple as a memorial. People from far away would come and help build the temple. The people would know that the Lord had sent Zechariah, and this would come to pass if they carefully obeyed God's voice.
+
+**True Worship Requires Justice and Mercy (Zechariah 7:1–8:23)** — In the fourth year of Darius, men came to seek the Lord and ask the priests and prophets a question. Should they continue mourning and fasting in the fifth month, as they had done for so many years?
+
+The Lord answered, “When you fasted and mourned in the fifth and seventh months during those seventy years, were you really fasting for me? And when you ate and drank, wasn't it for yourselves?”
+
+He reminded them of the message given through earlier prophets when Jerusalem and the surrounding towns were still prosperous. “Judge fairly. Show mercy and compassion to one another. Don't oppress widows, children without fathers, foreigners, or the poor. Don't plan evil against one another.”
+
+Their ancestors had refused to listen. They had turned away and made their hearts as hard as stone, rejecting the law and the words God had sent through his Spirit. Just as they had refused to listen when he called, he had refused to listen when they called. He had scattered them among unfamiliar nations, leaving the pleasant land desolate.
+
+But the Lord again spoke of his deep concern for Zion. “I have returned to Zion and will live in Jerusalem. It will be called the city of truth, and the mountain of the Lord of hosts will be called the holy mountain.”
+
+Old men and women would once again sit in Jerusalem's streets, leaning on staffs because of their age. Boys and girls would fill the streets with play. Though this might seem wonderful beyond belief to the survivors, it was not beyond God. He would save his people from the east and west, bring them home, and be their God in truth and righteousness.
+
+God encouraged those working on the temple to be strong. In earlier days there had been little reward for labor and no peace from enemies, but now the seed would prosper, vines would yield fruit, and the land would produce crops. Judah and Israel, once a curse among the nations, would become a blessing.
+
+“Speak the truth to one another,” the Lord commanded. “Judge with truth and peace in your gates. Don't plan evil against your neighbor or love false oaths.” The fasts of the fourth, fifth, seventh, and tenth months would become joyful celebrations. They were to love truth and peace.
+
+People from many cities and powerful nations would come to Jerusalem to seek the Lord. Ten men from different languages would grasp the clothing of a Jew and say, “Let us go with you, because we have heard that God is with you.”
+
+**A Coming King Brings Peace (Zechariah 9:1–10:12)** — The Lord's message turned toward the surrounding lands. Damascus, Hamath, Tyre, and Sidon came under judgment. Though Tyre had built a fortress and piled up silver and gold, the Lord would strip away its wealth and power, and fire would consume it. The Philistine cities would see trouble, and God would remove their pride and forbidden practices. A remnant would belong to God, and he would guard his house against oppressors.
+
+“Rejoice greatly, daughter of Zion! Shout, daughter of Jerusalem! Your king is coming to you. He is righteous and brings salvation, humble and riding on a donkey, on a young donkey.”
+
+God would remove chariots from Ephraim and warhorses from Jerusalem. The battle bow would be broken. The king would speak peace to the nations, and his rule would extend from sea to sea and from the river to the ends of the earth.
+
+Because of the blood of the covenant, God would release prisoners from a pit without water. “Return to the stronghold, you prisoners of hope,” he called, promising to restore double to them. He would raise Judah and Ephraim against the sons of Greece. The Lord would appear over his people, defend them, and save them like a shepherd saving his flock. They would shine like jewels in a crown.
+
+“Ask the Lord for rain in the season of the latter rain.” He would give showers and grass in the fields. Household idols had spoken falsehoods, fortune-tellers had seen lies, and their empty dreams had offered no real comfort. The people wandered like sheep without a shepherd.
+
+God was angry with their shepherds, but he would care for Judah and make them strong. From Judah would come the cornerstone, the tent peg, the battle bow, and every ruler together. He would strengthen Judah and save the family of Joseph because he had mercy on them.
+
+“I will whistle for them and gather them, because I have redeemed them.” Though scattered among distant peoples, they would remember him and return with their children. He would bring them from Egypt and Assyria into Gilead and Lebanon until there was not enough room. The pride of Assyria and the power of Egypt would be brought down. God's people would be strengthened in the Lord and walk in his name.
+
+**The Rejected Shepherd and the Scattered Flock (Zechariah 11:1–17)** — “Open your doors, Lebanon, so fire may consume your cedars!” The great trees fall in the prophetic picture, and shepherds cry out because their glory is ruined. Young lions roar because the thick growth along the Jordan is destroyed.
+
+The Lord told Zechariah to feed a flock marked for slaughter. Those who bought the sheep killed them without feeling guilty, and those who sold them praised God for making them rich. Their shepherds showed them no pity. The Lord warned that he would no longer spare the inhabitants of the land, but would hand them over to their neighbors and their king.
+
+Zechariah took two shepherd's staffs, naming one Beauty and the other Bands, and cared for the flock, particularly its poor. He removed three shepherds in one month. He grew weary of them, and they detested him. Then he declared that he would no longer feed the flock. He broke the staff called Beauty, breaking the covenant he had made with all the peoples. The poor of the flock who watched him recognized that this was the Lord's word.
+
+“If you think it right, give me my wages,” he said. “If not, keep them.” They weighed out thirty pieces of silver.
+
+The Lord told him to throw that splendid price at which they had valued him to the potter. Zechariah took the silver and threw it to the potter in the Lord's house. Then he broke his second staff, Bands, to break the brotherhood between Judah and Israel.
+
+The Lord told him to take up the equipment of a foolish shepherd. Such a shepherd would not care for the perishing, seek the young, heal the injured, or feed those still standing. Instead he would devour the fat sheep. A warning fell on the worthless shepherd who abandoned the flock: a sword would strike his arm and right eye, leaving his arm useless and his eye blind.
+
+**Jerusalem Faces Conflict and Receives God's Mercy (Zechariah 12:1–13:9)** — The Lord, who stretched out the heavens, laid the earth's foundation, and formed the human spirit, spoke concerning Israel. He would make Jerusalem like a cup that caused the surrounding peoples to stagger and like a heavy stone that injured anyone who tried to lift it. All the nations of the earth would gather against the city.
+
+God promised to strike the enemy horses with panic and their riders with madness. Judah's leaders would find strength in the Lord, and he would make them like fire among dry wood, consuming the peoples around them. He would save Judah's tents first so that Jerusalem and David's household would not boast over Judah. Even the weakest in Jerusalem would be like David, and David's household would be like God, like the angel of the Lord before them. God would seek to destroy the nations that came against Jerusalem.
+
+“I will pour out on David's household and the inhabitants of Jerusalem a spirit of grace and prayer,” the Lord said. “They will look on me whom they have pierced, and they will mourn for him as someone mourns for an only son.” The grief would spread through the land, with each family mourning separately.
+
+On that day a fountain would be opened for David's household and Jerusalem to cleanse them from sin and impurity. God would remove the names of idols and cause false prophets and the unclean spirit to leave the land. Even the parents of someone who prophesied falsely would condemn him for speaking lies in the Lord's name. False prophets would become ashamed of their visions and deny being prophets. One would be asked about wounds in his hands and would answer that he received them in the house of his friends.
+
+“Awake, sword, against my shepherd, against the man who is my companion,” the Lord declared. “Strike the shepherd, and the sheep will scatter.” He would turn his hand upon the little ones. Two-thirds in the land would perish, but one-third would remain. God would bring that third through fire, refining them like silver and testing them like gold.
+
+“They will call on my name, and I will hear them. I will say, ‘They are my people,’ and they will say, ‘The Lord is my God.’”
+
+**The Lord Reigns Over All the Earth (Zechariah 14:1–21)** — The day of the Lord was coming. God would gather the nations against Jerusalem. The city would be captured, houses plundered, and women raped. Half the city would go into captivity, but the rest would not be cut off from it.
+
+Then the Lord would go out and fight against those nations. His feet would stand on the Mount of Olives, east of Jerusalem. The mountain would split from east to west, forming a great valley as one half moved north and the other south. People would flee through the valley as they had fled from the earthquake in King Uzziah's days. The Lord would come with all his holy ones.
+
+It would be an extraordinary day known to the Lord, neither ordinary day nor night. At evening there would be light. Living waters would flow out of Jerusalem, half toward the eastern sea and half toward the western sea, in summer and winter alike.
+
+The Lord would be king over all the earth. On that day there would be one Lord, and his name would be one. The land around Jerusalem would become a plain, while the city would be raised up and inhabited. People would live there securely, no longer under the threat of utter destruction.
+
+A terrible plague would strike those who fought against Jerusalem. Their flesh, eyes, and tongues would decay while they stood on their feet. Panic from the Lord would cause them to turn against each other. Judah would also fight at Jerusalem, and the wealth of surrounding nations would be gathered. A similar plague would strike the animals in the enemy camps.
+
+Those who survived from the nations that attacked Jerusalem would go up every year to worship the King, the Lord of hosts, and celebrate the Feast of Tabernacles, a feast involving temporary shelters. Nations that refused to come would receive no rain. Egypt and other nations that refused would face the plague God had warned about.
+
+Even the bells on the horses would bear the words “Holy to the Lord.” The cooking pots in the Lord's house would be like the bowls before the altar. Every pot in Jerusalem and Judah would be holy to the Lord, and those bringing sacrifices could use them. On that day there would no longer be a Canaanite in the house of the Lord of hosts.
 
 # Malachi
 When it happened: Malachi is undated, but the temple had been rebuilt and a governor ruled Judah (Malachi 1:8). The problems he addresses match those Nehemiah faced, so it is usually placed around 450–430 BC.
@@ -410,30 +958,92 @@ When it was written: Nothing else is known about the prophet. The book is writte
 Where: Jerusalem and Judah.
 The world at the time: Judah was a small province of the Persian Empire. A century after the return, the priests had grown careless, tithes were being withheld, and marriages were breaking down.
 
-**God Reminds Israel of His Love (Malachi 1:1–5)** — To the returned community in Judah, God declares his enduring love and points to his treatment of Jacob and Esau. Israel's difficult circumstances have not erased his covenant faithfulness, while Edom's efforts to rebuild cannot overturn his judgment.
+**God Reminds Israel of His Love (Malachi 1:1–5)** — The Lord sent a message to Israel through the prophet Malachi.
 
-Malachi's name means “my messenger,” and his book is written like a series of arguments. God makes a statement, the people talk back, and God answers. It starts with love: “I have loved you, saith the LORD. Yet ye say, Wherein hast thou loved us?” The people had come home from exile, but life was still hard, and they doubted that God cared. God points to the twin brothers Jacob and Esau: “yet I loved Jacob, And I hated Esau.” This is a strong way of saying that God chose Jacob, not Esau, to carry his promises. Paul quotes this line in Romans 9:13. Esau's descendants, the Edomites, say they will rebuild their ruined land, but God says, “They shall build, but I will throw down.” When Israel sees it, they will say, “The LORD will be magnified from the border of Israel.”
+“I have loved you,” the Lord said.
 
-**The Priests Dishonor God's Name (Malachi 1:6–2:9)** — God rebukes priests who accept blind, lame, and sick sacrifices and treat worship as a burden. They have abandoned the covenant responsibilities associated with Levi, failed to teach truth, caused people to stumble, and shown favoritism in applying the law.
+But the people asked, “How have you loved us?”
 
-God confronts the priests: “A son honoureth his father, and a servant his master: if then I be a father, where is mine honour?” The priests ask, “Wherein have we despised thy name?” God answers that they offer blind, lame, and sick animals as sacrifices. he dares them, “offer it now unto thy governor; will he be pleased with thee?” They would never give a sick animal as a gift to a human ruler, yet they give it to God. They even complain, “Behold, what a weariness is it!” God would rather someone shut the temple doors than keep up such worthless worship. Yet one day, “from the rising of the sun even unto the going down of the same my name shall be great among the Gentiles.” he reminds the priests of Levi, the father of the priestly tribe, who once served faithfully: “The law of truth was in his mouth... and did turn many away from iniquity.” “For the priest's lips should keep knowledge,” God says, “for he is the messenger of the LORD of hosts.” But these priests have “caused many to stumble at the law,” and so God has made them “contemptible and base before all the people.”
+“Wasn't Esau Jacob's brother?” the Lord answered. “Yet I loved Jacob and hated Esau. I laid waste to Esau's mountains and left his inheritance to the creatures of the wilderness.”
 
-**Judah Breaks Faith with God and Family (Malachi 2:10–17)** — Judah profanes its covenant through marriages joined to foreign worship and through treachery against wives. God rejects tears at the altar that conceal unfaithfulness and confronts people who question whether he will ever judge evil.
+Edom, the nation descended from Esau, might say, “We have been crushed, but we will rebuild the ruined places.” The Lord declared that they could build, but he would tear down what they built. Their land would be known for wickedness, and they would be known as a people against whom the Lord was angry forever.
 
-“Have we not all one father? hath not one God created us? why do we deal treacherously every man against his brother?” Men in Judah have married women who worship other gods. Others have divorced their Jewish wives to do it. Then they come to the temple weeping, wondering why God will not accept their offerings. God says it is “Because the LORD hath been witness between thee and the wife of thy youth, against whom thou hast dealt treacherously: yet is she thy companion, and the wife of thy covenant.” Marriage is a covenant, a sacred promise made before God. “The LORD, the God of Israel, saith that he hateth putting away,” which means divorce. So he warns twice, “take heed to your spirit, that ye deal not treacherously.” The section ends with another complaint. The people have “wearied the LORD” by saying that God is pleased with evildoers, and by asking, “Where is the God of judgment?”
+Israel would see this with its own eyes and declare that the Lord was great beyond the borders of Israel.
 
-**The Lord Promises a Coming Messenger (Malachi 3:1–6)** — God promises a messenger who will prepare the way before the Lord comes to his temple. his coming will purify the priesthood and expose injustice, adultery, false oaths, exploitation, and oppression, proving that God's patience is not approval of sin.
+**The Priests Dishonor God's Name (Malachi 1:6–2:9)** — “A son honors his father, and a servant honors his master,” the Lord said to the priests. “If I am a father, where is the honor due to me? If I am a master, where is the respect due to me?”
 
-God answers their question about justice: “Behold, I will send my messenger, and he shall prepare the way before me: and the Lord, whom ye seek, shall suddenly come to his temple.” The Gospels say this messenger was John the Baptist, who prepared the way for Jesus (Mark 1:2; Luke 7:27). But his coming will not be easy: “who may abide the day of his coming? and who shall stand when he appeareth? for he is like a refiner's fire, and like fullers' soap.” A refiner melts metal to burn away impurities, and a fuller uses strong soap to clean cloth. God will purify the priests “as gold and silver,” so their offerings will please him again. he will also be “a swift witness” against sorcerers, adulterers, liars, and those who cheat workers out of their pay, mistreat widows and orphans, and turn away foreigners. Then he gives the reason Israel still exists: “For I am the LORD, I change not; therefore ye sons of Jacob are not consumed.”
+The priests asked, “How have we despised your name?”
 
-**God Calls His People to Return Through Faithfulness (Malachi 3:7–12)** — God calls Judah to return by bringing the required tithes and offerings that it has withheld. Within Israel's covenant, he promises blessing, protected crops, and a land recognized by other nations as blessed when the people obey.
+God answered that they had brought defiled food to his altar. When they asked how they had defiled him, he pointed to the way they treated his table as something unworthy of respect. They brought blind, injured, and sick animals as sacrifices.
 
-“Return unto me, and I will return unto you, saith the LORD of hosts.” The people ask, “Wherein shall we return?” God gives a startling answer: “Will a man rob God? Yet ye have robbed me. But ye say, Wherein have we robbed thee? In tithes and offerings.” A tithe was a tenth of their harvest and income, which the law commanded them to give to support the temple and the Levites. Then God makes a challenge he makes nowhere else: “Bring ye all the tithes into the storehouse, that there may be meat in mine house, and prove me now herewith, saith the LORD of hosts, if I will not open you the windows of heaven, and pour you out a blessing, that there shall not be room enough to receive it.” he will stop the locusts from destroying their crops. “And all nations shall call you blessed: for ye shall be a delightsome land.”
+“Try offering one of those to your governor,” the Lord said. “Would he be pleased with you? Would he accept you?”
 
-**God Remembers Those Who Fear Him (Malachi 3:13–18)** — While some claim that serving God has no benefit because the wicked prosper, those who fear the Lord speak together and are remembered. God calls them his treasured possession and promises that the distinction between righteous and wicked will become clear.
+God wished someone would shut the doors rather than let them light useless fires on his altar. He took no pleasure in their offerings. Yet from sunrise to sunset his name would be great among the nations, and pure offerings and incense would be brought in his name.
 
-Some people complain, “It is vain to serve God: and what profit is it that we have kept his ordinance?” They see proud and wicked people doing well and decide that obeying God is pointless. But not everyone feels that way. “Then they that feared the LORD spake often one to another: and the LORD hearkened, and heard it, and a book of remembrance was written before him for them that feared the LORD.” God has not forgotten the faithful. “And they shall be mine, saith the LORD of hosts, in that day when I make up my jewels,” His special treasure. A day is coming when everyone will clearly see the difference “between the righteous and the wicked, between him that serveth God and him that serveth him not.”
+The priests treated worship as a burden and brought stolen, injured, and sick animals. God pronounced a curse on anyone who had an acceptable male animal in his flock, promised it to God, and then sacrificed a defective animal instead. “I am a great King,” the Lord said, “and my name is feared among the nations.”
 
-**The Coming Day of Judgment and Healing (Malachi 4:1–6)** — Malachi ends with judgment for the proud and wicked, healing for those who fear the Lord, and a call to remember Moses's law. God also promises Elijah before the great day of the Lord, calling hearts toward reconciliation and warning of a curse without turning.
+God warned the priests that if they refused to listen and honor his name, he would turn their blessings into curses. He would humiliate them, spreading the refuse from their feast sacrifices on their faces.
 
-“For, behold, the day cometh, that shall burn as an oven; and all the proud, yea, and all that do wickedly, shall be stubble.” The fire will leave them “neither root nor branch.” But for those who honor God, the same day will be like a sunrise: “But unto you that fear my name shall the Sun of righteousness arise with healing in his wings; and ye shall go forth, and grow up as calves of the stall,” jumping like young calves let out of the barn. Malachi tells the people to remember the law God gave Moses. Then come the last words of the Old Testament: “Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD: And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse.” After this, no prophet speaks in Israel for about four hundred years. Then John the Baptist appears in the wilderness, and Jesus says of him, “this is Elias, which was for to come” (Matthew 11:14). Elias is the Greek form of the name Elijah.
+He reminded them of his covenant with Levi, the ancestor of the tribe set apart for religious service. It was a covenant of life and peace. Levi had stood in reverence before God, taught the truth, walked with him in peace and righteousness, and turned many away from sin.
+
+A priest should guard knowledge, and people should be able to seek instruction from him, because he is a messenger of the Lord. But these priests had turned away from the right path and caused many to stumble through their teaching. They had broken the covenant with Levi and shown favoritism in applying the law. Because of this, God had made them dishonored before the people.
+
+**Judah Breaks Faith with God and Family (Malachi 2:10–17)** — “Don't we all have one father? Hasn't one God created us? Why, then, do we betray one another and dishonor the covenant of our ancestors?”
+
+Judah had acted unfaithfully. Men had married women devoted to foreign gods, profaning what was holy to the Lord. God warned that those responsible would be cut off from the community of Jacob, even if they brought offerings to him.
+
+The people covered the Lord's altar with tears, weeping because he no longer accepted their offerings.
+
+“Why?” they asked.
+
+The Lord had been a witness between each man and the wife of his youth. She was his companion, the wife to whom he had made a covenant, yet he had treated her unfaithfully. The passage speaks of oneness and of God's desire for godly children. The men were to guard their own spirits and not betray their wives.
+
+The Lord declared that he hated divorce and condemned violence. Again he warned the people to guard themselves against unfaithfulness.
+
+They had also wearied the Lord with their words. When they asked how, the answer was that they called evildoers good in God's sight and claimed he took pleasure in them. They even asked, “Where is the God of justice?”
+
+**The Lord Promises a Coming Messenger (Malachi 3:1–6)** — “I will send my messenger, and he will prepare the way before me,” the Lord declared. “The Lord you seek will suddenly come to his temple. The messenger of the covenant, in whom you delight, will come.”
+
+But who could endure the day of his coming? Who could stand when he appeared? He would be like a fire that refines metal and like the strong soap used to clean cloth. Just as a worker purifies silver and gold, he would purify the descendants of Levi so they could bring righteous offerings to the Lord. Then the offerings of Judah and Jerusalem would please him as they had in former years.
+
+“I will come near to you for judgment,” God said. He would be a swift witness against those who practiced sorcery, committed adultery, swore falsely, cheated workers out of their wages, oppressed widows and fatherless children, and denied justice to foreigners. These people did not fear him.
+
+“I am the Lord, and I do not change. That is why you descendants of Jacob have not been destroyed.”
+
+**God Calls His People to Return Through Faithfulness (Malachi 3:7–12)** — The Lord reminded the people that ever since the days of their ancestors, they had turned away from his commands.
+
+“Return to me, and I will return to you,” he said.
+
+“How should we return?” they asked.
+
+“Would a person rob God? Yet you have robbed me.”
+
+“How have we robbed you?”
+
+“In tithes and offerings.”
+
+A tithe was a tenth of what the people were required to give. The entire nation was under a curse for withholding what belonged to God.
+
+“Bring all the tithes into the storehouse so there will be food in my house,” the Lord told them. “Put me to the test in this, and see whether I will open the windows of heaven and pour out more blessing than you have room to receive.”
+
+He promised to stop the destroyer from ruining their crops. Their vines would not lose their fruit before it was ready, and all nations would call them blessed because their land would be a delightful place.
+
+**God Remembers Those Who Fear Him (Malachi 3:13–18)** — “Your words against me have been harsh,” the Lord said.
+
+“What have we said against you?” the people asked.
+
+They had said it was useless to serve God. What had they gained by keeping his commands and walking in mourning before him? They called the proud happy and saw those who practiced evil prosper. Even those who tested God escaped harm.
+
+But those who feared the Lord spoke with one another, and the Lord listened and heard them. A book of remembrance was written before him for those who feared him and honored his name in their thoughts.
+
+“They will be mine,” the Lord said, “on the day when I gather my treasured possessions. I will spare them as a man spares his own son who serves him.”
+
+Then the people would again see the difference between the righteous and the wicked, between those who served God and those who did not.
+
+**The Coming Day of Judgment and Healing (Malachi 4:1–6)** — A day was coming that would burn like a furnace. The proud and all who practiced wickedness would be like dry stalks consumed by fire. The coming day would leave them neither root nor branch.
+
+“But for you who fear my name, the Sun of righteousness will rise with healing in its wings,” the Lord said. They would go out and grow like calves raised in a stall. They would tread down the wicked, who would be like ashes beneath their feet on the day the Lord acted.
+
+God called the people to remember the law he had given his servant Moses at Horeb, including the commands and judgments for all Israel.
+
+“Look, I will send you Elijah the prophet before the great and terrible day of the Lord comes. He will turn the hearts of fathers toward their children and the hearts of children toward their fathers, so that I do not come and strike the earth with a curse.”

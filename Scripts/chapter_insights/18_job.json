@@ -1,6 +1,7 @@
 {
   "Job 1": {
     "summary": "Job of Uz is \"perfect and upright,\" with seven sons, three daughters, and great wealth, and he offers sacrifices for his children (Job 1:1–5). When the sons of God come before the LORD, Satan asks, \"Doth Job fear God for nought?\" and the LORD lets him touch all that Job has, but not Job himself (Job 1:6–12). In one day messengers report that Job's oxen, sheep, camels, servants, and all his children are gone (Job 1:13–19). Job tears his mantle, worships, and says, \"the LORD gave, and the LORD hath taken away; blessed be the name of the LORD\" (Job 1:20–22).",
+    "brief": "Job, a blameless and wealthy man, loses his possessions and children in one day after Satan is allowed to test him, yet he still worships God.",
     "whereWeAre": "Esther ended the history books with Mordecai honored in Persia. Job begins the books of poetry with a man in the land of Uz, \"perfect and upright\" (Job 1:1), who loses his wealth and all ten children in one day yet blesses the LORD. In chapter 2 Satan is allowed to strike Job's body.",
     "keyFigures": [
       {
@@ -47,6 +48,7 @@
   },
   "Job 2": {
     "summary": "Satan comes before the LORD again, and the LORD lets him strike Job's body but spare his life (Job 2:1–6). Satan covers Job with boils, and Job sits among the ashes and scrapes himself with a potsherd (Job 2:7–8). His wife says, \"curse God, and die,\" but Job answers, \"shall we receive good at the hand of God, and shall we not receive evil?\" (Job 2:9–10). Eliphaz, Bildad, and Zophar come to comfort him and sit with him seven days and nights without a word (Job 2:11–13).",
+    "brief": "Satan afflicts Job with painful sores, and his wife tells him to curse God, but Job refuses, and three friends come to sit with him in silence.",
     "whereWeAre": "Job lost his wealth and children in chapter 1 without sinning. Now Satan strikes him with boils, his wife tells him to curse God, and three friends come and sit with him in silence for seven days. In chapter 3 Job finally speaks.",
     "keyFigures": [
       {
@@ -98,6 +100,7 @@
   },
   "Job 3": {
     "summary": "Job breaks his silence and curses the day he was born: \"Let the day perish wherein I was born\" (Job 3:1–10). He asks why he did not die at birth, where he would now be at rest with kings and prisoners alike (Job 3:11–19). He asks why light is given to those who long for death, and says, \"the thing which I greatly feared is come upon me\" (Job 3:20–26).",
+    "brief": "Job breaks his silence and curses the day he was born, longing for death as an escape from his suffering.",
     "whereWeAre": "Job's friends sat with him seven days in silence at the end of chapter 2. Now Job curses the day he was born and asks why the suffering are kept alive. In chapter 4 Eliphaz begins the first round of speeches.",
     "keyFigures": [
       {
@@ -132,6 +135,7 @@
   },
   "Job 4": {
     "summary": "Eliphaz the Temanite reminds Job that his words once strengthened others, but now he faints when trouble comes to him (Job 4:1–6). He asks, \"who ever perished, being innocent?\" and says those who sow wickedness reap the same (Job 4:7–11). He tells of a spirit in the night that asked, \"Shall mortal man be more just than God?\" (Job 4:12–21).",
+    "brief": "Eliphaz speaks first, reminding Job that the innocent do not perish and the wicked reap what they sow, and he recalls a vision.",
     "whereWeAre": "Job cursed the day of his birth in chapter 3. Now Eliphaz, the first friend to speak, reminds Job that \"who ever perished, being innocent?\" (Job 4:7) and tells of a vision in the night. He continues in chapter 5.",
     "keyFigures": [
       {
@@ -170,6 +174,7 @@
   },
   "Job 5": {
     "summary": "Eliphaz says wrath kills the foolish and that \"man is born unto trouble, as the sparks fly upward\" (Job 5:1–7). He tells Job to seek God, who does great things and saves the poor (Job 5:8–16). He says, \"happy is the man whom God correcteth,\" and promises Job safety, children, and long life if he accepts it (Job 5:17–27).",
+    "brief": "Eliphaz tells Job that trouble is part of human life and urges him to seek God, who corrects and then heals.",
     "whereWeAre": "Eliphaz began his speech in chapter 4. Here he tells Job to seek God and accept his correction, promising that God will restore him. In chapter 6 Job answers that his friends have failed him.",
     "keyFigures": [
       {
@@ -208,12 +213,13 @@
       {
         "verse": 13,
         "reference": "1 Corinthians 3:19",
-        "explanation": "Catching the wise in their craftiness."
+        "explanation": "Paul quotes Eliphaz's statement that God catches the wise in their own craftiness; in Job, the words are spoken by Eliphaz."
       }
     ]
   },
   "Job 6": {
     "summary": "Job answers that his grief would be heavier than the sand of the sea, for \"the arrows of the Almighty are within me\" (Job 6:1–7). He wishes God would cut him off (Job 6:8–13). He says his friends have failed him like streams that vanish in the heat (Job 6:14–23). He asks them to show him where he has gone wrong (Job 6:24–30).",
+    "brief": "Job answers that his anguish is heavier than the sand of the sea and accuses his friends of failing him in his need.",
     "whereWeAre": "Eliphaz told Job to accept God's correction in chapters 4–5. Job answers that his grief is heavier than the sand and that his friends are like streams that dry up. In chapter 7 he turns from them to speak to God.",
     "keyFigures": [
       {
@@ -248,6 +254,7 @@
   },
   "Job 7": {
     "summary": "Job says his life is like the hard days of a hired servant, with nights of tossing and flesh covered with worms (Job 7:1–5). \"My days are swifter than a weaver's shuttle,\" he says, and he will not keep silent (Job 7:6–11). He asks God why he frightens him with dreams and will not let him alone (Job 7:12–19). He ends, \"why dost thou not pardon my transgression?\" (Job 7:20–21).",
+    "brief": "Job laments the brevity and misery of life and asks God why he watches him so closely and will not forgive.",
     "whereWeAre": "Job told his friends they had failed him in chapter 6. Now he speaks to God about how short and hard life is and asks why God will not leave him alone. In chapter 8 Bildad answers.",
     "keyFigures": [
       {
@@ -282,6 +289,7 @@
   },
   "Job 8": {
     "summary": "Bildad the Shuhite asks, \"Doth God pervert judgment?\" and says Job's children were cast away for their sin (Job 8:1–4). If Job is pure and seeks God, God will restore him (Job 8:5–7). Bildad tells Job to learn from the fathers that those who forget God wither like reeds without water (Job 8:8–19). God will not cast away a perfect man, he says, and will yet fill Job's mouth with laughing (Job 8:20–22).",
+    "brief": "Bildad argues that God does not pervert justice and urges Job to seek God, who will restore the blameless.",
     "whereWeAre": "Job asked God why he would not pardon him in chapter 7. Now Bildad asks, \"Doth God pervert judgment?\" (Job 8:3) and says Job's children died for their sin. In chapter 9 Job answers.",
     "keyFigures": [
       {
@@ -320,6 +328,7 @@
   },
   "Job 9": {
     "summary": "Job asks, \"how should man be just with God?\" for God moves mountains and made Arcturus, Orion, and Pleiades (Job 9:1–13). Even if he were righteous, Job says, he could not answer God (Job 9:14–21). He says God destroys the perfect and the wicked alike, and his days flee away (Job 9:22–31). He wishes there were \"any daysman betwixt us,\" someone to stand between him and God (Job 9:32–35).",
+    "brief": "Job asks how a person can be right before a God so powerful, and longs for someone to stand between them.",
     "whereWeAre": "Bildad insisted in chapter 8 that God never perverts justice. Job agrees that no one can win an argument with God and wishes for a \"daysman\" to stand between them. He keeps speaking to God in chapter 10.",
     "keyFigures": [
       {
@@ -355,6 +364,7 @@
   },
   "Job 10": {
     "summary": "Job says, \"My soul is weary of my life,\" and asks God to show him why he contends with him (Job 10:1–7). He reminds God, \"Thine hands have made me and fashioned me,\" and asks why God would now destroy him (Job 10:8–17). He asks why he was born and begs for a little comfort before he goes to the land of darkness (Job 10:18–22).",
+    "brief": "Job pleads with God to explain why he is contending with him and asks why he was ever born.",
     "whereWeAre": "Job wished for someone to judge between him and God in chapter 9. Now he asks God why he would destroy the one his own hands made. In chapter 11 Zophar answers sharply.",
     "keyFigures": [
       {
@@ -389,6 +399,7 @@
   },
   "Job 11": {
     "summary": "Zophar the Naamathite says Job's many words should not go unanswered, and that God exacts less than his iniquity deserves (Job 11:1–6). He asks, \"Canst thou by searching find out God?\" (Job 11:7–12). If Job puts away his sin, Zophar says, he will forget his misery and live in safety (Job 11:13–20).",
+    "brief": "Zophar tells Job that God knows his guilt and that he should put away his sin, and then he would find security.",
     "whereWeAre": "Job pleaded with his Maker in chapter 10. Now Zophar, the third friend, says Job deserves even more than he suffers and calls him to put away his sin. Job answers in chapters 12–14.",
     "keyFigures": [
       {
@@ -427,6 +438,7 @@
   },
   "Job 12": {
     "summary": "Job answers, \"No doubt but ye are the people, and wisdom shall die with you,\" and says he understands as much as they do (Job 12:1–6). He says even the beasts and the earth know that the LORD's hand has made all things (Job 12:7–12). God has wisdom and strength, and he brings down counsellors, judges, kings, and priests (Job 12:13–25).",
+    "brief": "Job answers his friends sharply, saying he understands as much as they do, and affirms God's wisdom and power over all things.",
     "whereWeAre": "Zophar told Job to repent in chapter 11. Job answers with scorn for his friends' wisdom and describes God's power over nature and kings. He continues in chapter 13.",
     "keyFigures": [
       {
@@ -461,6 +473,7 @@
   },
   "Job 13": {
     "summary": "Job says he wants to speak to the Almighty, and calls his friends \"forgers of lies\" (Job 13:1–5). He asks whether they will speak wickedly for God (Job 13:6–12). He says, \"Though he slay me, yet will I trust in him,\" and declares that he has ordered his cause (Job 13:13–19). He asks God to show him his sins and asks why God hides his face (Job 13:20–28).",
+    "brief": "Job challenges his friends’ claims, says he will trust God despite danger, and asks to present his case directly to God.",
     "whereWeAre": "Job mocked his friends' wisdom in chapter 12. Now he tells them they speak lies for God and declares, \"Though he slay me, yet will I trust in him\" (Job 13:15). Chapter 14 ends his first answer to Zophar.",
     "keyFigures": [
       {
@@ -495,6 +508,7 @@
   },
   "Job 14": {
     "summary": "Job says, \"Man that is born of a woman is of few days, and full of trouble\" (Job 14:1–6). A tree that is cut down may sprout again, but man dies and does not rise (Job 14:7–12). He asks, \"If a man die, shall he live again?\" and longs to be hidden until God's wrath is past (Job 14:13–17). As water wears away stones, he says, God destroys the hope of man (Job 14:18–22).",
+    "brief": "Job reflects on the shortness of human life and wonders whether a person who dies can live again.",
     "whereWeAre": "Job asked God to show him his sins in chapter 13. Now he mourns that man is \"of few days, and full of trouble\" (Job 14:1) and asks, \"If a man die, shall he live again?\" (Job 14:14). In chapter 15 Eliphaz opens the second round.",
     "keyFigures": [
       {
@@ -529,6 +543,7 @@
   },
   "Job 15": {
     "summary": "Eliphaz opens the second round, saying Job's own mouth condemns him (Job 15:1–6). He asks whether Job is wiser than the old men who are with them (Job 15:7–16). He describes the wicked man who lives in fear and darkness all his days (Job 15:17–35).",
+    "brief": "Eliphaz begins the second round, accusing Job of speaking foolishly and describing the troubles that await the wicked.",
     "whereWeAre": "The first round of speeches ended with chapter 14. Now Eliphaz accuses Job of empty talk and describes the terrors of the wicked. In chapter 16 Job answers.",
     "keyFigures": [
       {
@@ -567,6 +582,7 @@
   },
   "Job 16": {
     "summary": "Job answers, \"miserable comforters are ye all,\" and says he would comfort them if they were in his place (Job 16:1–5). He says God has worn him out and broken him (Job 16:6–17). Yet he says, \"my witness is in heaven,\" and he weeps to God (Job 16:18–22).",
+    "brief": "Job calls his friends miserable comforters, says God has worn him out, and insists that his witness is in heaven.",
     "whereWeAre": "Eliphaz described the fate of the wicked in chapter 15. Job calls his friends \"miserable comforters\" (Job 16:2) and says his witness is in heaven. He continues in chapter 17.",
     "keyFigures": [
       {
@@ -601,6 +617,7 @@
   },
   "Job 17": {
     "summary": "Job says his breath is corrupt and the graves are ready for him, and mockers surround him (Job 17:1–2). He asks God to be his surety, for he has become a byword (Job 17:3–9). \"My days are past,\" he says, and asks, \"where is now my hope?\" (Job 17:10–16).",
+    "brief": "Job mourns his fading hope and approaching death, describes the mockery he faces, and asks God to stand as security for him.",
     "whereWeAre": "Job looked for a witness in heaven in chapter 16. Now he says his spirit is broken and the grave is waiting for him. In chapter 18 Bildad answers.",
     "keyFigures": [
       {
@@ -635,6 +652,7 @@
   },
   "Job 18": {
     "summary": "Bildad asks how long Job will go on and why the friends are counted as beasts (Job 18:1–4). He says the light of the wicked shall be put out, and traps catch his feet (Job 18:5–10). Terrors chase the wicked, and \"His remembrance shall perish from the earth\" (Job 18:11–21).",
+    "brief": "Bildad rebukes Job and describes the destruction and loss he believes await the wicked.",
     "whereWeAre": "Job said in chapter 17 that his hope was gone. Now Bildad describes how the light of the wicked is put out and their name is forgotten. In chapter 19 Job answers with his great statement of hope.",
     "keyFigures": [
       {
@@ -673,6 +691,7 @@
   },
   "Job 19": {
     "summary": "Job asks, \"How long will ye vex my soul?\" and says God has fenced up his way (Job 19:1–12). His brothers, friends, servants, and even his wife have turned from him (Job 19:13–22). He wishes his words were cut in rock and says, \"For I know that my redeemer liveth\" (Job 19:23–27). He warns his friends to fear the sword of judgment (Job 19:28–29).",
+    "brief": "Job describes rejection by relatives and friends, asks for compassion, and declares that his redeemer lives.",
     "whereWeAre": "Bildad described the end of the wicked in chapter 18. Job says everyone has turned against him, yet declares, \"I know that my redeemer liveth\" (Job 19:25). In chapter 20 Zophar answers.",
     "keyFigures": [
       {
@@ -707,6 +726,7 @@
   },
   "Job 20": {
     "summary": "Zophar says \"the triumphing of the wicked is short\" (Job 20:1–11). Though wickedness is sweet in his mouth, it turns to the poison of asps inside him (Job 20:12–22). God's wrath falls on him, and \"This is the portion of a wicked man from God\" (Job 20:23–29).",
+    "brief": "Zophar insists that the triumph of the wicked is short and that God will bring them down.",
     "whereWeAre": "Job spoke of his redeemer in chapter 19. Now Zophar says the joy of the wicked is short and their riches turn to poison. In chapter 21 Job answers that the wicked often prosper.",
     "keyFigures": [
       {
@@ -745,6 +765,7 @@
   },
   "Job 21": {
     "summary": "Job asks his friends to listen to him, then let them mock (Job 21:1–6). He asks, \"Wherefore do the wicked live, become old, yea, are mighty in power?\" (Job 21:7–16). Their houses are safe and their children dance, though they tell God, \"Depart from us\" (Job 21:9–15). One man dies at ease and another in bitterness, and both lie in the dust (Job 21:17–26). Job says his friends' answers are false comfort (Job 21:27–34).",
+    "brief": "Job answers that the wicked often prosper and die at ease, so his friends' arguments do not hold.",
     "whereWeAre": "Zophar claimed in chapter 20 that the wicked soon fall. Job answers that many wicked people live long, grow rich, and die in peace. In chapter 22 Eliphaz opens the third round.",
     "keyFigures": [
       {
@@ -779,6 +800,7 @@
   },
   "Job 22": {
     "summary": "Eliphaz asks, \"Is not thy wickedness great?\" (Job 22:1–5). He accuses Job of taking pledges, withholding bread and water, and sending widows away empty (Job 22:6–11). He says Job thinks God cannot see through the clouds (Job 22:12–20). He urges, \"Acquaint now thyself with him, and be at peace\" (Job 22:21–30).",
+    "brief": "Eliphaz accuses Job of specific sins and urges him to be reconciled to God and find peace.",
     "whereWeAre": "Job ended the second round in chapter 21. Now Eliphaz accuses Job of specific sins against the poor and urges him to return to God. In chapter 23 Job answers.",
     "keyFigures": [
       {
@@ -817,6 +839,7 @@
   },
   "Job 23": {
     "summary": "Job says, \"Oh that I knew where I might find him!\" and longs to lay his case before God (Job 23:1–7). He cannot find God anywhere, \"But he knoweth the way that I take: when he hath tried me, I shall come forth as gold\" (Job 23:8–12). He is troubled at God's presence, for God does what he wills (Job 23:13–17).",
+    "brief": "Job longs to present his case before God, says he has followed God’s ways, and believes he will emerge from testing like gold.",
     "whereWeAre": "Eliphaz accused Job of cruelty in chapter 22. Job longs to find God and plead his case, sure that \"when he hath tried me, I shall come forth as gold\" (Job 23:10). He continues in chapter 24.",
     "keyFigures": [
       {
@@ -851,6 +874,7 @@
   },
   "Job 24": {
     "summary": "Job asks why the wicked are not judged, as some move landmarks and take the flocks of the fatherless (Job 24:1–4). The poor go naked, hungry, and wet with rain while they work for others (Job 24:5–12). Murderers, adulterers, and thieves work in the dark (Job 24:13–17). Job says they are lifted up for a little while and then brought low (Job 24:18–25).",
+    "brief": "Job observes that the poor suffer and the wicked often seem to go unpunished, and wonders why God does not set times for judgment.",
     "whereWeAre": "Job longed to find God in chapter 23. Now he describes how the poor are robbed and the wicked seem to go unpunished. In chapter 25 Bildad gives his last, short speech.",
     "keyFigures": [
       {
@@ -886,6 +910,7 @@
   },
   "Job 25": {
     "summary": "Bildad says, \"Dominion and fear are with him\" (Job 25:1–3). He asks, \"How then can man be justified with God?\" for even the moon and stars are not pure in his sight, \"How much less man, that is a worm?\" (Job 25:4–6).",
+    "brief": "Bildad briefly says that God is mighty and that no human can be pure in his sight.",
     "whereWeAre": "Job described the suffering of the poor in chapter 24. Bildad's short speech asks how any man can be clean before God. It is the friends' last word, and Job answers in chapter 26.",
     "keyFigures": [
       {
@@ -924,6 +949,7 @@
   },
   "Job 26": {
     "summary": "Job asks how Bildad has helped the one who has no power (Job 26:1–4). He describes God's power: he \"hangeth the earth upon nothing,\" binds the waters in clouds, and divides the sea (Job 26:5–13). Yet \"these are parts of his ways\" — only a whisper of his power (Job 26:14).",
+    "brief": "Job challenges his friend’s counsel and describes God’s power over the earth, the waters, and the heavens as only a small part of His works.",
     "whereWeAre": "Bildad's short speech in chapter 25 was the friends' last. Job answers with a picture of God's power over the heavens and the deep. He continues his closing words in chapter 27.",
     "keyFigures": [
       {
@@ -958,6 +984,7 @@
   },
   "Job 27": {
     "summary": "Job swears, \"As God liveth,\" that he will not speak wickedness and will hold fast his righteousness (Job 27:1–6). He asks what hope the hypocrite has when God takes away his soul (Job 27:7–12). He describes \"the portion of a wicked man with God\": his children die, his silver goes to the just, and the east wind carries him away (Job 27:13–23).",
+    "brief": "Job swears he will not abandon his integrity and describes the fate of the wicked.",
     "whereWeAre": "Job described God's power in chapter 26. Now he swears he will hold on to his integrity as long as he lives and describes what the wicked receive from God. Chapter 28 asks where wisdom can be found.",
     "keyFigures": [
       {
@@ -992,6 +1019,7 @@
   },
   "Job 28": {
     "summary": "Men dig deep into the earth for silver, gold, iron, and precious stones (Job 28:1–11). \"But where shall wisdom be found?\" It is not in the deep or the sea, and it cannot be bought with gold (Job 28:12–22). God alone knows its place, and he says to man, \"Behold, the fear of the Lord, that is wisdom; and to depart from evil is understanding\" (Job 28:23–28).",
+    "brief": "Job reflects that people mine the earth for treasure but wisdom cannot be found or bought, and that the fear of the Lord is wisdom.",
     "whereWeAre": "Job held to his integrity in chapter 27. This chapter describes men mining deep for silver and gold but finding no mine for wisdom, which comes only from \"the fear of the Lord\" (Job 28:28). In chapter 29 Job remembers his past.",
     "keyFigures": [
       {
@@ -1026,6 +1054,7 @@
   },
   "Job 29": {
     "summary": "Job says, \"Oh that I were as in months past,\" when God watched over him and his children were around him (Job 29:1–6). When he went to the city gate, young men hid and princes stopped talking (Job 29:7–11). He helped the poor and the fatherless and says, \"I was eyes to the blind, and feet was I to the lame\" (Job 29:12–17). Men waited for his words, and he sat as a chief among them (Job 29:18–25).",
+    "brief": "Job remembers his former days, when God watched over him and he was honored and helped the poor.",
     "whereWeAre": "Chapter 28 showed that wisdom is found only with God. Now Job remembers the days when he was honored at the city gate and helped the poor. Chapter 30 describes how everything has changed.",
     "keyFigures": [
       {
@@ -1060,6 +1089,7 @@
   },
   "Job 30": {
     "summary": "Now men younger than Job, whose fathers he would not have set with his dogs, mock him (Job 30:1–15). His soul is poured out, his bones ache at night, and God has cast him into the mire (Job 30:16–19). \"I cry unto thee, and thou dost not hear me,\" he says (Job 30:20–23). He wept for the poor, but when he looked for good, evil came, and his harp turned to mourning (Job 30:24–31).",
+    "brief": "Job describes his present humiliation, mocked by those younger than he and feeling that God does not answer.",
     "whereWeAre": "Job remembered his past honor in chapter 29. Now he describes the shame of being mocked even by outcasts, and his cries to God that go unanswered. In chapter 31 he makes his final oath of innocence.",
     "keyFigures": [
       {
@@ -1094,6 +1124,7 @@
   },
   "Job 31": {
     "summary": "Job says, \"I made a covenant with mine eyes,\" and denies lust and deceit (Job 31:1–12). He has not ignored his servants, the poor, the widow, or the fatherless (Job 31:13–23). He has not trusted in gold, worshiped the sun or moon, or rejoiced when his enemy fell (Job 31:24–34). He cries, \"Oh that one would hear me!\" and \"The words of Job are ended\" (Job 31:35–40).",
+    "brief": "Job lists the sins he has avoided and asks God to answer, ending his defense with a final plea.",
     "whereWeAre": "Job described his present misery in chapter 30. Now he swears he has not lusted, lied, mistreated his servants, ignored the poor, or worshiped the sun. \"The words of Job are ended\" (Job 31:40), and in chapter 32 a young man named Elihu speaks.",
     "keyFigures": [
       {
@@ -1135,6 +1166,7 @@
   },
   "Job 32": {
     "summary": "The three friends stop answering Job, \"because he was righteous in his own eyes\" (Job 32:1). Elihu the son of Barachel is angry with Job for justifying himself rather than God, and with the friends for finding no answer (Job 32:2–5). He says he waited because he was young, but \"Great men are not always wise\" (Job 32:6–10). He says he is full of words and must speak without flattering anyone (Job 32:11–22).",
+    "brief": "The younger Elihu, angry at both Job and his friends, begins to speak, saying that age does not guarantee wisdom.",
     "whereWeAre": "Job's words ended in chapter 31, and the friends have nothing more to say. Now Elihu, a younger man, speaks up, angry at both Job and the friends. In chapter 33 he speaks to Job directly.",
     "keyFigures": [
       {
@@ -1173,6 +1205,7 @@
   },
   "Job 33": {
     "summary": "Elihu asks Job to listen, saying, \"The Spirit of God hath made me\" (Job 33:1–7). He quotes Job's claims to be clean and says, \"in this thou art not just\" (Job 33:8–13). God speaks in dreams and through pain to keep a man from the pit (Job 33:14–22). If a messenger speaks for him, God says, \"Deliver him from going down to the pit: I have found a ransom\" (Job 33:23–30). Elihu asks Job to answer or hold his peace (Job 33:31–33).",
+    "brief": "Elihu disputes Job’s complaint against God and argues that God uses dreams and suffering to warn people and turn them from destruction.",
     "whereWeAre": "Elihu explained in chapter 32 why he had waited to speak. Now he tells Job that God speaks through dreams and through pain to turn people back from death. In chapter 34 he defends God's justice.",
     "keyFigures": [
       {
@@ -1211,6 +1244,7 @@
   },
   "Job 34": {
     "summary": "Elihu calls on the wise men to hear him and says Job claims to be righteous (Job 34:1–9). He says, \"Yea, surely God will not do wickedly, neither will the Almighty pervert judgment\" (Job 34:10–15). God shows no partiality to princes, and his eyes see every step a man takes (Job 34:16–30). Elihu says, \"Job hath spoken without knowledge\" (Job 34:31–37).",
+    "brief": "Elihu argues that God cannot do wrong and accuses Job of speaking without knowledge.",
     "whereWeAre": "Elihu told Job in chapter 33 that God warns people through suffering. Now he insists that \"God will not do wickedly\" (Job 34:12) and says Job has spoken without knowledge. He continues in chapter 35.",
     "keyFigures": [
       {
@@ -1249,6 +1283,7 @@
   },
   "Job 35": {
     "summary": "Elihu asks what advantage Job thinks there is in being righteous (Job 35:1–4). He tells Job to look at the heavens and says his sin or righteousness does not change God (Job 35:5–8). The oppressed cry out, but none says, \"Where is God my maker, who giveth songs in the night?\" (Job 35:9–13). He says Job opens his mouth in vain (Job 35:14–16).",
+    "brief": "Elihu argues that Job's righteousness or sin does not change God, and that Job is speaking in vain.",
     "whereWeAre": "Elihu defended God's justice in chapter 34. Now he says that a person's sin or righteousness does not change God, and that Job's words are empty. Chapter 36 begins Elihu's last speech.",
     "keyFigures": [
       {
@@ -1287,6 +1322,7 @@
   },
   "Job 36": {
     "summary": "Elihu says he will speak on God's behalf (Job 36:1–4). God is mighty and despises no one; he opens the ears of the afflicted to correction (Job 36:5–15). Elihu warns Job not to turn to wickedness (Job 36:16–21). \"Behold, God is great, and we know him not,\" he says, and describes the rain and the clouds (Job 36:22–33).",
+    "brief": "Elihu says God is mighty and just, uses suffering to correct, and is greater than we can know.",
     "whereWeAre": "Elihu called Job's words empty in chapter 35. Now he says God uses affliction to open people's ears and points to God's greatness in the rain and clouds. He finishes in chapter 37.",
     "keyFigures": [
       {
@@ -1326,6 +1362,7 @@
   },
   "Job 37": {
     "summary": "Elihu's heart trembles at God's voice in the thunder and lightning (Job 37:1–5). God sends snow and rain, frost and whirlwind, as he wills (Job 37:6–13). He tells Job, \"stand still, and consider the wondrous works of God\" (Job 37:14–20). He ends, \"Touching the Almighty, we cannot find him out\" (Job 37:21–24).",
+    "brief": "Elihu describes God's power in the thunder, snow, and storm and tells Job to consider the wonders of God.",
     "whereWeAre": "Elihu began describing God's power in the storm in chapter 36. Now he describes thunder, snow, and the whirlwind and tells Job to \"stand still, and consider the wondrous works of God\" (Job 37:14). In chapter 38 God himself speaks.",
     "keyFigures": [
       {
@@ -1364,6 +1401,7 @@
   },
   "Job 38": {
     "summary": "\"Then the LORD answered Job out of the whirlwind,\" telling him to gird up his loins and answer (Job 38:1–3). He asks, \"Where wast thou when I laid the foundations of the earth?\" when \"the morning stars sang together\" (Job 38:4–7). He asks who shut up the sea and who commands the morning (Job 38:8–15). He asks whether Job has seen the gates of death or the treasures of the snow (Job 38:16–30). He asks whether Job can bind the Pleiades or feed the lions and ravens (Job 38:31–41).",
+    "brief": "The LORD answers Job from the whirlwind, questioning him about the creation of the earth, the sea, and the heavens.",
     "whereWeAre": "Elihu finished speaking in chapter 37 as a storm gathered. Now \"the LORD answered Job out of the whirlwind\" (Job 38:1), asking where Job was when he laid the foundations of the earth. Chapter 39 turns to the wild animals.",
     "keyFigures": [
       {
@@ -1403,6 +1441,7 @@
   },
   "Job 39": {
     "summary": "God asks whether Job knows when the wild goats give birth (Job 39:1–4). He asks who set the wild ass free and whether the unicorn will serve him (Job 39:5–12). He describes the ostrich, which leaves her eggs in the earth because God has deprived her of wisdom (Job 39:13–18). He describes the war horse that \"saith among the trumpets, Ha, ha\" (Job 39:19–25). He asks whether the hawk and the eagle fly by Job's wisdom (Job 39:26–30).",
+    "brief": "The LORD continues, asking Job about wild animals, such as the mountain goat, the wild donkey, the ostrich, and the war horse.",
     "whereWeAre": "God asked Job about the earth, the sea, and the stars in chapter 38. Now he asks about wild goats, the wild ass, the ostrich, the warhorse, and the eagle. In chapter 40 God calls on Job to answer.",
     "keyFigures": [
       {
@@ -1441,6 +1480,7 @@
   },
   "Job 40": {
     "summary": "God asks, \"Shall he that contendeth with the Almighty instruct him?\" (Job 40:1–2). Job answers, \"Behold, I am vile... I will lay mine hand upon my mouth\" (Job 40:3–5). God speaks again from the whirlwind: \"Wilt thou condemn me, that thou mayest be righteous?\" (Job 40:6–9). He tells Job to humble every proud one if he can (Job 40:10–14). He describes behemoth, whose bones are like bars of iron (Job 40:15–24).",
+    "brief": "Job is silenced, and the LORD speaks again, challenging Job to judge the world as he does and describing the behemoth.",
     "whereWeAre": "God showed Job the wild animals in chapter 39. Now Job puts his hand over his mouth, and God speaks again, asking whether Job can rule like God and describing behemoth. Chapter 41 describes leviathan.",
     "keyFigures": [
       {
@@ -1479,6 +1519,7 @@
   },
   "Job 41": {
     "summary": "God asks, \"Canst thou draw out leviathan with an hook?\" (Job 41:1–9). No one dares stir him up, so who can stand before God (Job 41:10–11)? God describes leviathan's scales, his fiery breath, and his strong heart (Job 41:12–24). Swords, spears, and arrows cannot harm him, and \"he is a king over all the children of pride\" (Job 41:25–34).",
+    "brief": "The LORD describes Leviathan’s strength and fearsome features, challenging whether anyone can capture or control it and declaring that everything under heaven belongs to Him.",
     "whereWeAre": "God described behemoth in chapter 40. Now he describes leviathan, a creature no man can tame, and asks who then can stand before its Maker. In chapter 42 Job answers.",
     "keyFigures": [
       {
@@ -1517,6 +1558,7 @@
   },
   "Job 42": {
     "summary": "Job says to the LORD, \"I know that thou canst do every thing,\" and admits he spoke of things too wonderful for him (Job 42:1–3). \"I have heard of thee by the hearing of the ear: but now mine eye seeth thee,\" he says, and he repents in dust and ashes (Job 42:4–6). The LORD tells Eliphaz that the friends have not spoken of him \"the thing that is right,\" and Job prays for them (Job 42:7–9). The LORD gives Job twice as much as he had before, and his family comes to comfort him (Job 42:10–11). Job has seven sons and three daughters and lives 140 more years, dying \"old and full of days\" (Job 42:12–17).",
+    "brief": "Job acknowledges God’s power and repents; God rebukes Job’s friends, accepts Job’s prayer for them, and restores Job’s fortunes.",
     "whereWeAre": "God finished speaking in chapter 41. Job repents in dust and ashes, God rebukes the three friends, and Job's fortunes are restored twice over. Psalms follows, the book of Israel's songs and prayers, beginning with the blessing of the righteous man.",
     "keyFigures": [
       {

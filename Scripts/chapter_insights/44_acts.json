@@ -1,6 +1,7 @@
 {
   "Acts 1": {
     "summary": "Addressing Theophilus, the narrator recalls Jesus' instruction to the apostles concerning the Holy Spirit and their witness from Jerusalem to the ends of the earth (Acts 1:1–8). After Jesus is taken up, two men in white announce that he will return (Acts 1:9–11). The disciples return from the Mount of Olives to Jerusalem, where they pray together with women, Mary the mother of Jesus, and Jesus' brothers (Acts 1:12–14). Peter cites Scripture in discussing Judas's death and vacant apostolic role; the community selects Matthias by lot from qualified witnesses (Acts 1:15–26). The chapter connects the risen Jesus' commission to the waiting, prayerful community that will carry it forward.",
+    "brief": "Jesus promises his apostles the Holy Spirit and power to be his witnesses to the ends of the earth, then ascends to heaven, and Matthias is chosen to replace Judas.",
     "whereWeAre": "John's Gospel closed with a note that Jesus did far more than any book could contain (John 21:24-25). Acts opens as Luke's second volume to Theophilus, picking up exactly where that Gospel left off: the risen Jesus spends forty days instructing the apostles, promises the Holy Spirit, and ascends from the Mount of Olives, after which the waiting believers choose Matthias to replace Judas among the Twelve (1:1-26). That waiting, prayerful community sets up chapter 2's sudden answer to their wait, the Spirit's arrival at Pentecost.",
     "keyFigures": [
       {
@@ -56,17 +57,18 @@
       {
         "verse": 20,
         "reference": "Psalms 109:8",
-        "explanation": "Peter quotes the psalm's instruction that another take the person's office."
+        "explanation": "Peter quotes Psalm 109 about another taking a person's office while explaining the need to replace Judas among the apostles."
       },
       {
         "verse": 20,
         "reference": "Psalms 69:25",
-        "explanation": "Peter quotes the psalm's call for a dwelling place to become desolate."
+        "explanation": "Peter applies Psalm 69's words about a deserted dwelling to Judas when explaining his place among the apostles."
       }
     ]
   },
   "Acts 2": {
     "summary": "At Pentecost, the gathered disciples are filled with the Holy Spirit and speak in other languages understood by visitors from many lands (Acts 2:1–13). Peter addresses the crowd, interprets the event using Joel and the Psalms, proclaims Jesus' death and resurrection, and calls listeners to repent and be baptized (Acts 2:14–40). Luke says about three thousand accept the message (Acts 2:41). The new community devotes itself to apostolic teaching, fellowship, breaking bread, prayers, mutual assistance, temple gatherings, and meals in homes (Acts 2:42–47). The chapter presents the Spirit's arrival as empowerment for witness and the beginning of a distinctive communal life.",
+    "brief": "On the day of Pentecost the Holy Spirit fills the believers, Peter preaches that Jesus is Lord and Christ, and about three thousand repent and are baptized.",
     "whereWeAre": "Chapter 1 ended with the apostles completing their number by choosing Matthias, then waiting in Jerusalem (1:26). Chapter 2 answers that wait: the Holy Spirit falls on the gathered believers at Pentecost, they speak in languages understood by pilgrims from many nations, and Peter's sermon leads about three thousand people to repent, be baptized, and join a community marked by shared teaching, fellowship, and meals (2:1-47). That new community's visible unity sets up chapter 3's first public miracle done in its midst.",
     "keyFigures": [
       {
@@ -118,42 +120,43 @@
       {
         "verse": 17,
         "reference": "Joel 2:28-32",
-        "explanation": "Peter directly quotes Joel's prophecy concerning God's Spirit."
+        "explanation": "Peter quotes Joel's prophecy of the outpouring of God's Spirit and the coming day of the Lord, identifying the Pentecost events with Joel's words."
       },
       {
         "verse": 18,
         "reference": "Joel 2:29",
-        "explanation": "Peter quotes Joel's promise of the Spirit being poured upon male and female servants."
+        "explanation": "Peter repeats Joel's promise that God would pour out his Spirit on male and female servants as part of his explanation of Pentecost."
       },
       {
         "verse": 19,
         "reference": "Joel 2:30",
-        "explanation": "Peter quotes Joel's prediction of wonders involving blood, fire, and smoke."
+        "explanation": "Peter repeats Joel's prophecy of wonders in heaven and signs on earth, including blood, fire, and smoke."
       },
       {
         "verse": 20,
         "reference": "Joel 2:31",
-        "explanation": "Peter quotes Joel's description of the sun becoming dark and the moon becoming blood before the day of the Lord."
+        "explanation": "Peter repeats Joel's description of the sun turning dark and the moon to blood before the great day of the Lord."
       },
       {
         "verse": 21,
         "reference": "Joel 2:32",
-        "explanation": "Peter directly quotes the first declaration in Joel 2:32 that whoever calls on the Lord's name will be saved."
+        "explanation": "Peter quotes Joel's promise that whoever calls on the name of the Lord shall be saved."
       },
       {
         "verse": 25,
         "reference": "Psalms 16:8-11",
-        "explanation": "Peter quotes David's psalm about not being abandoned to the grave."
+        "explanation": "Peter quotes David's psalm about God's presence and not allowing his Holy One to see corruption, applying it to Jesus' resurrection."
       },
       {
         "verse": 34,
         "reference": "Psalms 110:1",
-        "explanation": "Peter quotes the psalm about sitting at God's right hand."
+        "explanation": "Peter quotes David's words about the Lord inviting 'my Lord' to sit at his right hand while explaining Jesus' exaltation."
       }
     ]
   },
   "Acts 3": {
     "summary": "Peter and John encounter a man lame from birth begging at the temple's Beautiful Gate. Peter tells him to walk in the name of Jesus Christ; he rises, walks, and praises God (Acts 3:1–10). A crowd gathers at Solomon's Portico, where Peter rejects the idea that the healing came from their own power or piety. He proclaims Jesus as God's servant, the one rejected and killed yet raised, calls for repentance, and speaks of promised restoration (Acts 3:11–26). The chapter turns an act of healing into public testimony and an appeal to Israel's prophetic hopes.",
+    "brief": "Peter and John heal a lame man at the temple gate, and Peter tells the amazed crowd to repent and turn to God, who raised Jesus.",
     "whereWeAre": "Chapter 2 ended with the Lord adding to the young church daily (2:47). Chapter 3 shows that growth continuing through a public sign: Peter heals a man lame from birth at the temple gate, then uses the crowd's astonishment to preach Jesus as the one Israel's own prophets had pointed toward all along (3:1-26). That same temple setting and message bring the apostles their first arrest in chapter 4.",
     "keyFigures": [
       {
@@ -200,27 +203,28 @@
       {
         "verse": 22,
         "reference": "Deuteronomy 18:15",
-        "explanation": "Peter quotes Moses' promise that God would raise up a prophet."
+        "explanation": "Peter quotes Moses' promise that God would raise up a prophet from among the people and applies it to Jesus."
       },
       {
         "verse": 23,
         "reference": "Deuteronomy 18:19",
-        "explanation": "Peter directly quotes the warning that those who refuse to hear that prophet will be cut off."
+        "explanation": "Peter warns of the consequence of refusing the promised prophet, drawing on Moses' warning that God would require an account of those who would not listen."
       },
       {
         "verse": 25,
         "reference": "Genesis 12:3",
-        "explanation": "Peter cites God's promise that all families of the earth will be blessed through Abraham's seed."
+        "explanation": "Peter recalls God's promise that all families of the earth would be blessed through Abraham, a promise also stated in Genesis 12:3."
       },
       {
         "verse": 25,
         "reference": "Genesis 22:18",
-        "explanation": "Peter repeats God's promise to Abraham that all families of the earth would be blessed through his seed."
+        "explanation": "Peter refers to God's promise that blessing would come to all nations through Abraham's seed; Genesis 22:18 expresses that promise directly."
       }
     ]
   },
   "Acts 4": {
     "summary": "Temple authorities arrest Peter and John after their teaching about Jesus' resurrection (Acts 4:1–4). Before rulers, elders, and scribes, Peter says the healed man stands well through Jesus, whom God raised, and insists that salvation is found in him (Acts 4:5–12). The council threatens the apostles but releases them because the healing is widely known and the crowd praises God (Acts 4:13–22). The community prays for boldness rather than escape from opposition, then shares resources to meet needs; Barnabas sells a field and brings the proceeds (Acts 4:23–37). The chapter contrasts coercive authority with courageous witness and voluntary generosity.",
+    "brief": "The priests arrest Peter and John, who tell the council there is salvation in no other name, and the believers pray for boldness and share what they have.",
     "whereWeAre": "Chapter 3 ended with Peter calling the temple crowd to repent and turn to God (3:19-26). Chapter 4 shows the cost of that call: temple authorities arrest Peter and John, the council threatens them but cannot deny the healing everyone has seen, and the released believers pray for boldness before sharing their resources so generously that Barnabas becomes a named example (4:1-37). That same generosity is tested by its opposite in chapter 5's account of Ananias and Sapphira.",
     "keyFigures": [
       {
@@ -276,17 +280,18 @@
       {
         "verse": 11,
         "reference": "Psalms 118:22-23",
-        "explanation": "Peter quotes the rejected stone being made the cornerstone."
+        "explanation": "Peter applies the psalm's picture of the rejected stone becoming the cornerstone to Jesus, whom the leaders rejected."
       },
       {
         "verse": 25,
         "reference": "Psalms 2:1-2",
-        "explanation": "The believers quote the psalm about nations and rulers opposing the Lord."
+        "explanation": "The believers quote Psalm 2 about nations and rulers opposing the Lord and his anointed while praying after threats against them."
       }
     ]
   },
   "Acts 5": {
     "summary": "Ananias and Sapphira misrepresent the amount received from a property sale; Peter confronts their deceit and both die, producing fear among the believers (Acts 5:1–11). The apostles perform signs, and sick people are brought into Jerusalem's streets (Acts 5:12–16). Arrested by the high priest's party, the apostles are released by an angel and return to teaching. Before the council they affirm obedience to God, while Gamaliel urges restraint; the apostles are flogged and released, yet continue teaching about Jesus (Acts 5:17–42). The chapter juxtaposes integrity within the community and perseverance amid public resistance.",
+    "brief": "Ananias and Sapphira lie about their gift and die, the apostles are jailed but freed by an angel, and Gamaliel persuades the council to let them go.",
     "whereWeAre": "Chapter 4 ended with believers selling property and laying the proceeds at the apostles' feet, Barnabas's gift named as one example (4:34-37). Chapter 5 shows a darker version of that same generosity: Ananias and Sapphira lie about what they gave and both die, while the apostles themselves are arrested again, freed by an angel, and flogged, yet continue teaching about Jesus despite the council's and Gamaliel's warnings (5:1-42). That same growing community now needs its first organized leadership structure, which chapter 6 provides.",
     "keyFigures": [
       {
@@ -337,6 +342,7 @@
   },
   "Acts 6": {
     "summary": "As the number of disciples grows, Greek-speaking Jewish widows are reportedly neglected in the daily distribution compared with Hebrew-speaking widows (Acts 6:1). The Twelve ask the community to select seven reputable, Spirit-filled men to oversee the need while the apostles focus on prayer and teaching (Acts 6:2–7). Stephen, one of the seven, performs signs and debates opponents; unable to prevail in debate, some instigate accusations that he speaks against Moses, God, the temple, and the law (Acts 6:8–15). The chapter presents administrative fairness and public testimony as essential challenges of a growing community.",
+    "brief": "The church chooses seven men, including Stephen, to serve the widows, and Stephen's wisdom and miracles lead opponents to bring false charges against him.",
     "whereWeAre": "Chapter 5 ended with the apostles rejoicing that they were counted worthy to suffer for Jesus' name (5:41-42). Chapter 6 shows the community handling a quieter kind of strain: Greek-speaking widows are being overlooked in the daily food distribution, so the apostles have the community choose seven reputable men, including Stephen, to oversee the need while the Twelve focus on prayer and teaching (6:1-7). Stephen's own gifts then draw opposition that chapter 7 follows all the way to his death.",
     "keyFigures": [
       {
@@ -387,6 +393,7 @@
   },
   "Acts 7": {
     "summary": "Before the council Stephen retells Israel's history from Abraham and Joseph through Moses, the wilderness, the tabernacle, and Solomon's temple (Acts 7:1–50). He argues that God's work is not confined to a building and accuses his hearers of resisting the Holy Spirit and rejecting God's messengers (Acts 7:51–53). Stephen then reports seeing Jesus standing at God's right hand; the enraged audience drives him out and stones him as he calls on Jesus and asks forgiveness for his attackers (Acts 7:54–60). Saul is present, approving the killing in the following chapter's opening. The chapter uses Scripture to contest a narrow understanding of God's presence and depicts the cost of Stephen's witness.",
+    "brief": "Stephen tells Israel's history to the council and accuses them of resisting the Holy Spirit, and as he sees Jesus in heaven, he is stoned to death.",
     "whereWeAre": "Chapter 6 ended with opponents who could not out-argue Stephen instead bringing false accusations against him before the council (6:9-15). Chapter 7 gives Stephen's own answer: a long retelling of Israel's history arguing that God's presence was never confined to one building, followed by a direct accusation that his hearers resist the Holy Spirit the way their ancestors always had, a charge that ends with the enraged crowd stoning him while a young man named Saul looks on approvingly (7:1-60). That persecution breaks fully open in chapter 8, scattering believers out of Jerusalem.",
     "keyFigures": [
       {
@@ -439,37 +446,38 @@
       {
         "verse": 3,
         "reference": "Genesis 12:1",
-        "explanation": "Stephen recounts God's instruction to Abraham to leave his country and family."
+        "explanation": "Stephen recounts God's instruction that Abraham leave his country and relatives, recalling God's call recorded in Genesis."
       },
       {
         "verse": 6,
         "reference": "Genesis 15:13-14",
-        "explanation": "Stephen recounts God's prediction of the descendants' oppression and deliverance."
+        "explanation": "Stephen recalls God's prediction that Abraham's descendants would live in a foreign land and be oppressed before God judged their oppressors."
       },
       {
         "verse": 33,
         "reference": "Exodus 3:5",
-        "explanation": "Stephen quotes God's instruction to Moses to remove his sandals on holy ground."
+        "explanation": "Stephen quotes God's instruction to Moses to remove his shoes because the ground where he stands is holy."
       },
       {
         "verse": 37,
         "reference": "Deuteronomy 18:15",
-        "explanation": "Stephen quotes Moses' announcement of a coming prophet."
+        "explanation": "Stephen repeats Moses' promise of a prophet whom God would raise up from among Israel's people."
       },
       {
         "verse": 42,
         "reference": "Amos 5:25-27",
-        "explanation": "Stephen quotes Amos about Israel's idolatry in the wilderness."
+        "explanation": "Stephen cites Amos' condemnation of Israel's wilderness idolatry while rebuking the council; the wording and names differ between Acts and the KJV of Amos."
       },
       {
         "verse": 49,
         "reference": "Isaiah 66:1-2",
-        "explanation": "Stephen explicitly quotes God's description of heaven as his throne and earth as his footstool."
+        "explanation": "Stephen quotes Isaiah's words describing heaven as God's throne and earth as his footstool while explaining that God is not confined to a building."
       }
     ]
   },
   "Acts 8": {
     "summary": "Following Stephen's death, persecution scatters believers from Jerusalem, while the apostles remain there (Acts 8:1–3). Philip preaches in Samaria, heals people, and baptizes many; Simon, known for practicing magic, believes but later offers money for the apostles' authority to confer the Spirit and is strongly rebuked (Acts 8:4–25). Directed toward the Gaza road, Philip explains Isaiah to an Ethiopian court official reading Scripture, proclaims Jesus, and baptizes him (Acts 8:26–40). The chapter shows the message crossing geographic and social boundaries while rejecting attempts to purchase spiritual authority.",
+    "brief": "Persecution scatters believers. Philip preaches in Samaria and baptizes an Ethiopian official, while Peter rebukes Simon for offering money to receive spiritual authority.",
     "whereWeAre": "Chapter 7 ended with Saul approving of Stephen's killing (7:58-60). Chapter 8 shows the persecution Saul helps lead scattering believers out of Jerusalem instead of silencing them: Philip preaches in Samaria and confronts a magician named Simon who tries to buy spiritual power, then is sent to explain Isaiah to an Ethiopian court official on a desert road and baptizes him (8:1-40). That gospel reaching unexpected people continues directly in chapter 9, where the persecutor himself is confronted by Jesus.",
     "keyFigures": [
       {
@@ -520,12 +528,13 @@
       {
         "verse": 32,
         "reference": "Isaiah 53:7-8",
-        "explanation": "The Ethiopian official reads this passage about a sheep led to slaughter."
+        "explanation": "The Ethiopian official is reading Isaiah's description of one led like a sheep to slaughter; Philip uses the passage to preach Jesus to him."
       }
     ]
   },
   "Acts 9": {
     "summary": "Saul travels toward Damascus with authority to arrest Jesus' followers, but a heavenly light and voice interrupt him; blinded, he is led into the city (Acts 9:1–9). Ananias, despite fear of Saul's reputation, obeys a vision, visits him, and Saul regains sight, is baptized, and begins proclaiming Jesus (Acts 9:10–22). After threats in Damascus and Jerusalem, believers help Saul escape to Tarsus (Acts 9:23–31). Peter heals the paralyzed Aeneas at Lydda and raises Tabitha (Dorcas) at Joppa in the account's concluding scenes (Acts 9:32–43). The chapter presents a dramatic reversal from persecutor to witness and depicts the gospel's continued spread.",
+    "brief": "Jesus appears to Saul near Damascus. Ananias visits him, Saul is baptized and begins preaching, and Peter heals Aeneas and raises Dorcas.",
     "whereWeAre": "Chapter 8 ended with the Ethiopian official going on his way rejoicing after his baptism (8:39-40). Chapter 9 turns to the persecutor behind so much of that scattering: Saul is blinded and converted on the road to Damascus, Ananias overcomes his fear to restore his sight, and Peter's own ministry continues with the healing of Aeneas and the raising of Tabitha from death (9:1-43). Peter's stay in Joppa at the chapter's end sets up chapter 10's vision that sends him to a Gentile household.",
     "keyFigures": [
       {
@@ -581,22 +590,23 @@
       {
         "verse": 1,
         "reference": "Acts 22:6-16",
-        "explanation": "Same event: Paul's encounter with Jesus on the Damascus road."
+        "explanation": "Acts 22 retells Saul's encounter with the risen Jesus on the road to Damascus, first narrated in Acts 9, with additional details in Paul's testimony."
       },
       {
         "verse": 1,
         "reference": "Acts 26:12-18",
-        "explanation": "Same event: Paul's Damascus-road encounter, the latter as Paul's testimony."
+        "explanation": "Acts 26 retells Saul's encounter with Jesus on the Damascus road as Paul defends himself before Agrippa, adding details not given in Acts 9."
       },
       {
         "verse": 3,
         "reference": "Acts 22:6-11",
-        "explanation": "Same event: Saul's encounter with Jesus and blindness on the Damascus road."
+        "explanation": "Paul's testimony in Acts 22 recounts the light from heaven, Jesus' words, and his resulting blindness during the Damascus-road encounter in Acts 9."
       }
     ]
   },
   "Acts 10": {
     "summary": "Cornelius, a centurion in Caesarea described as devout and generous, is told by an angel to summon Peter (Acts 10:1–8). At Joppa, Peter sees a vision involving animals and a command not to call unclean what God has cleansed (Acts 10:9–16). Guided by the Spirit, Peter travels to Cornelius's home and declares that God does not show favoritism, then summarizes Jesus' ministry, death, resurrection, and forgiveness through him (Acts 10:17–43). While Peter speaks, the Holy Spirit comes upon the Gentile listeners; astonished Jewish believers see this, and Peter orders their baptism (Acts 10:44–48). The chapter marks a decisive expansion of the community's welcome.",
+    "brief": "God shows Peter in a vision that no one is unclean, and he preaches to the Roman centurion Cornelius and his household, who receive the Holy Spirit.",
     "whereWeAre": "Chapter 9 ended with Peter staying many days in Joppa with a tanner named Simon (9:43). Chapter 10 picks up right there: an angel directs the centurion Cornelius to send for Peter, a vision teaches Peter not to call any person unclean, and while he is still preaching in Cornelius's house the Holy Spirit falls on these Gentile listeners just as it had on the believers at Pentecost (10:1-48). That unprecedented event needs defending back in Jerusalem, which chapter 11 shows Peter doing.",
     "keyFigures": [
       {
@@ -643,22 +653,23 @@
       {
         "verse": 1,
         "reference": "Acts 11:1-18",
-        "explanation": "Same event: Peter's visit to Cornelius, with chapter 11 recounting Peter's explanation."
+        "explanation": "Peter recounts his visit to Cornelius and the Gentiles receiving the Holy Spirit when defending his actions to believers in Jerusalem."
       },
       {
         "verse": 9,
         "reference": "Acts 11:5-10",
-        "explanation": "The same vision of the sheet and animals he saw at Joppa."
+        "explanation": "Peter's explanation in Acts 11 retells the vision of the sheet containing animals that he received while praying in Joppa."
       },
       {
         "verse": 44,
         "reference": "Acts 11:15-17",
-        "explanation": "The Holy Spirit coming upon Cornelius's household as he spoke."
+        "explanation": "Peter recalls the Holy Spirit falling upon Cornelius's household while he was speaking, as first described in Acts 10."
       }
     ]
   },
   "Acts 11": {
     "summary": "Believers in Jerusalem question Peter for eating with uncircumcised people; he explains his vision and Cornelius's reception of the Spirit, and the group praises God for granting Gentiles repentance leading to life (Acts 11:1–18). Meanwhile people scattered by persecution carry the message toward Phoenicia, Cyprus, and Antioch, where some preach to Greeks and many believe (Acts 11:19–21). Barnabas arrives, encourages them, and brings Saul from Tarsus to teach with him for a year; the disciples are first called Christians in Antioch (Acts 11:22–26). Agabus predicts a famine, and Antioch believers send relief for Judean believers by Barnabas and Saul (Acts 11:27–30). The chapter highlights inclusion and solidarity between communities.",
+    "brief": "Peter explains in Jerusalem why he baptized Gentiles, the gospel spreads to Antioch where believers are first called Christians, and Barnabas brings Saul there.",
     "whereWeAre": "Chapter 10 ended with Peter staying several days with Cornelius after baptizing his Gentile household (10:48). Chapter 11 shows Peter defending that decision in Jerusalem, explaining his vision until the critics fall silent and praise God for granting Gentiles life too, while believers scattered by persecution plant a thriving, mixed congregation in Antioch, where the disciples are first called Christians and a prophesied famine prompts the believers to send relief to Judea (11:1-30). That relief effort, carried by Barnabas and Saul, sets up chapter 12's return of persecution under Herod.",
     "keyFigures": [
       {
@@ -713,22 +724,23 @@
       {
         "verse": 1,
         "reference": "Acts 10:1-48",
-        "explanation": "Retells peter's visit to Cornelius, with chapter 11 recounting Peter's explanation; originally described in Acts 10:1-48."
+        "explanation": "Acts 11 records Peter explaining to believers in Jerusalem why he entered Cornelius's house and how God gave the Holy Spirit to Gentiles."
       },
       {
         "verse": 5,
         "reference": "Acts 10:9-16",
-        "explanation": "Peter retells the same vision of the sheet and animals he saw at Joppa."
+        "explanation": "Peter retells the sheet-and-animals vision from Acts 10 while explaining why he visited Gentiles."
       },
       {
         "verse": 15,
         "reference": "Acts 10:44-48",
-        "explanation": "Peter retells the Holy Spirit coming upon Cornelius's household as he spoke."
+        "explanation": "Peter retells how the Holy Spirit came upon Cornelius's household as he began speaking, referring back to the event in Acts 10."
       }
     ]
   },
   "Acts 12": {
     "summary": "King Herod persecutes members of the church, has James the brother of John killed, and arrests Peter during the festival of Unleavened Bread (Acts 12:1–4). Peter is guarded in prison but, according to Acts, an angel leads him out; he visits the house of Mary, mother of John Mark, where believers have been praying (Acts 12:5–17). Herod fails to find Peter and punishes the guards (Acts 12:18–19). Later in Caesarea, Herod accepts divine-sounding acclaim and dies after an angelic judgment in the narrative (Acts 12:20–23). The word of God continues to grow, and Barnabas and Saul return with John Mark (Acts 12:24–25). The chapter contrasts political coercion with the movement's survival.",
+    "brief": "Herod kills James and jails Peter, but an angel frees him, and Herod is struck down after accepting praise as a god.",
     "whereWeAre": "Chapter 11 ended with Barnabas and Saul carrying famine relief from Antioch to Judea's believers (11:27-30). Chapter 12 shows the danger they are stepping back into: Herod Agrippa kills James and imprisons Peter, who is freed by an angel and surprises the praying believers at Mary's house, while Herod himself dies after accepting worship as a god (12:1-23). The word of God continuing to grow despite that death leads into chapter 13's sending of Barnabas and Saul on a mission of their own.",
     "keyFigures": [
       {
@@ -783,6 +795,7 @@
   },
   "Acts 13": {
     "summary": "At Antioch, believers worship and fast before setting apart Barnabas and Saul for mission (Acts 13:1–3). They travel to Cyprus, where Saul—also called Paul—confronts Elymas and the proconsul Sergius Paulus believes (Acts 13:4–12). After reaching Pisidian Antioch, Paul recounts Israel's story, proclaims Jesus as David's promised descendant, and announces forgiveness and justification in him (Acts 13:13–41). Many Jews and Gentiles respond, but opposition intensifies; Paul and Barnabas declare that they will turn to Gentiles, and they leave for Iconium amid persecution (Acts 13:42–52). The chapter shows a commissioned mission navigating both reception and resistance.",
+    "brief": "The church at Antioch sends Barnabas and Saul on a journey, and Paul preaches at Pisidian Antioch, then turns to the Gentiles when the Jews reject him.",
     "whereWeAre": "Chapter 12 ended with the word of God growing and multiplying even after Herod's death, as Barnabas and Saul returned to Antioch (12:24-25). Chapter 13 shows the Antioch church sending that same pair out further: the Holy Spirit sets apart Barnabas and Saul, now called Paul, for a mission that confronts a sorcerer on Cyprus and preaches in a Pisidian synagogue, where Jewish opposition leads Paul and Barnabas to declare that they will turn to the Gentiles instead (13:1-52). That turn to Gentile hearers continues through persecution in chapter 14.",
     "keyFigures": [
       {
@@ -837,32 +850,33 @@
       {
         "verse": 33,
         "reference": "Psalms 2:7",
-        "explanation": "Paul quotes the declaration 'Thou art my Son' from the psalm."
+        "explanation": "Paul quotes Psalm 2's words, 'Thou art my Son,' as he proclaims God's fulfillment of the promise concerning Jesus."
       },
       {
         "verse": 34,
         "reference": "Isaiah 55:3",
-        "explanation": "Paul quotes God's promise of the sure mercies of David."
+        "explanation": "Paul quotes Isaiah's promise of the sure mercies of David while preaching that God raised Jesus from the dead."
       },
       {
         "verse": 35,
         "reference": "Psalms 16:10",
-        "explanation": "Paul quotes the promise not to allow God's Holy One to see corruption."
+        "explanation": "Paul quotes the psalm's promise that God's Holy One would not see corruption and applies it to Jesus' resurrection."
       },
       {
         "verse": 41,
         "reference": "Habakkuk 1:5",
-        "explanation": "Paul quotes Habakkuk's warning about an unbelievable work."
+        "explanation": "Paul quotes Habakkuk's warning about a work his hearers would not believe and uses it to warn against rejecting his message."
       },
       {
         "verse": 47,
         "reference": "Isaiah 49:6",
-        "explanation": "Paul and Barnabas quote God's command about being a light to the Gentiles."
+        "explanation": "Paul and Barnabas apply Isaiah's words about being a light to the Gentiles to their mission of carrying salvation beyond Israel."
       }
     ]
   },
   "Acts 14": {
     "summary": "In Iconium, Paul and Barnabas teach in the synagogue, attracting believers but also strong opposition; they flee when threatened (Acts 14:1–7). At Lystra Paul heals a man unable to walk, and the crowd mistakes the missionaries for Hermes and Zeus; the two urgently reject sacrifice to themselves and direct listeners to the living Creator (Acts 14:8–18). Opponents stone Paul and leave him for dead, but he rises and later continues to Derbe (Acts 14:19–21). On the return journey they strengthen disciples, appoint elders with prayer and fasting, and report to Antioch that God has opened a door of faith to Gentiles (Acts 14:21–28). The chapter emphasizes humility, endurance, and care for new congregations.",
+    "brief": "Paul and Barnabas preach in Iconium, are mistaken for gods in Lystra after healing a lame man, and Paul is stoned, then they strengthen the churches and return to Antioch.",
     "whereWeAre": "Chapter 13 ended with Paul and Barnabas driven out of Pisidian Antioch, shaking its dust off and moving on to Iconium (13:50-52). Chapter 14 follows that same pattern of mixed reception: they heal a man at Lystra only to be mistaken for gods, then watch the same crowd turn and stone Paul, yet they return through the churches they planted to appoint elders before reporting to Antioch that God has opened a door of faith to the Gentiles (14:1-28). That same question of what faith requires from Gentiles becomes the subject of chapter 15's Jerusalem council.",
     "keyFigures": [
       {
@@ -913,6 +927,7 @@
   },
   "Acts 15": {
     "summary": "People from Judea insist Gentile believers must be circumcised, prompting Paul and Barnabas to visit Jerusalem (Acts 15:1–5). After debate, Peter appeals to God's acceptance of Gentiles, Barnabas and Paul report their experience, and James cites the prophets and proposes a letter asking Gentiles to avoid certain practices associated with idolatry, blood, and sexual immorality (Acts 15:6–29). The letter brings encouragement in Antioch (Acts 15:30–35). Paul and Barnabas later disagree sharply about taking John Mark; they separate, with Barnabas taking Mark and Paul traveling with Silas (Acts 15:36–41). The chapter portrays communal deliberation on Gentile inclusion alongside unresolved personal conflict.",
+    "brief": "The church in Jerusalem decides that Gentile believers need not be circumcised, and Paul and Barnabas part ways over John Mark, so Paul takes Silas.",
     "whereWeAre": "Chapter 14 ended with Paul and Barnabas reporting to the Antioch church that God had opened a door of faith to the Gentiles (14:27-28). Chapter 15 settles exactly what that faith requires: after sharp debate in Jerusalem over circumcision, Peter and James side against imposing the full law on Gentile believers, a letter confirms the decision, and Paul and Barnabas then separate sharply over whether to bring John Mark on their next journey (15:1-41). That split sends Paul off with a new companion, Silas, whose travels fill chapter 16.",
     "keyFigures": [
       {
@@ -967,12 +982,13 @@
       {
         "verse": 16,
         "reference": "Amos 9:11-12",
-        "explanation": "James quotes Amos about restoring David's fallen dwelling."
+        "explanation": "James cites Amos' promise of restoring David's fallen dwelling in support of Gentiles turning to God; Acts differs from Amos' KJV wording."
       }
     ]
   },
   "Acts 16": {
     "summary": "Paul meets Timothy at Lystra and has him circumcised because of local Jewish audiences, then travels with companions sharing the Jerusalem decisions (Acts 16:1–5). A vision leads the mission across to Macedonia; at Philippi Lydia responds to the message and offers hospitality (Acts 16:6–15). After Paul expels a spirit from an enslaved girl used for profit, her owners bring legal accusations; Paul and Silas are beaten and imprisoned (Acts 16:16–24). An earthquake opens the prison, but the prisoners do not flee. The jailer and household are baptized, and Roman citizenship becomes crucial when magistrates seek a quiet release (Acts 16:25–40). The chapter blends cross-cultural mission, economic conflict, and legal status.",
+    "brief": "Paul takes Timothy with him, a vision calls him to Macedonia, Lydia believes at Philippi, and Paul and Silas, jailed, sing and the jailer and his family believe.",
     "whereWeAre": "Chapter 15 ended with Paul choosing Silas as a new traveling companion after parting ways with Barnabas (15:39-41). Chapter 16 follows that new partnership into Europe: a vision calls them to Macedonia, Lydia becomes the first convert at Philippi, and after Paul frees an enslaved girl from a profit-making spirit, he and Silas are beaten and imprisoned, only for an earthquake and their own composure to convert their jailer before their Roman citizenship forces an official apology (16:1-40). That same mission keeps moving through Greece in chapter 17.",
     "keyFigures": [
       {
@@ -1027,6 +1043,7 @@
   },
   "Acts 17": {
     "summary": "At Thessalonica, Paul reasons from Scripture that the Messiah had to suffer and rise; some believe while opponents provoke civic unrest, alleging disloyalty to Caesar (Acts 17:1–9). At Berea the hearers investigate the Scriptures and many believe, but threats force Paul onward (Acts 17:10–15). In Athens, Paul speaks with synagogue audiences and philosophers, then addresses the Areopagus about the creator God, human dependence, idolatry, repentance, judgment, and the resurrection (Acts 17:16–31). Some mock, some seek further discussion, and others believe (Acts 17:32–34). The chapter shows varied responses in Jewish and Greek civic settings.",
+    "brief": "Paul preaches at Thessalonica and Berea, where the people search the Scriptures, and at Athens he speaks about the unknown God and the resurrection.",
     "whereWeAre": "Chapter 16 ended with Paul and Silas leaving Philippi after the magistrates' apology (16:39-40). Chapter 17 carries them through three very different audiences: Thessalonica's synagogue erupts into civic unrest, Berea's hearers calmly search the Scriptures to test Paul's claims, and in Athens Paul addresses philosophers at the Areopagus about the God they have unknowingly been worshiping, with mixed results (17:1-34). That same mixed reception continues in chapter 18's long stay in Corinth.",
     "keyFigures": [
       {
@@ -1081,6 +1098,7 @@
   },
   "Acts 18": {
     "summary": "Paul comes to Corinth and works alongside Aquila and Priscilla, who had left Rome following Claudius's order concerning Jews there (Acts 18:1–4). He teaches regularly, eventually focusing on Gentiles after opposition; Crispus and other Corinthians believe (Acts 18:5–11). Jewish opponents bring Paul before Gallio, proconsul of Achaea, but Gallio declines to judge a dispute about Jewish law; Sosthenes is beaten in the incident (Acts 18:12–17). Paul leaves Corinth via Cenchrea and Ephesus, returning to Antioch before further travel (Acts 18:18–23). In Ephesus, Priscilla and Aquila explain God's way more accurately to Apollos, an eloquent Scripture teacher, who later ministers in Achaea (Acts 18:24–28).",
+    "brief": "Paul works with Aquila and Priscilla at Corinth, where many believe and the Lord tells him not to fear, and Apollos teaches in Ephesus.",
     "whereWeAre": "Chapter 17 ended with some Athenians mocking Paul's mention of resurrection while others asked to hear more (17:32-34). Chapter 18 finds a more settled hearing in Corinth: Paul works alongside fellow tentmakers Aquila and Priscilla, stays eighteen months despite a failed attempt to have him judged before the proconsul Gallio, and before leaving for Antioch helps the couple give fuller instruction to the eloquent teacher Apollos (18:1-28). That same pattern of deeper teaching continues when Paul reaches Ephesus in chapter 19.",
     "keyFigures": [
       {
@@ -1135,6 +1153,7 @@
   },
   "Acts 19": {
     "summary": "In Ephesus Paul encounters disciples familiar only with John's baptism; after instruction, they are baptized in Jesus' name and receive the Holy Spirit (Acts 19:1–7). Paul teaches in a synagogue and later in the lecture hall of Tyrannus, and unusual healings are reported (Acts 19:8–12). The failed attempt of the sons of Sceva to use Jesus' name as a formula leads to fear, confession, and the burning of expensive books used for magic (Acts 19:13–20). A dispute erupts when Demetrius and fellow artisans fear that Paul's message will threaten income connected to Artemis's shrine; a city clerk calms the crowd (Acts 19:21–41). The chapter demonstrates social and economic effects of religious change.",
+    "brief": "Paul teaches in Ephesus, God works special miracles, those who practiced magic burn their books, and a riot over the goddess Diana is calmed by the town clerk.",
     "whereWeAre": "Chapter 18 ended with Apollos receiving fuller instruction from Priscilla and Aquila before moving on to minister in Achaia (18:24-28). Chapter 19 shows Paul giving that same kind of fuller instruction in Ephesus: he baptizes disciples who only knew John's baptism, teaches for two years in Tyrannus's hall, and sees the city's magic trade publicly discredited before a riot over the silversmiths' income in Artemis's temple is finally calmed by a city official (19:1-41). Paul's departure from that same city opens chapter 20's travels toward Jerusalem.",
     "keyFigures": [
       {
@@ -1189,6 +1208,7 @@
   },
   "Acts 20": {
     "summary": "After leaving Ephesus, Paul travels through Macedonia and Greece, then returns by way of Troas, where Eutychus falls from an upstairs window during a long gathering; Paul embraces him alive and the believers are comforted (Acts 20:1–12). The journey continues by sea to Miletus (Acts 20:13–16). There Paul summons the Ephesian elders and recalls his teaching, hardships, and service, warns of future dangers to the community, entrusts them to God, and emphasizes working to support the weak rather than seeking silver or clothing (Acts 20:17–35). They pray and part with tears, expecting not to see him again (Acts 20:36–38). The chapter combines intimate community life with a model of accountable leadership.",
+    "brief": "Paul preaches until midnight at Troas, where Eutychus falls from a window and is revived, and Paul says farewell to the Ephesian elders at Miletus.",
     "whereWeAre": "Chapter 19 ended with the Ephesian riot settled and Paul free to continue his travels (19:40-41). Chapter 20 follows him on that onward journey: he raises Eutychus after a fatal fall at Troas, then summons the Ephesian elders to Miletus for a farewell charge recalling his hardships among them and warning of dangers still to come, a meeting that ends in tears since none of them expect to see him again (20:1-38). That same expectation of danger ahead becomes explicit warning in chapter 21.",
     "keyFigures": [
       {
@@ -1235,6 +1255,7 @@
   },
   "Acts 21": {
     "summary": "Paul and his companions sail toward Jerusalem through Tyre and Caesarea. Believers warn of suffering, and Agabus dramatizes a prediction that Paul will be bound; Paul nevertheless resolves to go to Jerusalem (Acts 21:1–16). There James and the elders welcome Paul but report concerns about rumors he teaches Jewish believers to abandon Moses; he joins men under a vow in a temple purification procedure (Acts 21:17–26). Jews from Asia accuse him of defiling the temple, a crowd seizes him, and Roman soldiers intervene to prevent his killing (Acts 21:27–36). Paul obtains permission to address the people (Acts 21:37–40). The chapter highlights the clash between mission, communal identity, and rumors.",
+    "brief": "Paul goes to Jerusalem despite warnings of danger, is seized by a mob in the temple, and is rescued by the Roman commander.",
     "whereWeAre": "Chapter 20 ended with the Ephesian elders weeping as they said goodbye to Paul, certain they would not see his face again (20:36-38). Chapter 21 shows exactly the danger they feared arriving in Jerusalem: despite Agabus's dramatic warning and the pleas of friends, Paul goes anyway, joins a temple purification rite to answer rumors about his teaching, and is seized by a mob that Roman soldiers have to fight through to rescue him from (21:1-40). That rescue leaves Paul in Roman custody for the hearings chapter 22 begins.",
     "keyFigures": [
       {
@@ -1289,6 +1310,7 @@
   },
   "Acts 22": {
     "summary": "Speaking to the Jerusalem crowd in the local Jewish language, Paul recounts his upbringing, training under Gamaliel, and earlier persecution of Jesus' followers (Acts 22:1–5). He describes his encounter with Jesus on the Damascus road, Ananias's visit, and his baptism (Acts 22:6–16). He then reports a later temple vision commissioning him to Gentiles; the crowd erupts when he mentions that mission (Acts 22:17–22). Roman soldiers plan to examine him by flogging, but Paul reveals his Roman citizenship, preventing the procedure and alarming the tribune (Acts 22:23–30). The chapter portrays Paul defending his continuity with Jewish identity while explaining his unexpected calling.",
+    "brief": "Paul tells the crowd in Hebrew about his conversion and calling to the Gentiles, and when they riot, he tells the Romans he is a Roman citizen.",
     "whereWeAre": "Chapter 21 ended with Paul, rescued from the mob, asking the Roman commander's permission to address the crowd from the barracks stairs (21:37-40). Chapter 22 gives that speech: Paul retells his own story, from training under Gamaliel to persecuting believers to the light that stopped him on the Damascus road, until the crowd erupts again at the mention of a mission to Gentiles, and Paul avoids an illegal flogging only by revealing his Roman citizenship (22:1-30). That citizenship keeps shaping his legal situation through chapter 23's hearing before the council.",
     "keyFigures": [
       {
@@ -1344,12 +1366,13 @@
       {
         "verse": 6,
         "reference": "Acts 9:1-19",
-        "explanation": "Retells paul's encounter with Jesus on the Damascus road; originally described in Acts 9:1-19."
+        "explanation": "Paul's defense in Acts 22 retells his meeting with Jesus on the road to Damascus, first narrated in Acts 9; the accounts include different details."
       }
     ]
   },
   "Acts 23": {
     "summary": "Paul is questioned before the council, where his declaration of hope in the resurrection divides Pharisees and Sadducees (Acts 23:1–10). The Lord encourages him to bear witness in Rome (Acts 23:11). A plot against him is reported by his nephew, and the Roman commander Claudius Lysias sends him under guard to Governor Felix in Caesarea (Acts 23:12–35). The chapter shows both grave danger and the intervention of family and legal authorities.",
+    "brief": "Paul speaks to the council and divides the Pharisees and Sadducees, the Lord says he must testify in Rome, and he is sent to Caesarea to escape a plot.",
     "whereWeAre": "Chapter 22 ended with Paul's Roman citizenship alarming the commander who had nearly had him flogged without trial (22:28-30). Chapter 23 shows that same commander trying to manage a volatile situation: Paul's claim of resurrection hope splits the council into open conflict, the Lord assures him in the night that he will testify in Rome just as he has in Jerusalem, and when Paul's own nephew uncovers an assassination plot, the commander sends him under heavy guard to Governor Felix in Caesarea (23:1-35). That transfer to Roman provincial custody begins the hearings chapter 24 covers.",
     "keyFigures": [
       {
@@ -1404,6 +1427,7 @@
   },
   "Acts 24": {
     "summary": "The high priest Ananias and elders use an advocate, Tertullus, to accuse Paul of unrest and temple profanation before Felix (Acts 24:1–9). Paul challenges the accusations and affirms his worship of Israel's God and hope in resurrection (Acts 24:10–21). Felix postpones the case, later hears Paul speak with Drusilla present, and keeps him detained for two years; Acts attributes part of his conduct to hoping for a bribe (Acts 24:22–27). The chapter highlights competing testimony and delayed justice.",
+    "brief": "Paul defends himself before the governor Felix against the charges of the high priest, who leaves him in custody for two years.",
     "whereWeAre": "Chapter 23 ended with Paul arriving safely under guard at Felix's residence in Caesarea (23:33-35). Chapter 24 shows the hearing that follows: the high priest's own lawyer accuses Paul of stirring unrest, Paul answers by affirming his worship of Israel's God and his hope in the resurrection, and Felix, hoping for a bribe that never comes, leaves Paul in custody for two years rather than deciding the case (24:1-27). That stalled case passes to Felix's successor in chapter 25.",
     "keyFigures": [
       {
@@ -1458,6 +1482,7 @@
   },
   "Acts 25": {
     "summary": "Festus hears renewed charges against Paul and rejects a request to move him immediately to Jerusalem, which Acts associates with a concealed assassination plan (Acts 25:1–5). Paul denies wrongdoing in Caesarea and appeals to Caesar when a Jerusalem hearing is proposed (Acts 25:6–12). Agrippa II and Bernice visit, and Festus describes his difficulty specifying any charge worthy of imperial review; Paul is brought before them (Acts 25:13–27). The chapter depicts political pressure intersecting with legal process.",
+    "brief": "Festus, the new governor, hears Paul's accusers, and Paul appeals to Caesar, and Festus consults King Agrippa.",
     "whereWeAre": "Chapter 24 ended with Paul still in custody two years later, Felix having been replaced by Festus (24:27). Chapter 25 shows Festus inheriting a case he does not know how to describe: renewed accusations lead Paul to appeal directly to Caesar rather than risk a Jerusalem trial, and when King Agrippa and Bernice visit, Festus admits he has no actual charge to send along with his prisoner (25:1-27). That admission sets up chapter 26's hearing before Agrippa, where Paul finally gets to explain himself at length.",
     "keyFigures": [
       {
@@ -1508,6 +1533,7 @@
   },
   "Acts 26": {
     "summary": "Paul speaks before Agrippa, recounting his Pharisaic background, persecution of Jesus' followers, and the Damascus-road appearance of Jesus that redirected his life (Acts 26:1–18). He describes preaching repentance and lives consistent with it, insisting that his message fulfills prophetic hopes (Acts 26:19–23). Festus calls him mad; Paul appeals to Agrippa and the public knowledge of events (Acts 26:24–29). The officials conclude he has done nothing worthy of death or imprisonment but note his appeal to Caesar (Acts 26:30–32).",
+    "brief": "Paul tells King Agrippa his story of persecuting Christians and meeting Jesus, and Agrippa says, “Almost thou persuadest me to be a Christian.”",
     "whereWeAre": "Chapter 25 ended with Festus confessing he had no specific charge to write against Paul for the emperor's review (25:26-27). Chapter 26 gives Paul the chance to supply his own account instead: he retells his Pharisaic training, his persecution of believers, and the Damascus-road vision that commissioned him to the Gentiles, provoking Festus to call him mad before Agrippa admits Paul has nearly persuaded him, and the officials conclude he has done nothing worthy of death (26:1-32). His appeal to Caesar still has to go forward, which puts Paul on the ship chapter 27 follows toward Rome.",
     "keyFigures": [
       {
@@ -1558,7 +1584,7 @@
       {
         "verse": 12,
         "reference": "Acts 9:1-19",
-        "explanation": "Retells paul's Damascus-road encounter, the latter as Paul's testimony; originally described in Acts 9:1-19."
+        "explanation": "Paul tells Agrippa about his encounter with Jesus on the Damascus road, retelling the events first narrated in Acts 9 with additional details."
       },
       {
         "verse": 12,
@@ -1569,6 +1595,7 @@
   },
   "Acts 27": {
     "summary": "Paul travels by sea toward Rome as a prisoner under the centurion Julius (Acts 27:1–8). He warns of sailing dangers near Crete, but the vessel proceeds into a fierce storm (Acts 27:9–20). Paul reports assurance that the people aboard will survive although the ship will be lost (Acts 27:21–26). He tells sailors not to abandon the vessel, encourages everyone to eat, and the ship eventually runs aground and breaks apart (Acts 27:27–44). All 276 aboard reach land in the account. The chapter combines reassurance with practical action during a dangerous voyage.",
+    "brief": "Paul sails for Rome as a prisoner, warns of danger, and survives a violent storm, in which God promises that all will live, and the ship runs aground.",
     "whereWeAre": "Chapter 26 ended with Agrippa and Festus agreeing that Paul could have gone free if he had not already appealed to Caesar (26:30-32). Chapter 27 follows that appeal onto a ship bound for Rome: Paul warns against sailing on from Crete, a violent storm proves him right, and after two weeks adrift he assures everyone aboard they will survive even though the ship will not, a promise that holds when all 276 people reach land safely after the wreck (27:1-44). That survival on open water leads into the unexpected hospitality of Malta in chapter 28.",
     "keyFigures": [
       {
@@ -1619,6 +1646,7 @@
   },
   "Acts 28": {
     "summary": "After the shipwreck, islanders on Malta welcome the survivors. Paul is unharmed by a viper and, according to Acts, heals Publius's father and other islanders (Acts 28:1–10). The travelers reach Italy and ultimately Rome, where believers greet Paul (Acts 28:11–16). Under supervised lodging Paul meets Jewish leaders to explain his imprisonment and testify about Jesus; listeners respond differently (Acts 28:17–28). Acts ends with two years of Paul's public teaching in rented quarters, leaving his legal verdict unreported (Acts 28:30–31). The story ends with the message reaching Rome.",
+    "brief": "Paul is bitten by a viper on Malta and heals many, then reaches Rome, where he preaches the kingdom of God for two years with all confidence.",
     "whereWeAre": "Chapter 27 ended with everyone aboard reaching land safely after the shipwreck, just as Paul had promised (27:43-44). Acts' closing chapter brings that promise of reaching Rome to completion: Malta's islanders show Paul unusual kindness after a viper fails to harm him, he finally arrives in Rome, and for two years he preaches the kingdom of God unhindered, the message having traveled from Jerusalem to the empire's capital just as Jesus promised in chapter 1 (28:1-31). The New Testament's letters, beginning with Romans, pick up the life of the churches Acts describes.",
     "keyFigures": [
       {
@@ -1669,7 +1697,7 @@
       {
         "verse": 26,
         "reference": "Isaiah 6:9-10",
-        "explanation": "Paul quotes Isaiah's warning about hearing without understanding."
+        "explanation": "Paul quotes Isaiah's warning about people hearing without understanding and seeing without perceiving, applying it to those who reject his message in Rome."
       }
     ]
   }

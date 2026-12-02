@@ -13,7 +13,8 @@ These files are the source for book history and stories: edit them here, then ru
 Scripts/build_insights.py to load them into the database. If the database is ever
 edited directly, run Scripts/export_book_content.py to write the changes back here.
 
-Run directly to check every quotation in the content against the app's KJV text:
+Run directly to check the When & Where quotations against the app's KJV text and every
+story label against its chapters:
     python3 Scripts/book_content_tools.py
 """
 
@@ -98,11 +99,14 @@ def kjv_books():
 
 
 def check_quotes(books):
+    """Quoted text in the When & Where section must match the KJV.
+
+    Stories are modern retellings, so their dialogue is in modern wording and isn't checked.
+    """
     bible = " ".join(kjv_books())
     problems = 0
     for name, book in books.items():
-        texts = [text for _, text in book["story"]] + list(book["when_where"].values())
-        for text in texts:
+        for text in book["when_where"].values():
             for quote in re.findall(r"“([^”]+)”|\"([^\"]+)\"", text):
                 quote = quote[0] or quote[1]
                 for part in re.split(r"\.\.\.|…", quote):

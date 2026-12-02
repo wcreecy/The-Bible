@@ -1,6 +1,7 @@
 {
   "Romans 1": {
     "summary": "Paul introduces himself as an apostle entrusted with the gospel about Jesus Christ, descended from David and declared Son of God in power through resurrection (Romans 1:1–7). He thanks God for Rome's believers and hopes to visit them (Romans 1:8–15). The gospel reveals God's righteousness and offers salvation to everyone who believes, Jew and Greek alike (Romans 1:16–17). Paul then describes humanity's suppression of the truth, exchange of worship of the Creator for created things, and the ensuing pattern of distorted desires and destructive behavior (Romans 1:18–32). The chapter establishes both the good news and the serious problem of human rebellion that Paul's argument will address.",
+    "brief": "Paul greets the Romans, declares the gospel God’s power for salvation to believers, and describes God’s wrath against those who reject him and practice unrighteousness.",
     "whereWeAre": "Acts closed with Paul under guard in Rome, preaching the kingdom of God to all who came to him (Acts 28:30-31). Romans is the letter he wrote to that city's believers before ever reaching it: he introduces himself as an apostle, says he longs to visit them, and states his theme that the gospel is God's power to save everyone who believes, before describing why the whole world needs it (1:1-32). That diagnosis of human sin turns in chapter 2 toward the person who judges others.",
     "keyFigures": [
       {
@@ -51,12 +52,13 @@
       {
         "verse": 17,
         "reference": "Habakkuk 2:4",
-        "explanation": "Paul quotes the declaration that the righteous shall live by faith."
+        "explanation": "Paul cites Habakkuk's statement that the just shall live by faith while explaining the righteousness of God revealed in the gospel."
       }
     ]
   },
   "Romans 2": {
     "summary": "Paul turns the accusation toward those who judge others while doing comparable wrongs (Romans 2:1–5). God's judgment is impartial and considers deeds rather than reputation (Romans 2:6–11). Paul considers people with and without the written Law, including conscience and accountability (Romans 2:12–16). He then addresses a person who identifies as Jewish, values the Law, and yet may fail to practice its requirements (Romans 2:17–24). Circumcision is meaningful when paired with obedience; Paul contrasts outward identity with an inward orientation of the heart (Romans 2:25–29). His central challenge is that possession of sacred instruction does not by itself establish righteousness.",
+    "brief": "Paul warns that those who judge others are guilty too, since God judges everyone fairly, and says a true Jew is one inwardly, circumcised in the heart.",
     "whereWeAre": "Chapter 1 ended with Paul describing a world that exchanged the truth about God for idols (1:18-32). Chapter 2 turns on the reader who agrees and feels superior: God judges everyone impartially by their deeds, those with the written law and those without it, and having the law or circumcision is not enough without a changed heart (2:1-29). That levels the ground for chapter 3's question about what advantage the Jew has.",
     "keyFigures": [
       {
@@ -103,12 +105,13 @@
       {
         "verse": 24,
         "reference": "Isaiah 52:5",
-        "explanation": "Paul quotes the declaration that God's name is blasphemed among the Gentiles."
+        "explanation": "Paul draws on Isaiah's words about God's name being blasphemed among the nations while rebuking those whose conduct dishonors God."
       }
     ]
   },
   "Romans 3": {
     "summary": "Paul asks whether Jewish identity and circumcision have any advantage and answers that Jews were entrusted with God's oracles (Romans 3:1–2). Human unfaithfulness does not nullify God's faithfulness (Romans 3:3–8). He then gathers scriptural quotations to portray the universality of sin (Romans 3:9–20). The decisive shift comes when Paul says God's righteousness has been disclosed apart from the Law, though witnessed by the Law and Prophets: justification is through faith in Jesus Christ for believers, with no distinction, because all have sinned (Romans 3:21–26). Boasting is excluded; God is God of Jews and Gentiles, and faith does not cancel the Law (Romans 3:27–31). This is a central presentation of Paul's account of divine grace and human need.",
+    "brief": "Paul says all, Jew and Gentile, have sinned and fall short of God's glory, and are justified freely by grace through faith in Christ Jesus.",
     "whereWeAre": "Chapter 2 ended with Paul saying true circumcision is of the heart, not the flesh (2:28-29). Chapter 3 asks what advantage the Jew has, answers that Israel was entrusted with God's words, then strings together Scripture to show that Jews and Gentiles are alike under sin before announcing that God's righteousness comes through faith in Jesus Christ for all who believe (3:1-31). Chapter 4 tests that claim against Abraham.",
     "keyFigures": [
       {
@@ -155,47 +158,48 @@
       {
         "verse": 4,
         "reference": "Psalms 51:4",
-        "explanation": "Paul quotes the words about God being justified in his sayings."
+        "explanation": "Paul quotes David's confession that God is justified in his words, emphasizing God's truthfulness even when people are unfaithful."
       },
       {
         "verse": 10,
         "reference": "Psalms 14:1-3",
-        "explanation": "Paul cites the psalm's statement that none does good and none seeks God."
+        "explanation": "Paul draws on Psalm 14's description of human wrongdoing as part of his argument that all are under sin; Romans combines several passages."
       },
       {
         "verse": 11,
         "reference": "Psalms 14:2-3",
-        "explanation": "Paul quotes the psalm's declaration that no one does good or seeks God."
+        "explanation": "Paul echoes Psalm 14's description of people failing to seek God as part of his series of Old Testament statements about sin."
       },
       {
         "verse": 13,
         "reference": "Psalms 140:3",
-        "explanation": "Paul quotes the description of poison beneath deceitful lips."
+        "explanation": "Paul repeats Psalm 140's image of poison beneath the lips to describe the destructive speech of sinners."
       },
       {
         "verse": 13,
         "reference": "Psalms 5:9",
-        "explanation": "Paul quotes the description of an open grave as an image of deceitful speech."
+        "explanation": "Paul draws on Psalm 5's image of an open grave and deceitful speech as part of his description of human sinfulness."
       },
       {
         "verse": 14,
         "reference": "Psalms 10:7",
-        "explanation": "Paul quotes the description of a mouth full of cursing and bitterness."
+        "explanation": "Paul repeats Psalm 10's description of a mouth full of cursing and bitterness in his account of human wrongdoing."
       },
       {
         "verse": 15,
         "reference": "Isaiah 59:7-8",
-        "explanation": "Paul quotes Isaiah's words about feet swift to shed blood and not knowing peace."
+        "explanation": "Paul draws on Isaiah's description of feet swift to shed blood and the absence of peace while describing the harm caused by sin."
       },
       {
         "verse": 18,
         "reference": "Psalms 36:1",
-        "explanation": "Paul quotes the declaration that there is no fear of God before their eyes."
+        "explanation": "Paul quotes Psalm 36's statement that there is no fear of God before the wicked person's eyes as the conclusion of his series of quotations."
       }
     ]
   },
   "Romans 4": {
     "summary": "Paul uses Abraham as the main scriptural example for his teaching on faith. Genesis says Abraham believed God and it was credited to him as righteousness before his circumcision (Romans 4:1–12). David is quoted on the blessing of forgiven sins (Romans 4:6–8). Abraham's promise was not based on law-keeping but on faith; therefore he can be portrayed as father of both circumcised and uncircumcised believers (Romans 4:13–17). Although Abraham faced physical limits and circumstances that made the promise seem impossible, he trusted God's capacity to give life (Romans 4:18–22). Paul then connects the statement about righteousness being credited to Abraham to those who believe in God who raised Jesus (Romans 4:23–25).",
+    "brief": "Paul points to Abraham, who believed God and was counted righteous before he was circumcised, as the father of all who believe.",
     "whereWeAre": "Chapter 3 ended with Paul saying that faith does not cancel the law but establishes it (3:31). Chapter 4 proves the point from Scripture: Abraham believed God and it was counted to him for righteousness before he was circumcised, and David describes the same blessing of forgiven sin (4:1-25). That faith, resting on God who raises the dead, opens chapter 5's picture of peace with God.",
     "keyFigures": [
       {
@@ -242,27 +246,28 @@
       {
         "verse": 3,
         "reference": "Genesis 15:6",
-        "explanation": "Paul quotes Abraham believing God and it being counted as righteousness."
+        "explanation": "Paul quotes Genesis to show that Abraham believed God and that his faith was counted to him for righteousness."
       },
       {
         "verse": 7,
         "reference": "Psalms 32:1-2",
-        "explanation": "Paul quotes David's words about forgiven sin."
+        "explanation": "Paul quotes David's words about forgiven transgressions and sins not counted against a person while explaining righteousness apart from works."
       },
       {
         "verse": 17,
         "reference": "Genesis 17:5",
-        "explanation": "Paul quotes God's declaration making Abraham father of many nations."
+        "explanation": "Paul quotes God's promise that Abraham would be a father of many nations in his discussion of Abraham's faith."
       },
       {
         "verse": 18,
         "reference": "Genesis 15:5",
-        "explanation": "Paul quotes the promise that Abraham's descendants would be numerous."
+        "explanation": "Paul recalls God's promise that Abraham's descendants would be numerous, explaining how Abraham believed despite his circumstances."
       }
     ]
   },
   "Romans 5": {
     "summary": "Having argued for justification through faith, Paul describes peace with God, access to grace, hope, and the possibility of endurance amid suffering (Romans 5:1–5). He emphasizes that Christ died for sinners and enemies as an expression of divine love and reconciliation (Romans 5:6–11). Paul then contrasts Adam and Christ: sin and death entered through one man, while the grace and life offered through Christ surpass the consequences of Adam's disobedience (Romans 5:12–21). The chapter moves from the believer's present relationship with God to a sweeping account of humanity's plight and grace's abundance. Christians disagree over some particulars of how Adam's sin affects descendants, but Paul clearly contrasts sin's reign with grace.",
+    "brief": "Having been justified by faith, we have peace with God, and Paul says Christ died for us while we were sinners, as grace outweighs the sin that came through Adam.",
     "whereWeAre": "Chapter 4 ended with Jesus delivered for our offences and raised for our justification (4:25). Chapter 5 describes what that gives believers, peace with God and hope in suffering, then widens to compare Adam, through whom sin and death entered the world, with Christ, through whom grace and life abound (5:1-21). Grace's abundance raises the question chapter 6 answers.",
     "keyFigures": [
       {
@@ -309,6 +314,7 @@
   },
   "Romans 6": {
     "summary": "Paul rejects the idea that grace encourages continued wrongdoing (Romans 6:1–2). Baptism into Christ is described as participation in his death and resurrection, symbolizing death to sin and newness of life (Romans 6:3–11). Believers should therefore not let sin rule their bodies but offer themselves to God (Romans 6:12–14). Through an analogy of service, Paul contrasts slavery to sin, which leads to death, with obedience that leads toward righteousness and holiness (Romans 6:15–23). He concludes that sin pays wages of death, while eternal life is God's gift in Christ (Romans 6:23). The chapter makes a practical case that grace calls for transformed living.",
+    "brief": "Paul says believers have died to sin with Christ and should live a new life, because “the wages of sin is death; but the gift of God is eternal life.”",
     "whereWeAre": "Chapter 5 ended with grace abounding where sin abounded (5:20-21). Chapter 6 answers the objection that this invites more sinning: believers were baptized into Christ's death and resurrection, so they are to count themselves dead to sin, offer themselves to God, and serve righteousness instead of sin (6:1-23). Chapter 7 turns to the law's place in that freedom.",
     "keyFigures": [
       {
@@ -351,6 +357,7 @@
   },
   "Romans 7": {
     "summary": "Paul first uses marriage as an analogy for how death changes a legal relationship, explaining that believers have died to the Law through Christ in order to bear fruit for God (Romans 7:1–6). He insists that the Law itself is not sin: the commandment exposes sin, which misuses what is good (Romans 7:7–13). Then a dramatic first-person passage describes the struggle of willing the good yet doing what is hated, and the conflict between delight in God's Law and a force of sin at work (Romans 7:14–24). The chapter ends with thanksgiving to God through Jesus Christ (Romans 7:25). Readers have understood the first-person voice as Paul’s own present experience, his life before Christ, Israel, or a representative human being; the passage emphasizes sin's power and the Law's inability by itself to liberate.",
+    "brief": "Using marriage as an illustration, Paul says believers are freed from the law, and he describes his inner struggle with sin, crying, “O wretched man that I am.”",
     "whereWeAre": "Chapter 6 ended with the wages of sin set against God's gift of eternal life (6:23). Chapter 7 uses marriage to explain how believers have died to the law, defends the law as holy and good, and describes in the first person the struggle of knowing the good yet doing what is hated, ending in thanks to God through Jesus Christ (7:1-25). That cry for deliverance is answered in chapter 8.",
     "keyFigures": [
       {
@@ -393,12 +400,13 @@
       {
         "verse": 7,
         "reference": "Exodus 20:17",
-        "explanation": "Paul quotes the commandment not to covet."
+        "explanation": "Paul quotes the command against coveting to explain how the law made him aware of sin."
       }
     ]
   },
   "Romans 8": {
     "summary": "Paul proclaims no condemnation for those in Christ and describes liberation by the Spirit from sin and death (Romans 8:1–11). Believers are called to live by the Spirit, not the flesh, and are named God's children and heirs who can address God as Father (Romans 8:12–17). Present suffering is set against future glory; creation groans, believers await bodily redemption, and the Spirit helps them in weakness (Romans 8:18–27). Paul affirms God's purpose for those called and asks a series of questions about accusation, condemnation, suffering, and separation (Romans 8:28–39). The chapter climaxes by declaring that nothing in all creation can separate believers from God's love in Christ. The 'flesh' and 'Spirit' contrast concerns competing orientations of life, not a simple rejection of the physical body.",
+    "brief": "There is no condemnation for those in Christ, the Spirit makes us God's children, and nothing can separate us from the love of God in Christ Jesus.",
     "whereWeAre": "Chapter 7 ended with Paul thanking God through Jesus Christ for deliverance from the body of this death (7:24-25). Chapter 8 declares no condemnation for those in Christ, describes life by the Spirit, adoption as God's children, and creation groaning for redemption, and closes with the assurance that nothing can separate believers from God's love (8:1-39). Chapter 9 turns to Paul's sorrow over his own people.",
     "keyFigures": [
       {
@@ -445,12 +453,13 @@
       {
         "verse": 36,
         "reference": "Psalms 44:22",
-        "explanation": "Paul quotes the psalm about being counted as sheep for slaughter."
+        "explanation": "Paul quotes Psalm 44's description of God's people facing death like sheep for slaughter while affirming that suffering cannot separate believers from Christ's love."
       }
     ]
   },
   "Romans 9": {
     "summary": "Paul begins with profound grief for fellow Israelites and lists Israel's covenant privileges (Romans 9:1–5). He argues that God's promise has not failed, distinguishing descent from participation in the promise through examples involving Isaac, Ishmael, Jacob, and Esau (Romans 9:6–13). He then asks whether God is unjust and invokes Moses, Pharaoh, and the potter-clay image to discuss divine mercy and freedom (Romans 9:14–24). Quotations from Hosea and Isaiah frame God's calling of Gentiles and the preservation of a remnant of Israel (Romans 9:25–29). Paul concludes by contrasting Gentiles receiving righteousness by faith with Israel's pursuit through works understood as a stumbling over Christ (Romans 9:30–33). Interpretations of election and human freedom differ widely; the chapter belongs to Paul's larger discussion of Israel in chapters 9–11.",
+    "brief": "Paul grieves for his fellow Israelites, discusses God's mercy and choice, and says Gentiles have attained righteousness by faith while Israel stumbled by seeking it through works.",
     "whereWeAre": "Chapter 8 ended with nothing able to separate believers from the love of God (8:38-39). Chapter 9 raises the painful question that assurance invites, whether God's word to Israel has failed: Paul grieves for his kinsmen, shows that the promise follows God's call through Isaac and Jacob, and describes God's mercy toward Jews and Gentiles alike (9:1-33). Chapter 10 continues with Israel's response.",
     "keyFigures": [
       {
@@ -501,52 +510,53 @@
       {
         "verse": 7,
         "reference": "Genesis 21:12",
-        "explanation": "Paul quotes the promise that Abraham's seed would be named through Isaac."
+        "explanation": "Paul quotes God's promise that Abraham's descendants would be named through Isaac to distinguish the promised line from Abraham's other descendants."
       },
       {
         "verse": 9,
         "reference": "Genesis 18:10",
-        "explanation": "Paul quotes the promise that Sarah would have a son."
+        "explanation": "Paul recalls God's promise that Sarah would have a son at the appointed time while explaining God's promise concerning Isaac."
       },
       {
         "verse": 13,
         "reference": "Malachi 1:2-3",
-        "explanation": "Paul quotes the statement about Jacob and Esau."
+        "explanation": "Paul cites Malachi's statement about Jacob and Esau in his discussion of God's purpose in choosing before the twins were born."
       },
       {
         "verse": 15,
         "reference": "Exodus 33:19",
-        "explanation": "Paul quotes God's words about having mercy and compassion."
+        "explanation": "Paul quotes God's declaration to Moses about showing mercy and compassion in his discussion of God's mercy."
       },
       {
         "verse": 17,
         "reference": "Exodus 9:16",
-        "explanation": "Paul quotes God's statement to Pharaoh about displaying divine power."
+        "explanation": "Paul quotes God's words to Pharaoh about raising him up to show divine power and make God's name known throughout the earth."
       },
       {
         "verse": 25,
         "reference": "Hosea 2:23",
-        "explanation": "Paul quotes God's words about calling those formerly not his people his people."
+        "explanation": "Paul cites Hosea's promise of calling those who were not God's people his people and applies it while discussing God's calling of Jews and Gentiles."
       },
       {
         "verse": 26,
         "reference": "Hosea 1:10",
-        "explanation": "Paul quotes Hosea's declaration that those not called God's people will be called his sons."
+        "explanation": "Paul quotes Hosea's promise that those formerly called 'not my people' would be called children of the living God, applying it to God's calling."
       },
       {
         "verse": 27,
         "reference": "Isaiah 10:22-23",
-        "explanation": "Paul explicitly quotes Isaiah's statement that only a remnant of Israel will be saved."
+        "explanation": "Paul quotes Isaiah's warning that though Israel be numerous, only a remnant will return or be saved; the wording differs between the KJV passages."
       },
       {
         "verse": 29,
         "reference": "Isaiah 1:9",
-        "explanation": "Paul quotes Isaiah's warning that without a surviving remnant Israel would resemble Sodom."
+        "explanation": "Paul quotes Isaiah's words that without a surviving remnant God's people would have become like Sodom and Gomorrah."
       }
     ]
   },
   "Romans 10": {
     "summary": "Paul expresses his heartfelt desire and prayer for Israel's salvation (Romans 10:1). He criticizes zeal lacking knowledge of God's righteousness and explains that Christ is the goal or culmination of the Law for righteousness to everyone who believes (Romans 10:2–4). Contrasting scriptural descriptions of righteousness, he portrays the word of faith as near, connected to confessing Jesus as Lord and believing God raised him from the dead (Romans 10:5–13). Paul's quotations stress that everyone who calls on the Lord will be saved; he then traces the sequence from sending and preaching to hearing and faith (Romans 10:14–17). He closes by asking whether Israel has heard and understood, quoting Moses and Isaiah about God's outreach and Israel's resistance (Romans 10:18–21). The chapter holds together Paul's universal gospel invitation, concern for Israel, and the need for proclamation.",
+    "brief": "Paul prays for Israel's salvation and says that anyone who confesses Jesus as Lord and believes God raised him will be saved, since faith comes by hearing.",
     "whereWeAre": "Chapter 9 ended with Israel stumbling at the stone laid in Zion (9:32-33). Chapter 10 shows Paul praying for his people's salvation, explaining that Christ is the end of the law for righteousness to everyone who believes, and tracing how faith comes through sending, preaching, and hearing (10:1-21). Chapter 11 asks whether Israel's stumbling is final.",
     "keyFigures": [
       {
@@ -600,62 +610,63 @@
       {
         "verse": 5,
         "reference": "Leviticus 18:5",
-        "explanation": "Paul quotes the law's statement that the person who does these things will live by them."
+        "explanation": "Paul quotes the law's statement that a person who does its requirements will live by them, contrasting this with righteousness by faith."
       },
       {
         "verse": 6,
         "reference": "Deuteronomy 30:12",
-        "explanation": "Paul quotes Moses' question about ascending into heaven."
+        "explanation": "Paul uses Moses' question about going up to heaven while explaining righteousness by faith, applying the words to Christ."
       },
       {
         "verse": 8,
         "reference": "Deuteronomy 30:14",
-        "explanation": "Paul directly quotes the statement that the word is near, in the mouth and heart."
+        "explanation": "Paul quotes Moses' words about the word being near, in the mouth and heart, and applies them to the word of faith he preaches."
       },
       {
         "verse": 11,
         "reference": "Isaiah 28:16",
-        "explanation": "Same event: These passages quote the declaration about trusting in the cornerstone in Zion."
+        "explanation": "Paul draws on Isaiah's cornerstone promise when saying that whoever believes on Christ will not be ashamed; Isaiah's KJV says the believer 'shall not make haste.'"
       },
       {
         "verse": 13,
         "reference": "Joel 2:32",
-        "explanation": "Paul quotes the declaration that whoever calls on the Lord will be saved."
+        "explanation": "Paul quotes Joel's promise that whoever calls on the name of the Lord shall be saved, applying it to calling upon the Lord in faith."
       },
       {
         "verse": 15,
         "reference": "Isaiah 52:7",
-        "explanation": "Paul quotes the announcement of good news brought by those with beautiful feet."
+        "explanation": "Paul quotes Isaiah's praise of those who bring good news to explain the importance of proclaiming the gospel."
       },
       {
         "verse": 16,
         "reference": "Isaiah 53:1",
-        "explanation": "Paul quotes Isaiah's question about who believed the report."
+        "explanation": "Paul quotes Isaiah's question about who has believed the report while explaining that not everyone has obeyed the gospel."
       },
       {
         "verse": 18,
         "reference": "Psalms 19:4",
-        "explanation": "Paul quotes the psalm's words about a message going out through all the earth."
+        "explanation": "Paul uses the psalm's words about a voice reaching all the earth while discussing whether the message has been heard; in the psalm, the subject is the heavens."
       },
       {
         "verse": 19,
         "reference": "Deuteronomy 32:21",
-        "explanation": "Paul quotes God's declaration about provoking Israel through a people not considered a nation."
+        "explanation": "Paul quotes Moses' warning that God would provoke Israel through a people described as no nation, in his discussion of Israel and the Gentiles."
       },
       {
         "verse": 20,
         "reference": "Isaiah 65:1",
-        "explanation": "Paul quotes Isaiah about being found by those who did not seek him."
+        "explanation": "Paul quotes Isaiah's words about being found by people who had not sought him, in his discussion of those outside Israel responding to God."
       },
       {
         "verse": 21,
         "reference": "Isaiah 65:2",
-        "explanation": "Paul quotes Isaiah about reaching out to a disobedient people."
+        "explanation": "Paul quotes Isaiah's description of God stretching out his hands to a disobedient people, applying it to Israel."
       }
     ]
   },
   "Romans 11": {
     "summary": "Paul emphatically denies that God has rejected his people, citing his own identity as an Israelite and Elijah's account of a faithful remnant (Romans 11:1–10). He argues that Israel's stumbling is not the end of the story: salvation has come to Gentiles, and this should not breed arrogance (Romans 11:11–15). In the olive-tree metaphor, Gentile believers are branches grafted into a cultivated tree and warned not to boast over broken-off branches (Romans 11:16–24). Paul speaks of a partial hardening until the fullness of Gentiles comes in, and declares that “all Israel shall be saved,” a phrase Christians have read in different ways (Romans 11:25–32). He ends with a doxology praising God's unsearchable wisdom (Romans 11:33–36).",
+    "brief": "Paul says God has not rejected Israel, uses the picture of an olive tree to warn Gentiles against pride, and ends in praise of God's wisdom.",
     "whereWeAre": "Chapter 10 ended with God stretching out his hands to a disobedient and contrary people (10:21). Chapter 11 answers that God has not cast them away: Paul points to himself and a remnant, pictures Gentile believers as wild branches grafted into Israel's olive tree, and praises the depth of God's wisdom (11:1-36). That doxology closes the argument and opens chapter 12's call to live it out.",
     "keyFigures": [
       {
@@ -709,27 +720,28 @@
       {
         "verse": 3,
         "reference": "1 Kings 19:10",
-        "explanation": "Paul quotes Elijah's complaint about killed prophets and demolished altars."
+        "explanation": "Paul quotes Elijah's complaint that Israel killed God's prophets and destroyed his altars while discussing whether God has rejected his people."
       },
       {
         "verse": 4,
         "reference": "1 Kings 19:18",
-        "explanation": "Paul quotes God's reply that seven thousand had not bowed to Baal."
+        "explanation": "Paul quotes God's answer to Elijah that seven thousand had not bowed to Baal, using it to explain the existence of a faithful remnant."
       },
       {
         "verse": 9,
         "reference": "Psalms 69:22-23",
-        "explanation": "Paul quotes the psalm's words about a table becoming a snare and eyes growing dark."
+        "explanation": "Paul quotes David's words about a table becoming a snare and eyes growing dark while discussing Israel's stumbling."
       },
       {
         "verse": 34,
         "reference": "Isaiah 40:13",
-        "explanation": "Paul quotes the question about who has known the mind of the Lord."
+        "explanation": "Paul quotes Isaiah's question about who has known the mind of the Lord while praising the depth of God's wisdom and judgments."
       }
     ]
   },
   "Romans 12": {
     "summary": "Paul shifts from sustained theological argument to practical exhortation. He urges believers to present their bodies as a living sacrifice and be transformed by renewed minds rather than molded by the age (Romans 12:1–2). He calls for humble judgment about oneself and describes the church as one body with many members and different gifts (Romans 12:3–8). A series of instructions urges sincere love, mutual honor, hospitality, perseverance, prayer, empathy and peace (Romans 12:9–18). Rather than retaliate, believers are told to leave vengeance to God and overcome evil with good, even feeding a hungry enemy (Romans 12:19–21). The chapter shows how Paul's theology is meant to shape relationships.",
+    "brief": "Paul urges believers to offer themselves as living sacrifices, to use their gifts in the one body, and to love sincerely, bless enemies, and overcome evil with good.",
     "whereWeAre": "Chapter 11 ended with praise that all things are of God, through him, and to him (11:36). Chapter 12 turns from argument to life: Paul urges believers, in view of God's mercies, to present themselves as a living sacrifice, serve as one body with different gifts, love sincerely, and overcome evil with good (12:1-21). Chapter 13 extends that conduct to governing authorities and neighbors.",
     "keyFigures": [
       {
@@ -779,17 +791,18 @@
       {
         "verse": 19,
         "reference": "Deuteronomy 32:35",
-        "explanation": "Paul quotes God's declaration that vengeance and repayment belong to him."
+        "explanation": "Paul quotes God's declaration that vengeance and repayment belong to him to instruct believers not to take revenge themselves."
       },
       {
         "verse": 20,
         "reference": "Proverbs 25:21-22",
-        "explanation": "Paul quotes the instruction to feed and give drink to an enemy."
+        "explanation": "Paul quotes Proverbs' instruction to feed a hungry enemy and give drink to a thirsty enemy, urging believers to respond to evil with good."
       }
     ]
   },
   "Romans 13": {
     "summary": "Paul tells believers to recognize governing authorities and explains authority in relation to public order and accountability (Romans 13:1–7). He urges payment of taxes and appropriate respect, although Christians have long asked how these instructions apply when rulers act unjustly. He then says that the continuing debt is to love one another, citing commandments against adultery, murder, theft and coveting, all summed up in love of neighbor (Romans 13:8–10). With the time of salvation nearer, Paul uses day-and-night imagery to urge rejection of destructive conduct and a life shaped by Christ (Romans 13:11–14). The chapter joins civic responsibility, neighbor-love and moral vigilance, not an unconditional endorsement of every state action.",
+    "brief": "Paul tells believers to be subject to the governing authorities, to pay what they owe, to love their neighbors, and to put on the Lord Jesus Christ.",
     "whereWeAre": "Chapter 12 ended with the call to overcome evil with good (12:21). Chapter 13 applies it publicly: believers are to be subject to governing authorities and pay what they owe, to owe no one anything but love, and to wake from sleep because salvation is nearer than when they believed (13:1-14). Chapter 14 brings the same love to disagreements inside the church.",
     "keyFigures": [
       {
@@ -836,27 +849,28 @@
       {
         "verse": 9,
         "reference": "Exodus 20:13",
-        "explanation": "The command against murder is explicitly repeated."
+        "explanation": "Paul repeats the command against killing as one of several commandments summed up in loving one's neighbor."
       },
       {
         "verse": 9,
         "reference": "Exodus 20:14",
-        "explanation": "The command against adultery is explicitly repeated."
+        "explanation": "Paul repeats the command against adultery as one of several commandments summed up in loving one's neighbor."
       },
       {
         "verse": 9,
         "reference": "Exodus 20:15",
-        "explanation": "The command against stealing is explicitly repeated."
+        "explanation": "Paul repeats the command against stealing as one of several commandments summed up in loving one's neighbor."
       },
       {
         "verse": 9,
         "reference": "Leviticus 19:18",
-        "explanation": "Paul quotes the command to love your neighbor as yourself."
+        "explanation": "Paul quotes the command to love one's neighbor as oneself as the principle that sums up the commandments he lists."
       }
     ]
   },
   "Romans 14": {
     "summary": "Paul instructs believers to welcome those whose convictions about food differ, rather than quarrel over disputable matters (Romans 14:1–4). Some observe particular days while others regard every day alike; each should act with conviction before the Lord (Romans 14:5–9). Because all will answer to God, believers should not despise or judge one another (Romans 14:10–12). Freedom should not become a cause of stumbling for another: the kingdom of God is characterized by righteousness, peace and joy in the Holy Spirit rather than food and drink (Romans 14:13–18). Paul urges mutual peace and building up the community, and warns against violating one's conscience (Romans 14:19–23).",
+    "brief": "Paul urges believers not to judge one another over food and days, but to live to the Lord and avoid causing a brother to stumble.",
     "whereWeAre": "Chapter 13 ended with Paul telling believers to put on the Lord Jesus Christ (13:14). Chapter 14 shows what that means among believers who disagree about food and holy days: welcome one another, stop judging, answer to the Lord, and do not cause a brother to stumble, since the kingdom of God is righteousness, peace, and joy in the Holy Ghost (14:1-23). Chapter 15 carries that unity into Paul's plans.",
     "keyFigures": [
       {
@@ -903,12 +917,13 @@
       {
         "verse": 11,
         "reference": "Isaiah 45:23",
-        "explanation": "Paul quotes God's declaration that every knee will bow and tongue confess."
+        "explanation": "Paul quotes Isaiah's declaration that every knee shall bow and every tongue shall confess to God while teaching that each person will give an account."
       }
     ]
   },
   "Romans 15": {
     "summary": "Paul continues the theme of mutual care: the strong should bear with the weak, following Christ's example of self-giving rather than self-pleasing (Romans 15:1–6). He commands mutual welcome and argues from Scripture that Jesus' ministry confirms God's promises to Israel while Gentiles also praise God (Romans 15:7–13). Paul then speaks personally of his ministry among Gentiles, his desire to preach where Christ is not yet named, and his travel plan: take a collection for impoverished believers in Jerusalem, visit Rome and continue toward Spain (Romans 15:14–29). He requests prayer for protection and a welcomeable outcome in Jerusalem (Romans 15:30–33). The chapter joins communal unity and practical mission planning.",
+    "brief": "Paul urges the strong to bear with the weak and to welcome one another as Christ did, and he shares his plans to visit Rome on the way to Spain.",
     "whereWeAre": "Chapter 14 ended with Paul warning against acting against conscience (14:23). Chapter 15 asks the strong to bear with the weak as Christ did, urges Jews and Gentiles to glorify God together, and shares Paul's plans to carry a collection to Jerusalem and then visit Rome on the way to Spain (15:1-33). Chapter 16 fills in the people behind those plans.",
     "keyFigures": [
       {
@@ -962,37 +977,38 @@
       {
         "verse": 3,
         "reference": "Psalms 69:9",
-        "explanation": "Paul quotes the psalm about reproaches falling on the speaker."
+        "explanation": "Paul applies the psalm's words about reproaches falling on the speaker to Christ's willingness to bear reproach rather than please himself."
       },
       {
         "verse": 9,
         "reference": "Psalms 18:49",
-        "explanation": "Paul quotes the psalm's declaration of praise among the Gentiles."
+        "explanation": "Paul quotes David's praise among the Gentiles to support his teaching that the nations glorify God for his mercy."
       },
       {
         "verse": 10,
         "reference": "Deuteronomy 32:43",
-        "explanation": "Paul quotes the call for the nations to rejoice with God's people."
+        "explanation": "Paul cites Moses' call for the nations to rejoice with God's people as part of his argument that Gentiles also praise God."
       },
       {
         "verse": 11,
         "reference": "Psalms 117:1",
-        "explanation": "Paul quotes the command for all nations and peoples to praise the Lord."
+        "explanation": "Paul quotes the psalm calling all nations and peoples to praise the Lord, showing that Gentile praise is anticipated in Scripture."
       },
       {
         "verse": 12,
         "reference": "Isaiah 11:10",
-        "explanation": "Paul quotes Isaiah about the root of Jesse and hope for the nations."
+        "explanation": "Paul quotes Isaiah's promise concerning the root of Jesse, applying its hope for the Gentiles to Christ."
       },
       {
         "verse": 21,
         "reference": "Isaiah 52:15",
-        "explanation": "Paul quotes the promise that those not told will see and understand."
+        "explanation": "Paul uses Isaiah's words about those who had not heard coming to understand while explaining his mission to proclaim Christ where he was not known."
       }
     ]
   },
   "Romans 16": {
     "summary": "Paul commends Phebe, described as a servant or deacon of the church at Cenchrea and a benefactor of many, asking the Romans to receive and help her (Romans 16:1–2). He greets Priscilla and Aquila, the church in their house, and numerous other believers, women and men, acknowledging their labor and relationships (Romans 16:3–16). He warns against people who create division through teaching contrary to what the community learned (Romans 16:17–20). Greetings follow from companions, including Timothy and Tertius, who identifies himself as the one who wrote the letter down (Romans 16:21–23). The book closes with praise to God for the revealed gospel (Romans 16:25–27); the placement of this doxology varies in ancient manuscript traditions. The chapter vividly illustrates a geographically dispersed, collaborative network of early Christian communities.",
+    "brief": "Paul commends Phoebe, greets many friends and fellow workers by name, warns against those who cause divisions, and closes with praise to God.",
     "whereWeAre": "Chapter 15 ended with Paul asking for prayer for his journey to Jerusalem (15:30-33). Chapter 16 commends Phebe, who probably carried the letter, greets many named believers, warns against those who cause divisions, and closes with greetings and a doxology (16:1-27). That personal network leads into the letters Paul wrote to the churches he had already planted, beginning with 1 Corinthians.",
     "keyFigures": [
       {

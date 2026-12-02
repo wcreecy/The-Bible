@@ -707,25 +707,11 @@ struct ScrambleActionButton: View {
                 .frame(width: 48, height: 48)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(
-            isEnabled
-                ? (isIncorrect ? Color.white : (isProminent ? Color.white : tint))
-                : Color.secondary
-        )
-        .background(
-            isEnabled
-                ? (isIncorrect ? Color.orange : (isProminent ? Color.indigo : tint.opacity(0.10)))
-                : Color.secondary.opacity(0.10),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-        )
+        .foregroundStyle(foregroundColor)
+        .background(fillColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(
-                    isEnabled
-                        ? (isIncorrect ? Color.orange : (isProminent ? Color.indigo : tint.opacity(0.45)))
-                        : Color.secondary.opacity(0.25),
-                    lineWidth: isIncorrect ? 2 : 1
-                )
+                .strokeBorder(strokeColor, lineWidth: isIncorrect ? 2 : 1)
         }
         .overlay(alignment: .bottomTrailing) {
             if let badgeText {
@@ -736,6 +722,24 @@ struct ScrambleActionButton: View {
         .hoverEffect(.lift)
         .disabled(!isEnabled)
         .accessibilityLabel(isIncorrect ? "Try again" : accessibilityLabel)
+    }
+
+    // The button's colors, kept out of `body` so it type-checks quickly.
+    private var foregroundColor: Color {
+        guard isEnabled else { return .secondary }
+        return isIncorrect || isProminent ? .white : tint
+    }
+
+    private var fillColor: Color {
+        guard isEnabled else { return Color.secondary.opacity(0.10) }
+        if isIncorrect { return .orange }
+        return isProminent ? .indigo : tint.opacity(0.10)
+    }
+
+    private var strokeColor: Color {
+        guard isEnabled else { return Color.secondary.opacity(0.25) }
+        if isIncorrect { return .orange }
+        return isProminent ? .indigo : tint.opacity(0.45)
     }
 }
 

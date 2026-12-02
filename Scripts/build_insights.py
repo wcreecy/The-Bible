@@ -21,8 +21,10 @@ it untouched. Steps, in order (see Scripts/README.md for each source):
  7. collapse_repeated_cross_references.py              one card per parallel passage
  8. repair_bible_insight_references.py                 fixes known reference defects; every reference
                                                        in every table must exist in the KJV
- 9. export_book_content.py --check                     book_content/*.md matches the database
-10. check_content_quality.py --summary                  house style: placement text, KJV wording,
+ 9. add_cross_reference_notes.py   cross_reference_notes.json, cross_reference_exclusions.json
+                                                       → relationship notes; removes excluded pairs
+10. export_book_content.py --check                     book_content/*.md matches the database
+11. check_content_quality.py --summary                  house style: placement text, KJV wording,
                                                        outlines, themes, Key People; issues fail the
                                                        build only for quality_reviewed_books.json
 
@@ -59,6 +61,7 @@ STEPS = [
     ["add_strict_cross_references.py", "--rebuild", *book_names()],
     ["collapse_repeated_cross_references.py"],
     ["repair_bible_insight_references.py"],
+    ["add_cross_reference_notes.py"],
     ["export_book_content.py", "--check"],
     ["check_content_quality.py", "--summary"],
 ]

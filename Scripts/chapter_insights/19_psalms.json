@@ -1,6 +1,7 @@
 {
   "Psalms 1": {
     "summary": "The blessed man does not walk with the ungodly but delights in the law of the LORD and meditates on it day and night (Psalm 1:1–2). He is \"like a tree planted by the rivers of water\" (Psalm 1:3). The ungodly are like chaff the wind drives away, and they will not stand in the judgment (Psalm 1:4–5). \"For the LORD knoweth the way of the righteous: but the way of the ungodly shall perish\" (Psalm 1:6).",
+    "brief": "Those who delight in God's law are like trees planted by streams of water, while the wicked are like chaff blown away by the wind.",
     "whereWeAre": "Job ended with Job restored after meeting God. Psalms opens Israel's book of songs and prayers, and Psalm 1 sets out two ways: the blessed man who delights in the law of the LORD, and the ungodly who blow away like chaff. Psalm 2 turns to the nations and God's king.",
     "keyFigures": [
       {
@@ -44,6 +45,7 @@
   },
   "Psalms 2": {
     "summary": "The nations rage and their kings plot \"against the LORD, and against his anointed\" (Psalm 2:1–3). God laughs at them and says, \"Yet have I set my king upon my holy hill of Zion\" (Psalm 2:4–6). The king tells of the LORD's decree, \"Thou art my Son,\" and of the nations given to him (Psalm 2:7–9). The kings are warned to serve the LORD with fear and \"Kiss the Son\" (Psalm 2:10–12).",
+    "brief": "The nations rage against the LORD and his anointed king, but God has set his king on Zion and warns rulers to serve him.",
     "whereWeAre": "Psalm 1 showed the blessed man and the ungodly man. Psalm 2 shows the nations raging against the LORD and his anointed, while God sets his king on Zion. Psalm 3 begins David's prayers in trouble.",
     "keyFigures": [
       {
@@ -86,32 +88,33 @@
       {
         "verse": 1,
         "reference": "Acts 4:25-26",
-        "explanation": "The believers quote the psalm about nations and rulers opposing the Lord."
+        "explanation": "The believers quote the opening of Psalm 2 in prayer and apply its opposition to the Lord and his anointed to events surrounding Jesus."
       },
       {
         "verse": 7,
         "reference": "Acts 13:33",
-        "explanation": "The declaration 'Thou art my Son' from the psalm."
+        "explanation": "Paul cites the declaration 'Thou art my Son' from Psalm 2 while proclaiming Jesus' resurrection."
       },
       {
         "verse": 7,
         "reference": "Hebrews 1:5",
-        "explanation": "The declaration 'Thou art my Son'."
+        "explanation": "Hebrews quotes 'Thou art my Son' from Psalm 2 to distinguish the Son from the angels."
       },
       {
         "verse": 7,
         "reference": "Hebrews 5:5",
-        "explanation": "The declaration 'Thou art my Son'."
+        "explanation": "Hebrews quotes Psalm 2's declaration to explain that Christ did not appoint himself to the honor of high priest."
       },
       {
         "verse": 9,
         "reference": "Revelation 2:27",
-        "explanation": "Imagery of ruling with a rod of iron and breaking pottery."
+        "explanation": "Revelation uses Psalm 2's picture of ruling with a rod of iron and shattering pottery when describing authority received from Christ."
       }
     ]
   },
   "Psalms 3": {
     "summary": "Fleeing from Absalom, David says many rise against him and claim God will not help him (Psalm 3:1–2). \"But thou, O LORD, art a shield for me,\" he says, and he lies down and sleeps because the LORD sustains him (Psalm 3:3–6). He asks God to save him, for \"Salvation belongeth unto the LORD\" (Psalm 3:7–8).",
+    "brief": "Fleeing from Absalom, David trusts the LORD as his shield and sleeps in peace, saying that salvation belongs to the LORD.",
     "whereWeAre": "Psalm 2 ended, \"Blessed are all they that put their trust in him\" (Psalm 2:12). In Psalm 3 David puts that trust to the test as he flees from his son Absalom. Psalm 4 is an evening prayer.",
     "keyFigures": [
       {
@@ -150,6 +153,7 @@
   },
   "Psalms 4": {
     "summary": "David asks the God of his righteousness to hear him (Psalm 4:1). He asks how long men will love vanity and tells them, \"Stand in awe, and sin not\" (Psalm 4:2–5). God has put more gladness in his heart than a rich harvest brings (Psalm 4:6–7). He ends, \"I will both lay me down in peace, and sleep\" (Psalm 4:8).",
+    "brief": "David asks God to hear him, urges others to trust the LORD, and lies down in peace to sleep.",
     "whereWeAre": "Psalm 3 was David's prayer in danger, sleeping safely among enemies. Psalm 4 is an evening prayer that ends, \"I will both lay me down in peace, and sleep\" (Psalm 4:8). Psalm 5 is a prayer for the morning.",
     "keyFigures": [
       {
@@ -189,12 +193,13 @@
       {
         "verse": 4,
         "reference": "Ephesians 4:26",
-        "explanation": "The scriptural instruction to be angry without sinning."
+        "explanation": "Paul echoes the psalm's warning about anger and sin, adding an instruction not to let the sun go down on anger; the KJV wording differs."
       }
     ]
   },
   "Psalms 5": {
     "summary": "David says, \"My voice shalt thou hear in the morning, O LORD\" (Psalm 5:1–3). God takes no pleasure in wickedness, but David will come into his house in fear (Psalm 5:4–7). He asks God to lead him past enemies whose \"throat is an open sepulchre\" (Psalm 5:8–10). Those who trust in God will rejoice, for he blesses the righteous like a shield (Psalm 5:11–12).",
+    "brief": "David prays in the morning for God's guidance, trusting that God hates wickedness and protects those who take refuge in him.",
     "whereWeAre": "Psalm 4 ended with sleeping in peace. In Psalm 5 David prays in the morning for God to lead him and protect him from liars. Psalm 6 is a cry for mercy in sickness and grief.",
     "keyFigures": [
       {
@@ -233,12 +238,13 @@
       {
         "verse": 9,
         "reference": "Romans 3:13",
-        "explanation": "The description of an open grave as an image of deceitful speech."
+        "explanation": "Paul quotes the psalm's image of an open grave to describe corrupt speech in his account of human sin."
       }
     ]
   },
   "Psalms 6": {
     "summary": "David asks the LORD not to rebuke him in anger but to have mercy, for his bones are vexed (Psalm 6:1–3). He asks God to save him, saying, \"all the night make I my bed to swim\" with tears (Psalm 6:4–7). Then he tells the workers of iniquity to depart, for \"the LORD hath heard the voice of my weeping\" (Psalm 6:8–10).",
+    "brief": "Worn out with grief, David asks the LORD for mercy and healing, and ends confident that God has heard his weeping.",
     "whereWeAre": "Psalm 5 asked God to guide David past his enemies. In Psalm 6 he weeps all night for mercy, then knows the LORD has heard him. Psalm 7 asks God to judge him fairly against a false accuser.",
     "keyFigures": [
       {
@@ -277,6 +283,7 @@
   },
   "Psalms 7": {
     "summary": "David asks God to save him from those who would tear him like a lion (Psalm 7:1–2). He says that if he has done wrong, let the enemy take him (Psalm 7:3–5). He asks the LORD to rise and judge him by his righteousness (Psalm 7:6–11). The wicked man falls into the pit he dug, and David praises the LORD most high (Psalm 7:12–17).",
+    "brief": "David asks God to save him from his pursuers, declares his innocence, and trusts God to judge the wicked.",
     "whereWeAre": "Psalm 6 ended with God hearing David's weeping. In Psalm 7 David asks God, the righteous judge, to defend him against Cush the Benjamite. Psalm 8 turns to praise for God's glory in creation.",
     "keyFigures": [
       {
@@ -319,6 +326,7 @@
   },
   "Psalms 8": {
     "summary": "David begins, \"O LORD our Lord, how excellent is thy name in all the earth!\" (Psalm 8:1–2). Looking at the moon and stars, he asks, \"What is man, that thou art mindful of him?\" (Psalm 8:3–4). God has made man a little lower than the angels and given him dominion over the animals (Psalm 8:5–8). The psalm ends as it began, praising God's excellent name (Psalm 8:9).",
+    "brief": "Looking at the heavens, David marvels that God cares for humanity and has given people dominion over his creation.",
     "whereWeAre": "Psalm 7 ended with praise to \"the name of the LORD most high\" (Psalm 7:17). Psalm 8 praises that name in all the earth and wonders why God cares for man. Psalm 9 thanks God for judging the nations.",
     "keyFigures": [
       {
@@ -358,17 +366,18 @@
       {
         "verse": 2,
         "reference": "Matthew 21:16",
-        "explanation": "About praise from children and infants."
+        "explanation": "Jesus applies Psalm 8's words about children and infants to the praise offered by children in the temple."
       },
       {
         "verse": 4,
         "reference": "Hebrews 2:6-8",
-        "explanation": "About humanity and dominion over creation."
+        "explanation": "Hebrews quotes Psalm 8's question about humanity and dominion, then discusses its significance in relation to Jesus."
       }
     ]
   },
   "Psalms 9": {
     "summary": "David praises the LORD with his whole heart for turning back his enemies (Psalm 9:1–6). The LORD judges the world in righteousness and is \"a refuge for the oppressed\" (Psalm 9:7–10). David calls Zion to sing, for God does not forget the cry of the humble (Psalm 9:11–14). The nations fall into their own pit, \"For the needy shall not alway be forgotten\" (Psalm 9:15–20).",
+    "brief": "David praises the LORD for judging fairly, defending the oppressed, and remembering those who seek him, while calling for judgment on wicked nations.",
     "whereWeAre": "Psalm 8 praised God as Creator. Psalm 9 praises him as judge, \"a refuge for the oppressed\" (Psalm 9:9). Psalm 10 continues it, asking why God seems far away.",
     "keyFigures": [
       {
@@ -408,6 +417,7 @@
   },
   "Psalms 10": {
     "summary": "The psalmist asks, \"Why standest thou afar off, O LORD?\" (Psalm 10:1). The proud wicked man hunts the poor, curses, and says in his heart, \"God hath forgotten\" (Psalm 10:2–11). The psalmist asks God to arise and remember the humble, for God sees mischief (Psalm 10:12–15). \"The LORD is King for ever and ever,\" and he hears the humble and defends the fatherless (Psalm 10:16–18).",
+    "brief": "The psalmist asks why God seems far off while the wicked oppress the poor, and affirms that the LORD hears the humble.",
     "whereWeAre": "Psalm 9 praised God for defending the poor. Psalm 10 asks, \"Why standest thou afar off, O LORD?\" (Psalm 10:1), and describes the wicked who prey on the helpless. Psalm 11 answers with trust.",
     "keyFigures": [
       {
@@ -452,12 +462,13 @@
       {
         "verse": 7,
         "reference": "Romans 3:14",
-        "explanation": "The description of a mouth full of cursing and bitterness."
+        "explanation": "Paul quotes the psalm's description of a mouth filled with cursing and deceit as part of his account of human sin."
       }
     ]
   },
   "Psalms 11": {
     "summary": "When friends tell David, \"Flee as a bird to your mountain,\" he answers that he trusts in the LORD (Psalm 11:1–3). \"The LORD is in his holy temple,\" and his eyes test the righteous and the wicked (Psalm 11:4–5). He will rain fire on the wicked, for \"the righteous LORD loveth righteousness\" (Psalm 11:6–7).",
+    "brief": "When urged to flee, David answers that he trusts the LORD, who sees everyone and loves righteousness.",
     "whereWeAre": "Psalm 10 ended with the LORD as King for ever. In Psalm 11 friends tell David to flee, but he answers that the LORD is in his holy temple. Psalm 12 laments a world full of lies.",
     "keyFigures": [
       {
@@ -496,6 +507,7 @@
   },
   "Psalms 12": {
     "summary": "David cries, \"Help, LORD; for the godly man ceaseth,\" and everyone speaks with flattering lips (Psalm 12:1–4). The LORD says he will arise for the poor and needy (Psalm 12:5). \"The words of the LORD are pure words: as silver tried in a furnace of earth, purified seven times\" (Psalm 12:6–8).",
+    "brief": "David cries for help as faithful people vanish and lies spread, and affirms that the LORD's words are pure and he will protect the poor.",
     "whereWeAre": "Psalm 11 ended with God seeing the upright. Psalm 12 complains that the godly are gone and everyone lies, but \"The words of the LORD are pure words\" (Psalm 12:6). Psalm 13 asks how long God will wait.",
     "keyFigures": [
       {
@@ -534,6 +546,7 @@
   },
   "Psalms 13": {
     "summary": "David asks, \"How long wilt thou forget me, O LORD? for ever?\" (Psalm 13:1–2). He asks God to answer before he sleeps the sleep of death (Psalm 13:3–4). \"But I have trusted in thy mercy,\" he says, and he will sing to the LORD (Psalm 13:5–6).",
+    "brief": "David asks how long God will forget him, then ends by trusting in God's mercy and singing for his goodness.",
     "whereWeAre": "Psalm 12 lamented a land full of flatterers. In Psalm 13 David asks four times, \"How long?\" and then chooses to trust God's mercy. Psalm 14 describes the fool who says there is no God.",
     "keyFigures": [
       {
@@ -572,6 +585,7 @@
   },
   "Psalms 14": {
     "summary": "David writes, \"The fool hath said in his heart, There is no God\" (Psalm 14:1). The LORD looks down from heaven and finds that \"there is none that doeth good, no, not one\" (Psalm 14:2–3). The workers of iniquity eat up God's people, but God is with the righteous (Psalm 14:4–6). David longs for the salvation of Israel to come out of Zion (Psalm 14:7).",
+    "brief": "The fool says there is no God, and the LORD finds that no one does good, yet he is the refuge of the righteous.",
     "whereWeAre": "Psalm 13 ended in song. Psalm 14 says, \"The fool hath said in his heart, There is no God\" (Psalm 14:1), and longs for salvation to come out of Zion. Psalm 15 asks who may live with God.",
     "keyFigures": [
       {
@@ -614,17 +628,18 @@
       {
         "verse": 1,
         "reference": "Romans 3:10-12",
-        "explanation": "Statement that none does good and none seeks God."
+        "explanation": "Paul draws on Psalm 14's declaration of human corruption and the absence of those who do good in his description of universal sin."
       },
       {
         "verse": 2,
         "reference": "Romans 3:11-12",
-        "explanation": "Declaration that no one does good or seeks God."
+        "explanation": "Paul echoes Psalm 14's account of God looking for those who understand and seek him, concluding that none does good."
       }
     ]
   },
   "Psalms 15": {
     "summary": "David asks, \"LORD, who shall abide in thy tabernacle? who shall dwell in thy holy hill?\" (Psalm 15:1). The answer is the one who walks uprightly, speaks the truth in his heart, and does not slander his neighbor (Psalm 15:2–3). He keeps his promises even when it hurts and takes no bribe, and he \"shall never be moved\" (Psalm 15:4–5).",
+    "brief": "David asks who may dwell on God's holy hill, and the answer is the person who lives honestly and treats others justly.",
     "whereWeAre": "Psalm 14 described a world that has gone astray. Psalm 15 asks who may dwell in God's holy hill and answers with a picture of an honest life. Psalm 16 delights in God as David's portion.",
     "keyFigures": [
       {
@@ -663,6 +678,7 @@
   },
   "Psalms 16": {
     "summary": "David asks God to preserve him and delights in God's people (Psalm 16:1–4). \"The LORD is the portion of mine inheritance,\" he says, and \"The lines are fallen unto me in pleasant places\" (Psalm 16:5–6). Because the LORD is at his right hand, he will not be moved, and God will not let his Holy One see corruption (Psalm 16:7–10). \"In thy presence is fulness of joy\" (Psalm 16:11).",
+    "brief": "David takes refuge in God, calls the LORD his portion, and rejoices that in his presence is fullness of joy.",
     "whereWeAre": "Psalm 15 described who may live near God. In Psalm 16 David says the LORD is his portion and that God will not let his Holy One see corruption. Psalm 17 asks God to hear a just cause.",
     "keyFigures": [
       {
@@ -701,17 +717,18 @@
       {
         "verse": 8,
         "reference": "Acts 2:25-28",
-        "explanation": "David's psalm about not being abandoned to the grave."
+        "explanation": "Peter quotes Psalm 16 and argues that David's words about not seeing corruption point to the resurrection of Christ."
       },
       {
         "verse": 10,
         "reference": "Acts 13:35",
-        "explanation": "The promise not to allow God's Holy One to see corruption."
+        "explanation": "Paul quotes Psalm 16's words about God's Holy One not seeing corruption and applies them to Jesus' resurrection."
       }
     ]
   },
   "Psalms 17": {
     "summary": "David asks the LORD to hear his just cause, for God has tested his heart (Psalm 17:1–5). He asks God, \"Keep me as the apple of the eye, hide me under the shadow of thy wings\" (Psalm 17:6–9). His enemies are like a lion greedy for prey, and he asks God to rise and rescue him (Psalm 17:10–14). He will be satisfied when he wakes and sees God's likeness (Psalm 17:15).",
+    "brief": "David asks God to hear his plea, examine his conduct, and protect him from enemies, expressing confidence that he will behold God’s face.",
     "whereWeAre": "Psalm 16 ended with \"fulness of joy\" in God's presence (Psalm 16:11). In Psalm 17 David asks God to keep him \"as the apple of the eye\" (Psalm 17:8) from his enemies. Psalm 18 celebrates his rescue.",
     "keyFigures": [
       {
@@ -754,6 +771,7 @@
   },
   "Psalms 18": {
     "summary": "David says, \"The LORD is my rock, and my fortress, and my deliverer\" (Psalm 18:1–3). In his distress he called on God, and God came down in storm and fire to rescue him (Psalm 18:4–19). God rewarded him for keeping his ways, for \"As for God, his way is perfect\" (Psalm 18:20–30). God trained his hands for war and gave him victory over his enemies (Psalm 18:31–45). \"The LORD liveth; and blessed be my rock,\" David says, for God shows mercy to David and his seed for evermore (Psalm 18:46–50).",
+    "brief": "David praises the LORD as his rock and deliverer for rescuing him from his enemies and giving him victory.",
     "whereWeAre": "Psalm 17 asked God to rescue David. Psalm 18 is his song of thanks on the day God delivered him from Saul and all his enemies. Psalm 19 praises God in the heavens and in his law.",
     "keyFigures": [
       {
@@ -792,12 +810,13 @@
       {
         "verse": 49,
         "reference": "Romans 15:9",
-        "explanation": "Declaration of praise among the Gentiles."
+        "explanation": "Paul quotes David's promise to praise God among the Gentiles while explaining that Gentiles also glorify God."
       }
     ]
   },
   "Psalms 19": {
     "summary": "\"The heavens declare the glory of God; and the firmament sheweth his handywork\" (Psalm 19:1–3). The sun runs its course like a bridegroom, and nothing is hid from its heat (Psalm 19:4–6). \"The law of the LORD is perfect, converting the soul,\" more desired than gold and sweeter than honey (Psalm 19:7–11). David asks God to cleanse him and prays, \"Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight\" (Psalm 19:12–14).",
+    "brief": "The heavens declare God's glory and his law is perfect, and David prays that his words and thoughts will please the LORD.",
     "whereWeAre": "Psalm 18 praised God the rescuer. Psalm 19 praises God whose glory the heavens declare and whose law is perfect. Psalms 20 and 21 are prayers for the king in battle.",
     "keyFigures": [
       {
@@ -836,12 +855,13 @@
       {
         "verse": 4,
         "reference": "Romans 10:18",
-        "explanation": "Words about a message going out through all the earth."
+        "explanation": "Paul uses the psalm's language about a message reaching all the earth while asking whether Israel has heard the gospel; the psalm speaks of creation's witness."
       }
     ]
   },
   "Psalms 20": {
     "summary": "The people pray that the LORD will hear the king in the day of trouble and send him help from the sanctuary (Psalm 20:1–4). They will rejoice in his salvation, for \"the LORD saveth his anointed\" (Psalm 20:5–6). \"Some trust in chariots, and some in horses: but we will remember the name of the LORD our God\" (Psalm 20:7–9).",
+    "brief": "The people pray that God will answer the king in trouble, trusting in the name of the LORD rather than in chariots and horses.",
     "whereWeAre": "Psalm 19 ended with a prayer for acceptable words. Psalm 20 is the people's prayer for their king before battle: \"Some trust in chariots, and some in horses: but we will remember the name of the LORD\" (Psalm 20:7). Psalm 21 gives thanks for his victory.",
     "keyFigures": [
       {
@@ -884,6 +904,7 @@
   },
   "Psalms 21": {
     "summary": "The king rejoices in the LORD's strength, for God has given him his heart's desire, life, and a crown of gold (Psalm 21:1–6). \"For the king trusteth in the LORD,\" and he shall not be moved (Psalm 21:7). God's hand will find out all his enemies (Psalm 21:8–12). The psalm ends, \"Be thou exalted, LORD, in thine own strength\" (Psalm 21:13).",
+    "brief": "The king rejoices in the LORD's strength and the blessings God has given him, trusting that God will defeat his enemies.",
     "whereWeAre": "Psalm 20 prayed for the king before battle. Psalm 21 thanks God for answering, giving the king life, honor, and victory. Psalm 22 turns to a cry of deep suffering.",
     "keyFigures": [
       {
@@ -922,6 +943,7 @@
   },
   "Psalms 22": {
     "summary": "David cries, \"My God, my God, why hast thou forsaken me?\" yet remembers that his fathers trusted God and were delivered (Psalm 22:1–5). He is mocked by those who say, \"He trusted on the LORD that he would deliver him\" (Psalm 22:6–11). Enemies surround him like bulls and dogs; \"they pierced my hands and my feet\" and cast lots for his clothing (Psalm 22:12–18). He asks God to save him, and then he praises God in the congregation for hearing him (Psalm 22:19–25). All the ends of the world will turn to the LORD, \"For the kingdom is the LORD'S\" (Psalm 22:26–31).",
+    "brief": "David cries out over his suffering and apparent abandonment, then calls others to praise the LORD, who hears the afflicted and rules over nations.",
     "whereWeAre": "Psalm 21 celebrated the king's victory. Psalm 22 begins, \"My God, my God, why hast thou forsaken me?\" (Psalm 22:1), the words Jesus cried from the cross, and ends in praise. Psalm 23 follows with the LORD as shepherd.",
     "keyFigures": [
       {
@@ -964,22 +986,23 @@
       {
         "verse": 1,
         "reference": "Mark 15:34",
-        "explanation": "Jesus speaks the psalm's opening cry from the cross."
+        "explanation": "Jesus speaks the opening words of Psalm 22 while on the cross, as Mark records."
       },
       {
         "verse": 1,
         "reference": "Matthew 27:46",
-        "explanation": "Jesus speaks the opening words of this psalm from the cross."
+        "explanation": "Jesus speaks the opening words of Psalm 22 while on the cross, as Matthew records."
       },
       {
         "verse": 22,
         "reference": "Hebrews 2:12",
-        "explanation": "Promise to declare God's name to the brethren."
+        "explanation": "Hebrews quotes Psalm 22's promise to declare God's name to the congregation and applies the words to Jesus."
       }
     ]
   },
   "Psalms 23": {
     "summary": "\"The LORD is my shepherd; I shall not want,\" David says, for God leads him to green pastures and still waters (Psalm 23:1–3). \"Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me\" (Psalm 23:4). God prepares a table before him, and \"I will dwell in the house of the LORD for ever\" (Psalm 23:5–6).",
+    "brief": "The LORD is David's shepherd who leads, protects, and provides for him, so that he fears no evil and will dwell in God's house forever.",
     "whereWeAre": "Psalm 22 moved from abandonment to praise. Psalm 23 is David's song of trust: \"The LORD is my shepherd; I shall not want\" (Psalm 23:1). Psalm 24 welcomes the King of glory.",
     "keyFigures": [
       {
@@ -1018,6 +1041,7 @@
   },
   "Psalms 24": {
     "summary": "\"The earth is the LORD'S, and the fulness thereof\" (Psalm 24:1–2). The one who may ascend the hill of the LORD is the one with \"clean hands, and a pure heart\" (Psalm 24:3–6). The gates are told to lift up their heads so the King of glory may come in: \"The LORD of hosts, he is the King of glory\" (Psalm 24:7–10).",
+    "brief": "The earth belongs to the LORD, and those with clean hands and pure hearts may enter his presence as the King of glory comes in.",
     "whereWeAre": "Psalm 23 ended with dwelling in the house of the LORD. Psalm 24 asks who may climb God's holy hill and calls the gates to open for the King of glory. Psalm 25 is a prayer for guidance and forgiveness.",
     "keyFigures": [
       {
@@ -1056,12 +1080,13 @@
       {
         "verse": 1,
         "reference": "1 Corinthians 10:26",
-        "explanation": "The declaration that the earth and its fullness belong to the Lord."
+        "explanation": "Paul quotes the psalm's statement that the earth and its fullness belong to the Lord when discussing food and conscience."
       }
     ]
   },
   "Psalms 25": {
     "summary": "David lifts up his soul to God and asks not to be ashamed (Psalm 25:1–3). \"Shew me thy ways, O LORD; teach me thy paths,\" he prays, and asks God to remember not the sins of his youth (Psalm 25:4–7). The LORD guides the meek, and \"The secret of the LORD is with them that fear him\" (Psalm 25:8–14). David asks God to turn to him in his loneliness, forgive his sins, and redeem Israel (Psalm 25:15–22).",
+    "brief": "David asks God to guide, teach, and forgive him, trusting the LORD to lead the humble and deliver Israel.",
     "whereWeAre": "Psalm 24 welcomed the King of glory. In Psalm 25, an acrostic, David asks God to teach him his paths and forgive the sins of his youth. Psalm 26 asks God to test his heart.",
     "keyFigures": [
       {
@@ -1101,6 +1126,7 @@
   },
   "Psalms 26": {
     "summary": "David asks the LORD to judge him, for he has walked in integrity (Psalm 26:1–3). He has not sat with vain persons, and he washes his hands in innocency at God's altar (Psalm 26:4–7). \"LORD, I have loved the habitation of thy house,\" he says (Psalm 26:8). He asks not to be gathered with sinners, and he will bless the LORD in the congregations (Psalm 26:9–12).",
+    "brief": "David asks God to examine him, claiming he has walked in integrity and loves God's house.",
     "whereWeAre": "Psalm 25 asked for guidance and pardon. In Psalm 26 David asks God to examine him and says he loves the house of the LORD. Psalm 27 is a song of confidence.",
     "keyFigures": [
       {
@@ -1139,6 +1165,7 @@
   },
   "Psalms 27": {
     "summary": "\"The LORD is my light and my salvation; whom shall I fear?\" (Psalm 27:1–3). David's one desire is to \"dwell in the house of the LORD all the days of my life\" (Psalm 27:4–6). He asks God not to hide his face, saying that even if his father and mother forsake him, the LORD will take him up (Psalm 27:7–12). He ends, \"Wait on the LORD: be of good courage\" (Psalm 27:13–14).",
+    "brief": "The LORD is David's light and salvation, so he fears nothing, longs to dwell in God's house, and urges himself to wait for the LORD.",
     "whereWeAre": "Psalm 26 spoke of loving God's house. Psalm 27 begins, \"The LORD is my light and my salvation; whom shall I fear?\" (Psalm 27:1), and longs to dwell in his house. Psalm 28 cries out for help.",
     "keyFigures": [
       {
@@ -1177,6 +1204,7 @@
   },
   "Psalms 28": {
     "summary": "David cries to the LORD, his rock, not to be silent (Psalm 28:1–2). He asks God not to draw him away with the wicked, and to repay them for their deeds (Psalm 28:3–5). \"Blessed be the LORD, because he hath heard the voice of my supplications\" (Psalm 28:6–7). The LORD is the strength of his people, and David asks God to save and feed them (Psalm 28:8–9).",
+    "brief": "David cries to God as his rock, asks not to be counted with the wicked, and praises him for hearing his prayer.",
     "whereWeAre": "Psalm 27 ended, \"Wait on the LORD\" (Psalm 27:14). In Psalm 28 David cries for help and then blesses God for hearing him. Psalm 29 praises the voice of the LORD in the storm.",
     "keyFigures": [
       {
@@ -1215,6 +1243,7 @@
   },
   "Psalms 29": {
     "summary": "David calls the mighty to give the LORD the glory due his name (Psalm 29:1–2). \"The voice of the LORD\" thunders over the waters, breaks the cedars, divides the flames of fire, and shakes the wilderness (Psalm 29:3–9). The LORD sits as King for ever and \"will bless his people with peace\" (Psalm 29:10–11).",
+    "brief": "David calls on the powerful to worship the LORD, whose voice thunders over the waters and who blesses his people with peace.",
     "whereWeAre": "Psalm 28 ended with a prayer for God's people. Psalm 29 hears \"the voice of the LORD\" seven times in a mighty storm and ends with peace for his people. Psalm 30 gives thanks for healing.",
     "keyFigures": [
       {
@@ -1253,6 +1282,7 @@
   },
   "Psalms 30": {
     "summary": "David praises the LORD for lifting him up and healing him (Psalm 30:1–3). \"For his anger endureth but a moment... weeping may endure for a night, but joy cometh in the morning\" (Psalm 30:4–5). In his prosperity he thought he would never be moved, but when God hid his face, he cried for mercy (Psalm 30:6–10). \"Thou hast turned for me my mourning into dancing,\" he says (Psalm 30:11–12).",
+    "brief": "David thanks the LORD for healing and rescuing him, saying that weeping may last for a night but joy comes in the morning.",
     "whereWeAre": "Psalm 29 promised the LORD's people peace. Psalm 30 thanks God for healing: \"weeping may endure for a night, but joy cometh in the morning\" (Psalm 30:5). Psalm 31 is a prayer of trust in trouble.",
     "keyFigures": [
       {
@@ -1291,6 +1321,7 @@
   },
   "Psalms 31": {
     "summary": "David asks the LORD to be his rock and fortress and prays, \"Into thine hand I commit my spirit\" (Psalm 31:1–8). He is consumed with grief, forgotten \"as a dead man out of mind,\" and slandered by many (Psalm 31:9–13). \"But I trusted in thee, O LORD,\" he says, \"My times are in thy hand\" (Psalm 31:14–18). He praises God's great goodness and tells the saints, \"Be of good courage\" (Psalm 31:19–24).",
+    "brief": "David takes refuge in God, commits his spirit into his hands, and urges the faithful to be strong and take courage.",
     "whereWeAre": "Psalm 30 turned mourning into dancing. In Psalm 31 David commits his spirit into God's hand amid enemies and grief, words Jesus prayed on the cross. Psalm 32 celebrates the joy of being forgiven.",
     "keyFigures": [
       {
@@ -1329,12 +1360,13 @@
       {
         "verse": 5,
         "reference": "Luke 23:46",
-        "explanation": "Jesus speaks the psalm's words commending his spirit into God's hands."
+        "explanation": "Jesus uses the psalm's words about committing one's spirit into God's hands as he dies on the cross."
       }
     ]
   },
   "Psalms 32": {
     "summary": "\"Blessed is he whose transgression is forgiven, whose sin is covered\" (Psalm 32:1–2). While David kept silent, his bones grew old, but when he confessed his sin, God forgave him (Psalm 32:3–5). God is his hiding place, and God promises, \"I will instruct thee and teach thee in the way\" (Psalm 32:6–9). Mercy surrounds the one who trusts in the LORD (Psalm 32:10–11).",
+    "brief": "David celebrates the blessing of forgiveness, describes how confessing his sin brought relief, and calls the righteous to rejoice.",
     "whereWeAre": "Psalm 31 ended with courage for all who hope in the LORD. Psalm 32 tells of David's misery while he hid his sin and his joy when he confessed it. Psalm 33 calls the righteous to praise.",
     "keyFigures": [
       {
@@ -1373,12 +1405,13 @@
       {
         "verse": 1,
         "reference": "Romans 4:7-8",
-        "explanation": "David's words about forgiven sin."
+        "explanation": "Paul quotes David's words about forgiven sins to explain the blessing of righteousness counted apart from works."
       }
     ]
   },
   "Psalms 33": {
     "summary": "The righteous are called to praise the LORD with harp and a new song (Psalm 33:1–3). \"By the word of the LORD were the heavens made,\" for \"he spake, and it was done\" (Psalm 33:4–9). \"Blessed is the nation whose God is the LORD,\" for he sees all people (Psalm 33:10–15). No king is saved by an army, but the eye of the LORD is on those who fear him (Psalm 33:16–22).",
+    "brief": "The righteous are called to praise the LORD, who made the heavens by his word, sees all people, and saves those who hope in him.",
     "whereWeAre": "Psalm 32 ended, \"Be glad in the LORD, and rejoice, ye righteous\" (Psalm 32:11). Psalm 33 picks up that call and praises God who made the heavens by his word. Psalm 34 is David's song after a narrow escape.",
     "keyFigures": [
       {
@@ -1417,6 +1450,7 @@
   },
   "Psalms 34": {
     "summary": "David blesses the LORD at all times and says, \"I sought the LORD, and he heard me\" (Psalm 34:1–6). \"The angel of the LORD encampeth round about them that fear him\" (Psalm 34:7). He invites others, \"O taste and see that the LORD is good\" (Psalm 34:8–10). He teaches children to keep their tongues from evil and to seek peace (Psalm 34:11–14). \"The LORD is nigh unto them that are of a broken heart,\" and he keeps all the bones of the righteous (Psalm 34:15–22).",
+    "brief": "David praises God for rescuing him and invites everyone to “taste and see that the LORD is good.”",
     "whereWeAre": "Psalm 33 praised God who watches over those who fear him. In Psalm 34, after escaping from Abimelech, David invites others: \"O taste and see that the LORD is good\" (Psalm 34:8). Psalm 35 asks God to fight his enemies.",
     "keyFigures": [
       {
@@ -1459,12 +1493,13 @@
       {
         "verse": 12,
         "reference": "1 Peter 3:10-12",
-        "explanation": "Instructions about speech, peace, and the righteous."
+        "explanation": "Peter quotes Psalm 34's instruction to guard one's tongue, turn from evil, and seek peace."
       }
     ]
   },
   "Psalms 35": {
     "summary": "David asks the LORD to take up shield and spear against those who fight him (Psalm 35:1–10). False witnesses repay him evil for good, though he mourned when they were sick (Psalm 35:11–16). He asks, \"Lord, how long wilt thou look on?\" and asks God not to let those who hate him without cause rejoice (Psalm 35:17–26). He will speak of God's righteousness all day long (Psalm 35:27–28).",
+    "brief": "David asks God to fight for him against enemies who repay good with evil, and promises to praise him.",
     "whereWeAre": "Psalm 34 promised that the LORD delivers the righteous. In Psalm 35 David asks God to fight against those who hate him without cause. Psalm 36 contrasts the wicked with God's lovingkindness.",
     "keyFigures": [
       {
@@ -1507,12 +1542,13 @@
       {
         "verse": 19,
         "reference": "John 15:25",
-        "explanation": "Being hated without a cause."
+        "explanation": "Jesus applies the psalm's words about being hated without cause to the hostility directed against him; Psalm 69:4 contains similar wording."
       }
     ]
   },
   "Psalms 36": {
     "summary": "The wicked man has no fear of God, flatters himself, and plots evil on his bed (Psalm 36:1–4). \"Thy mercy, O LORD, is in the heavens,\" and people take refuge under the shadow of God's wings (Psalm 36:5–8). \"For with thee is the fountain of life: in thy light shall we see light\" (Psalm 36:9). David asks God to continue his lovingkindness, and the workers of iniquity fall (Psalm 36:10–12).",
+    "brief": "David contrasts the wicked person who has no fear of God with the LORD's steadfast love, the fountain of life.",
     "whereWeAre": "Psalm 35 asked God to defend David. Psalm 36 describes the wicked man's pride, then praises God's mercy, \"For with thee is the fountain of life\" (Psalm 36:9). Psalm 37 teaches patience when the wicked prosper.",
     "keyFigures": [
       {
@@ -1555,12 +1591,13 @@
       {
         "verse": 1,
         "reference": "Romans 3:18",
-        "explanation": "The declaration that there is no fear of God before their eyes."
+        "explanation": "Paul quotes the psalm's statement that the wicked have no fear of God before their eyes."
       }
     ]
   },
   "Psalms 37": {
     "summary": "\"Fret not thyself because of evildoers,\" for they will soon wither like grass (Psalm 37:1–2). \"Delight thyself also in the LORD; and he shall give thee the desires of thine heart\" (Psalm 37:3–8). The wicked will be cut off, \"But the meek shall inherit the earth\" (Psalm 37:9–22). The steps of a good man are ordered by the LORD, and David has never seen the righteous forsaken (Psalm 37:23–31). The wicked pass away, but the salvation of the righteous is of the LORD (Psalm 37:32–40).",
+    "brief": "David urges readers not to worry about evildoers but to trust the LORD, who sustains the righteous and promises the earth to the meek.",
     "whereWeAre": "Psalm 36 ended with the workers of iniquity fallen. Psalm 37 tells the righteous, \"Fret not thyself because of evildoers\" (Psalm 37:1), for the meek shall inherit the earth. Psalm 38 is a prayer of a sick and sorry man.",
     "keyFigures": [
       {
@@ -1601,6 +1638,7 @@
   },
   "Psalms 38": {
     "summary": "David asks the LORD not to rebuke him in wrath, for God's arrows stick fast in him (Psalm 38:1–2). His body is sick and his iniquities are like a heavy burden over his head (Psalm 38:3–10). His friends stand far off, and his enemies plot against him (Psalm 38:11–12). He hopes in the LORD, confesses his sin, and asks, \"Forsake me not, O LORD\" (Psalm 38:13–22).",
+    "brief": "Suffering physically and spiritually, David confesses his sin and asks the LORD not to rebuke him in anger or forsake him.",
     "whereWeAre": "Psalm 37 promised that God upholds the righteous. In Psalm 38 David suffers in body and spirit because of his sin and asks God not to forsake him. Psalm 39 reflects on how short life is.",
     "keyFigures": [
       {
@@ -1640,6 +1678,7 @@
   },
   "Psalms 39": {
     "summary": "David kept silent before the wicked until his heart burned within him (Psalm 39:1–3). He prays, \"LORD, make me to know mine end,\" for his days are only a handbreadth (Psalm 39:4–6). \"And now, Lord, what wait I for? my hope is in thee,\" he says (Psalm 39:7–11). He asks God to hear his tears and spare him before he dies (Psalm 39:12–13).",
+    "brief": "David asks God to make him aware of how brief life is and puts his hope in the LORD.",
     "whereWeAre": "Psalm 38 confessed sin in pain. In Psalm 39 David asks God to show him how frail he is and how short his days are. Psalm 40 sings of being lifted out of the pit.",
     "keyFigures": [
       {
@@ -1678,6 +1717,7 @@
   },
   "Psalms 40": {
     "summary": "\"I waited patiently for the LORD,\" David says, and God lifted him out of the pit and \"put a new song in my mouth\" (Psalm 40:1–5). God did not desire sacrifice, so David says, \"Lo, I come... I delight to do thy will, O my God\" (Psalm 40:6–8). He has told God's righteousness in the great congregation (Psalm 40:9–10). Surrounded by trouble and sin, he asks God to make haste to help him (Psalm 40:11–17).",
+    "brief": "David thanks God for lifting him from the pit and putting a new song in his mouth, and asks for help in new troubles.",
     "whereWeAre": "Psalm 39 asked God to spare David before he dies. Psalm 40 thanks God for lifting him \"out of an horrible pit\" (Psalm 40:2) and putting a new song in his mouth. Psalm 41 closes Book One.",
     "keyFigures": [
       {
@@ -1716,12 +1756,13 @@
       {
         "verse": 6,
         "reference": "Hebrews 10:5-7",
-        "explanation": "About sacrifice and doing God's will."
+        "explanation": "Hebrews quotes this psalm while describing Christ's coming to do God's will; the Greek quotation says a body was prepared, while the KJV psalm says ears were opened."
       }
     ]
   },
   "Psalms 41": {
     "summary": "\"Blessed is he that considereth the poor,\" for the LORD will keep him and strengthen him when he is sick (Psalm 41:1–3). David asks for healing while his enemies whisper that he will die (Psalm 41:4–8). Even \"mine own familiar friend, in whom I trusted\" has lifted up his heel against him (Psalm 41:9). He asks God to raise him up, and Book One ends, \"Blessed be the LORD God of Israel from everlasting, and to everlasting. Amen, and Amen\" (Psalm 41:10–13).",
+    "brief": "God blesses those who care for the poor, and David asks for healing and mercy while a close friend turns against him.",
     "whereWeAre": "Psalm 40 ended with a cry for help. Psalm 41 blesses those who care for the poor and grieves a friend's betrayal, then closes Book One with \"Amen, and Amen\" (Psalm 41:13). Book Two begins with Psalm 42.",
     "keyFigures": [
       {
@@ -1764,12 +1805,13 @@
       {
         "verse": 9,
         "reference": "John 13:18",
-        "explanation": "About a trusted companion raising his heel against him."
+        "explanation": "Jesus quotes the psalm about a trusted companion turning against the speaker in reference to his betrayal."
       }
     ]
   },
   "Psalms 42": {
     "summary": "The psalmist thirsts for God \"as the hart panteth after the water brooks,\" remembering how he once went with the crowd to the house of God (Psalm 42:1–4). Enemies ask him daily, \"Where is thy God?\" and he answers himself, \"Why art thou cast down, O my soul? ... hope thou in God: for I shall yet praise him\" (Psalm 42:5–10). He ends by repeating that hope, calling God \"the health of my countenance, and my God\" (Psalm 42:11).",
+    "brief": "The psalmist longs for God like a deer for water, and tells himself to hope in God despite his deep discouragement.",
     "whereWeAre": "Book One ended with David's doxology, \"Blessed be the LORD God of Israel from everlasting, and to everlasting. Amen, and Amen\" (Psalm 41:13). Psalm 42 opens Book Two with a different voice: a worshiper cut off from the temple, panting for God \"as the hart panteth after the water brooks\" (Psalm 42:1), who keeps telling his own soul to hope. Psalm 43 continues the same prayer and ends with the same refrain.",
     "keyFigures": [
       {
@@ -1812,6 +1854,7 @@
   },
   "Psalms 43": {
     "summary": "The psalmist asks God to judge his cause against \"an ungodly nation\" and \"the deceitful and unjust man\" (Psalm 43:1–2). He asks God to send out his light and truth to lead him back to God's holy hill and altar, where he will praise him with the harp (Psalm 43:3–4). He ends, \"hope in God: for I shall yet praise him, who is the health of my countenance, and my God\" (Psalm 43:5).",
+    "brief": "The psalmist asks God to defend him and lead him to God's altar, again telling his downcast soul to hope in God.",
     "whereWeAre": "Psalm 42 ended, \"hope thou in God: for I shall yet praise him\" (Psalm 42:11). Psalm 43 continues that same prayer without a break, asking God to judge the psalmist's cause and bring him back to the altar, and closes with the identical refrain. Psalm 44 turns from one voice to the whole nation's lament.",
     "keyFigures": [
       {
@@ -1850,6 +1893,7 @@
   },
   "Psalms 44": {
     "summary": "Israel recalls how God drove out the nations and planted their fathers in the land, not by their own sword, but by God's hand (Psalm 44:1–3). Yet now God has cast them off, scattered them among the heathen, and made them \"a reproach to our neighbours\" even though \"yet have we not forgotten thee\" (Psalm 44:9–17). Paul later quotes their cry, \"we are counted as sheep for the slaughter\" (Psalm 44:22; Romans 8:36), and the psalm ends asking God to \"arise for our help\" (Psalm 44:26).",
+    "brief": "Israel recalls how God won the land for their ancestors and cries out because he seems to have rejected them, asking him to rise and help.",
     "whereWeAre": "Psalm 43 ended with one voice still hoping in God. Psalm 44 shifts to the whole nation speaking as \"we,\" recalling how God drove out the heathen for their fathers, then asking why he now lets them be slaughtered like sheep even though they have not forgotten him (Psalm 44:17,22). Psalm 45 turns from national complaint to a royal wedding song.",
     "keyFigures": [
       {
@@ -1892,12 +1936,13 @@
       {
         "verse": 22,
         "reference": "Romans 8:36",
-        "explanation": "About being counted as sheep for slaughter."
+        "explanation": "Paul quotes the psalm's words about being killed all day long and counted as sheep for slaughter when discussing suffering."
       }
     ]
   },
   "Psalms 45": {
     "summary": "The psalmist's heart overflows with \"a good matter\" for the king, praising him as \"fairer than the children of men\" and mighty in battle for truth and righteousness (Psalm 45:1–4). \"Thy throne, O God, is for ever and ever,\" he says, for God has anointed the king above his fellows (Psalm 45:6–7). The bride is told to forget her own people and honor her new husband, and the psalm promises the king's name will be remembered in every generation (Psalm 45:10–17).",
+    "brief": "A wedding song praises the king for his majesty and justice and the bride for her beauty, promising that his name will be remembered.",
     "whereWeAre": "Psalm 44 ended with Israel's national complaint. Psalm 45 turns to a royal wedding, praising the king's splendor and justice and blessing the bride who joins his household; Hebrews later quotes its words about the king's throne as words about the Son (Psalm 45:6–7; Hebrews 1:8–9). Psalm 46 answers with a hymn of God as refuge in upheaval.",
     "keyFigures": [
       {
@@ -1940,12 +1985,13 @@
       {
         "verse": 6,
         "reference": "Hebrews 1:8-9",
-        "explanation": "The royal psalm addressing the king's throne and anointing."
+        "explanation": "Hebrews quotes Psalm 45's words about an enduring throne and anointing and applies them to the Son."
       }
     ]
   },
   "Psalms 46": {
     "summary": "God is \"a very present help in trouble,\" so the psalmist will not fear even if the earth is removed and the mountains shake in the sea (Psalm 46:1–3). A river makes glad the city of God, who helps her \"right early\" while nations rage and kingdoms fall (Psalm 46:4–6). The refrain declares, \"The LORD of hosts is with us; the God of Jacob is our refuge,\" and God tells the nations, \"Be still, and know that I am God\" (Psalm 46:7–11).",
+    "brief": "God is a refuge and strength, a very present help in trouble, and he says, “Be still, and know that I am God.”",
     "whereWeAre": "Psalm 45 praised an earthly king's wedding. Psalm 46 praises God himself as \"our refuge and strength, a very present help in trouble,\" even if the earth gives way and the mountains fall into the sea (Psalm 46:1–2); its refrain, \"The LORD of hosts is with us,\" inspired Martin Luther's hymn A Mighty Fortress Is Our God. Psalm 47 continues the theme of God's kingship with a shout of praise.",
     "keyFigures": [
       {
@@ -1984,6 +2030,7 @@
   },
   "Psalms 47": {
     "summary": "The psalmist calls all people to clap and shout, for \"the LORD most high is terrible; he is a great King over all the earth\" (Psalm 47:1–2). \"God is gone up with a shout, the LORD with the sound of a trumpet,\" and the psalmist calls for singing praises to him as King (Psalm 47:5–7). He closes, \"God reigneth over the heathen... the princes of the people are gathered together... for the shields of the earth belong unto God\" (Psalm 47:8–9).",
+    "brief": "The psalm calls all peoples to clap and shout for joy because God is the great king over all the earth.",
     "whereWeAre": "Psalm 46 called the nations to \"be still, and know\" that God is God (Psalm 46:10). Psalm 47 answers with a shout: \"O clap your hands, all ye people... God is gone up with a shout, the LORD with the sound of a trumpet\" (Psalm 47:1,5). Psalm 48 continues by praising Zion as the city of the great King.",
     "keyFigures": [
       {
@@ -2022,6 +2069,7 @@
   },
   "Psalms 48": {
     "summary": "\"Great is the LORD, and greatly to be praised in the city of our God,\" beautiful mount Zion, \"the city of the great King\" (Psalm 48:1–2). Kings who assembled against her were seized with fear and fled, for \"God is known in her palaces for a refuge\" (Psalm 48:3–8). The psalmist calls worshipers to walk about Zion and mark her towers and bulwarks, \"that ye may tell it to the generation following\" (Psalm 48:12–14).",
+    "brief": "The psalm praises God and Zion, his city, which he protects, and invites people to walk around it and tell the next generation.",
     "whereWeAre": "Psalm 47 praised God as King over all the earth. Psalm 48 praises Zion as his city, \"the joy of the whole earth,\" and invites worshipers to walk about it and count its towers to tell the next generation (Psalm 48:2,12–13). Psalm 49 turns from Zion's praise to a wisdom poem about wealth and death.",
     "keyFigures": [
       {
@@ -2060,6 +2108,7 @@
   },
   "Psalms 49": {
     "summary": "The psalmist calls all people, \"both low and high, rich and poor,\" to hear his wisdom and his \"dark saying upon the harp\" (Psalm 49:1–4). No one can \"by any means redeem his brother, nor give to God a ransom for him,\" for the redemption of a soul is costly and ceases for ever (Psalm 49:7–9). \"Like sheep they are laid in the grave,\" yet \"God will redeem my soul from the power of the grave: for he shall receive me\" (Psalm 49:14–15).",
+    "brief": "The psalmist teaches that no one can buy back life with wealth, but God will redeem his soul from the grave.",
     "whereWeAre": "Psalm 48 praised Zion's towers for the next generation to see. Psalm 49 turns to a wisdom poem for \"all ye people,\" rich and poor together, teaching that no one can pay God a ransom to escape death, however much wealth they gain (Psalm 49:1–2,7). Psalm 50 continues with God himself calling the earth to judgment.",
     "keyFigures": [
       {
@@ -2098,6 +2147,7 @@
   },
   "Psalms 50": {
     "summary": "\"The mighty God, even the LORD, hath spoken, and called the earth\" to witness his judgment of his people (Psalm 50:1–4). God says he does not need their sacrifices, for \"every beast of the forest is mine, and the cattle upon a thousand hills\" (Psalm 50:9–12); instead he wants them to \"offer unto God thanksgiving\" and call on him in trouble (Psalm 50:14–15). To the wicked he says, \"thou givest thy mouth to evil,\" warning, \"consider this, ye that forget God, lest I tear you in pieces\" (Psalm 50:16–22).",
+    "brief": "God calls his people to judgment, says he does not need their sacrifices, calls for thanksgiving and obedience, and warns those who reject his words.",
     "whereWeAre": "Psalm 49 warned that wealth cannot ransom anyone from death. Psalm 50, the first psalm titled for Asaph, pictures God himself calling the whole earth to judgment, telling his people he wants \"thanksgiving\" and obedience, not empty sacrifices he does not need (Psalm 50:1,14). Psalm 51 follows with David's own confession after failing to live that way.",
     "keyFigures": [
       {
@@ -2136,6 +2186,7 @@
   },
   "Psalms 51": {
     "summary": "David asks God for mercy \"according to thy lovingkindness,\" to \"blot out my transgressions\" and \"wash me throughly from mine iniquity\" (Psalm 51:1–2). He confesses, \"against thee, thee only, have I sinned,\" and asks God to \"create in me a clean heart... and renew a right spirit within me\" (Psalm 51:4,10). He says \"the sacrifices of God are a broken spirit,\" and prays for Zion's good, promising to teach other sinners God's ways (Psalm 51:13,17–18).",
+    "brief": "David confesses his sin and asks God for mercy, a clean heart, and a renewed spirit, offering a broken spirit as his sacrifice.",
     "whereWeAre": "Psalm 50 pictured God calling for honest worship, not empty ritual. Psalm 51 is David's own confession after Nathan confronted him over Bathsheba, asking God to \"blot out my transgressions\" and \"create in me a clean heart\" (Psalm 51:1,10; 2 Samuel 12). Psalm 52 answers a different betrayal, Doeg's report that led Saul to kill the priests at Nob.",
     "keyFigures": [
       {
@@ -2174,12 +2225,13 @@
       {
         "verse": 4,
         "reference": "Romans 3:4",
-        "explanation": "Being justified in his sayings."
+        "explanation": "Paul quotes David's confession that God is justified in his words when defending God's truthfulness."
       }
     ]
   },
   "Psalms 52": {
     "summary": "David asks the \"mighty man\" why he boasts in mischief, for \"the goodness of God endureth continually\" (Psalm 52:1). This man \"made not God his strength; but trusted in the abundance of his riches,\" so \"God shall likewise destroy thee for ever\" and \"root thee out of the land of the living\" (Psalm 52:5,7). David says, \"I am like a green olive tree in the house of God: I trust in the mercy of God for ever and ever\" (Psalm 52:8).",
+    "brief": "David condemns a man who boasts of evil, lies, and trusts in wealth, while declaring his own trust in God's enduring mercy.",
     "whereWeAre": "Psalm 51 was David's confession of his own sin. Psalm 52 answers someone else's: Doeg the Edomite, whose report to Saul led to the massacre of the priests at Nob, is warned that God will destroy him though he trusts in his riches (Psalm 52:1,5,7; 1 Samuel 22). Psalm 53 returns to a wider lament over human corruption.",
     "keyFigures": [
       {
@@ -2222,6 +2274,7 @@
   },
   "Psalms 53": {
     "summary": "\"The fool hath said in his heart, There is no God,\" and God looks down to find none who seek him, for \"every one of them is gone back\" (Psalm 53:1–3). The workers of iniquity \"eat up my people as they eat bread\" and \"have not called upon God,\" yet they will be put to shame (Psalm 53:4–5). The psalm ends longing for Israel's salvation to come out of Zion, so that \"Jacob shall rejoice, and Israel shall be glad\" (Psalm 53:6).",
+    "brief": "The fool says there is no God, and God finds no one who does good, yet the psalmist longs for Israel's salvation to come from Zion.",
     "whereWeAre": "Psalm 52 condemned one man who trusted in his riches instead of God. Psalm 53 widens the lament to all humanity, reworking Psalm 14 with \"God\" in place of \"the LORD\": \"The fool hath said in his heart, There is no God\" (Psalm 53:1; Psalm 14:1). Psalm 54 follows with David's own prayer when the Ziphites betrayed his hiding place to Saul.",
     "keyFigures": [
       {
@@ -2260,6 +2313,7 @@
   },
   "Psalms 54": {
     "summary": "David asks God to save him \"by thy name\" and judge him \"by thy strength,\" for strangers and oppressors \"have not set God before them\" (Psalm 54:1,3). He declares, \"God is mine helper: the Lord is with them that uphold my soul,\" and asks that his enemies be cut off (Psalm 54:4–5). He promises to \"freely sacrifice\" to God, for \"he hath delivered me out of all trouble\" (Psalm 54:6–7).",
+    "brief": "David asks God to save him from ruthless strangers, trusting that God is his helper and promising a freewill offering.",
     "whereWeAre": "Psalm 53 longed for Israel's salvation in general terms. Psalm 54 is David's own cry for rescue after the Ziphites told Saul where he was hiding, trusting that \"God is mine helper\" even though strangers rise against him (Psalm 54:3–4; 1 Samuel 23:19). Psalm 55 continues with a prayer against a deeper betrayal, that of a close friend.",
     "keyFigures": [
       {
@@ -2298,6 +2352,7 @@
   },
   "Psalms 55": {
     "summary": "David mourns that \"fearfulness and trembling are come upon me\" because of violence and strife in the city, wishing he had \"wings like a dove\" to fly away (Psalm 55:4–6). His pain comes not from an enemy but from \"a man mine equal, my guide, and mine acquaintance,\" who once walked with him to God's house (Psalm 55:12–14). He urges, \"Cast thy burden upon the LORD, and he shall sustain thee,\" while trusting that \"bloody and deceitful men shall not live out half their days\" (Psalm 55:22–23).",
+    "brief": "Betrayed by someone close to him, David longs to escape his troubles, asks God for help, and urges others to place their burdens on the LORD.",
     "whereWeAre": "Psalm 54 was David's prayer against strangers who betrayed him. Psalm 55 goes deeper, grieving a close friend's betrayal: \"it was thou, a man mine equal... we took sweet counsel together, and walked unto the house of God in company\" (Psalm 55:13–14), before urging, \"Cast thy burden upon the LORD, and he shall sustain thee\" (Psalm 55:22). Psalm 56 follows with David fleeing among the Philistines in Gath.",
     "keyFigures": [
       {
@@ -2340,6 +2395,7 @@
   },
   "Psalms 56": {
     "summary": "Surrounded by enemies who \"would swallow me up,\" David says, \"what time I am afraid, I will trust in thee\" and \"will not fear what flesh can do unto me\" (Psalm 56:1–4). He is confident God keeps count of his sorrow: \"put thou my tears into thy bottle: are they not in thy book?\" (Psalm 56:8). He ends, \"In God have I put my trust: I will not be afraid what man can do unto me,\" for God has delivered his soul from death (Psalm 56:11,13).",
+    "brief": "Seized by enemies, David says he trusts God and is not afraid, since God keeps count of his tears.",
     "whereWeAre": "Psalm 55 ended by urging trust in God amid betrayal. Psalm 56 is David's prayer from the time the Philistines seized him in Gath, declaring, \"what time I am afraid, I will trust in thee\" while confident God keeps every tear \"in thy book\" (Psalm 56:3,8; 1 Samuel 21:10–15). Psalm 57 follows with David hiding from Saul in a cave.",
     "keyFigures": [
       {
@@ -2378,6 +2434,7 @@
   },
   "Psalms 57": {
     "summary": "David takes refuge \"in the shadow of thy wings\" while his soul is \"among lions\" whose \"teeth are spears and arrows\" (Psalm 57:1,4). Though his enemies dug a pit for him, they fell into it themselves, and his heart becomes \"fixed\": \"I will sing and give praise\" (Psalm 57:6–7). He resolves, \"I myself will awake early,\" to \"praise thee, O Lord, among the people\" and sing among the nations (Psalm 57:8–9).",
+    "brief": "David takes refuge in God's shadow while hiding in a cave, and he resolves to sing praise among the nations.",
     "whereWeAre": "Psalm 56 was David's prayer while a captive among the Philistines. Psalm 57 moves to another danger, David hiding from Saul in a cave, taking refuge \"in the shadow of thy wings\" until his heart is \"fixed\" enough to sing at dawn (Psalm 57:1,7–8; 1 Samuel 22:1; 24:3). Psalm 58 turns from personal danger to corrupt rulers in general.",
     "keyFigures": [
       {
@@ -2416,6 +2473,7 @@
   },
   "Psalms 58": {
     "summary": "David asks corrupt judges, \"Do ye indeed speak righteousness?\" for \"in heart ye work wickedness\" and they are \"estranged from the womb,\" like a \"deaf adder\" that will not hear the charmer (Psalm 58:1–5). He asks God, \"Break their teeth, O God,\" and pictures them melting away like a snail or an untimely birth (Psalm 58:6,8). He ends, \"the righteous shall rejoice when he seeth the vengeance,\" so that people will say, \"Verily he is a God that judgeth in the earth\" (Psalm 58:10–11).",
+    "brief": "David condemns unjust rulers and asks God to bring them down, so people will say there is a God who judges the earth.",
     "whereWeAre": "Psalm 57 was David's personal prayer in danger. Psalm 58 widens to accuse unjust rulers in general: \"do ye judge uprightly, O ye sons of men?\" he asks, comparing them to a \"deaf adder\" that will not listen to any charmer (Psalm 58:1,4). Psalm 59 returns to David's own danger, the night Saul's men watched his house.",
     "keyFigures": [
       {
@@ -2458,6 +2516,7 @@
   },
   "Psalms 59": {
     "summary": "David asks God to deliver him from enemies who \"lie in wait for my soul\" though he has done no wrong, \"not for my transgression, nor for my sin\" (Psalm 59:1,3). He compares them to dogs that \"make a noise... and go round about the city\" every evening, belching out threats (Psalm 59:6–7). Yet he trusts, \"God is my defence,\" and promises to \"sing aloud of thy mercy in the morning,\" for God has been his refuge \"in the day of my trouble\" (Psalm 59:9,16).",
+    "brief": "David asks God to rescue him from enemies lying in wait, trusting that God is his fortress and singing of his mercy.",
     "whereWeAre": "Psalm 58 condemned corrupt rulers in general. Psalm 59 returns to David's own danger, the night Saul's men \"watched the house to kill him,\" as he calls God his \"defence\" while his enemies prowl the city \"like a dog\" (Psalm 59:1,9; 1 Samuel 19:11). Psalm 60 follows with a national lament after military defeat.",
     "keyFigures": [
       {
@@ -2500,6 +2559,7 @@
   },
   "Psalms 60": {
     "summary": "Israel confesses, \"O God, thou hast cast us off, thou hast scattered us,\" asking him to \"turn thyself to us again\" and \"heal the breaches\" of the shaken land (Psalm 60:1–2). God answers that Gilead, Manasseh, Ephraim, and Judah are his, while Moab is his \"washpot\" and Edom will be conquered (Psalm 60:6–8). The psalm asks, \"Wilt not thou, O God... give us help from trouble: for vain is the help of man,\" ending, \"Through God we shall do valiantly\" (Psalm 60:10–12).",
+    "brief": "After a defeat, the people ask God to restore them and give help, trusting that through God they will do valiantly.",
     "whereWeAre": "Psalm 59 was David's prayer in personal danger. Psalm 60 speaks for the whole nation after a military setback during David's wars with Aram and Edom, admitting \"thou hast cast us off\" before trusting that \"through God we shall do valiantly\" (Psalm 60:1,12; 2 Samuel 8:3–14). Psalm 61 follows with David's own prayer for refuge and for the king's long life.",
     "keyFigures": [
       {
@@ -2538,6 +2598,7 @@
   },
   "Psalms 61": {
     "summary": "David cries \"from the end of the earth\" for God to lead him \"to the rock that is higher than I,\" for God has been \"a shelter\" and \"a strong tower from the enemy\" (Psalm 61:2–3). He resolves, \"I will abide in thy tabernacle for ever: I will trust in the covert of thy wings\" (Psalm 61:4). He prays for the king, \"Thou wilt prolong the king's life... he shall abide before God for ever,\" and promises to \"sing praise unto thy name for ever\" (Psalm 61:6–8).",
+    "brief": "David cries to God from far away, asking to be led to the rock that is higher and to dwell in his shelter forever.",
     "whereWeAre": "Psalm 60 was a national prayer after defeat. Psalm 61 is David's own prayer \"from the end of the earth,\" asking to be led \"to the rock that is higher than I\" and praying that the king's years be prolonged \"as many generations\" (Psalm 61:2,6). Psalm 62 continues with quiet trust that God alone is a rock and salvation.",
     "keyFigures": [
       {
@@ -2580,6 +2641,7 @@
   },
   "Psalms 62": {
     "summary": "David repeats, \"Truly my soul waiteth upon God... he only is my rock and my salvation,\" even while enemies plot to cast him down (Psalm 62:1–4). He urges the people, \"Trust in him at all times... pour out your heart before him,\" warning that \"men of low degree are vanity, and men of high degree are a lie\" (Psalm 62:8–9). He ends, \"Trust not in oppression... if riches increase, set not your heart upon them,\" for \"power belongeth unto God\" and \"mercy\" is his too (Psalm 62:10–12).",
+    "brief": "David says his soul waits on God alone, urges the people to trust him at all times, and says power and mercy belong to God.",
     "whereWeAre": "Psalm 61 prayed for the king's long life. Psalm 62 is David's quiet meditation that \"my soul waiteth upon God\" alone as \"my rock and my salvation,\" warning that riches and human status are \"altogether lighter than vanity\" (Psalm 62:1,9). Psalm 63 continues with David thirsting for God in the wilderness of Judah.",
     "keyFigures": [
       {
@@ -2618,6 +2680,7 @@
   },
   "Psalms 63": {
     "summary": "David thirsts for God \"in a dry and thirsty land, where no water is,\" remembering how he once saw God's power and glory in the sanctuary (Psalm 63:1–2). He says, \"thy lovingkindness is better than life,\" and recalls God \"upon my bed\" and \"in the night watches\" (Psalm 63:3,6). He trusts, \"in the shadow of thy wings will I rejoice,\" while those who seek his life \"shall fall by the sword\" (Psalm 63:7,9–10).",
+    "brief": "David thirsts for God in a dry wilderness, saying his love is better than life and praising him through the night.",
     "whereWeAre": "Psalm 62 taught quiet trust in God alone. Psalm 63 is David's prayer in the wilderness of Judah, thirsting for God \"in a dry and thirsty land, where no water is\" (Psalm 63:1), remembering past worship and resting under God's wings. Psalm 64 follows with a prayer against enemies who plot in secret.",
     "keyFigures": [
       {
@@ -2656,6 +2719,7 @@
   },
   "Psalms 64": {
     "summary": "David asks God to \"hide me from the secret counsel of the wicked,\" whose tongues are like swords shooting \"bitter words\" at the innocent (Psalm 64:2–4). They search out ways to harm him, thinking \"Who shall see them?\" but God will suddenly wound them (Psalm 64:5,7). \"So they shall make their own tongue to fall upon themselves,\" and \"the righteous shall be glad in the LORD, and shall trust in him\" (Psalm 64:8,10).",
+    "brief": "David asks God to hide him from the secret plots of the wicked, whose own words will bring them down.",
     "whereWeAre": "Psalm 63 was David's prayer of longing in the wilderness. Psalm 64 asks God to hide him from enemies who \"whet their tongue like a sword\" and \"shoot in secret at the perfect,\" trusting that God will turn their own words against them (Psalm 64:3–4,8). Psalm 65 follows with a thanksgiving for harvest and answered prayer.",
     "keyFigures": [
       {
@@ -2698,6 +2762,7 @@
   },
   "Psalms 65": {
     "summary": "\"Praise waiteth for thee, O God, in Sion,\" for he hears prayer and purges transgressions, and all flesh shall come to him (Psalm 65:1–3). He is \"the confidence of all the ends of the earth,\" who stills the sea and quiets the nations by his strength (Psalm 65:5,7). He waters the earth until \"the pastures are clothed with flocks... they shout for joy, they also sing\" (Psalm 65:9,13).",
+    "brief": "The psalm praises God for hearing prayer, forgiving sin, and watering the earth to bring a rich harvest.",
     "whereWeAre": "Psalm 64 ended with the righteous trusting God to expose evil. Psalm 65 gives thanks for answered prayer and a rich harvest, praising God who \"visitest the earth, and waterest it\" until \"the valleys also are covered over with corn\" (Psalm 65:9,13). Psalm 66 widens the thanksgiving to call the whole earth to praise.",
     "keyFigures": [
       {
@@ -2736,6 +2801,7 @@
   },
   "Psalms 66": {
     "summary": "\"Make a joyful noise unto God, all ye lands,\" for he is terrible in his works and \"turned the sea into dry land\" at the exodus (Psalm 66:1,3,6). \"Thou, O God, hast proved us: thou hast tried us, as silver is tried,\" bringing them through fire and water into a wealthy place (Psalm 66:10,12). The psalmist comes with burnt offerings to pay his vows, testifying, \"verily God hath heard me; he hath attended to the voice of my prayer\" (Psalm 66:13,19).",
+    "brief": "The psalmist calls the earth to praise God for his mighty works and promises offerings while thanking God for hearing his prayer.",
     "whereWeAre": "Psalm 65 thanked God for a harvest. Psalm 66 widens that thanksgiving, calling \"all ye lands\" to praise the God who \"turned the sea into dry land\" and tried his people as silver is tried, before the psalmist personally testifies, \"God hath heard me\" (Psalm 66:1,6,10,16). Psalm 67 continues the call for all nations to praise God.",
     "keyFigures": [
       {
@@ -2770,6 +2836,7 @@
   },
   "Psalms 67": {
     "summary": "The psalm echoes the priestly blessing, \"God be merciful unto us, and bless us; and cause his face to shine upon us\" (Psalm 67:1). This is so \"thy way may be known upon earth, thy saving health among all nations,\" and the psalmist calls all peoples to praise God (Psalm 67:2–3). It ends, \"the earth yield her increase; and God, even our own God, shall bless us,\" so that \"all the ends of the earth shall fear him\" (Psalm 67:6–7).",
+    "brief": "The psalm prays that God will bless his people so that all the nations may know his ways and praise him.",
     "whereWeAre": "Psalm 66 was one person's testimony that God heard his prayer. Psalm 67 is a brief blessing echoing the priestly blessing, asking God to \"cause his face to shine upon us\" so that his way may be known and all nations may praise him (Psalm 67:1–2; Numbers 6:24–26). Psalm 68 follows with a long hymn of God's march from Sinai to his sanctuary.",
     "keyFigures": [
       {
@@ -2804,6 +2871,7 @@
   },
   "Psalms 68": {
     "summary": "\"Let God arise, let his enemies be scattered,\" for he is \"a father of the fatherless, and a judge of the widows\" who sets the solitary in families (Psalm 68:1,5–6). When God marched through the wilderness, \"the earth shook... Sinai itself was moved at the presence of God,\" and he gave rain to his weary inheritance (Psalm 68:7–9). The psalm pictures a procession into the sanctuary with singers and musicians, declaring, \"thou hast ascended on high, thou hast led captivity captive,\" words Paul later applies to Christ's gifts to the church (Psalm 68:18,24–25; Ephesians 4:8).",
+    "brief": "God arises to scatter his enemies and care for the fatherless and widows, as the people see his procession into the sanctuary.",
     "whereWeAre": "Psalm 67 asked that all nations come to praise God. Psalm 68 answers with a long hymn of God's march from Sinai to his sanctuary, scattering his enemies and defending the fatherless and widows, with Paul later quoting its words about leading captivity captive (Psalm 68:1,5,18; Ephesians 4:8). Psalm 69 follows with a lament of shame and persecution.",
     "keyFigures": [
       {
@@ -2842,12 +2910,13 @@
       {
         "verse": 18,
         "reference": "Ephesians 4:8",
-        "explanation": "About ascending on high and gifts, with adapted wording."
+        "explanation": "Paul applies the psalm's language of ascending on high to Christ; the psalm speaks of receiving gifts, while Ephesians speaks of giving them."
       }
     ]
   },
   "Psalms 69": {
     "summary": "David cries, \"Save me, O God; for the waters are come in unto my soul... I am come into deep waters,\" hated \"without a cause\" and bearing reproach \"for thy sake\" (Psalm 69:1–2,4,7). He is given \"gall for my meat\" and \"vinegar to drink,\" words later connected to Jesus on the cross, and he asks God to pour out indignation on his persecutors (Psalm 69:21,24; Matthew 27:34,48). He ends praising God who \"will save Zion,\" promising that those who love his name will dwell there (Psalm 69:35–36).",
+    "brief": "David cries out to God from deep waters, suffering for God's sake, and asks him to rescue him and promises to praise him.",
     "whereWeAre": "Psalm 68 celebrated God's victorious procession. Psalm 69 turns to deep distress, David crying, \"I sink in deep mire, where there is no standing,\" bearing reproach \"for thy sake\" (Psalm 69:2,7) — words the New Testament quotes more than almost any other psalm, including Jesus's disciples recalling \"the zeal of thine house hath eaten me up\" (Psalm 69:9; John 2:17). Psalm 70 follows with a brief, urgent cry for help.",
     "keyFigures": [
       {
@@ -2886,27 +2955,28 @@
       {
         "verse": 9,
         "reference": "John 2:17",
-        "explanation": "The disciples recall the psalm's words about zeal for God's house."
+        "explanation": "John records the disciples recalling this psalm's words about zeal for God's house after Jesus clears the temple."
       },
       {
         "verse": 9,
         "reference": "Romans 15:3",
-        "explanation": "About reproaches falling on the speaker."
+        "explanation": "Paul quotes the psalm's words about reproaches falling upon the speaker and applies them to Christ."
       },
       {
         "verse": 22,
         "reference": "Romans 11:9-10",
-        "explanation": "Words about a table becoming a snare and eyes growing dark."
+        "explanation": "Paul quotes David's appeal that the wicked person's table become a snare and eyes grow dark when discussing Israel's stumbling."
       },
       {
         "verse": 25,
         "reference": "Acts 1:20",
-        "explanation": "Call for a dwelling place to become desolate."
+        "explanation": "Peter quotes the psalm's call for a dwelling to become desolate when discussing Judas and selecting a replacement apostle."
       }
     ]
   },
   "Psalms 70": {
     "summary": "David cries, \"Make haste, O God, to deliver me; make haste to help me, O LORD\" (Psalm 70:1). He asks that those who seek his life be \"ashamed and confounded,\" while those who seek God \"rejoice and be glad\" and say, \"Let God be magnified\" (Psalm 70:2,4). He ends, \"I am poor and needy: make haste unto me, O God: thou art my help and my deliverer; O LORD, make no tarrying\" (Psalm 70:5).",
+    "brief": "David asks God to hurry to rescue him, calling himself poor and needy and praying that those who seek God will rejoice.",
     "whereWeAre": "Psalm 69 was a long lament from deep distress. Psalm 70 is a short, urgent prayer reusing the ending of Psalm 40, crying \"make haste, O God, to deliver me\" (Psalm 70:1; Psalm 40:13–17). Psalm 71 follows with the prayer of someone now old, asking not to be abandoned in age.",
     "keyFigures": [
       {
@@ -2945,6 +3015,7 @@
   },
   "Psalms 71": {
     "summary": "The psalmist, trusting God \"from the womb,\" now asks, \"Cast me not off in the time of old age; forsake me not when my strength faileth\" (Psalm 71:6,9). Enemies say \"God hath forsaken him,\" but he resolves, \"I will hope continually, and will yet praise thee more and more\" (Psalm 71:11,14). \"Now also when I am old and grayheaded,\" he prays, \"forsake me not, until I have shewed thy strength unto this generation, and thy power to every one that is to come\" (Psalm 71:18).",
+    "brief": "The psalmist, who has trusted God since youth, asks him not to forsake him in old age and promises to proclaim his strength.",
     "whereWeAre": "Psalm 70 was a short, urgent cry for help. Psalm 71 has no title, letting any older believer pray it as their own: \"Cast me not off in the time of old age; forsake me not when my strength faileth,\" while promising to keep telling the next generation of God's deeds (Psalm 71:9,18). Psalm 72 closes Book Two with a prayer for the king's righteous reign.",
     "keyFigures": [
       {
@@ -2979,6 +3050,7 @@
   },
   "Psalms 72": {
     "summary": "The prayer asks God to \"give the king thy judgments,\" so he may \"judge the poor of the people\" and \"break in pieces the oppressor\" (Psalm 72:1,4). It pictures his reign bringing peace \"so long as the moon endureth,\" with kings of Tarshish and Sheba bringing gifts and \"all nations\" serving him (Psalm 72:7,10–11). It closes, \"blessed be the LORD God... let the whole earth be filled with his glory; Amen, and Amen,\" followed by the note, \"The prayers of David the son of Jesse are ended\" (Psalm 72:18–20).",
+    "brief": "The psalm prays that the king will rule with justice for the poor, and that the whole earth will be filled with God's glory.",
     "whereWeAre": "Psalm 71 was an aging believer's prayer. Psalm 72, titled \"for Solomon,\" closes Book Two with a prayer for the king's righteous reign over the poor and needy, and its closing note, \"The prayers of David the son of Jesse are ended,\" marks the end of this collection (Psalm 72:2,20). Book Three opens with Psalm 73's confession, \"Truly God is good to Israel.\"",
     "keyFigures": [
       {
@@ -3017,6 +3089,7 @@
   },
   "Psalms 73": {
     "summary": "Asaph confesses, \"Truly God is good to Israel,\" even though he nearly envied the wicked, whose \"eyes stand out with fatness\" while they mock, \"How doth God know?\" (Psalm 73:1,3,7,11). Only when he \"went into the sanctuary of God\" did he understand their end, set in \"slippery places\" and swept away \"as in a moment\" (Psalm 73:17-19). He concludes, \"God is the strength of my heart, and my portion for ever,\" and \"it is good for me to draw near to God\" (Psalm 73:26,28).",
+    "brief": "Asaph nearly envies the prosperous wicked until he enters God's sanctuary and sees their end, and he concludes that God is his portion forever.",
     "whereWeAre": "Psalm 72 closed Book Two with David's prayers \"ended\" (Psalm 72:20). Psalm 73 opens Book Three with Asaph's confession that God is good to Israel, even though he nearly envied the wicked's prosperity until he went into God's sanctuary (Psalm 73:1,17). Psalm 74 turns from this personal struggle to a communal lament over the ruined sanctuary itself.",
     "keyFigures": [
       {
@@ -3059,6 +3132,7 @@
   },
   "Psalms 74": {
     "summary": "Asaph asks, \"O God, why hast thou cast us off for ever?\" for enemies have \"cast fire into thy sanctuary\" and \"break down the carved work thereof\" (Psalm 74:1,6-7). He recalls that God \"didst divide the sea\" and broke the heads of leviathan, the same God who made \"the day\" and \"the night,\" \"summer and winter\" (Psalm 74:13-14,16-17). He asks God to \"have respect unto the covenant\" and \"arise\" to plead his own cause (Psalm 74:20,22).",
+    "brief": "Asaph asks why God has rejected his people as enemies wreck the sanctuary, and he asks him to remember his covenant and rise to defend them.",
     "whereWeAre": "Psalm 73 found personal perspective in God's sanctuary. Psalm 74 mourns that same sanctuary in ruins, enemies having \"cast fire into thy sanctuary\" (Psalm 74:7), while recalling that the same God who divided the sea also \"prepared the light and the sun\" (Psalm 74:13,16). Psalm 75 answers that God judges in his own chosen time.",
     "keyFigures": [
       {
@@ -3101,6 +3175,7 @@
   },
   "Psalms 75": {
     "summary": "The psalmist gives thanks, for God says, \"When I shall receive the congregation I will judge uprightly\" (Psalm 75:1-2). He warns the proud, \"Lift not up your horn on high,\" for promotion comes from God alone, who \"putteth down one, and setteth up another\" (Psalm 75:4-7). \"In the hand of the LORD there is a cup\" of judgment for the wicked, while \"the horns of the righteous shall be exalted\" (Psalm 75:8,10).",
+    "brief": "The psalmist thanks God, who judges rightly, warns the proud, and says that exaltation comes from God alone.",
     "whereWeAre": "Psalm 74 asked God to \"arise\" and defend his cause. Psalm 75 answers that God judges \"when I shall receive the congregation,\" at the time he chooses, pouring out his cup of wrath on the wicked while lifting up the righteous (Psalm 75:2,8,10). Psalm 76 celebrates a specific victory God has already won.",
     "keyFigures": [
       {
@@ -3139,6 +3214,7 @@
   },
   "Psalms 76": {
     "summary": "In Judah God is known, and \"in Salem also is his tabernacle, and his dwelling place in Zion\" (Psalm 76:1-2). There he broke \"the arrows of the bow, the shield, and the sword,\" and at his rebuke \"the chariot and horse are cast into a dead sleep\" (Psalm 76:3,6). The psalm calls all to fear him, for he \"shall cut off the spirit of princes\" and is \"terrible to the kings of the earth\" (Psalm 76:12).",
+    "brief": "God is known in Judah and Zion, where he ends war with his rebuke, and all are called to fear him.",
     "whereWeAre": "Psalm 75 declared that God judges in his own time. Psalm 76 celebrates a victory already won: \"in Salem also is his tabernacle,\" where he broke \"the arrows of the bow, the shield, and the sword\" (Psalm 76:2-3). Psalm 77 turns from this celebrated victory to a psalmist's own present trouble.",
     "keyFigures": [
       {
@@ -3177,6 +3253,7 @@
   },
   "Psalms 77": {
     "summary": "In his day of trouble the psalmist cries to God, and \"my soul refused to be comforted,\" asking, \"Will the Lord cast off for ever? ... Hath God forgotten to be gracious?\" (Psalm 77:2,7,9). He resolves to \"remember the works of the LORD\" and \"thy wonders of old,\" recalling how \"the waters saw thee, O God, the waters saw thee; they were afraid\" (Psalm 77:11,16). He ends, \"Thou leddest thy people like a flock by the hand of Moses and Aaron,\" though \"thy footsteps are not known\" (Psalm 77:19-20).",
+    "brief": "In distress the psalmist wonders if God has forgotten him, then remembers God's wonders in the exodus and how he led his people.",
     "whereWeAre": "Psalm 76 celebrated a victory God had already won. Psalm 77 turns to present trouble: the psalmist cries to God, finds no comfort, and asks, \"Will the Lord cast off for ever?\" before choosing to remember \"the years of the right hand of the most High\" (Psalm 77:1-2,7,10). Psalm 78 widens that remembering into a long recital of Israel's history for the next generation.",
     "keyFigures": [
       {
@@ -3215,6 +3292,7 @@
   },
   "Psalms 78": {
     "summary": "Asaph calls Israel to teach the next generation \"the praises of the LORD... that they might set their hope in God\" (Psalm 78:4,7). Despite manna from heaven and water from the rock, the people \"sinned yet more\" and \"limited the Holy One of Israel\" in the wilderness (Psalm 78:17,41). Because of continued rebellion God \"forsook the tabernacle of Shiloh\" and let the ark be captured, but then \"chose the tribe of Judah\" and \"David also his servant\" to shepherd his people (Psalm 78:60,67-68,70-71).",
+    "brief": "Asaph recounts Israel’s repeated rebellion, God’s provision and judgments, and his choice of David to lead his people, urging future generations to remember.",
     "whereWeAre": "Psalm 77 ended by remembering the exodus. Psalm 78 extends that memory into a long history for the next generation, from the exodus and wilderness rebellions to the fall of Shiloh and God's choice of David as shepherd-king (Psalm 78:5-7,60,70-71). Psalm 79 follows with a lament over Jerusalem and its temple in ruins.",
     "keyFigures": [
       {
@@ -3261,17 +3339,18 @@
       {
         "verse": 2,
         "reference": "Matthew 13:35",
-        "explanation": "About speaking in parables."
+        "explanation": "Matthew quotes the psalm's announcement of speaking in parables and connects it to Jesus teaching the crowds through parables."
       },
       {
         "verse": 24,
         "reference": "John 6:31",
-        "explanation": "The crowd quotes Scripture concerning bread from heaven."
+        "explanation": "The crowd recalls Scripture about bread from heaven in speaking with Jesus; Psalm 78 recounts the manna, as does Exodus 16."
       }
     ]
   },
   "Psalms 79": {
     "summary": "Asaph laments, \"the heathen are come into thine inheritance; thy holy temple have they defiled; they have laid Jerusalem on heaps,\" with the dead left unburied (Psalm 79:1-3). He asks, \"How long, LORD? wilt thou be angry for ever?\" and pleads, \"remember not against us former iniquities... help us, O God of our salvation\" (Psalm 79:5,8-9). He asks God to repay the neighboring nations \"sevenfold,\" promising, \"we thy people... will give thee thanks for ever\" (Psalm 79:12-13).",
+    "brief": "Asaph laments the destruction of Jerusalem and asks God to forgive his people and act for the glory of his name.",
     "whereWeAre": "Psalm 78 recalled Shiloh's fall after Israel's rebellion. Psalm 79 laments a later disaster: \"the heathen are come into thine inheritance... they have laid Jerusalem on heaps\" (Psalm 79:1), asking God to forgive his people and repay their enemies. Psalm 80 continues the lament, picturing Israel as a vine God must restore.",
     "keyFigures": [
       {
@@ -3314,6 +3393,7 @@
   },
   "Psalms 80": {
     "summary": "The psalmist calls to the \"Shepherd of Israel,\" who \"leadest Joseph like a flock\" and \"dwellest between the cherubims,\" to \"shine forth\" and save (Psalm 80:1-2). He recalls how God \"brought a vine out of Egypt\" and planted it so it filled the land, but now its hedges are broken down and it is \"burned with fire\" (Psalm 80:8,12,16). Three times he repeats, \"Turn us again, O God... and cause thy face to shine; and we shall be saved\" (Psalm 80:3,7,19).",
+    "brief": "The psalmist asks the Shepherd of Israel to restore the vine he brought from Egypt, repeating, “Turn us again, O God.”",
     "whereWeAre": "Psalm 79 lamented Jerusalem's ruin. Psalm 80 pictures Israel as a vine God brought \"out of Egypt\" and planted, now broken down and burned, pleading three times, \"Turn us again, O God... and we shall be saved\" (Psalm 80:8,16,19). Psalm 81 answers with God's own voice recalling the exodus and calling Israel to listen.",
     "keyFigures": [
       {
@@ -3356,6 +3436,7 @@
   },
   "Psalms 81": {
     "summary": "The festival calls for trumpet and timbrel, for it is \"a statute for Israel... when he went out through the land of Egypt\" (Psalm 81:3-5). God recalls, \"I removed his shoulder from the burden,\" and warns, \"There shall no strange god be in thee; neither shalt thou worship any strange god\" (Psalm 81:6,9). Because \"my people would not hearken to my voice,\" he \"gave them up unto their own hearts' lust,\" but wishes, \"Oh that my people had hearkened unto me,\" for then he would have fed them \"with the finest of the wheat\" (Psalm 81:11-13,16).",
+    "brief": "Israel is called to sing at the festival, and God says he rescued them and would feed them if only they would listen.",
     "whereWeAre": "Psalm 80 pleaded for restoration. Psalm 81 answers in God's own voice, recalling how he freed Israel's \"shoulder... from the burden\" in Egypt and proved them at the waters of Meribah, warning, \"there shall no strange god be in thee\" (Psalm 81:6-7,9). Psalm 82 turns from Israel's worship to God's judgment of unjust rulers.",
     "keyFigures": [
       {
@@ -3394,6 +3475,7 @@
   },
   "Psalms 82": {
     "summary": "\"God standeth in the congregation of the mighty; he judgeth among the gods,\" asking rulers, \"How long will ye judge unjustly?\" (Psalm 82:1-2). He commands them, \"Defend the poor and fatherless: do justice to the afflicted and needy,\" for they \"know not, neither will they understand\" (Psalm 82:3,5). Though he had said, \"Ye are gods,\" they \"shall die like men,\" and the psalm ends asking God himself to \"arise\" and \"judge the earth\" (Psalm 82:6-8).",
+    "brief": "God rebukes unjust judgment and commands justice for the poor and fatherless; the psalmist asks God to judge the earth.",
     "whereWeAre": "Psalm 81 lamented that Israel would not listen to God. Psalm 82 turns to unjust rulers, pictured standing before God \"in the congregation of the mighty,\" rebuked for failing to \"defend the poor and fatherless\" though he had called them, \"Ye are gods\" (Psalm 82:1,3,6) — words Jesus later quotes in John 10:34. Psalm 83 follows with a plea against a coalition of enemy nations.",
     "keyFigures": [
       {
@@ -3436,12 +3518,13 @@
       {
         "verse": 6,
         "reference": "John 10:34",
-        "explanation": "The words 'Ye are gods'."
+        "explanation": "Jesus quotes Psalm 82's words 'Ye are gods' when responding to the accusation of blasphemy."
       }
     ]
   },
   "Psalms 83": {
     "summary": "Enemies \"have taken crafty counsel\" and said, \"let us cut them off from being a nation; that the name of Israel may be no more in remembrance\" (Psalm 83:3-4). The psalmist names the coalition — Edom, the Ishmaelites, Moab, Ammon, Amalek, the Philistines, Tyre, and Assur — and asks God to defeat them as he defeated Midian and Sisera at the brook of Kison (Psalm 83:6-9). He asks that they be made \"like a wheel; as the stubble before the wind,\" so that \"men may know\" that God \"alone is JEHOVAH... the most high over all the earth\" (Psalm 83:13,18).",
+    "brief": "The psalmist asks God to act against a coalition of nations plotting to wipe out Israel, as he defeated Midian and Sisera.",
     "whereWeAre": "Psalm 82 asked God to judge the whole earth. Psalm 83 names a specific threat: a coalition of nations — Edom, Moab, Ammon, Amalek, Philistia, Tyre, and others — who \"consulted together\" to \"cut them off from being a nation\" (Psalm 83:4-8). Psalm 84 turns from this threatened war to a quiet pilgrim's longing for God's courts.",
     "keyFigures": [
       {
@@ -3484,6 +3567,7 @@
   },
   "Psalms 84": {
     "summary": "\"How amiable are thy tabernacles, O LORD of hosts!\" the psalmist cries, for \"my soul longeth, yea, even fainteth for the courts of the LORD\" (Psalm 84:1-2). Even sparrows nest near God's altars, and those who pass through \"the valley of Baca\" find it turned into \"a well\" (Psalm 84:3,6). \"A day in thy courts is better than a thousand,\" he says, for \"I had rather be a doorkeeper in the house of my God, than to dwell in the tents of wickedness\" (Psalm 84:10).",
+    "brief": "The psalmist longs for God's courts, saying that a day there is better than a thousand elsewhere, and blesses those who trust him.",
     "whereWeAre": "Psalm 83 asked God to defeat Israel's enemies. Psalm 84 turns to quiet longing for God's own house: \"My soul longeth, yea, even fainteth for the courts of the LORD\" (Psalm 84:2), preferring to be \"a doorkeeper in the house of my God\" over any comfort elsewhere. Psalm 85 continues with thanks for a restored land.",
     "keyFigures": [
       {
@@ -3522,6 +3606,7 @@
   },
   "Psalms 85": {
     "summary": "\"LORD, thou hast been favourable unto thy land: thou hast brought back the captivity of Jacob,\" forgiving their iniquity (Psalm 85:1-2). The psalmist asks, \"Wilt thou not revive us again: that thy people may rejoice in thee?\" and waits to hear God \"speak peace unto his people\" (Psalm 85:6,8). \"Mercy and truth are met together; righteousness and peace have kissed each other,\" and \"righteousness shall go before him\" (Psalm 85:10,13).",
+    "brief": "The psalm recalls God's past favor and asks him to restore his people, saying mercy and truth meet and righteousness and peace kiss.",
     "whereWeAre": "Psalm 84 longed for God's courts. Psalm 85 gives thanks that God has already \"brought back the captivity of Jacob\" and forgiven his people's sin, while asking him to \"revive us again\" so that \"mercy and truth\" may meet (Psalm 85:1-2,6,10). Psalm 86 follows with David's own personal prayer for mercy.",
     "keyFigures": [
       {
@@ -3560,6 +3645,7 @@
   },
   "Psalms 86": {
     "summary": "David prays, \"Bow down thine ear, O LORD, hear me: for I am poor and needy,\" trusting that God is \"ready to forgive; and plenteous in mercy\" (Psalm 86:1,5). He asks, \"Teach me thy way, O LORD... unite my heart to fear thy name,\" calling God \"a God full of compassion, and gracious, longsuffering\" (Psalm 86:11,15). He ends asking for \"a token for good,\" that those who hate him may see it and be ashamed, \"because thou, LORD, hast holpen me, and comforted me\" (Psalm 86:17).",
+    "brief": "David prays for mercy as one poor and needy, praising God as gracious and forgiving and asking him to teach him his way.",
     "whereWeAre": "Psalm 85 was a communal prayer for revival. Psalm 86, the only psalm titled simply \"A Prayer of David\" in Book Three, is personal: \"Bow down thine ear, O LORD, hear me: for I am poor and needy\" (Psalm 86:1), asking God to \"unite my heart to fear thy name\" (Psalm 86:11). Psalm 87 turns from this personal prayer to praise for Zion as a city for all nations.",
     "keyFigures": [
       {
@@ -3598,6 +3684,7 @@
   },
   "Psalms 87": {
     "summary": "\"His foundation is in the holy mountains,\" for \"the LORD loveth the gates of Zion more than all the dwellings of Jacob\" (Psalm 87:1-2). God names Rahab (Egypt), Babylon, Philistia, Tyre, and Ethiopia and says of each, \"this man was born there,\" as if Zion were their birthplace too (Psalm 87:4). \"The LORD shall count, when he writeth up the people,\" and singers and players alike will say, \"all my springs are in thee\" (Psalm 87:6-7).",
+    "brief": "The psalm celebrates Zion as a city loved by God, names people born there, and ends with singers and musicians speaking of their springs.",
     "whereWeAre": "Psalm 86 was David's personal prayer. Psalm 87 widens to praise Zion itself, \"the city of God,\" where people born in Rahab (Egypt), Babylon, Philistia, Tyre, and Ethiopia are counted as citizens, \"this man was born there\" (Psalm 87:3-4). Psalm 88 follows with the Bible's bleakest lament, offering no such comfort.",
     "keyFigures": [
       {
@@ -3636,6 +3723,7 @@
   },
   "Psalms 88": {
     "summary": "Heman cries, \"O LORD God of my salvation, I have cried day and night before thee,\" for his \"soul is full of troubles\" and he is \"counted with them that go down into the pit\" (Psalm 88:1,3-4). God has \"laid me in the lowest pit, in darkness, in the deeps\" and put \"mine acquaintance far from me\" (Psalm 88:6,8). The psalm ends without relief: \"Lover and friend hast thou put far from me, and mine acquaintance into darkness\" (Psalm 88:18).",
+    "brief": "Heman cries to God day and night in deep distress, and the psalm ends without relief, in darkness.",
     "whereWeAre": "Psalm 87 praised Zion as a joyful home for many nations. Psalm 88 is the Bible's bleakest prayer, crying \"day and night\" from what feels like \"the lowest pit, in darkness, in the deeps,\" and unlike almost every other psalm it ends without any turn to praise or hope (Psalm 88:1,6,18). Psalm 89 follows by returning to God's covenant promise to David, which this same darkness seems to contradict.",
     "keyFigures": [
       {
@@ -3678,6 +3766,7 @@
   },
   "Psalms 89": {
     "summary": "Ethan praises God's \"mercies\" and recalls his covenant with David: \"Thy seed will I establish for ever, and build up thy throne to all generations\" (Psalm 89:1,3-4). God himself speaks of finding David his servant, promising that even if his children sin, \"my lovingkindness will I not utterly take from him, nor suffer my faithfulness to fail\" (Psalm 89:20,33). Yet now, he says, \"thou hast cast off and abhorred, thou hast been wroth with thine anointed,\" asking, \"LORD, where are thy former lovingkindnesses, which thou swarest unto David\" (Psalm 89:38,49), before the psalm, and Book Three, ends, \"Blessed be the LORD for evermore. Amen, and Amen\" (Psalm 89:52).",
+    "brief": "Ethan praises God’s covenant with David, then laments that God has rejected his anointed king and asks how long his anger will last.",
     "whereWeAre": "Psalm 88 ended in unrelieved darkness. Psalm 89 returns to God's covenant with David, praising his mercies and faithfulness before asking how that covenant and the king's present humiliation fit together, ending Book Three: \"Blessed be the LORD for evermore. Amen, and Amen\" (Psalm 89:52). Book Four opens with Psalm 90's prayer of Moses, \"LORD, thou hast been our dwelling place in all generations.\"",
     "keyFigures": [
       {
@@ -3720,6 +3809,7 @@
   },
   "Psalms 90": {
     "summary": "Moses declares, \"LORD, thou hast been our dwelling place in all generations,\" for God is God \"from everlasting to everlasting\" (Psalm 90:1-2). Human life is brief: \"The days of our years are threescore years and ten... it is soon cut off, and we fly away\" (Psalm 90:10). He prays, \"So teach us to number our days, that we may apply our hearts unto wisdom,\" asking God to \"establish thou the work of our hands\" (Psalm 90:12,17).",
+    "brief": "Moses prays that God, the dwelling place of every generation, would teach us to number our days and establish the work of our hands.",
     "whereWeAre": "Psalm 89 ended Book Three asking where God's former lovingkindnesses had gone. Psalm 90, the only psalm attributed to Moses, opens Book Four by widening the lens: \"LORD, thou hast been our dwelling place in all generations,\" even though human life is brief, \"for it is soon cut off, and we fly away\" (Psalm 90:1,10). Psalm 91 answers with a song of refuge under God's wings.",
     "keyFigures": [
       {
@@ -3758,6 +3848,7 @@
   },
   "Psalms 91": {
     "summary": "\"He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty,\" delivered \"from the snare of the fowler\" and the pestilence (Psalm 91:1,3). \"He shall give his angels charge over thee, to keep thee in all thy ways\" (Psalm 91:11) — words later quoted by the devil tempting Jesus (Matthew 4:6). God himself speaks the closing promise: \"Because he hath set his love upon me, therefore will I deliver him... with long life will I satisfy him, and shew him my salvation\" (Psalm 91:14,16).",
+    "brief": "Those who dwell in God's shelter are protected from danger, and God promises to rescue and be with the one who loves him.",
     "whereWeAre": "Psalm 90 prayed for wisdom in a brief life. Psalm 91 answers with assurance: \"He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty,\" safe from \"the pestilence that walketh in darkness\" (Psalm 91:1,6) — words the devil later quotes when tempting Jesus (Psalm 91:11-12; Matthew 4:6). Psalm 92 follows with a sabbath song of thanksgiving.",
     "keyFigures": [
       {
@@ -3792,17 +3883,18 @@
       {
         "verse": 11,
         "reference": "Luke 4:10-11",
-        "explanation": "The tempter quotes the psalm about angels providing protection."
+        "explanation": "During Jesus' temptation, the devil quotes the psalm's promise of angelic protection, applying it to a proposed leap from the temple."
       },
       {
         "verse": 11,
         "reference": "Matthew 4:6",
-        "explanation": "The tempter quotes the psalm about angels guarding someone."
+        "explanation": "During Jesus' temptation, the devil quotes the psalm's promise of angelic protection, applying it to a proposed leap from the temple."
       }
     ]
   },
   "Psalms 92": {
     "summary": "\"It is a good thing to give thanks unto the LORD,\" showing his lovingkindness \"in the morning\" and faithfulness \"every night\" (Psalm 92:1-2). Though \"the wicked spring as the grass... they shall be destroyed for ever,\" the psalmist's horn is exalted and he is \"anointed with fresh oil\" (Psalm 92:7,10). \"The righteous shall flourish like the palm tree: he shall grow like a cedar in Lebanon,\" still bringing forth fruit \"in old age\" (Psalm 92:12,14).",
+    "brief": "The psalm praises God for his love and faithfulness and says the righteous will flourish like palms and bear fruit even in old age.",
     "whereWeAre": "Psalm 91 promised protection for those who trust God. Psalm 92, the only psalm titled for the sabbath day, gives thanks that \"the wicked spring as the grass\" only to be \"destroyed for ever,\" while \"the righteous shall flourish like the palm tree\" (Psalm 92:7,12). Psalm 93 continues the praise, declaring, \"The LORD reigneth.\"",
     "keyFigures": [
       {
@@ -3837,6 +3929,7 @@
   },
   "Psalms 93": {
     "summary": "\"The LORD reigneth, he is clothed with majesty... the world also is stablished, that it cannot be moved\" (Psalm 93:1). \"The floods have lifted up... their voice,\" but \"the LORD on high is mightier than the noise of many waters\" (Psalm 93:3-4). \"Thy testimonies are very sure: holiness becometh thine house, O LORD, for ever\" (Psalm 93:5).",
+    "brief": "The LORD reigns in majesty, stronger than the roaring seas, and his decrees are sure.",
     "whereWeAre": "Psalm 92 gave thanks for God's enduring reign over the wicked. Psalm 93 opens a series of psalms celebrating God as king (Psalms 93, 96-99): \"The LORD reigneth, he is clothed with majesty,\" mightier than the roaring floods (Psalm 93:1,4). Psalm 94 turns from this kingship to a cry against injustice still unpunished on earth.",
     "keyFigures": [
       {
@@ -3871,6 +3964,7 @@
   },
   "Psalms 94": {
     "summary": "The psalmist asks, \"LORD, how long shall the wicked... triumph?\" for they slay \"the widow and the stranger\" and say, \"The LORD shall not see\" (Psalm 94:3,6-7). He answers, \"He that planted the ear, shall he not hear?\" and calls blessed \"the man whom thou chastenest, O LORD\" (Psalm 94:9,12). \"Unless the LORD had been my help, my soul had almost dwelt in silence,\" he confesses, \"the LORD is my defence; and my God is the rock of my refuge\" (Psalm 94:17,22).",
+    "brief": "The psalmist asks God to judge the arrogant who crush the weak, and finds comfort and support in the LORD's help.",
     "whereWeAre": "Psalm 93 declared that God reigns. Psalm 94 asks how long the wicked will \"triumph,\" slaying \"the widow and the stranger\" while saying, \"The LORD shall not see\" (Psalm 94:3,6-7), before trusting, \"Unless the LORD had been my help, my soul had almost dwelt in silence\" (Psalm 94:17). Psalm 95 calls worshipers to come before this same God with singing.",
     "keyFigures": [
       {
@@ -3909,12 +4003,13 @@
       {
         "verse": 11,
         "reference": "1 Corinthians 3:20",
-        "explanation": "The statement that the Lord knows the thoughts of the wise are vain."
+        "explanation": "Paul quotes the psalm's statement that the Lord knows human thoughts are vain, applying it to the wisdom of this world."
       }
     ]
   },
   "Psalms 95": {
     "summary": "\"O come, let us sing unto the LORD... let us kneel before the LORD our maker,\" for \"we are the people of his pasture, and the sheep of his hand\" (Psalm 95:1,6-7). \"To day if ye will hear his voice, harden not your heart, as in the provocation... in the wilderness,\" he warns, recalling how Israel's fathers \"tempted me, proved me, and saw my work\" (Psalm 95:7-9). God swore in his wrath concerning that generation, \"they should not enter into my rest\" (Psalm 95:11).",
+    "brief": "The psalm calls the people to worship the LORD and warns them not to harden their hearts as their ancestors did in the wilderness.",
     "whereWeAre": "Psalm 94 trusted God as a refuge from injustice. Psalm 95 calls worshipers to \"come before his presence with thanksgiving\" and \"kneel before the LORD our maker,\" then warns, \"To day if ye will hear his voice, harden not your heart, as in the provocation\" at Meribah (Psalm 95:2,6-8) — a warning Hebrews later quotes at length (Hebrews 3-4). Psalm 96 answers with a new song calling all the earth to worship.",
     "keyFigures": [
       {
@@ -3949,17 +4044,18 @@
       {
         "verse": 7,
         "reference": "Hebrews 3:7-11",
-        "explanation": "The warning against hardening hearts in the wilderness."
+        "explanation": "Hebrews quotes Psalm 95's warning about the wilderness generation and uses it to urge readers not to harden their hearts toward God's voice."
       },
       {
         "verse": 7,
         "reference": "Hebrews 4:7",
-        "explanation": "The exhortation not to harden hearts when hearing God's voice."
+        "explanation": "Hebrews repeats Psalm 95's appeal to respond to God's voice 'To day,' applying the warning to its readers."
       }
     ]
   },
   "Psalms 96": {
     "summary": "\"O sing unto the LORD a new song: sing unto the LORD, all the earth... declare his glory among the heathen\" (Psalm 96:1,3). \"All the gods of the nations are idols: but the LORD made the heavens,\" so the psalmist calls for an offering to be brought into his courts (Psalm 96:5,8). \"Say among the heathen that the LORD reigneth,\" and let all creation rejoice, \"for he cometh to judge the earth\" (Psalm 96:10,13).",
+    "brief": "All the earth is called to sing a new song to the LORD, whose glory is declared to the nations because he comes to judge the earth.",
     "whereWeAre": "Psalm 95 warned against hardening the heart. Psalm 96 answers with \"a new song,\" much of it sung when David brought the ark to Jerusalem (1 Chronicles 16:23-33), declaring, \"all the gods of the nations are idols: but the LORD made the heavens\" (Psalm 96:5). Psalm 97 continues celebrating God's reign with fire, lightning, and melting hills.",
     "keyFigures": [
       {
@@ -3994,6 +4090,7 @@
   },
   "Psalms 97": {
     "summary": "\"The LORD reigneth; let the earth rejoice,\" for \"clouds and darkness are round about him\" and \"a fire goeth before him\" (Psalm 97:1-3). \"The hills melted like wax at the presence of the LORD,\" and \"confounded be all they that serve graven images\" (Psalm 97:5,7). \"Ye that love the LORD, hate evil,\" for \"light is sown for the righteous, and gladness for the upright in heart\" (Psalm 97:10-11).",
+    "brief": "The LORD reigns with fire and clouds before him, idols are put to shame, and the righteous are called to rejoice and hate evil.",
     "whereWeAre": "Psalm 96 called all the earth to worship. Psalm 97 pictures that reign with the imagery of Sinai, clouds, fire, and lightning, as \"the hills melted like wax at the presence of the LORD,\" while idol-worshipers are put to shame (Psalm 97:5,7). Psalm 98 continues with a new song for the coming judge.",
     "keyFigures": [
       {
@@ -4028,6 +4125,7 @@
   },
   "Psalms 98": {
     "summary": "\"O sing unto the LORD a new song; for he hath done marvellous things: his right hand, and his holy arm, hath gotten him the victory\" (Psalm 98:1). He \"hath remembered his mercy and his truth toward the house of Israel,\" so \"all the ends of the earth have seen the salvation of our God\" (Psalm 98:3). The psalm calls for trumpets and singing, \"let the floods clap their hands: let the hills be joyful together... for he cometh to judge the earth\" (Psalm 98:6,8-9).",
+    "brief": "The psalm calls for a new song to the LORD for his victories, with the whole creation praising him as he comes to judge with righteousness.",
     "whereWeAre": "Psalm 97 pictured God's reign in storm imagery. Psalm 98 answers with a gentler new song, for \"his right hand, and his holy arm, hath gotten him the victory,\" remembering \"his mercy and his truth toward the house of Israel\" (Psalm 98:1,3) — words Isaac Watts later drew on for the hymn Joy to the World. Psalm 99 continues the series of kingship psalms, now from the throne above the cherubim.",
     "keyFigures": [
       {
@@ -4062,6 +4160,7 @@
   },
   "Psalms 99": {
     "summary": "\"The LORD reigneth; let the people tremble: he sitteth between the cherubims,\" for \"the LORD is great in Zion\" (Psalm 99:1-2). \"Moses and Aaron among his priests, and Samuel among them that call upon his name... they called upon the LORD, and he answered them\" (Psalm 99:6). \"Thou answeredst them, O LORD our God: thou wast a God that forgavest them, though thou tookest vengeance of their inventions\" (Psalm 99:8).",
+    "brief": "The LORD reigns as the holy king, who answered Moses, Aaron, and Samuel, and the people are called to worship at his holy hill.",
     "whereWeAre": "Psalm 98 celebrated God's victory. Psalm 99 pictures him enthroned \"between the cherubims,\" naming \"Moses and Aaron among his priests, and Samuel among them that call upon his name\" as those who called on God and were answered (Psalm 99:1,6). Psalm 100 follows with a short, joyful call to thanksgiving.",
     "keyFigures": [
       {
@@ -4100,6 +4199,7 @@
   },
   "Psalms 100": {
     "summary": "\"Make a joyful noise unto the LORD, all ye lands. Serve the LORD with gladness: come before his presence with singing\" (Psalm 100:1-2). \"Know ye that the LORD he is God: it is he that hath made us, and not we ourselves; we are his people, and the sheep of his pasture\" (Psalm 100:3). \"Enter into his gates with thanksgiving... for the LORD is good; his mercy is everlasting; and his truth endureth to all generations\" (Psalm 100:4-5).",
+    "brief": "The psalm calls all the earth to worship the LORD with gladness, for he made us and his love endures forever.",
     "whereWeAre": "Psalm 99 named those God answered in ages past. Psalm 100, titled \"A Psalm of praise\" (in Hebrew, a psalm for thanksgiving), calls all lands to \"enter into his gates with thanksgiving,\" for \"the LORD he is God: it is he that hath made us\" (Psalm 100:3-4). Psalm 101 turns from corporate worship to a king's personal vow of integrity.",
     "keyFigures": [
       {
@@ -4134,6 +4234,7 @@
   },
   "Psalms 101": {
     "summary": "David vows, \"I will sing of mercy and judgment... I will behave myself wisely in a perfect way,\" walking within his own house \"with a perfect heart\" (Psalm 101:1-2). He resolves, \"Whoso privily slandereth his neighbour, him will I cut off,\" and, \"He that worketh deceit shall not dwell within my house\" (Psalm 101:5,7). He ends, \"I will early destroy all the wicked of the land; that I may cut off all wicked doers from the city of the LORD\" (Psalm 101:8).",
+    "brief": "David vows to live with integrity in his house and to remove slanderers and wicked people from his presence.",
     "whereWeAre": "Psalm 100 was a call to corporate worship. Psalm 101 turns personal: David, the king, vows, \"I will behave myself wisely in a perfect way... I will walk within my house with a perfect heart,\" rejecting slander and deceit from his court (Psalm 101:2-3,7). Psalm 102 follows with the very different voice of someone afflicted and overwhelmed.",
     "keyFigures": [
       {
@@ -4172,6 +4273,7 @@
   },
   "Psalms 102": {
     "summary": "The afflicted cries, \"Hear my prayer, O LORD... Hide not thy face from me in the day when I am in trouble\" (Psalm 102:1-2). He feels \"like a pelican of the wilderness... like an owl of the desert,\" his days \"consumed like smoke\" (Psalm 102:3,6). Yet he trusts, \"Thou shalt arise, and have mercy upon Zion: for the time to favour her... is come,\" for though the earth and heavens \"shall perish,\" God endures: \"thou art the same, and thy years shall have no end\" (Psalm 102:13,26-27).",
+    "brief": "An afflicted person pours out his complaint to God, then trusts that the LORD, who endures forever, will restore Zion.",
     "whereWeAre": "Psalm 101 was a king's vow of integrity. Psalm 102, \"A Prayer of the afflicted, when he is overwhelmed,\" is the opposite: a sufferer who feels like \"a pelican of the wilderness\" and whose \"days are like a shadow,\" yet who trusts that God \"shalt arise, and have mercy upon Zion\" (Psalm 102:6,11,13). Psalm 103 answers with exuberant blessing instead of lament.",
     "keyFigures": [
       {
@@ -4206,12 +4308,13 @@
       {
         "verse": 25,
         "reference": "Hebrews 1:10-12",
-        "explanation": "Declaration about the Creator remaining when creation changes."
+        "explanation": "Hebrews addresses the Son with Psalm 102's words about the Creator whose years endure even as the heavens and earth change."
       }
     ]
   },
   "Psalms 103": {
     "summary": "David calls, \"Bless the LORD, O my soul... who forgiveth all thine iniquities; who healeth all thy diseases,\" for \"the LORD is merciful and gracious, slow to anger, and plenteous in mercy\" (Psalm 103:1,3,8). \"As far as the east is from the west, so far hath he removed our transgressions from us,\" and \"like as a father pitieth his children, so the LORD pitieth them that fear him,\" for \"he knoweth our frame; he remembereth that we are dust\" (Psalm 103:12-14). He ends calling angels, hosts, and all God's works to \"bless the LORD, O my soul\" (Psalm 103:20-22).",
+    "brief": "David calls his soul to bless the LORD for forgiving his sins, healing him, and showing mercy to those who fear him.",
     "whereWeAre": "Psalm 102 cried out in affliction. Psalm 103 answers with exuberant blessing: David calls his own soul to \"bless the LORD,\" who \"forgiveth all thine iniquities\" and is \"merciful and gracious, slow to anger, and plenteous in mercy,\" echoing God's own words to Moses (Psalm 103:1,3,8; Exodus 34:6). Psalm 104 widens that praise from God's mercy to his care over all creation.",
     "keyFigures": [
       {
@@ -4250,6 +4353,7 @@
   },
   "Psalms 104": {
     "summary": "\"Bless the LORD, O my soul. O LORD my God, thou art very great,\" clothed with honour and majesty, stretching \"out the heavens like a curtain\" (Psalm 104:1-2). He sends springs to water wild donkeys, gives \"wine that maketh glad the heart of man\" and bread, and lets even \"the young lions roar after their prey\" seeking their food \"from God\" (Psalm 104:11,15,21). \"These wait all upon thee; that thou mayest give them their meat in due season,\" and the psalmist ends, \"I will sing unto the LORD as long as I live\" (Psalm 104:27,33).",
+    "brief": "The psalm praises God as creator, who sets the earth in order and provides for every living thing, and ends with praise.",
     "whereWeAre": "Psalm 103 praised God's mercy toward his people. Psalm 104 widens that praise to all creation, picturing God who \"stretchest out the heavens like a curtain,\" sends springs for the wild donkeys, and gives even the young lions their food \"from God\" (Psalm 104:2,11,21). Psalm 105 turns from creation to Israel's own history, beginning with the covenant to Abraham.",
     "keyFigures": [
       {
@@ -4284,12 +4388,13 @@
       {
         "verse": 4,
         "reference": "Hebrews 1:7",
-        "explanation": "Making angels spirits and ministers a flame of fire."
+        "explanation": "Hebrews quotes the psalm's words about angels and ministers as part of its comparison between angels and the Son."
       }
     ]
   },
   "Psalms 105": {
     "summary": "\"O give thanks unto the LORD... remember his marvellous works,\" for he \"hath remembered his covenant for ever,\" sworn to Abraham, Isaac, and Jacob (Psalm 105:1,5,8-10). He sent Joseph ahead into Egypt, \"whose feet they hurt with fetters,\" until \"the king sent and loosed him\" and \"made him lord of his house\" (Psalm 105:17-18,20-21). He sent Moses and Aaron with signs and plagues, then \"brought forth his people with joy,\" giving them the lands of the heathen, \"that they might observe his statutes, and keep his laws\" (Psalm 105:37,43-45).",
+    "brief": "The psalm retells how God kept his covenant with Abraham, protected Joseph, and brought Israel out of Egypt and into the land.",
     "whereWeAre": "Psalm 104 praised God's care over creation. Psalm 105 turns to history, retelling the covenant God \"remembered\" with Abraham, Isaac, and Jacob, Joseph's rise from prison to ruler in Egypt, and the plagues and exodus that followed (Psalm 105:8-10,17-22,27-36). Psalm 106 answers with the same history told as confession rather than praise.",
     "keyFigures": [
       {
@@ -4328,6 +4433,7 @@
   },
   "Psalms 106": {
     "summary": "Israel confesses, \"We have sinned with our fathers, we have committed iniquity, we have done wickedly,\" recalling how their fathers \"provoked him at the sea\" yet God \"saved them for his name's sake\" (Psalm 106:6-8). In the wilderness they \"made a calf in Horeb,\" and later in Canaan \"sacrificed their sons and their daughters unto devils,\" so God \"gave them into the hand of the heathen\" (Psalm 106:19,37,41). Still, \"many times did he deliver them,\" for \"he remembered for them his covenant,\" and the psalm ends, \"Save us, O LORD our God, and gather us from among the heathen... Blessed be the LORD God of Israel from everlasting to everlasting\" (Psalm 106:43,45,47-48).",
+    "brief": "Israel confesses its repeated rebellion from Egypt through the wilderness to Canaan, and God's repeated mercy, and asks him to gather them.",
     "whereWeAre": "Psalm 105 told Israel's history as praise. Psalm 106 retells the same story as confession: \"We have sinned with our fathers, we have committed iniquity,\" from the Red Sea to the golden calf to child sacrifice in Canaan (Psalm 106:6,19,37-38). It ends Book Four asking God to \"gather us from among the heathen\" (Psalm 106:47). Book Five opens with Psalm 107's matching call, \"O give thanks unto the LORD, for he is good.\"",
     "keyFigures": [
       {
@@ -4370,6 +4476,7 @@
   },
   "Psalms 107": {
     "summary": "The redeemed are called to give thanks because the LORD has redeemed them \"from the hand of the enemy\" and gathered them from every direction (Psalm 107:2-3). Four pictures of rescue follow: travelers lost in desert wandering, prisoners \"bound in affliction and iron,\" the sick who draw near the gates of death, and sailors who \"reel to and fro, and stagger like a drunken man\" in a storm, each crying to the LORD and being delivered (Psalm 107:4,10,18,27). The psalm closes by turning rivers into wilderness and wilderness into water, bringing down princes and lifting up the poor, so that the wise \"shall understand the lovingkindness of the LORD\" (Psalm 107:33-35,40-43).",
+    "brief": "The redeemed give thanks for God's steadfast love, who rescued travelers, prisoners, the sick, and sailors when they cried out to him.",
     "whereWeAre": "Book Four ended with Psalm 106 confessing Israel's sin and asking God to \"gather us from among the heathen\" (Psalm 106:47). Psalm 107 opens Book Five by answering that prayer: the redeemed are called to give thanks because God has in fact gathered them \"out of the lands, from the east, and from the west, from the north, and from the south\" (Psalm 107:2-3). The four pictures of rescue that follow set the pattern for the thanksgiving psalms that fill the rest of the book, including Psalm 108's own call to give thanks among the nations.",
     "keyFigures": [
       {
@@ -4407,6 +4514,7 @@
   },
   "Psalms 108": {
     "summary": "David resolves to \"awake early\" and praise the LORD \"among the nations,\" because God's mercy \"is great above the heavens\" (Psalm 108:2-4). He recalls God's promise to divide up Shechem, Gilead, and Moab, and asks who will bring him into Edom's \"strong city\" (Psalm 108:7-10). The psalm ends asking for help because \"vain is the help of man,\" trusting that \"through God we shall do valiantly: for he it is that shall tread down our enemies\" (Psalm 108:12-13).",
+    "brief": "David resolves to praise God among the nations and asks for his help against enemies, trusting that through God they will triumph.",
     "whereWeAre": "Psalm 107 called the redeemed to give thanks for rescue. Psalm 108 joins two earlier psalms of David, Psalm 57:7-11 and Psalm 60:5-12, into one song that moves from confident praise to a prayer for help in battle, saying \"through God we shall do valiantly\" (Psalm 108:13). Psalm 109 continues David's prayers under attack, turning from a hoped-for military victory to a plea against a specific, merciless accuser.",
     "keyFigures": [
       {
@@ -4445,6 +4553,7 @@
   },
   "Psalms 109": {
     "summary": "David complains that \"the mouth of the wicked and the mouth of the deceitful\" have attacked him with lying words, repaying his love with hatred (Psalm 109:2,5). He asks that the accuser's days be few and that \"another take his office,\" a verse Peter later applies to Judas (Psalm 109:8; Acts 1:20). Because he is \"poor and needy,\" he appeals to the LORD's mercy and vows, \"I will greatly praise the LORD with my mouth\" (Psalm 109:22,30).",
+    "brief": "David describes enemies who repay his love with hatred, calls on God to judge them, asks for deliverance, and promises to praise the LORD publicly.",
     "whereWeAre": "Psalm 108 prayed for victory in battle. Psalm 109 turns to a more personal attack: David is surrounded by \"words of hatred\" from a lying accuser who repays his love with evil, and he asks God to judge that accuser's household (Psalm 109:3,5,8). Peter later applies verse 8 to Judas, \"his bishoprick let another take\" (Acts 1:20). Psalm 110 answers with an oracle of a very different king, enthroned at God's own right hand.",
     "keyFigures": [
       {
@@ -4483,12 +4592,13 @@
       {
         "verse": 8,
         "reference": "Acts 1:20",
-        "explanation": "Instruction that another take the person's office."
+        "explanation": "Peter quotes the psalm's call for another to take an office while explaining why Judas's place among the apostles should be filled."
       }
     ]
   },
   "Psalms 110": {
     "summary": "The LORD invites David's Lord to \"sit thou at my right hand, until I make thine enemies thy footstool,\" a verse Jesus later quotes about himself (Psalm 110:1; Matthew 22:44). God sends this ruler's rod of strength out of Zion and swears, \"Thou art a priest for ever after the order of Melchizedek,\" which Hebrews applies to Christ's priesthood (Psalm 110:2,4; Hebrews 5:6). He will strike through kings and judge among the nations before lifting up his head (Psalm 110:5-7).",
+    "brief": "The LORD invites David's Lord to sit at his right hand and declares him a priest forever after the order of Melchizedek.",
     "whereWeAre": "Psalm 109 pleaded for vindication against a merciless accuser. Psalm 110 answers with a royal oracle: \"The LORD said unto my Lord, Sit thou at my right hand, until I make thine enemies thy footstool\" (Psalm 110:1), a verse Jesus quotes to ask how David's own son could be David's Lord (Matthew 22:43-44) and Hebrews uses to describe Christ's eternal priesthood \"after the order of Melchizedek\" (Psalm 110:4; Hebrews 5:6). Psalm 111 follows with an acrostic hymn praising the works of that same LORD.",
     "keyFigures": [
       {
@@ -4527,47 +4637,48 @@
       {
         "verse": 1,
         "reference": "Acts 2:34-35",
-        "explanation": "About sitting at God's right hand."
+        "explanation": "Peter quotes David's words about the Lord's right hand to proclaim that Jesus has been exalted by God."
       },
       {
         "verse": 1,
         "reference": "Hebrews 1:13",
-        "explanation": "Same event: These passages explicitly quote David's statement about sitting at the Lord's right hand."
+        "explanation": "Hebrews quotes David's words about the Lord's right hand to show the Son's distinction from the angels."
       },
       {
         "verse": 1,
         "reference": "Luke 20:42-43",
-        "explanation": "Same event: These passages explicitly quote David's statement about sitting at the Lord's right hand."
+        "explanation": "Jesus cites David's description of the Lord speaking to 'my Lord' when questioning how the Messiah can be both David's son and Lord."
       },
       {
         "verse": 1,
         "reference": "Mark 12:36",
-        "explanation": "Same event: These passages explicitly quote David's statement about sitting at the Lord's right hand."
+        "explanation": "Jesus quotes David's words about the Lord at God's right hand while asking how the Messiah is David's son and Lord."
       },
       {
         "verse": 1,
         "reference": "Matthew 22:44",
-        "explanation": "David's words about the Lord speaking to his Lord."
+        "explanation": "Jesus quotes Psalm 110's words about the Lord at God's right hand when questioning the relationship between David and the Messiah."
       },
       {
         "verse": 4,
         "reference": "Hebrews 5:6",
-        "explanation": "The appointment of a priest forever after Melchizedek's order."
+        "explanation": "Hebrews quotes the promise of a priest forever after the order of Melchizedek while discussing Christ's appointment as high priest."
       },
       {
         "verse": 4,
         "reference": "Hebrews 7:17",
-        "explanation": "The declaration of a priest forever after Melchizedek's order."
+        "explanation": "Hebrews uses Psalm 110's promise of an enduring priesthood to explain Jesus' priesthood after the order of Melchizedek."
       },
       {
         "verse": 4,
         "reference": "Hebrews 7:21",
-        "explanation": "The appointment of a priest forever after Melchizedek's order."
+        "explanation": "Hebrews quotes God's sworn declaration of a priest forever after the order of Melchizedek to distinguish Jesus' priesthood."
       }
     ]
   },
   "Psalms 111": {
     "summary": "The worshiper resolves to \"praise the LORD with my whole heart, in the assembly of the upright\" (Psalm 111:1). God's works are \"great\" and \"honourable and glorious,\" and he \"hath made his wonderful works to be remembered,\" giving food to those who fear him and remembering his covenant forever (Psalm 111:2-5). The psalm ends, \"The fear of the LORD is the beginning of wisdom... his praise endureth for ever\" (Psalm 111:10).",
+    "brief": "The psalmist praises God for his great works, his covenant, and his provision, saying the fear of the LORD is the beginning of wisdom.",
     "whereWeAre": "Psalm 110 announced an enthroned priest-king at God's right hand. Psalm 111 steps back into communal praise, an acrostic hymn in which each short line begins with the next letter of the Hebrew alphabet, celebrating the LORD's works and covenant (Psalm 111:1). Psalm 112 is built the same way, pairing this praise of God with a portrait of the person who fears him.",
     "keyFigures": [
       {
@@ -4602,6 +4713,7 @@
   },
   "Psalms 112": {
     "summary": "\"Blessed is the man that feareth the LORD\": his descendants will be mighty, and \"wealth and riches shall be in his house\" (Psalm 112:1-3). He is gracious, lends freely, and guides his affairs with discretion, so that \"his horn shall be exalted with honour,\" a line Paul later echoes about generosity (Psalm 112:5,9; 2 Corinthians 9:9). Because his heart is fixed, trusting in the LORD, he will not be afraid, while \"the desire of the wicked shall perish\" (Psalm 112:7-8,10).",
+    "brief": "The one who fears the LORD is blessed, generous, and unafraid, and his righteousness endures forever.",
     "whereWeAre": "Psalm 111 praised the LORD's own works in an acrostic hymn. Psalm 112 is a matching acrostic that turns to the person who fears him, promising that his \"righteousness endureth for ever\" just as God's does (Psalm 112:3; compare Psalm 111:3). Psalm 113 then widens the call to praise from this one blessed man to all the LORD's servants everywhere.",
     "keyFigures": [
       {
@@ -4636,12 +4748,13 @@
       {
         "verse": 9,
         "reference": "2 Corinthians 9:9",
-        "explanation": "Description of generosity to the poor and enduring righteousness."
+        "explanation": "Paul quotes the psalm's description of giving to the poor while encouraging generous giving to those in need."
       }
     ]
   },
   "Psalms 113": {
     "summary": "\"Servants of the LORD\" are called to praise his name \"from the rising of the sun unto the going down of the same\" (Psalm 113:1,3). Though he \"dwelleth on high,\" he \"humbleth himself to behold\" heaven and earth, raising \"the poor out of the dust\" and lifting \"the needy out of the dunghill\" to sit with princes (Psalm 113:5-8). He also \"maketh the barren woman to keep house, and to be a joyful mother of children\" (Psalm 113:9).",
+    "brief": "The psalm calls the LORD's servants to praise his name, since he lifts the poor from the dust and gives the childless a family.",
     "whereWeAre": "Psalm 112 pictured one blessed man who fears the LORD. Psalm 113 widens the call to praise to \"ye servants of the LORD\" everywhere, opening the Hallel psalms (113-118) that Jewish tradition sings at Passover (Psalm 113:1). It praises God for lifting the poor \"out of the dust\" and giving the barren woman a home, themes Psalm 114 continues by recalling how the same God once lifted Israel out of Egypt.",
     "keyFigures": [
       {
@@ -4676,6 +4789,7 @@
   },
   "Psalms 114": {
     "summary": "\"When Israel went out of Egypt,\" the sea \"saw it, and fled,\" and Jordan \"was driven back\" (Psalm 114:1,3). Mountains \"skipped like rams,\" trembling at \"the presence of the God of Jacob\" (Psalm 114:4,7). That same God \"turned the rock into a standing water, the flint into a fountain of waters\" (Psalm 114:8).",
+    "brief": "The psalm portrays the sea fleeing, the Jordan turning back, and mountains skipping when Israel left Egypt, calling the earth to tremble before God.",
     "whereWeAre": "Psalm 113 praised God for lifting up the lowly. Psalm 114 looks back to the greatest such reversal, \"when Israel went out of Egypt,\" picturing the sea fleeing and the Jordan driven back, mountains skipping \"like rams\" before \"the God of Jacob\" (Psalm 114:1,3-4,7). Psalm 115 follows by turning from God's power in history to his superiority over the lifeless idols of the nations.",
     "keyFigures": [
       {
@@ -4710,6 +4824,7 @@
   },
   "Psalms 115": {
     "summary": "\"Not unto us, O LORD, not unto us, but unto thy name give glory,\" because the nations' idols \"have mouths, but they speak not: eyes have they, but they see not\" (Psalm 115:1,5). Israel, the house of Aaron, and all who fear the LORD are each called to \"trust thou in the LORD: he is their help and their shield\" (Psalm 115:9-11). The psalm ends, \"The dead praise not the LORD... But we will bless the LORD from this time forth and for evermore\" (Psalm 115:17-18).",
+    "brief": "The psalm gives glory to God alone, contrasts him with lifeless idols, and calls all who fear him to trust and bless him.",
     "whereWeAre": "Psalm 114 recalled God's power at the exodus. Psalm 115 contrasts that living power with the idols of the nations, which \"have mouths, but they speak not: eyes have they, but they see not\" (Psalm 115:5). It asks glory for God's name alone and calls Israel, \"the house of Aaron,\" and all who fear the LORD to trust him, a trust Psalm 116 pictures in one rescued worshiper's own thanksgiving (Psalm 115:9-11).",
     "keyFigures": [
       {
@@ -4744,6 +4859,7 @@
   },
   "Psalms 116": {
     "summary": "\"I love the LORD, because he hath heard my voice,\" the worshiper says, recalling how \"the sorrows of death compassed me\" before the LORD delivered his soul (Psalm 116:1,3,8). Having been preserved, he asks, \"What shall I render unto the LORD for all his benefits toward me?\" and answers by taking \"the cup of salvation\" and calling on God's name (Psalm 116:12-13). He vows twice to \"pay my vows unto the LORD now in the presence of all his people,\" in the courts of the LORD's house in Jerusalem (Psalm 116:14,18-19).",
+    "brief": "The psalmist thanks God for rescuing him from death and vows to offer thanksgiving and keep his promises in the presence of the people.",
     "whereWeAre": "Psalm 115 called Israel to trust the living God rather than lifeless idols. Psalm 116 shows that trust fulfilled in one worshiper rescued from death, who vows thanksgiving \"in the presence of all his people\" (Psalm 116:14). Psalm 117 then takes up that same call to praise and sends it out to \"all ye nations.\"",
     "keyFigures": [
       {
@@ -4778,12 +4894,13 @@
       {
         "verse": 10,
         "reference": "2 Corinthians 4:13",
-        "explanation": "Believing and therefore speaking."
+        "explanation": "Paul quotes the psalm's words about believing and speaking to explain the faith that leads him to speak despite suffering."
       }
     ]
   },
   "Psalms 117": {
     "summary": "\"O praise the LORD, all ye nations: praise him, all ye people,\" a call Paul later quotes to show that Gentiles are meant to glorify God (Psalm 117:1; Romans 15:11). The reason is given in a single line: \"his merciful kindness is great toward us: and the truth of the LORD endureth for ever\" (Psalm 117:2).",
+    "brief": "All nations are called to praise the LORD for his great kindness and enduring faithfulness.",
     "whereWeAre": "Psalm 116 was one worshiper's personal thanksgiving. Psalm 117, the shortest psalm and shortest chapter in the Bible at two verses, widens that praise to \"all ye nations,\" a line Paul later quotes to show that Gentiles too praise God (Psalm 117:1; Romans 15:11). Psalm 118 then closes the Hallel with a longer thanksgiving for deliverance.",
     "keyFigures": [
       {
@@ -4818,12 +4935,13 @@
       {
         "verse": 1,
         "reference": "Romans 15:11",
-        "explanation": "The command for all nations and peoples to praise the Lord."
+        "explanation": "Paul quotes the psalm's call for all nations to praise the Lord while explaining the Gentiles' inclusion in praise to God."
       }
     ]
   },
   "Psalms 118": {
     "summary": "\"O give thanks unto the LORD; for he is good: for his mercy endureth for ever,\" Israel, the house of Aaron, and all who fear the LORD are each told to say (Psalm 118:1-4). Having called on the LORD \"in distress\" and found him on his side, the worshiper declares, \"The stone which the builders refused is become the head stone of the corner,\" words Jesus applies to himself (Psalm 118:5,22; Matthew 21:42). The crowds at Jesus's entry into Jerusalem later shout its blessing, \"Blessed be he that cometh in the name of the LORD,\" and open the gates of righteousness to enter and give thanks (Psalm 118:19-20,26; Matthew 21:9).",
+    "brief": "The psalm gives thanks for the LORD's enduring love, says the stone the builders rejected has become the cornerstone, and blesses him who comes in the LORD's name.",
     "whereWeAre": "Psalm 117 called all nations to praise. Psalm 118 closes the Hallel with a longer thanksgiving for deliverance: the crowds later shout its blessing on \"he that cometh in the name of the LORD\" when Jesus enters Jerusalem, and Jesus applies its \"stone which the builders refused\" to himself (Psalm 118:22,26; Matthew 21:9,42). Psalm 119 follows with the longest psalm in the Bible, an extended meditation on that same LORD's law.",
     "keyFigures": [
       {
@@ -4858,62 +4976,63 @@
       {
         "verse": 6,
         "reference": "Hebrews 13:6",
-        "explanation": "The confession that the Lord is one's helper and there is no reason to fear."
+        "explanation": "Hebrews quotes the psalm's confidence in the Lord as helper to encourage contentment and freedom from fear."
       },
       {
         "verse": 22,
         "reference": "1 Peter 2:7",
-        "explanation": "The rejected stone becoming the cornerstone is directly quoted."
+        "explanation": "Peter quotes the psalm's rejected-stone image and applies it to Christ, contrasting those who believe with those who reject him."
       },
       {
         "verse": 22,
         "reference": "Acts 4:11",
-        "explanation": "The image of the rejected stone becoming the cornerstone."
+        "explanation": "Peter applies the psalm's rejected-stone image to Jesus, whom the leaders rejected but God raised from the dead."
       },
       {
         "verse": 22,
         "reference": "Luke 20:17",
-        "explanation": "The rejected stone becoming the cornerstone is directly quoted."
+        "explanation": "Jesus quotes the psalm's rejected-stone image after telling the parable of the wicked tenants."
       },
       {
         "verse": 22,
         "reference": "Mark 12:10",
-        "explanation": "The rejected stone becoming the cornerstone is directly quoted."
+        "explanation": "Jesus quotes the psalm's rejected-stone image after telling the parable of the vineyard tenants."
       },
       {
         "verse": 22,
         "reference": "Matthew 21:42",
-        "explanation": "The rejected stone becoming the cornerstone."
+        "explanation": "Jesus quotes the psalm's rejected-stone image to the religious leaders following the parable of the vineyard tenants."
       },
       {
         "verse": 26,
         "reference": "John 12:13",
-        "explanation": "The crowd quotes the psalm's blessing on the one who comes in the Lord's name."
+        "explanation": "The crowd welcomes Jesus with the psalm's blessing on the one who comes in the Lord's name."
       },
       {
         "verse": 26,
         "reference": "Luke 19:38",
-        "explanation": "The declaration blessing the one who comes in the Lord's name is repeated."
+        "explanation": "The crowd praises Jesus as king using the psalm's blessing on the one who comes in the Lord's name."
       },
       {
         "verse": 26,
         "reference": "Mark 11:9",
-        "explanation": "The declaration blessing the one who comes in the Lord's name is repeated."
+        "explanation": "Those welcoming Jesus repeat the psalm's blessing on the one who comes in the Lord's name."
       },
       {
         "verse": 26,
         "reference": "Matthew 21:9",
-        "explanation": "The crowds shout the psalm's blessing on the one who comes in the Lord's name."
+        "explanation": "The crowds welcoming Jesus use the psalm's blessing on the one who comes in the Lord's name."
       },
       {
         "verse": 26,
         "reference": "Matthew 23:39",
-        "explanation": "The declaration blessing the one who comes in the Lord's name is repeated."
+        "explanation": "Jesus repeats the psalm's blessing on the one who comes in the Lord's name while speaking about Jerusalem's future response to him."
       }
     ]
   },
   "Psalms 119": {
     "summary": "Across twenty-two alphabetic stanzas the psalmist calls God's word \"a lamp unto my feet, and a light unto my path\" and declares, \"O how love I thy law! it is my meditation all the day\" (Psalm 119:105,97). He admits affliction has taught him obedience, \"Before I was afflicted I went astray: but now have I kept thy word,\" and compares himself to \"a bottle in the smoke\" that still does not forget God's statutes (Psalm 119:67,83). The psalm ends still searching: \"I have gone astray like a lost sheep; seek thy servant; for I do not forget thy commandments\" (Psalm 119:176).",
+    "brief": "In twenty-two stanzas the psalmist celebrates God's word as a lamp to his feet, finding in it comfort, guidance, and hope in affliction.",
     "whereWeAre": "Psalm 118 closed the Hallel with thanksgiving for rescue. Psalm 119 is the longest psalm and longest chapter in the Bible, 176 verses in twenty-two stanzas, one for each letter of the Hebrew alphabet, meditating at length on the LORD's law, word, and judgments (Psalm 119:105). Psalm 120 then opens the fifteen psalms titled A Song of degrees (120-134), shifting from this long meditation to short pilgrim songs sung on the road to Jerusalem.",
     "keyFigures": [
       {
@@ -4952,6 +5071,7 @@
   },
   "Psalms 120": {
     "summary": "\"In my distress I cried unto the LORD, and he heard me,\" the pilgrim begins, asking deliverance \"from lying lips, and from a deceitful tongue\" (Psalm 120:1-2). He pictures that tongue punished with \"sharp arrows of the mighty, with coals of juniper\" (Psalm 120:4). Grieving that he dwells among those who hate peace, he says, \"I am for peace: but when I speak, they are for war\" (Psalm 120:5-7).",
+    "brief": "In distress, the psalmist calls on the LORD for deliverance from deceitful speech and laments living among people who hate peace.",
     "whereWeAre": "Psalm 119 was a long, settled meditation on God's law. Psalm 120 opens a shorter and more restless set of fifteen psalms titled \"A Song of degrees\" (120-134), traditionally sung by pilgrims climbing the road to Jerusalem for the feasts. Its first pilgrim cries out against lying lips and longs for peace among people who \"are for war\" (Psalm 120:7), a longing Psalm 121 answers by looking to the LORD as a keeper for the journey itself.",
     "keyFigures": [
       {
@@ -4986,6 +5106,7 @@
   },
   "Psalms 121": {
     "summary": "\"I will lift up mine eyes unto the hills, from whence cometh my help,\" the pilgrim says, finding that help in \"the LORD, which made heaven and earth\" (Psalm 121:1-2). That keeper \"shall neither slumber nor sleep,\" shading the traveler so that \"the sun shall not smite thee by day, nor the moon by night\" (Psalm 121:4,6). The psalm closes, \"The LORD shall preserve thy going out and thy coming in from this time forth, and even for evermore\" (Psalm 121:8).",
+    "brief": "The psalmist declares that help comes from the LORD, maker of heaven and earth, who watches over Israel and guards his people at all times.",
     "whereWeAre": "Psalm 120 cried out in distress at the start of the pilgrim road. Psalm 121 answers with confidence, lifting its eyes \"unto the hills\" and trusting the maker of heaven and earth as a keeper who \"shall neither slumber nor sleep\" (Psalm 121:1,4). Psalm 122 continues the journey, picturing the pilgrim's feet finally standing within Jerusalem's gates.",
     "keyFigures": [
       {
@@ -5020,6 +5141,7 @@
   },
   "Psalms 122": {
     "summary": "\"I was glad when they said unto me, Let us go into the house of the LORD,\" the pilgrim recalls, and now \"our feet shall stand within thy gates, O Jerusalem\" (Psalm 122:1-2). The tribes go up there together, and the \"thrones of judgment, the thrones of the house of David\" are set in the city (Psalm 122:4-5). He closes, \"Pray for the peace of Jerusalem... Peace be within thy walls, and prosperity within thy palaces\" (Psalm 122:6-7).",
+    "brief": "The psalmist rejoices at going to the LORD's house in Jerusalem, describes the city's gathering tribes, and prays for its peace and well-being.",
     "whereWeAre": "Psalm 121 trusted the LORD as a keeper for the road. Psalm 122 arrives at the destination: \"Our feet shall stand within thy gates, O Jerusalem,\" where the tribes gather and David's thrones of judgment stand (Psalm 122:2,4-5). It prays for the city's peace, a peace Psalm 123 then asks for amid the pilgrims' own scorn and hardship.",
     "keyFigures": [
       {
@@ -5054,6 +5176,7 @@
   },
   "Psalms 123": {
     "summary": "\"Unto thee lift I up mine eyes, O thou that dwellest in the heavens,\" the pilgrims pray, watching for mercy \"as the eyes of servants look unto the hand of their masters\" (Psalm 123:1-2). They ask mercy because they \"are exceedingly filled with contempt\" from the proud and those at ease (Psalm 123:3-4).",
+    "brief": "The psalmist and others look to the LORD for mercy, like servants watching their masters, because they have endured contempt and ridicule.",
     "whereWeAre": "Psalm 122 celebrated arrival at Jerusalem. Psalm 123 turns from that joy to the hardship pilgrims still faced, lifting its eyes to God \"that dwellest in the heavens\" while \"filled with the scorning of those that are at ease\" (Psalm 123:1,4). Psalm 124 answers by looking back at how often the LORD has already rescued Israel from such hostility.",
     "keyFigures": [
       {
@@ -5088,6 +5211,7 @@
   },
   "Psalms 124": {
     "summary": "\"If it had not been the LORD who was on our side,\" Israel confesses, \"now may Israel say,\" its enemies would have swallowed it up alive and its soul would have been overwhelmed like a flood (Psalm 124:1-4). Instead, \"Blessed be the LORD, who hath not given us as a prey to their teeth\" (Psalm 124:6). The psalm ends, \"Our soul is escaped as a bird out of the snare of the fowlers: the snare is broken, and we are escaped\" (Psalm 124:7).",
+    "brief": "Israel acknowledges that if the LORD had not been on their side, enemies would have overwhelmed them, and they have escaped like a bird from a trap.",
     "whereWeAre": "Psalm 123 asked for mercy amid contempt. Psalm 124 answers by recalling Israel's history of rescue, saying that without the LORD \"on our side\" the nation would have been swallowed alive (Psalm 124:1-3). Psalm 125 then compares that same trust to Mount Zion, which \"cannot be removed, but abideth for ever\" (Psalm 125:1).",
     "keyFigures": [
       {
@@ -5126,6 +5250,7 @@
   },
   "Psalms 125": {
     "summary": "\"They that trust in the LORD shall be as mount Zion, which cannot be removed, but abideth for ever,\" just as mountains stand around Jerusalem (Psalm 125:1-2). The psalm asks the LORD to \"do good\" to the upright but promises that \"the rod of the wicked shall not rest upon the lot of the righteous,\" lest they too turn to iniquity (Psalm 125:3-4). It closes asking peace upon Israel (Psalm 125:5).",
+    "brief": "Those who trust in the LORD are like Mount Zion, secure forever, and God surrounds his people as the mountains surround Jerusalem.",
     "whereWeAre": "Psalm 124 thanked the LORD for past rescue. Psalm 125 turns that trust into a steady image: those who trust in the LORD are \"as mount Zion, which cannot be removed, but abideth for ever,\" just as mountains surround Jerusalem itself (Psalm 125:1-2). Psalm 126 then recalls one specific time that trust was rewarded, when the LORD \"turned again the captivity of Zion\" (Psalm 126:1).",
     "keyFigures": [
       {
@@ -5160,6 +5285,7 @@
   },
   "Psalms 126": {
     "summary": "\"When the LORD turned again the captivity of Zion, we were like them that dream,\" the people recall, their mouths \"filled with laughter\" so that even the nations said, \"The LORD hath done great things for them\" (Psalm 126:1-2). They now ask, \"Turn again our captivity, O LORD, as the streams in the south,\" trusting that \"they that sow in tears shall reap in joy\" (Psalm 126:4-5). The psalm ends picturing one who goes out weeping with seed but \"shall doubtless come again with rejoicing, bringing his sheaves with him\" (Psalm 126:6).",
+    "brief": "The psalm recalls joy when the LORD restored Zion's captives, asks for renewed restoration, and describes those who sow in tears returning with joy.",
     "whereWeAre": "Psalm 125 pictured Israel as unmovable as Zion. Psalm 126 recalls a specific fulfillment of that security, when \"the LORD turned again the captivity of Zion\" and the people \"were like them that dream,\" their mouths \"filled with laughter\" (Psalm 126:1-2), likely the return from Babylon after 538 BC. It ends asking for a future harvest of joy, which Psalm 127 answers by insisting that such building and increase come from the LORD alone.",
     "keyFigures": [
       {
@@ -5198,6 +5324,7 @@
   },
   "Psalms 127": {
     "summary": "\"Except the LORD build the house, they labour in vain that build it: except the LORD keep the city, the watchman waketh but in vain\" (Psalm 127:1). It is vain to rise early and sit up late, \"for so he giveth his beloved sleep\" (Psalm 127:2). Children, by contrast, are \"an heritage of the LORD,\" like arrows in a warrior's hand, and the man whose quiver is full of them \"shall not be ashamed\" (Psalm 127:3-5).",
+    "brief": "Unless the LORD builds the house, the builders labor in vain, and children are a gift from him.",
     "whereWeAre": "Psalm 126 prayed for a harvest after tears. Psalm 127, titled for Solomon, insists that such labor is futile without the LORD: \"Except the LORD build the house, they labour in vain that build it\" (Psalm 127:1). It calls children \"an heritage of the LORD\" rather than mere human achievement (Psalm 127:3), a household blessing Psalm 128 extends to the whole family of the one who fears the LORD.",
     "keyFigures": [
       {
@@ -5236,6 +5363,7 @@
   },
   "Psalms 128": {
     "summary": "\"Blessed is every one that feareth the LORD; that walketh in his ways,\" who will eat the labor of his own hands and prosper (Psalm 128:1-2). His wife will be \"as a fruitful vine,\" his children \"like olive plants round about thy table\" (Psalm 128:3). The psalm closes praying that he see \"the good of Jerusalem all the days of thy life\" and live to see \"thy children's children, and peace upon Israel\" (Psalm 128:5-6).",
+    "brief": "The one who fears the LORD is blessed with work, family, and the good of Jerusalem.",
     "whereWeAre": "Psalm 127 called children a heritage from the LORD. Psalm 128 widens that household blessing to everyone who fears the LORD, promising a fruitful wife, children \"like olive plants,\" and the chance to see \"thy children's children\" (Psalm 128:3,6). Psalm 129 then turns from one household's peace to the whole nation's long history of surviving affliction.",
     "keyFigures": [
       {
@@ -5270,6 +5398,7 @@
   },
   "Psalms 129": {
     "summary": "\"Many a time have they afflicted me from my youth,\" Israel says, \"yet they have not prevailed against me,\" though \"the plowers plowed upon my back\" (Psalm 129:1-3). \"The LORD is righteous: he hath cut asunder the cords of the wicked\" (Psalm 129:4). The psalm ends wishing those who hate Zion to wither like \"grass upon the housetops,\" never reaped or blessed (Psalm 129:5-8).",
+    "brief": "Israel recalls repeated affliction and says its enemies have not prevailed; the psalm asks that those who hate Zion be shamed and wither like grass.",
     "whereWeAre": "Psalm 128 blessed one household that fears the LORD. Psalm 129 speaks for the whole nation, recalling affliction \"from my youth\" yet declaring that enemies \"have not prevailed\" against it (Psalm 129:1-2). Psalm 130 follows with an individual's matching cry, \"Out of the depths have I cried unto thee, O LORD\" (Psalm 130:1).",
     "keyFigures": [
       {
@@ -5308,6 +5437,7 @@
   },
   "Psalms 130": {
     "summary": "\"Out of the depths have I cried unto thee, O LORD,\" the worshiper begins, asking that God's ears be attentive (Psalm 130:1-2). He knows that if the LORD marked iniquities no one could stand, \"but there is forgiveness with thee, that thou mayest be feared\" (Psalm 130:3-4). He waits for the LORD \"more than they that watch for the morning,\" and tells Israel to hope in him, \"for with the LORD there is mercy, and with him is plenteous redemption\" (Psalm 130:6-7).",
+    "brief": "From the depths the psalmist cries to the LORD, waits for him more than watchmen wait for morning, and tells Israel that with God is plentiful redemption.",
     "whereWeAre": "Psalm 129 spoke for the whole nation's endurance. Psalm 130 narrows to one voice crying \"out of the depths,\" trusting in forgiveness and waiting for the LORD \"more than they that watch for the morning\" (Psalm 130:1,6). Psalm 131, by contrast, pictures a soul already quieted, like a weaned child who no longer cries out at all.",
     "keyFigures": [
       {
@@ -5342,6 +5472,7 @@
   },
   "Psalms 131": {
     "summary": "\"LORD, my heart is not haughty, nor mine eyes lofty,\" David says, \"neither do I exercise myself in great matters, or in things too high for me\" (Psalm 131:1). Instead he has \"behaved and quieted\" himself, his soul \"even as a weaned child\" (Psalm 131:2). He closes, \"Let Israel hope in the LORD from henceforth and for ever\" (Psalm 131:3).",
+    "brief": "David says he has calmed his soul like a weaned child and calls Israel to hope in the LORD.",
     "whereWeAre": "Psalm 130 waited anxiously for the LORD. Psalm 131 answers with quiet contentment, David comparing his soul to \"a weaned child\" who no longer demands anything, and telling Israel to \"hope in the LORD from henceforth and for ever\" (Psalm 131:2-3). Psalm 132 then recalls a very different, restless vow David once made, to find the LORD a dwelling place.",
     "keyFigures": [
       {
@@ -5376,6 +5507,7 @@
   },
   "Psalms 132": {
     "summary": "The psalm recalls how David swore he would not rest \"until I find out a place for the LORD, an habitation for the mighty God of Jacob\" (Psalm 132:2,5). In answer, \"the LORD hath sworn in truth unto David; he will not turn from it; Of the fruit of thy body will I set upon thy throne,\" so long as his children keep God's covenant (Psalm 132:11-12). \"For the LORD hath chosen Zion; he hath desired it for his habitation,\" promising to clothe its priests with salvation and make David's horn \"to bud\" there (Psalm 132:13,16-17).",
+    "brief": "The psalm recalls David's vow to find a dwelling place for the LORD, God's choice of Zion, and his conditional promise concerning David's descendants.",
     "whereWeAre": "Psalm 131 pictured a quieted soul content with little. Psalm 132 recalls David's restless vow not to rest \"until I find out a place for the LORD\" and God's answering promise that his line would sit on the throne and that the LORD had \"desired\" Zion \"for his habitation\" (Psalm 132:5,13); Solomon later quotes this psalm's words at the temple's dedication (2 Chronicles 6:41-42). Psalm 133 follows with a short song praising the unity Zion's worship was meant to create.",
     "keyFigures": [
       {
@@ -5414,6 +5546,7 @@
   },
   "Psalms 133": {
     "summary": "\"Behold, how good and how pleasant it is for brethren to dwell together in unity!\" the psalm begins (Psalm 133:1). That unity is compared to \"the precious ointment upon the head, that ran down upon the beard, even Aaron's beard,\" and to \"the dew of Hermon\" falling on the mountains of Zion (Psalm 133:2-3). \"For there the LORD commanded the blessing, even life for evermore\" (Psalm 133:3).",
+    "brief": "The psalm praises brothers living together in unity, comparing it to precious oil flowing down Aaron's beard and dew from Hermon descending on Zion.",
     "whereWeAre": "Psalm 132 celebrated the LORD choosing Zion as his dwelling. Psalm 133 praises the unity that worship there was meant to create among David's people, comparing it to precious oil running down Aaron's beard and dew falling on the mountains of Zion, \"for there the LORD commanded the blessing, even life for evermore\" (Psalm 133:2-3). Psalm 134 closes the songs of degrees with a blessing for the Levites who kept watch there through the night.",
     "keyFigures": [
       {
@@ -5452,6 +5585,7 @@
   },
   "Psalms 134": {
     "summary": "\"Behold, bless ye the LORD, all ye servants of the LORD, which by night stand in the house of the LORD,\" the pilgrims call to the Levites on duty (Psalm 134:1). They are told to \"lift up your hands in the sanctuary, and bless the LORD\" (Psalm 134:2). The psalm answers with a blessing back: \"The LORD that made heaven and earth bless thee out of Zion\" (Psalm 134:3).",
+    "brief": "The psalm calls servants standing in the LORD's house at night to bless him and concludes with a blessing from the maker of heaven and earth.",
     "whereWeAre": "Psalm 133 praised brothers dwelling together in unity. Psalm 134 closes the fifteen songs of degrees with a short exchange between pilgrims and the Levites who \"by night stand in the house of the LORD,\" calling them to bless him and receive his blessing in return (Psalm 134:1-3). Psalm 135 then opens a fresh set of praise psalms by calling those same servants of the LORD to praise him for his works in history.",
     "keyFigures": [
       {
@@ -5486,6 +5620,7 @@
   },
   "Psalms 135": {
     "summary": "\"Praise ye the LORD... Ye that stand in the house of the LORD,\" are called to praise him, \"for the LORD is good: sing praises unto his name; for it is pleasant\" (Psalm 135:1-3). He smote Egypt's firstborn, brought Israel out, and defeated \"Sihon king of the Amorites, and Og king of Bashan,\" giving their land to Israel as an heritage (Psalm 135:8-12). By contrast, \"the idols of the heathen are silver and gold, the work of men's hands,\" with mouths that cannot speak (Psalm 135:15-16).",
+    "brief": "The psalm calls God's servants to praise him as the great God who chose Israel and acted in Egypt, and mocks idols that cannot speak or see.",
     "whereWeAre": "Psalm 134 closed the songs of degrees with a blessing exchanged in the temple at night. Psalm 135 opens a new set of praise psalms, again calling the LORD's servants \"that stand in the house of the LORD\" to praise him, now for his power over idols and his acts in Egypt, the wilderness, and Canaan (Psalm 135:2,8-11). Psalm 136 answers with a full recitation of that same history, repeating \"for his mercy endureth for ever\" after every line.",
     "keyFigures": [
       {
@@ -5520,6 +5655,7 @@
   },
   "Psalms 136": {
     "summary": "\"O give thanks unto the LORD; for he is good: for his mercy endureth for ever,\" repeated after every line (Psalm 136:1). That mercy is traced through creation, \"to him that by wisdom made the heavens,\" and through the exodus, \"to him which divided the Red sea into parts\" and \"overthrew Pharaoh and his host\" (Psalm 136:5,13,15). It continues through the defeat of \"Sihon king of the Amorites... Og the king of Bashan,\" down to God's present care, \"who giveth food to all flesh\" (Psalm 136:19-20,25).",
+    "brief": "The psalm repeats “his mercy endureth for ever” after each line, praising God for creation, the exodus, and his care for his people.",
     "whereWeAre": "Psalm 135 praised the LORD for creation and for defeating Sihon and Og. Psalm 136, called the Great Hallel in Jewish tradition, retells that same history at length, with a leader singing each line and the people answering \"for his mercy endureth for ever\" after every one of its twenty-six verses (Psalm 136:1). Psalm 137 answers with a very different memory, the grief of exiles who no longer have a temple to sing in at all.",
     "keyFigures": [
       {
@@ -5554,6 +5690,7 @@
   },
   "Psalms 137": {
     "summary": "\"By the rivers of Babylon, there we sat down, yea, we wept, when we remembered Zion,\" hanging their harps on the willows (Psalm 137:1-2). Asked for \"the songs of Zion,\" they ask, \"How shall we sing the LORD'S song in a strange land?\" and vow, \"If I forget thee, O Jerusalem, let my right hand forget her cunning\" (Psalm 137:3-5). The psalm ends with a fierce curse on Babylon and Edom, who cheered Jerusalem's fall and said, \"Rase it, rase it, even to the foundation thereof\" (Psalm 137:7-9).",
+    "brief": "Captives in Babylon weep for Jerusalem, question how to sing the LORD's song in exile, and voice calls for vengeance against Edom and Babylon.",
     "whereWeAre": "Psalm 136 recited Israel's history as unbroken praise. Psalm 137 answers from the other side of that history, exiles sitting \"by the rivers of Babylon\" who \"wept, when we remembered Zion\" and refuse to sing the LORD's song for their captors (Psalm 137:1,4). Psalm 138 returns to David's own voice giving thanks, a contrast the editors of this closing section seem to have placed deliberately.",
     "keyFigures": [
       {
@@ -5588,6 +5725,7 @@
   },
   "Psalms 138": {
     "summary": "\"I will praise thee with my whole heart: before the gods will I sing praise unto thee,\" David says, because \"in the day when I cried thou answeredst me\" (Psalm 138:1,3). He foresees that \"all the kings of the earth shall praise thee, O LORD, when they hear the words of thy mouth,\" for though the LORD is high, \"yet hath he respect unto the lowly\" (Psalm 138:4,6). The psalm ends in confidence: \"The LORD will perfect that which concerneth me: thy mercy, O LORD, endureth for ever\" (Psalm 138:8).",
+    "brief": "David thanks God for answering him and says that even the kings of the earth will praise him, for the LORD cares for the lowly.",
     "whereWeAre": "Psalm 137 voiced the exiles' grief and anger. Psalm 138 returns to David's thanksgiving, praising God \"before the gods\" for answering him and promising that even \"all the kings of the earth\" will one day praise the LORD (Psalm 138:1,4). Psalm 139 then turns from God's answers in time to his complete knowledge of the psalmist from before birth.",
     "keyFigures": [
       {
@@ -5626,6 +5764,7 @@
   },
   "Psalms 139": {
     "summary": "\"O LORD, thou hast searched me, and known me,\" David says, for God understands his thoughts \"afar off\" and is \"acquainted with all my ways\" (Psalm 139:1-3). He cannot flee that presence: \"If I ascend up into heaven, thou art there: if I make my bed in hell, behold, thou art there\" (Psalm 139:8). He confesses, \"I am fearfully and wonderfully made,\" for God \"covered me in my mother's womb,\" and closes asking, \"Search me, O God, and know my heart... and lead me in the way everlasting\" (Psalm 139:13-14,23-24).",
+    "brief": "David marvels that God knows him completely, is with him everywhere, and formed him in the womb, and asks God to search him and lead him.",
     "whereWeAre": "Psalm 138 trusted God to finish what he started. Psalm 139 explains why: the LORD has \"searched me, and known me\" completely, forming the psalmist in the womb and knowing his thoughts \"afar off\" (Psalm 139:1-2,13). It ends asking God to \"search me\" again and \"lead me in the way everlasting,\" a self-examination Psalm 140 continues by asking protection from violent men who plot evil.",
     "keyFigures": [
       {
@@ -5664,6 +5803,7 @@
   },
   "Psalms 140": {
     "summary": "\"Deliver me, O LORD, from the evil man: preserve me from the violent man,\" David prays, for \"adders' poison is under their lips,\" a line Paul later quotes about human sinfulness (Psalm 140:1,3; Romans 3:13). He asks God to keep him from hidden snares and nets, trusting, \"thou hast covered my head in the day of battle\" (Psalm 140:4-5,7). He closes confident that \"the LORD will maintain the cause of the afflicted, and the right of the poor\" (Psalm 140:12).",
+    "brief": "David asks God to protect him from violent, slanderous enemies and trusts that the LORD will defend the poor.",
     "whereWeAre": "Psalm 139 asked God to search the heart for any wicked way. Psalm 140 asks protection from a specific outward threat, violent men who \"sharpened their tongues like a serpent\" and spread nets and snares (Psalm 140:3,5). Psalm 141 continues the same concern turned inward, asking God to guard the psalmist's own mouth from evil speech.",
     "keyFigures": [
       {
@@ -5702,12 +5842,13 @@
       {
         "verse": 3,
         "reference": "Romans 3:13",
-        "explanation": "The description of poison beneath deceitful lips."
+        "explanation": "Paul quotes the psalm's image of poison beneath the lips as part of his description of sinful human speech."
       }
     ]
   },
   "Psalms 141": {
     "summary": "\"LORD, I cry unto thee: make haste unto me,\" David prays, asking that his prayer be \"set forth before thee as incense; and the lifting up of my hands as the evening sacrifice\" (Psalm 141:1-2). He asks, \"Set a watch, O LORD, before my mouth; keep the door of my lips,\" so that he will not be drawn into wicked works or eat the dainties of evildoers (Psalm 141:3-4). He closes asking to be kept \"from the snares which they have laid for me,\" trusting, \"in thee is my trust; leave not my soul destitute\" (Psalm 141:8-9).",
+    "brief": "David prays that his prayer will rise like incense, asks God to guard his lips and heart, and trusts him for protection from traps.",
     "whereWeAre": "Psalm 140 asked protection from violent men's dangerous words. Psalm 141 turns that same concern inward, asking the LORD to \"set a watch\" before his own mouth so that his prayer rises \"as incense\" rather than becoming part of the evil he condemns (Psalm 141:2-3). Psalm 142 then narrows further to one specific, desperate moment, David's prayer from hiding in a cave.",
     "keyFigures": [
       {
@@ -5746,6 +5887,7 @@
   },
   "Psalms 142": {
     "summary": "\"I cried unto the LORD with my voice,\" David says, pouring out his complaint from the cave where he hid from Saul (Psalm 142:1-2; 1 Samuel 22:1). He looks and finds \"no man that would know me: refuge failed me; no man cared for my soul\" (Psalm 142:4). He cries, \"Bring my soul out of prison, that I may praise thy name: the righteous shall compass me about; for thou shalt deal bountifully with me\" (Psalm 142:7).",
+    "brief": "In a prayer identified with David's time in a cave, he describes loneliness and persecution, calls God his refuge, and pleads for deliverance.",
     "whereWeAre": "Psalm 141 asked God to guard the psalmist's own mouth. Psalm 142 is titled \"A Prayer when he was in the cave,\" the one time David hid from Saul in a cave (1 Samuel 22:1; 24:3), crying out that \"no man cared for my soul\" and asking God to \"bring my soul out of prison\" (Psalm 142:4,7). Psalm 143 continues David's prayers under pressure, now asking for guidance rather than simply rescue.",
     "keyFigures": [
       {
@@ -5784,6 +5926,7 @@
   },
   "Psalms 143": {
     "summary": "\"Hear my prayer, O LORD... enter not into judgment with thy servant: for in thy sight shall no man living be justified,\" David prays, a line Paul later echoes (Psalm 143:1-2; Romans 3:20). Overwhelmed, he remembers \"the days of old\" and stretches out his hands, his soul thirsting \"as a thirsty land\" (Psalm 143:5-6). He asks, \"Teach me to do thy will; for thou art my God,\" and closes asking rescue \"for thy righteousness' sake,\" since \"I am thy servant\" (Psalm 143:10-12).",
+    "brief": "David asks God to hear his prayer and not judge him, stretches out his hands to God, and asks to be taught and led.",
     "whereWeAre": "Psalm 142 cried out from isolation in the cave. Psalm 143 continues David's distress but asks for more than rescue: guidance and a right spirit, confessing that \"in thy sight shall no man living be justified,\" a line Paul later echoes (Psalm 143:2; Romans 3:20). Psalm 144 answers with a shift back to confidence, praising God as the one who trains David's hands for battle.",
     "keyFigures": [
       {
@@ -5822,6 +5965,7 @@
   },
   "Psalms 144": {
     "summary": "\"Blessed be the LORD my strength, which teacheth my hands to war, and my fingers to fight,\" David says, calling him his goodness, fortress, and deliverer (Psalm 144:1-2). He marvels, \"LORD, what is man, that thou takest knowledge of him!\" since human life is \"like to vanity\" (Psalm 144:3-4). He prays for sons like \"plants grown up,\" daughters like polished \"corner stones,\" and full garners, concluding, \"Happy is that people, whose God is the LORD\" (Psalm 144:12-13,15).",
+    "brief": "David praises God for training him for battle, marvels at how God cares for humanity, and prays for a blessed and peaceful people.",
     "whereWeAre": "Psalm 143 asked for guidance amid distress. Psalm 144 answers with renewed confidence, praising God as the one \"which teacheth my hands to war,\" drawing on language from Psalm 18 and Psalm 8 (Psalm 144:1). It ends blessing a people whose sons, daughters, flocks, and fields all prosper, a flourishing Psalm 145 then turns into pure praise of God's greatness.",
     "keyFigures": [
       {
@@ -5860,6 +6004,7 @@
   },
   "Psalms 145": {
     "summary": "\"I will extol thee, my God, O king,\" David says, \"and I will bless thy name for ever and ever,\" since \"his greatness is unsearchable\" (Psalm 145:1,3). He declares the LORD \"gracious, and full of compassion; slow to anger, and of great mercy,\" good to all and near to all who call on him in truth (Psalm 145:8,18). He ends, \"The LORD preserveth all them that love him... My mouth shall speak the praise of the LORD\" (Psalm 145:20-21).",
+    "brief": "David praises the LORD's greatness and goodness, gracious and compassionate to all he has made, and promises to bless his name forever.",
     "whereWeAre": "Psalm 144 prayed for a flourishing, God-blessed people. Psalm 145, an acrostic moving through the Hebrew alphabet, turns that blessing into pure praise of God's own greatness, promising that \"one generation shall praise thy works to another\" (Psalm 145:4). Psalm 146 then opens the five closing \"Hallelujah\" psalms (146-150) that end the book.",
     "keyFigures": [
       {
@@ -5898,6 +6043,7 @@
   },
   "Psalms 146": {
     "summary": "\"Praise ye the LORD... Put not your trust in princes, nor in the son of man, in whom there is no help,\" for \"his breath goeth forth... in that very day his thoughts perish\" (Psalm 146:1,3-4). Instead, happy is the one whose help is the God who made heaven and earth and \"keepeth truth for ever,\" who executes judgment for the oppressed and gives food to the hungry (Psalm 146:5-7). \"The LORD preserveth the strangers; he relieveth the fatherless and widow,\" and \"shall reign for ever\" (Psalm 146:9-10).",
+    "brief": "The psalmist urges trust in the LORD rather than princes, since he upholds the oppressed, feeds the hungry, and reigns forever.",
     "whereWeAre": "Psalm 145 praised God's greatness across every generation. Psalm 146 opens the five psalms that close the book (146-150), each beginning and ending with \"Praise ye the LORD,\" contrasting trust in \"princes\" who perish with trust in the God who \"executeth judgment for the oppressed\" (Psalm 146:3,7). Psalm 147 continues this closing praise by turning to God's care for Jerusalem and for creation together.",
     "keyFigures": [
       {
@@ -5932,6 +6078,7 @@
   },
   "Psalms 147": {
     "summary": "\"The LORD doth build up Jerusalem: he gathereth together the outcasts of Israel,\" healing \"the broken in heart\" and binding up their wounds (Psalm 147:2-3). The same God \"telleth the number of the stars\" and \"calleth them all by their names,\" yet also \"giveth snow like wool\" and \"casteth forth his ice like morsels\" (Psalm 147:4,16-17). He \"sheweth his word unto Jacob, his statutes and his judgments unto Israel,\" dealing with no other nation this way (Psalm 147:19-20).",
+    "brief": "The psalm praises God for rebuilding Jerusalem, healing the brokenhearted, naming the stars, and sending the snow and the rain.",
     "whereWeAre": "Psalm 146 contrasted perishing princes with the everlasting LORD. Psalm 147 joins that same LORD's care for the brokenhearted and the rebuilding of Jerusalem with his care over nature, naming the stars and sending snow and rain (Psalm 147:2-4,16). Psalm 148 then widens the call to praise outward from Jerusalem to all of creation at once.",
     "keyFigures": [
       {
@@ -5966,6 +6113,7 @@
   },
   "Psalms 148": {
     "summary": "\"Praise ye the LORD from the heavens... Praise ye him, sun and moon: praise him, all ye stars of light,\" for \"he commanded, and they were created\" (Psalm 148:1,3,5). The call continues to earth, \"ye dragons, and all deeps,\" fire and hail, mountains and cedars, beasts and creeping things, \"kings of the earth, and all people\" (Psalm 148:7,9,11). \"Let them praise the name of the LORD: for his name alone is excellent; his glory is above the earth and heaven\" (Psalm 148:13).",
+    "brief": "All creation, from the heavens and angels to sea creatures, mountains, animals, and people, is called to praise the LORD.",
     "whereWeAre": "Psalm 147 joined God's care for Jerusalem with his care for nature. Psalm 148 widens the call to praise to everything at once, heavens and \"dragons\" of the deep, weather and mountains, \"kings of the earth\" and \"children,\" all summoned to praise the LORD's \"name alone\" (Psalm 148:7,11-13). Psalm 149 then narrows back to Israel specifically, celebrating its maker with dancing and song.",
     "keyFigures": [
       {
@@ -6000,6 +6148,7 @@
   },
   "Psalms 149": {
     "summary": "\"Sing unto the LORD a new song,\" the psalm calls, telling Israel to \"rejoice in him that made him\" with dancing, timbrel, and harp (Psalm 149:1-3). \"For the LORD taketh pleasure in his people: he will beautify the meek with salvation\" (Psalm 149:4). The psalm ends with the harder picture of the saints executing \"vengeance upon the heathen\" and binding their kings, calling it \"honour\" for all his saints (Psalm 149:7-9).",
+    "brief": "Israel is called to praise the LORD with song and dancing; the psalm also describes his people executing judgment against nations and their rulers.",
     "whereWeAre": "Psalm 148 called all creation to praise together. Psalm 149 narrows back to Israel, celebrating its maker with dancing, timbrel, and harp, and picturing the saints carrying out judgment with \"a twoedged sword in their hand\" (Psalm 149:3,6). Psalm 150 then closes the Psalter with one final, unrestricted call for everything that breathes to praise the LORD.",
     "keyFigures": [
       {
@@ -6038,6 +6187,7 @@
   },
   "Psalms 150": {
     "summary": "\"Praise God in his sanctuary: praise him in the firmament of his power,\" the psalm begins, calling for praise \"according to his excellent greatness\" (Psalm 150:1-2). It names instrument after instrument, \"the sound of the trumpet... the psaltery and harp... the timbrel and dance... stringed instruments and organs... the loud cymbals... the high sounding cymbals\" (Psalm 150:3-5). The whole book of Psalms ends, \"Let every thing that hath breath praise the LORD. Praise ye the LORD\" (Psalm 150:6).",
+    "brief": "The closing psalm calls for praise of God in his sanctuary and heavens, for his mighty acts and greatness, with instruments and everything that breathes.",
     "whereWeAre": "Psalm 149 called Israel to praise with dancing and song. Psalm 150 closes the whole book of Psalms with one unrestricted call, naming trumpet, psaltery, harp, timbrel, strings, and cymbals before ending, \"Let every thing that hath breath praise the LORD\" (Psalm 150:3-6). The book of Proverbs follows, turning from this closing praise to practical wisdom for daily life.",
     "keyFigures": [
       {

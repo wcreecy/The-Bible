@@ -1,6 +1,7 @@
 {
   "Genesis 1": {
     "summary": "Genesis opens with God creating the heaven and the earth (Genesis 1:1–2). Over six days God brings light, sky, land and plants, the sun, moon, and stars, sea creatures and birds, and land animals into an ordered, fruitful world (Genesis 1:3–25). God creates human beings, male and female, in his image, blesses them, and gives them the job of filling and caring for the earth (Genesis 1:26–30). God looks at everything he has made, \"and, behold, it was very good\" (Genesis 1:31). The chapter shows God as the maker of everything and gives every person worth.",
+    "brief": "God creates the heavens and the earth in six days, makes humanity in his image, and calls it all very good.",
     "whereWeAre": "This is the first page of the Bible. Before there are any people, places, or kings, God creates the heavens and the earth in six days. He rests on the seventh day at the start of chapter 2, which then tells the story of the first man and woman up close.",
     "keyFigures": [
       {
@@ -51,17 +52,18 @@
       {
         "verse": 27,
         "reference": "Mark 10:6",
-        "explanation": "The creation statement about male and female."
+        "explanation": "Jesus repeats Genesis' statement that God created male and female while teaching about marriage."
       },
       {
         "verse": 27,
         "reference": "Matthew 19:4",
-        "explanation": "The creation of male and female."
+        "explanation": "Jesus refers to God's creation of male and female when answering a question about marriage."
       }
     ]
   },
   "Genesis 2": {
     "summary": "God completes his creative work and rests on the seventh day, blessing and making it holy (Genesis 2:1–3). The account then focuses on the human setting: God forms the man from dust, places him in the garden of Eden to work and keep it, and commands him not to eat from the tree of the knowledge of good and evil. God brings animals before the man to be named, yet none is a corresponding partner. God forms the woman, and the man welcomes her; the narrative concludes by explaining the close bond of marriage (Genesis 2:4–25).",
+    "brief": "God rests on the seventh day, forms the man from dust and places him in Eden, then creates the woman as his partner.",
     "whereWeAre": "Chapter 1 told how God made the whole world in six days. Now the story slows down and zooms in on one garden, one man, and one woman. The one command God gives here, not to eat from one tree, sets up what goes wrong in chapter 3.",
     "keyFigures": [
       {
@@ -112,37 +114,38 @@
       {
         "verse": 2,
         "reference": "Hebrews 4:4",
-        "explanation": "Resting on the seventh day."
+        "explanation": "Hebrews quotes the account of God resting on the seventh day while discussing God's rest."
       },
       {
         "verse": 7,
         "reference": "1 Corinthians 15:45",
-        "explanation": "The statement that Adam became a living soul."
+        "explanation": "Paul quotes Adam becoming a living soul and contrasts the first Adam with Christ, the last Adam."
       },
       {
         "verse": 24,
         "reference": "1 Corinthians 6:16",
-        "explanation": "The words that two become one flesh."
+        "explanation": "Paul quotes the two becoming one flesh to explain the seriousness of sexual union."
       },
       {
         "verse": 24,
         "reference": "Ephesians 5:31",
-        "explanation": "The marriage statement about two becoming one flesh."
+        "explanation": "Paul quotes Genesis' marriage statement and applies it to his teaching about Christ and the church."
       },
       {
         "verse": 24,
         "reference": "Mark 10:7-8",
-        "explanation": "Leaving parents and becoming one flesh."
+        "explanation": "Jesus quotes the instruction to leave father and mother and become one flesh when teaching about marriage."
       },
       {
         "verse": 24,
         "reference": "Matthew 19:5",
-        "explanation": "The statement that husband and wife become one flesh."
+        "explanation": "Jesus quotes Genesis' words about a man and wife becoming one flesh in his teaching about marriage."
       }
     ]
   },
   "Genesis 3": {
     "summary": "The serpent questions God’s command and persuades the woman to eat the forbidden fruit; she also gives some to the man, who eats (Genesis 3:1–7). They become aware of their nakedness and hide. God questions them, and both shift responsibility. God curses the serpent and the ground; childbirth will be painful, work will be hard, and the man will return to dust (Genesis 3:14–19). The man names his wife Eve, God clothes them, and they are sent from Eden, with cherubim guarding access to the tree of life (Genesis 3:20–24). The chapter shows how disobedience broke humanity's closeness with God and cost them life in the garden.",
+    "brief": "The serpent tempts the woman and man to eat the forbidden fruit, and their disobedience brings judgment and exile from Eden.",
     "whereWeAre": "Chapter 2 ended with the man and woman in the garden, with everything they needed and one command to keep. Here they break that command, and everything changes. From this point on, Genesis shows sin spreading, starting with Cain killing his brother in chapter 4.",
     "keyFigures": [
       {
@@ -196,6 +199,7 @@
   },
   "Genesis 4": {
     "summary": "Eve bears Cain and Abel. Cain, a farmer, becomes angry when God regards Abel and his offering but not Cain and his; God warns Cain that sin desires to master him (Genesis 4:1–7). Cain murders Abel and is judged to a restless life, though God places a protective sign on him (Genesis 4:8–16). Cain’s descendants establish a city and develop herding, music, and metalworking; Lamech boasts of violence (Genesis 4:17–24). Adam and Eve also have Seth, and the chapter ends by mentioning Enos and the practice of calling on the LORD’s name (Genesis 4:25–26).",
+    "brief": "Cain kills his brother Abel, is punished by God, and lives in the land of Nod; Eve later gives birth to Seth.",
     "whereWeAre": "Adam and Eve now live outside the garden, and sin moves fast. In the very next generation, one brother kills another. The chapter ends with a new son, Seth, whose family line is traced in chapter 5.",
     "keyFigures": [
       {
@@ -253,6 +257,7 @@
   },
   "Genesis 5": {
     "summary": "Genesis 5 traces the family line from Adam through Seth to Noah. It recalls that God made humanity in his likeness and blessed them (Genesis 5:1–2). Each generation lists years of life, sons and daughters, and death, a reminder that everyone dies. Enoch is an exception to the ordinary formula: he walks with God, and God takes him (Genesis 5:21–24). Lamech names Noah with words expressing hope for relief from painful labor (Genesis 5:28–31). The list links the first people to the flood story that comes next.",
+    "brief": "From Adam to Noah, the genealogy records generations and deaths, while Enoch walks with God and is taken rather than dying.",
     "whereWeAre": "Chapter 4 followed Cain's family. This chapter follows Seth's line instead, ten generations from Adam to Noah. It closes with Noah and his three sons, the family at the center of the flood story in chapters 6–9.",
     "keyFigures": [
       {
@@ -316,6 +321,7 @@
   },
   "Genesis 6": {
     "summary": "As humanity multiplies, Genesis tells how \"the sons of God saw the daughters of men\" and took them as wives, mentions the \"giants in the earth,\" and reports the spread of human wickedness (Genesis 6:1–5). God grieves over the corruption and announces judgment, yet Noah finds favor (Genesis 6:6–8). Noah is described as righteous in his generation. God tells him that the earth is full of violence and commands him to construct an ark, preserve his family, and bring representatives of living creatures aboard (Genesis 6:9–22). The chapter moves from a world full of evil to God’s plan to save Noah’s family.",
+    "brief": "As human wickedness spreads, God grieves, but Noah finds favor and is told to build an ark to save his family.",
     "whereWeAre": "The world has filled with people since Adam, but it has also filled with evil. This chapter tells why God sends the flood and how he plans to save Noah's family. The flood itself begins in chapter 7.",
     "keyFigures": [
       {
@@ -371,6 +377,7 @@
   },
   "Genesis 7": {
     "summary": "God instructs Noah to enter the ark with his household and the animals, distinguishing clean from unclean animals for the numbers taken (Genesis 7:1–5). Noah obeys; rain falls for forty days and nights, the fountains of the deep break open, and the waters rise (Genesis 7:6–20). Living creatures outside the ark perish, while Noah and those with him remain alive. The waters prevail for 150 days (Genesis 7:21–24). The chapter shows harsh judgment, and life saved by following God's instructions.",
+    "brief": "Noah's family and the animals enter the ark; floodwaters cover the earth, and all land creatures outside the ark die.",
     "whereWeAre": "In chapter 6 God told Noah to build the ark, and Noah did everything he was told. Now the rain comes and covers the earth. This is the low point of the flood story; in chapter 8 the waters start to go down.",
     "keyFigures": [
       {
@@ -421,6 +428,7 @@
   },
   "Genesis 8": {
     "summary": "God remembers Noah and the creatures with him, and the waters begin to recede (Genesis 8:1–5). Noah sends out a raven and then a dove in stages to test the earth’s condition (Genesis 8:6–12). When the ground is dry, God tells Noah and his household to leave the ark with the animals (Genesis 8:13–19). Noah builds an altar and offers burnt offerings from clean animals and birds. God pledges that the regular rhythms of earth will continue and that he will not again strike down every living thing in the same way (Genesis 8:20–22).",
+    "brief": "The floodwaters recede, Noah leaves the ark and offers sacrifices, and God promises not to destroy all living things again as he did.",
     "whereWeAre": "The whole earth has been under water since chapter 7. Now the story turns: \"God remembered Noah\" (Genesis 8:1), and the waters go down. Noah's offering at the end leads into God's covenant with him in chapter 9.",
     "keyFigures": [
       {
@@ -470,6 +478,7 @@
   },
   "Genesis 9": {
     "summary": "God blesses Noah and his sons and tells them to multiply. They may now eat animals, but not blood, and murder is treated with special seriousness because humans bear God’s image (Genesis 9:1–7). God makes a covenant with Noah, his descendants, and living creatures never again to destroy all flesh by flood, giving the rainbow as its sign (Genesis 9:8–17). Later Noah becomes drunk, Ham sees his father’s nakedness, Shem and Japheth cover him, and Noah speaks blessings and a curse concerning Canaan (Genesis 9:18–29).",
+    "brief": "God establishes a covenant with Noah, giving the rainbow as a sign that no flood will again destroy the earth; Noah later curses Canaan.",
     "whereWeAre": "Noah's family has just stepped out of the ark into an empty world. God gives them a fresh start, much like his first blessing on Adam and Eve in chapter 1. The chapter ends with a family failure that leads into the list of nations in chapter 10.",
     "keyFigures": [
       {
@@ -524,6 +533,7 @@
   },
   "Genesis 10": {
     "summary": "After the flood, Noah's sons Shem, Ham, and Japheth have families that grow into nations (Genesis 10:1). Japheth's descendants spread out to the isles (Genesis 10:2–5). Ham's line includes Cush, Mizraim (Egypt), and Canaan, and the mighty hunter Nimrod, whose kingdom begins at Babel in the land of Shinar (Genesis 10:6–20). Shem's line runs through Eber and Peleg toward Abraham's family (Genesis 10:21–31). The chapter, often called the Table of Nations, shows humanity spreading out by families, languages, and lands (Genesis 10:32).",
+    "brief": "The Table of Nations traces how the families of Noah's sons Shem, Ham, and Japheth spread into nations across the earth.",
     "whereWeAre": "After the flood, Noah's three sons have families, and those families grow into nations. This chapter is a map of the world as Israel knew it. Chapter 11 goes back and tells how those nations were scattered at Babel.",
     "keyFigures": [
       {
@@ -580,6 +590,7 @@
   },
   "Genesis 11": {
     "summary": "People sharing one language settle on a plain in Shinar and decide to build a city and tower to make a name for themselves and avoid being scattered (Genesis 11:1–4). God confuses their language, and they disperse; the place is called Babel (Genesis 11:5–9). The chapter then gives Shem’s genealogical line through Terah, introduces Abram, Nahor, and Haran, names Sarai and Milcah, notes Sarai’s childlessness, and describes Terah’s household moving from Ur toward Canaan but settling in Haran (Genesis 11:10–32).",
+    "brief": "God scatters the builders of the Tower of Babel by confusing their language, and the line of Shem leads to Abram.",
     "whereWeAre": "The nations listed in chapter 10 all once spoke one language. This chapter shows how they were scattered at Babel. Then the story narrows to one family line, ending with Abram, the man God calls in chapter 12.",
     "keyFigures": [
       {
@@ -637,6 +648,7 @@
   },
   "Genesis 12": {
     "summary": "God calls Abram to leave his land and relatives for a land God will show him, promising to make him a great nation and a blessing to all families of the earth (Genesis 12:1–3). Abram travels with Sarai and Lot to Canaan, where God promises the land to his offspring; Abram builds altars (Genesis 12:4–9). Famine drives them to Egypt. Fearing for his safety, Abram presents Sarai as his sister; Pharaoh takes her into his household, but plagues strike, and Pharaoh sends them away (Genesis 12:10–20).",
+    "brief": "God calls Abram to leave his home with a promise to bless all families through him, and he journeys to Canaan and Egypt.",
     "whereWeAre": "After eleven chapters about the whole world, Genesis now focuses on one man. Abram was introduced at the end of chapter 11. Here God calls him to leave home, and the rest of Genesis follows his family.",
     "keyFigures": [
       {
@@ -694,22 +706,23 @@
       {
         "verse": 1,
         "reference": "Acts 7:3",
-        "explanation": "Instruction to Abraham to leave his country and family."
+        "explanation": "Stephen recalls God's command for Abraham to leave his land and relatives."
       },
       {
         "verse": 3,
         "reference": "Acts 3:25",
-        "explanation": "Promise that all families of the earth will be blessed through Abraham's seed."
+        "explanation": "Peter repeats God's promise to Abraham that all families of the earth would be blessed through his offspring."
       },
       {
         "verse": 3,
         "reference": "Galatians 3:8",
-        "explanation": "Promise that the nations would be blessed through Abraham."
+        "explanation": "Paul cites God's promise to bless all nations through Abraham while explaining justification by faith."
       }
     ]
   },
   "Genesis 13": {
     "summary": "Abram returns from Egypt toward Bethel with Sarai and Lot. Their substantial flocks create conflict between their herders, so Abram offers Lot first choice of land (Genesis 13:1–9). Lot chooses the fertile Jordan plain and settles near Sodom, whose people are described as wicked (Genesis 13:10–13). God renews the promise that Abram’s descendants will receive the land and become innumerable. Abram moves near Hebron and builds an altar (Genesis 13:14–18).",
+    "brief": "Abram and Lot part ways over land, Lot settles near Sodom, and God renews his promise of the land to Abram.",
     "whereWeAre": "Abram has just come back from Egypt, richer but humbled after lying about Sarai. Now he and his nephew Lot have too many animals to live together. Lot's choice of land near Sodom sets up the rescue in chapter 14 and the destruction in chapter 19.",
     "keyFigures": [
       {
@@ -763,6 +776,7 @@
   },
   "Genesis 14": {
     "summary": "A coalition of eastern kings wages war against kings of the Jordan plain, including Sodom (Genesis 14:1–12). Lot is captured, and Abram gathers trained men, pursues the raiders, and rescues Lot and the captives (Genesis 14:13–16). Melchizedek, king of Salem and priest of God Most High, brings bread and wine and blesses Abram; Abram gives him a tenth. Abram refuses the king of Sodom’s goods so that the king cannot claim to have enriched him (Genesis 14:17–24).",
+    "brief": "Abram rescues Lot from invading kings and is blessed by Melchizedek, but he refuses any reward from the king of Sodom.",
     "whereWeAre": "Lot moved near Sodom in chapter 13. Now war comes to those cities, and Lot is taken captive. After Abram rescues him, he meets Melchizedek, and in chapter 15 God speaks to Abram about his reward.",
     "keyFigures": [
       {
@@ -820,6 +834,7 @@
   },
   "Genesis 15": {
     "summary": "God reassures Abram after these events, promising protection and reward. Abram protests that he remains childless, and God promises him descendants as numerous as the stars; Abram believes God, and it is counted to him as righteousness (Genesis 15:1–6). God again promises the land. Abram prepares divided animals, and during a deep sleep he hears that his offspring will be strangers and oppressed before returning. A smoking fire pot and flaming torch pass between the pieces as God makes a covenant specifying a broad land promise (Genesis 15:7–21).",
+    "brief": "God promises Abram countless descendants, Abram believes and is counted righteous, and God seals the promise of the land with a covenant.",
     "whereWeAre": "Abram has just won a battle and turned down a king's riches. But he still has no son, and God's promises depend on one. In this chapter God makes a formal covenant with him, and in chapter 16 Sarai tries to solve the problem her own way.",
     "keyFigures": [
       {
@@ -866,32 +881,33 @@
       {
         "verse": 5,
         "reference": "Romans 4:18",
-        "explanation": "The promise that Abraham's descendants would be numerous."
+        "explanation": "Paul recalls God's promise that Abraham's descendants would be numerous despite his circumstances."
       },
       {
         "verse": 6,
         "reference": "Galatians 3:6",
-        "explanation": "Abraham's belief being counted as righteousness."
+        "explanation": "Paul quotes Abraham's belief being counted as righteousness to explain justification by faith."
       },
       {
         "verse": 6,
         "reference": "James 2:23",
-        "explanation": "Abraham's faith being counted as righteousness."
+        "explanation": "James quotes Abraham's belief being counted as righteousness in his discussion of faith and works."
       },
       {
         "verse": 6,
         "reference": "Romans 4:3",
-        "explanation": "Abraham believing God and it being counted as righteousness."
+        "explanation": "Paul quotes Abraham's belief being counted as righteousness to explain his argument about faith."
       },
       {
         "verse": 13,
         "reference": "Acts 7:6-7",
-        "explanation": "Prediction of the descendants' oppression and deliverance."
+        "explanation": "Stephen recounts God's warning that Abraham's descendants would live as strangers and suffer oppression before deliverance."
       }
     ]
   },
   "Genesis 16": {
     "summary": "Sarai, still childless, gives her Egyptian servant Hagar to Abram so she might obtain children through her (Genesis 16:1–3). After Hagar becomes pregnant, trouble starts; Sarai mistreats Hagar, who flees. An angel of the LORD finds her by a spring, directs her to return, and promises many descendants through her son Ishmael, whose name points to God hearing her distress (Genesis 16:4–12). Hagar names God as the one who sees her. She gives birth to Ishmael when Abram is eighty-six (Genesis 16:13–16).",
+    "brief": "Sarai gives her servant Hagar to Abram, and after conflict God meets Hagar in the wilderness and Ishmael is born.",
     "whereWeAre": "Ten years after arriving in Canaan, Abram and Sarai still have no child. Sarai gives her servant Hagar to Abram, and Ishmael is born. Thirteen years pass before God speaks to Abram again in chapter 17.",
     "keyFigures": [
       {
@@ -945,6 +961,7 @@
   },
   "Genesis 17": {
     "summary": "When Abram is ninety-nine, God reaffirms his covenant, changes his name to Abraham and Sarai’s to Sarah, and promises nations and kings from their descendants (Genesis 17:1–16). Circumcision is commanded as the covenant sign for males in Abraham’s household, including servants, on the eighth day for newborns. God specifically promises that Sarah will bear Isaac. Abraham asks that Ishmael live under divine blessing; God blesses Ishmael but names Isaac as the son through whom the covenant will be established. Abraham circumcises his household that day (Genesis 17:17–27).",
+    "brief": "God establishes his covenant with Abraham, commands circumcision as its sign, renames Sarai as Sarah, and promises that she will bear Isaac.",
     "whereWeAre": "Thirteen years have passed since Ishmael was born. Now God appears to Abram, gives him a new name, and promises that Sarai herself will have a son. That son, Isaac, is born in chapter 21.",
     "keyFigures": [
       {
@@ -999,12 +1016,13 @@
       {
         "verse": 5,
         "reference": "Romans 4:17",
-        "explanation": "Declaration making Abraham father of many nations."
+        "explanation": "Paul quotes God's declaration that Abraham would be the father of many nations."
       }
     ]
   },
   "Genesis 18": {
     "summary": "The LORD appears to Abraham near the oaks of Mamre as three visitors approach; Abraham offers generous hospitality (Genesis 18:1–8). A visitor announces that Sarah will have a son, and Sarah laughs in disbelief; the LORD asks whether anything is too hard for him (Genesis 18:9–15). God reveals concern over the outcry against Sodom and Gomorrah. Abraham intercedes, repeatedly asking whether the Judge of all the earth will spare the city for the sake of righteous people, reducing the proposed number to ten (Genesis 18:16–33).",
+    "brief": "The LORD visits Abraham with the promise of a son for Sarah, and Abraham pleads with God to spare Sodom.",
     "whereWeAre": "In chapter 17 God promised Abraham that Sarah would have a son within a year. Now three visitors come and repeat that promise where Sarah can hear it. Then the LORD tells Abraham what he plans for Sodom, which leads into chapter 19.",
     "keyFigures": [
       {
@@ -1058,12 +1076,13 @@
       {
         "verse": 10,
         "reference": "Romans 9:9",
-        "explanation": "The promise that Sarah would have a son."
+        "explanation": "Paul recalls God's promise that Sarah would bear a son at the appointed time."
       }
     ]
   },
   "Genesis 19": {
     "summary": "Two angels arrive at Sodom, where Lot hosts them. A mob surrounds his house and demands to assault the visitors. The angels protect the household and warn Lot to flee (Genesis 19:1–17). Lot hesitates but is led out; Sodom and Gomorrah are destroyed. Lot’s wife looks back and becomes a pillar of salt (Genesis 19:18–29). Lot then lives in a cave with his daughters, who make him drunk and conceive sons, Moab and Benammi, ancestors of the Moabites and Ammonites (Genesis 19:30–38).",
+    "brief": "Angels lead Lot and his family out of Sodom before its destruction, but his wife looks back and becomes a pillar of salt.",
     "whereWeAre": "Chapter 18 ended with Abraham praying for Sodom. Now two angels arrive and find the city as wicked as its outcry. Lot's family is rescued, and chapter 20 returns to Abraham.",
     "keyFigures": [
       {
@@ -1123,6 +1142,7 @@
   },
   "Genesis 20": {
     "summary": "Abraham stays in Gerar and again says Sarah is his sister. Abimelech takes Sarah, but God warns him in a dream that she is married (Genesis 20:1–7). Abimelech protests his innocence and returns Sarah, rebuking Abraham for putting his household at risk. Abraham explains his fear and says Sarah is his half-sister (Genesis 20:8–13). Abimelech provides gifts, and Abraham prays; God heals the women of Abimelech’s household, whose wombs had been closed (Genesis 20:14–18).",
+    "brief": "Abraham again calls Sarah his sister, and God warns King Abimelech in a dream and restores her to Abraham.",
     "whereWeAre": "Isaac's birth was promised for \"this set time in the next year\" (Genesis 17:21), so it is very close. Yet Abraham repeats the same lie he told in Egypt in chapter 12, and Sarah is taken again. God steps in, and in chapter 21 Isaac is finally born.",
     "keyFigures": [
       {
@@ -1177,6 +1197,7 @@
   },
   "Genesis 21": {
     "summary": "God fulfills the promise to Sarah, and Isaac is born; Abraham circumcises him on the eighth day. Sarah celebrates the unexpected joy (Genesis 21:1–7). Later Sarah demands that Hagar and Ishmael be sent away. Abraham is distressed, but God promises to care for Ishmael; in the wilderness Hagar despairs, God hears the boy, and they survive (Genesis 21:8–21). Abraham also resolves a dispute over a well with Abimelech, making an oath at Beersheba and calling on the LORD (Genesis 21:22–34).",
+    "brief": "Isaac is born as God promised, Hagar and Ishmael are sent away yet cared for by God, and Abraham makes peace at Beersheba.",
     "whereWeAre": "Twenty-five years after God first called Abram, the promised son is finally born. Isaac's birth leads to Hagar and Ishmael being sent away. Next, in chapter 22, God tests Abraham with the son he waited for so long.",
     "keyFigures": [
       {
@@ -1234,22 +1255,23 @@
       {
         "verse": 10,
         "reference": "Galatians 4:30",
-        "explanation": "Sarah's demand to cast out the bondwoman and her son."
+        "explanation": "Paul quotes Sarah's demand to send away Hagar and Ishmael in his illustration about the two covenants."
       },
       {
         "verse": 12,
         "reference": "Hebrews 11:18",
-        "explanation": "The promise concerning Isaac's descendants."
+        "explanation": "Hebrews quotes God's promise that Abraham's descendants would be reckoned through Isaac while discussing Abraham's faith."
       },
       {
         "verse": 12,
         "reference": "Romans 9:7",
-        "explanation": "The promise that Abraham's seed would be named through Isaac."
+        "explanation": "Paul quotes God's promise that Abraham's descendants would be named through Isaac."
       }
     ]
   },
   "Genesis 22": {
     "summary": "God tests Abraham by commanding him to offer Isaac in the land of Moriah. Abraham takes Isaac, builds an altar, and prepares to act, but the angel of the LORD stops him; a ram is provided as a substitute (Genesis 22:1–14). The LORD renews promises of numerous descendants and blessing to the nations through Abraham’s offspring (Genesis 22:15–19). The chapter ends with a notice about Nahor’s family, including Rebekah, who will appear in Isaac’s story (Genesis 22:20–24).",
+    "brief": "God tests Abraham by asking him to offer Isaac, then provides a ram instead and renews his promise of blessing to all nations.",
     "whereWeAre": "Abraham waited 25 years for the son God promised, and Isaac was finally born in chapter 21. Now God asks Abraham to give him back. The chapter ends by naming Rebekah, who becomes Isaac's wife in chapter 24.",
     "keyFigures": [
       {
@@ -1303,22 +1325,23 @@
       {
         "verse": 16,
         "reference": "Hebrews 6:13-14",
-        "explanation": "Hebrews reproduces God's sworn blessing to Abraham."
+        "explanation": "Hebrews recalls God's oath to Abraham, highlighting that God swore by himself when promising blessing."
       },
       {
         "verse": 18,
         "reference": "Acts 3:25",
-        "explanation": "Promise to Abraham that all families of the earth would be blessed through his seed."
+        "explanation": "Peter recalls God's promise to Abraham that all families of the earth would be blessed through his offspring."
       },
       {
         "verse": 18,
         "reference": "Galatians 3:8",
-        "explanation": "The promise to Abraham that all nations would be blessed through him."
+        "explanation": "Paul refers to the promise that all nations would be blessed through Abraham; Genesis repeats that promise here."
       }
     ]
   },
   "Genesis 23": {
     "summary": "Sarah dies at 127 in Kirjatharba, which is Hebron, and Abraham mourns her (Genesis 23:1–2). Though he is a resident foreigner, he negotiates with the Hittites for a burial site. Ephron offers the cave of Machpelah and its field, and Abraham pays the stated price before witnesses at the city gate (Genesis 23:3–18). He buries Sarah there (Genesis 23:19–20). The purchase gives Abraham his first piece of the promised land, a family grave, while the rest of the promise is still to come.",
+    "brief": "Sarah dies, and Abraham buys a field and the cave of Machpelah from Ephron the Hittite as a burial place for her.",
     "whereWeAre": "Years have passed since Abraham's test on Mount Moriah, and now Sarah dies. Abraham owns no land in Canaan, so he must buy a place to bury her. With Sarah gone, chapter 24 turns to finding a wife for Isaac.",
     "keyFigures": [
       {
@@ -1372,6 +1395,7 @@
   },
   "Genesis 24": {
     "summary": "Abraham sends his senior servant to his relatives to find a wife for Isaac, insisting that Isaac remain in Canaan (Genesis 24:1–9). At a well the servant prays for guidance, and Rebekah offers water to him and his camels (Genesis 24:10–27). The servant recounts his mission to her family, who consent to the marriage; Rebekah herself agrees to go (Genesis 24:28–61). Isaac meets her, takes her as his wife, and is comforted after his mother’s death (Genesis 24:62–67).",
+    "brief": "Abraham's servant travels to find a wife for Isaac and is led by God to Rebekah, who agrees to marry him.",
     "whereWeAre": "Sarah has died, and Isaac is still unmarried. Abraham, now very old, sends his servant back to his relatives to find Isaac a wife. The chapter ends with Isaac and Rebekah married, ready for the next generation in chapter 25.",
     "keyFigures": [
       {
@@ -1431,6 +1455,7 @@
   },
   "Genesis 25": {
     "summary": "Abraham has additional descendants through Keturah, but gives his main inheritance to Isaac; he dies and is buried by Isaac and Ishmael (Genesis 25:1–11). Ishmael’s descendants are listed (Genesis 25:12–18). Rebekah struggles with infertility, and Isaac prays; she conceives twins and receives an oracle about two peoples (Genesis 25:19–23). Esau is born before Jacob. As they grow, Esau trades his birthright to Jacob for food, treating it with contempt (Genesis 25:24–34).",
+    "brief": "Abraham dies, and Rebekah gives birth to the twins Jacob and Esau, who trades away his birthright for a meal.",
     "whereWeAre": "Abraham's story ends here with his death. Isaac and Rebekah, married in chapter 24, wait twenty years for children, and then twins are born. The rivalry between Jacob and Esau drives the story through chapter 33.",
     "keyFigures": [
       {
@@ -1493,6 +1518,7 @@
   },
   "Genesis 26": {
     "summary": "A famine leads Isaac to Gerar, where God tells him to remain and renews promises made to Abraham (Genesis 26:1–6). Isaac presents Rebekah as his sister out of fear, but Abimelech discovers their marriage and warns his people not to harm them (Genesis 26:7–11). Isaac prospers; disputes over wells with local herders lead him to move until he finds uncontested water (Genesis 26:12–22). God appears at Beersheba, and Isaac builds an altar. Abimelech makes a peace agreement with Isaac. The chapter ends by reporting Esau’s marriages, which grieve his parents (Genesis 26:23–35).",
+    "brief": "During a famine Isaac stays in Gerar, receives God's promises renewed, prospers despite disputes over wells, and makes peace with Abimelech.",
     "whereWeAre": "Abraham has died, and this is the main chapter about Isaac as head of the family. Much of it echoes his father's life: a famine, a lie about his wife, and arguments over wells. In chapter 27 the story shifts to Isaac's sons.",
     "keyFigures": [
       {
@@ -1551,6 +1577,7 @@
   },
   "Genesis 27": {
     "summary": "Aging Isaac prepares to bless Esau and sends him to hunt food. Rebekah overhears and arranges for Jacob to impersonate Esau using food, clothing, and goatskins (Genesis 27:1–17). Isaac is deceived and pronounces a blessing over Jacob. When Esau returns, the deception is uncovered, and Esau weeps and receives a different pronouncement (Genesis 27:18–40). Esau plans to kill Jacob, so Rebekah urges Jacob to go to her brother Laban; she raises concern with Isaac about local marriages (Genesis 27:41–46).",
+    "brief": "Rebekah and Jacob deceive Isaac into giving Jacob the blessing intended for Esau, and Rebekah urges Jacob to flee because Esau plans to kill him.",
     "whereWeAre": "Isaac is old and blind, and the rivalry between Jacob and Esau that started in chapter 25 comes to a head. Jacob tricks his father and steals Esau's blessing. Esau wants to kill him, so in chapter 28 Jacob runs away from home.",
     "keyFigures": [
       {
@@ -1606,6 +1633,7 @@
   },
   "Genesis 28": {
     "summary": "Isaac directs Jacob to seek a wife among his mother’s relatives and blesses him with the promise associated with Abraham (Genesis 28:1–5). Esau responds to his parents’ displeasure by marrying a daughter of Ishmael (Genesis 28:6–9). On his journey Jacob dreams of a stairway reaching heaven, with divine messengers and the LORD promising land, descendants, blessing to all families, and personal presence (Genesis 28:10–15). Jacob awakens in awe, names the place Bethel, sets up a stone pillar, and makes a vow (Genesis 28:16–22).",
+    "brief": "On his way to Haran, Jacob dreams of a stairway to heaven where God renews the promise to him, and he names the place Bethel.",
     "whereWeAre": "Jacob has just stolen Esau's blessing and is running for his life. On his first night away from home, alone and afraid, God meets him in a dream. In chapter 29 Jacob reaches his uncle Laban's home in Haran.",
     "keyFigures": [
       {
@@ -1663,6 +1691,7 @@
   },
   "Genesis 29": {
     "summary": "Jacob arrives near Haran and meets Rachel at a well (Genesis 29:1–14). He offers to work seven years for her father Laban in exchange for marriage, but Laban deceives him into marrying Leah first. Jacob then marries Rachel, agreeing to another seven years of service (Genesis 29:15–30). Jacob loves Rachel more, while Leah is unloved. God sees Leah’s situation, and she bears Reuben, Simeon, Levi, and Judah, naming them in ways that voice her longing and eventual praise (Genesis 29:31–35).",
+    "brief": "Jacob meets Rachel at a well, is tricked by Laban into marrying Leah first, and works for Rachel as well.",
     "whereWeAre": "Jacob has fled from Esau and reaches Haran, the home of his mother's family. He falls in love with Rachel and works seven years for her. The trickster gets tricked, and the rivalry between Leah and Rachel carries into chapter 30.",
     "keyFigures": [
       {
@@ -1720,6 +1749,7 @@
   },
   "Genesis 30": {
     "summary": "Rachel envies Leah’s children and gives Jacob her servant Bilhah, who bears Dan and Naphtali. Leah gives her servant Zilpah, who bears Gad and Asher. Leah then bears Issachar, Zebulun, and Dinah. God remembers Rachel, and she bears Joseph (Genesis 30:1–24). Jacob negotiates compensation with Laban involving marked and speckled animals and builds up large flocks by careful breeding (Genesis 30:25–43). The chapter is full of rivalry, longing for children, and tension over wages.",
+    "brief": "Jacob's wives and their servants compete in bearing children, and Jacob grows wealthy in flocks by bargaining with Laban.",
     "whereWeAre": "Jacob now has two wives, and chapter 29 ended with Leah having four sons while Rachel had none. The sisters compete for children, and most of the twelve tribes of Israel are born here. Jacob grows rich, which leads to his break with Laban in chapter 31.",
     "keyFigures": [
       {
@@ -1781,6 +1811,7 @@
   },
   "Genesis 31": {
     "summary": "God tells Jacob to return to his ancestral land. Jacob explains Laban’s changing wages to Rachel and Leah, who agree to leave (Genesis 31:1–16). While Laban is away, the household departs; Rachel steals Laban’s household gods. Laban pursues them but receives a divine warning not to threaten Jacob (Genesis 31:17–29). The confrontation includes Laban’s search for the idols, Jacob’s defense of his labor, and a covenant marked by a heap and pillar. They swear not to harm each other and part (Genesis 31:30–55).",
+    "brief": "Jacob leaves Laban's household in secret, Laban pursues him, and the two make a covenant and part in peace.",
     "whereWeAre": "Jacob has worked twenty years for Laban and become rich, and Laban's sons are angry. God tells Jacob to go home. Jacob escapes, makes peace with Laban, and in chapter 32 turns to face the brother he ran from.",
     "keyFigures": [
       {
@@ -1840,6 +1871,7 @@
   },
   "Genesis 32": {
     "summary": "Jacob continues toward home and encounters angels, calling the place Mahanaim (Genesis 32:1–2). Fearing Esau’s approach with four hundred men, he sends messengers, divides his camp, prays for deliverance, and sends gifts ahead (Genesis 32:3–21). Left alone, Jacob wrestles with a man until dawn; he is wounded at the hip, receives the name Israel, and calls the place Peniel because he says he has seen God face to face (Genesis 32:22–32). The chapter mixes Jacob’s fear with prayer and a strange meeting that changes him.",
+    "brief": "Fearing Esau's approach, Jacob prays and sends gifts ahead, then wrestles with a man at night and is renamed Israel.",
     "whereWeAre": "Jacob has left Laban for good, but ahead of him is Esau, the brother who wanted to kill him twenty years ago. He hears Esau is coming with four hundred men. The night before they meet, Jacob wrestles until dawn, and in chapter 33 the brothers finally face each other.",
     "keyFigures": [
       {
@@ -1898,6 +1930,7 @@
   },
   "Genesis 33": {
     "summary": "Jacob meets Esau, bowing repeatedly as he approaches. Instead of attacking, Esau runs to embrace him, and the brothers weep (Genesis 33:1–4). Jacob introduces his family and urges Esau to accept gifts. Esau offers to travel together, but Jacob declines and proceeds at a different pace (Genesis 33:5–17). Jacob reaches Shechem in Canaan, buys land, pitches his tent, and builds an altar named Elelohe-Israel (Genesis 33:18–20).",
+    "brief": "Jacob and Esau meet and embrace in reconciliation, and Jacob settles near Shechem where he buys land and builds an altar.",
     "whereWeAre": "After a night of wrestling in chapter 32, Jacob limps out to meet Esau. Instead of the attack he feared, Esau runs to hug him. Jacob then settles near Shechem, where the tragedy of chapter 34 happens.",
     "keyFigures": [
       {
@@ -1948,6 +1981,7 @@
   },
   "Genesis 34": {
     "summary": "Dinah, daughter of Leah and Jacob, is sexually violated by Shechem, son of Hamor, and Shechem asks to marry her (Genesis 34:1–4). Hamor and Shechem seek an agreement between their people and Jacob’s family. Jacob’s sons deceitfully demand circumcision of all local males as a condition (Genesis 34:5–24). While the men are recovering, Simeon and Levi kill the males and take Dinah; the other brothers plunder the city and take captives. Jacob rebukes his sons for jeopardizing the family, while they defend Dinah’s honor (Genesis 34:25–31).",
+    "brief": "After Shechem violates Dinah, her brothers Simeon and Levi deceitfully take violent revenge on the city, and Jacob fears the consequences.",
     "whereWeAre": "Jacob has just settled near the city of Shechem. His daughter Dinah is attacked there, and her brothers take a brutal revenge. The danger this creates is why God sends Jacob to Bethel in chapter 35.",
     "keyFigures": [
       {
@@ -2009,6 +2043,7 @@
   },
   "Genesis 35": {
     "summary": "God tells Jacob to go to Bethel, remove foreign gods from his household, and make an altar. Jacob obeys; God protects their journey (Genesis 35:1–8). At Bethel God renews Jacob’s name Israel and repeats promises of fruitfulness and land (Genesis 35:9–15). Rachel dies giving birth to Benjamin and is buried near Ephrath. Reuben sleeps with Bilhah, and the twelve sons of Jacob are listed. Isaac dies at 180 and is buried by Esau and Jacob (Genesis 35:16–29).",
+    "brief": "God sends Jacob to Bethel and renews his name Israel, then Rachel dies giving birth to Benjamin and Isaac dies.",
     "whereWeAre": "After the violence at Shechem, God tells Jacob to go back to Bethel, where God first met him in chapter 28. The chapter closes several stories at once: Rachel dies, Isaac dies, and all twelve sons are listed. Then Genesis turns to Esau's family in chapter 36 and to Joseph in chapter 37.",
     "keyFigures": [
       {
@@ -2072,6 +2107,7 @@
   },
   "Genesis 36": {
     "summary": "The chapter records Esau’s wives, children, chiefs, and settlements, identifying Esau with Edom (Genesis 36:1–19). It also lists descendants of Seir the Horite, Edomite kings who ruled before any king ruled Israel, and chiefs connected to Esau (Genesis 36:20–43). The lists show Esau’s family growing into its own nation before the story turns back to Jacob’s family.",
+    "brief": "The chapter lists the descendants and rulers of Esau, who is also called Edom, as his family becomes its own nation.",
     "whereWeAre": "Esau and Jacob buried their father together at the end of chapter 35. This chapter lists Esau's family, who became the nation of Edom. It closes Esau's part in Genesis before chapter 37 turns to Jacob's son Joseph.",
     "keyFigures": [
       {
@@ -2127,6 +2163,7 @@
   },
   "Genesis 37": {
     "summary": "Joseph, favored by Jacob, receives a special robe and reports dreams suggesting his family will bow to him, intensifying his brothers’ hatred (Genesis 37:1–11). Sent to check on them, he is plotted against. Reuben intends to rescue him, but the brothers strip Joseph and throw him into a pit; at Judah’s suggestion he is sold to traders headed for Egypt (Genesis 37:12–28). The brothers deceive Jacob with Joseph’s bloodied robe, and Jacob mourns. Joseph is sold in Egypt to Potiphar (Genesis 37:29–36).",
+    "brief": "Joseph's dreams and his father's favor stir his brothers' hatred, and they sell him to traders heading for Egypt.",
     "whereWeAre": "Jacob is back in Canaan, and the story now turns to his favorite son, Joseph. Joseph's brothers hate him and sell him as a slave, and he is taken to Egypt. Chapter 38 pauses to follow Judah, and Joseph's story picks up again in chapter 39.",
     "keyFigures": [
       {
@@ -2188,6 +2225,7 @@
   },
   "Genesis 38": {
     "summary": "Judah leaves his brothers and marries a Canaanite woman. His sons Er and Onan die; Onan had refused to provide offspring for his brother’s widow Tamar (Genesis 38:1–11). Judah withholds his remaining son Shelah from Tamar. Disguised, Tamar has an encounter with Judah and conceives; when she is accused of immorality, she produces Judah’s signet, cord, and staff, exposing his responsibility (Genesis 38:12–26). Judah acknowledges that she is more righteous than he in this matter. Tamar bears twins Pharez and Zarah (Genesis 38:27–30).",
+    "brief": "Judah withholds his son Shelah from Tamar; she later becomes pregnant by Judah, reveals his involvement, and gives birth to twins Perez and Zerah.",
     "whereWeAre": "Joseph has just been sold into Egypt at the end of chapter 37. The story pauses here to follow Judah, the brother who suggested selling him. In chapter 39 it returns to Joseph in Egypt.",
     "keyFigures": [
       {
@@ -2246,6 +2284,7 @@
   },
   "Genesis 39": {
     "summary": "Joseph serves Potiphar in Egypt and prospers because the LORD is with him, becoming overseer of his master’s household (Genesis 39:1–6). Potiphar’s wife repeatedly pressures Joseph to have sex with her. He refuses, citing both his master’s trust and sin against God; when she seizes his garment, he flees (Genesis 39:7–12). She falsely accuses him, and Potiphar has Joseph imprisoned. Even in prison, the LORD is with Joseph, and the keeper entrusts him with responsibility (Genesis 39:13–23).",
+    "brief": "Joseph prospers in Potiphar's house because the LORD is with him, but is falsely accused and thrown into prison.",
     "whereWeAre": "Chapter 37 ended with Joseph sold to Potiphar, an Egyptian officer, and chapter 38 followed Judah. Now the story returns to Joseph. He rises in Potiphar's house, is falsely accused, and lands in prison, where he meets two of Pharaoh's officials in chapter 40.",
     "keyFigures": [
       {
@@ -2305,6 +2344,7 @@
   },
   "Genesis 40": {
     "summary": "In prison Joseph attends Pharaoh’s cupbearer and baker, who each have troubling dreams (Genesis 40:1–8). Joseph says interpretations belong to God and hears their dreams. He predicts that the cupbearer will be restored in three days but the baker executed (Genesis 40:9–19). Events unfold as Joseph explained at Pharaoh’s birthday feast. Joseph asks the cupbearer to remember his unjust detention, but the restored official forgets him (Genesis 40:20–23).",
+    "brief": "In prison Joseph interprets the dreams of Pharaoh's cupbearer and baker, but the restored cupbearer forgets him.",
     "whereWeAre": "Joseph has been thrown into prison after a false charge in chapter 39. There he explains the dreams of Pharaoh's butler and baker. The butler forgets him, and Joseph waits two more years until chapter 41.",
     "keyFigures": [
       {
@@ -2359,6 +2399,7 @@
   },
   "Genesis 41": {
     "summary": "Two years later Pharaoh dreams of seven healthy cows consumed by thin cows and seven full ears of grain consumed by thin ears (Genesis 41:1–8). The cupbearer remembers Joseph, who credits God for interpretation and explains that seven plentiful years will be followed by seven years of famine. Joseph advises storage during abundance (Genesis 41:9–36). Pharaoh appoints Joseph over Egypt’s preparations. Joseph marries Asenath and has Manasseh and Ephraim. During famine people come to Egypt for grain (Genesis 41:37–57).",
+    "brief": "Joseph interprets Pharaoh's dreams of coming famine, is made ruler over Egypt's preparations, and stores grain through seven plentiful years.",
     "whereWeAre": "Joseph has waited in prison for two years since the butler forgot him. Now Pharaoh has dreams no one can explain, and the butler finally remembers. In one day Joseph goes from prisoner to ruler of Egypt, and the famine he predicts brings his brothers to him in chapter 42.",
     "keyFigures": [
       {
@@ -2421,6 +2462,7 @@
   },
   "Genesis 42": {
     "summary": "Famine reaches Canaan, and Jacob sends ten sons to Egypt for grain while keeping Benjamin home (Genesis 42:1–5). The brothers bow before Joseph, now Egypt’s governor, without recognizing him. Joseph remembers his dreams, accuses them of being spies, and tests their story (Genesis 42:6–17). He keeps Simeon imprisoned and orders the rest to bring Benjamin. The brothers recall their guilt toward Joseph; Joseph secretly returns their money with the grain, causing alarm. Back home Jacob resists sending Benjamin (Genesis 42:18–38).",
+    "brief": "Famine sends Joseph's brothers to Egypt, where he recognizes them, tests them, and keeps Simeon until they bring Benjamin.",
     "whereWeAre": "Joseph now rules Egypt, and the famine he predicted has spread to Canaan. His brothers come to buy grain and bow before him, just as his dreams in chapter 37 said they would. Joseph knows them, but they do not know him, and his testing of them runs through chapter 44.",
     "keyFigures": [
       {
@@ -2479,6 +2521,7 @@
   },
   "Genesis 43": {
     "summary": "As famine continues, Judah persuades Jacob to send Benjamin with the brothers, personally guaranteeing his safety; they take gifts and double payment (Genesis 43:1–15). In Egypt Joseph sees Benjamin and orders a meal at his house. The brothers fear punishment over the returned money, but Joseph’s steward reassures them and releases Simeon (Genesis 43:16–25). Joseph asks about Jacob, privately weeps at the sight of Benjamin, and seats the brothers by age. Benjamin receives a much larger portion (Genesis 43:26–34).",
+    "brief": "Judah promises to protect Benjamin, the brothers return to Egypt, and Joseph welcomes them to a meal and weeps at seeing his brother.",
     "whereWeAre": "In chapter 42 Joseph kept Simeon in Egypt and demanded that the brothers bring Benjamin. Now the food runs out, and Jacob must let Benjamin go. Joseph welcomes them with a feast, but his final test comes in chapter 44.",
     "keyFigures": [
       {
@@ -2536,6 +2579,7 @@
   },
   "Genesis 44": {
     "summary": "Joseph orders his steward to put silver back into his brothers’ bags and secretly place his silver cup in Benjamin’s bag (Genesis 44:1–5). The brothers depart but are overtaken and accused of theft. The cup is found with Benjamin, and they return in distress (Genesis 44:6–17). Judah pleads at length, explaining Jacob’s grief and his own guarantee, and offers to remain as a slave in Benjamin’s place (Genesis 44:18–34). The chapter reaches a turning point as Judah demonstrates willingness to sacrifice his freedom for his brother.",
+    "brief": "Joseph has his cup hidden in Benjamin's bag, and Judah offers himself as a slave in his brother's place.",
     "whereWeAre": "The brothers have eaten with Joseph and are heading home with Simeon and Benjamin. Joseph hides his silver cup in Benjamin's sack to give them one last test. Judah's answer leads Joseph to reveal himself in chapter 45.",
     "keyFigures": [
       {
@@ -2594,6 +2638,7 @@
   },
   "Genesis 45": {
     "summary": "Unable to contain his emotion, Joseph dismisses his attendants and reveals himself to his brothers. They are dismayed, but he reassures them that God sent him ahead to preserve life during the famine, without denying their act of selling him (Genesis 45:1–8). Joseph tells them to bring Jacob and the household to Egypt, where he can provide for them through remaining famine years (Genesis 45:9–15). Pharaoh supports the invitation and supplies transport. The brothers return, tell Jacob Joseph is alive, and Jacob resolves to see him (Genesis 45:16–28).",
+    "brief": "Joseph reveals himself to his brothers, explains that God sent him ahead to preserve life, and invites his family to Egypt.",
     "whereWeAre": "Judah has just offered himself as a slave in Benjamin's place. Joseph can't hold back any longer and tells his brothers who he is. Then he sends for Jacob, and in chapter 46 the whole family moves to Egypt.",
     "keyFigures": [
       {
@@ -2652,6 +2697,7 @@
   },
   "Genesis 46": {
     "summary": "Israel sets out for Egypt, stops at Beersheba to offer sacrifices, and receives God’s assurance not to fear: God will make him a great nation in Egypt and bring his descendants back (Genesis 46:1–4). Jacob’s children and descendants travel with livestock and possessions, and the chapter lists the family grouped by their mothers (Genesis 46:5–27). Judah goes ahead to Joseph, and father and son reunite in Goshen. Joseph prepares his brothers to explain their occupation as shepherds to Pharaoh (Genesis 46:28–34).",
+    "brief": "God reassures Jacob before he travels to Egypt, where he reunites with Joseph; the chapter records seventy members of Jacob’s family, including those already in Egypt.",
     "whereWeAre": "Jacob has just learned that Joseph is alive. Now he leaves Canaan with his whole family to move to Egypt. This move sets up the book of Exodus, where Jacob's family grows into a nation and is later rescued from slavery.",
     "keyFigures": [
       {
@@ -2709,6 +2755,7 @@
   },
   "Genesis 47": {
     "summary": "Joseph presents five brothers to Pharaoh, who permits the family to settle in Goshen; Jacob also meets and blesses Pharaoh (Genesis 47:1–12). As famine intensifies, Joseph collects payments for grain, then livestock, then land, until the farmland belongs to Pharaoh and the people give him a fifth of their harvest; only the priests keep their land (Genesis 47:13–26). Israel’s family grows in Goshen. Near death, Jacob asks Joseph to swear that he will bury him with his ancestors rather than in Egypt (Genesis 47:27–31).",
+    "brief": "Pharaoh settles Jacob's family in Goshen, Joseph manages Egypt through the famine, and Jacob asks to be buried in Canaan.",
     "whereWeAre": "Jacob's family has just arrived in Egypt and been reunited with Joseph. Pharaoh gives them the land of Goshen. As the famine gets worse, Joseph keeps Egypt alive, and the chapter ends with Jacob near death, which leads into his final blessings in chapters 48–49.",
     "keyFigures": [
       {
@@ -2766,6 +2813,7 @@
   },
   "Genesis 48": {
     "summary": "As Jacob weakens, Joseph brings his sons Manasseh and Ephraim to him. Jacob recounts God’s promise at Luz and adopts the two boys as his own for inheritance purposes (Genesis 48:1–7). Though Manasseh is older, Jacob deliberately crosses his hands to place his right hand on Ephraim, blessing the younger first. Joseph objects, but Jacob insists that both will become great and that Ephraim’s offspring will be greater (Genesis 48:8–20). Jacob expresses confidence God will bring the family back to its ancestral land (Genesis 48:21–22).",
+    "brief": "Jacob adopts Joseph's sons Ephraim and Manasseh and blesses the younger Ephraim first, trusting God to bring the family home.",
     "whereWeAre": "Jacob is near death in Egypt and has made Joseph promise to bury him in Canaan. Now Joseph brings his two sons to be blessed. In chapter 49 Jacob blesses all twelve of his own sons.",
     "keyFigures": [
       {
@@ -2820,6 +2868,7 @@
   },
   "Genesis 49": {
     "summary": "Jacob gathers his sons and speaks a poem about each son’s character and future, sometimes blessing and sometimes criticizing them (Genesis 49:1–27). Reuben’s instability costs him preeminence; Simeon and Levi are rebuked for violence; Judah receives images of leadership; Joseph receives expansive blessing. Other sons receive shorter sayings using animal, land, or military imagery. Jacob then instructs them to bury him in the cave of Machpelah with his ancestors, and he dies (Genesis 49:28–33).",
+    "brief": "Jacob gathers his twelve sons to speak a blessing over each one, then asks to be buried at Machpelah and dies.",
     "whereWeAre": "Jacob has just blessed Joseph's sons in chapter 48. Now he gathers all twelve sons and speaks over each one. He dies at the end of the chapter, and Genesis closes with his burial in chapter 50.",
     "keyFigures": [
       {
@@ -2877,6 +2926,7 @@
   },
   "Genesis 50": {
     "summary": "Joseph weeps over Jacob and orders Egyptian embalming. After official mourning, Pharaoh permits the family to take Jacob to Canaan, where they bury him at Machpelah (Genesis 50:1–14). Back in Egypt the brothers fear that Joseph may now retaliate. Joseph weeps, refuses to take God’s place as judge, and assures them that although they intended harm, God intended good to preserve many lives (Genesis 50:15–21). Joseph lives to see later generations, expresses faith that God will bring Israel out of Egypt, and asks that his bones be carried to the promised land. He dies at 110 (Genesis 50:22–26).",
+    "brief": "Jacob is buried in Canaan, Joseph comforts his fearful brothers and promises to care for them, and Joseph dies expecting God to bring Israel from Egypt.",
     "whereWeAre": "Jacob has just died after blessing his sons. Joseph buries him in Canaan, and then the brothers fear Joseph will finally take revenge. Genesis ends with Joseph's death in Egypt, and the story picks up in Exodus after Jacob's family has grown into a nation.",
     "keyFigures": [
       {

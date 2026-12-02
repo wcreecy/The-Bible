@@ -167,8 +167,7 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
     /// Days since a fixed date, changing at local midnight. (`ordinality(of: .day, in: .era)`
     /// changes at a midnight offset from the local one, such as 7 PM in New York.)
     static func localDayNumber(_ date: Date, calendar: Calendar) -> Int {
-        let reference = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? .distantPast
-        return calendar.dateComponents([.day], from: reference, to: calendar.startOfDay(for: date)).day ?? 0
+        PrayerScene.localDayNumber(date, calendar: calendar)
     }
 
     /// Lowercased, without accents, with punctuation turned into spaces ("Mom's" → "mom s").

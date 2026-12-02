@@ -5,6 +5,7 @@ The content is in Scripts/chapter_insights/*.json, one file per book and one obj
 
     "Ruth 1": {
       "summary": "…",
+      "brief": "One sentence shown at the top of the chapter's insights.",
       "whereWeAre": "Where the chapter falls in the book's story…",
       "keyFigures": [{"name": "Naomi", "role": "…"}],
       "keyThemes": [{"theme": "…", "explanation": "…", "references": ["Ruth 1:16-17"]}],
@@ -36,7 +37,7 @@ from insights_common import DATABASE, KJV
 
 
 CONTENT = Path(__file__).resolve().parent / "chapter_insights"
-FIELDS = {"summary", "whereWeAre", "keyFigures", "keyThemes", "explainedReferences"}
+FIELDS = {"summary", "brief", "whereWeAre", "keyFigures", "keyThemes", "explainedReferences"}
 CHAPTER_KEY = re.compile(r"^(.+) (\d+)$")
 EXPLAINED_VOTES = 0
 
@@ -66,6 +67,8 @@ def validate(chapters, chapters_by_book):
         book, chapter = CHAPTER_KEY.match(key).group(1, 2)
         verse_count = len(chapters_by_book[book][int(chapter) - 1])
         texts = [entry["summary"], entry["whereWeAre"]]
+        # The brief line is a modern-wording paraphrase, so only its references are checked.
+        problems += [f"{key}: brief {p}" for p in reference_problems(entry["brief"], chapters_by_book)]
         for figure in entry["keyFigures"]:
             if set(figure) != {"name", "role"}:
                 problems.append(f"{key}: malformed key figure {figure}")
@@ -104,8 +107,8 @@ def write_chapters(database, chapters):
         book, chapter = CHAPTER_KEY.match(key).group(1, 2)
         chapter = int(chapter)
         database.execute(
-            "INSERT INTO chapter_insights (book_name, chapter_number, overall_summary) VALUES (?, ?, ?)",
-            (book, chapter, entry["summary"]),
+            "INSERT INTO chapter_insights (book_name, chapter_number, overall_summary, brief_summary) VALUES (?, ?, ?, ?)",
+            (book, chapter, entry["summary"], entry["brief"] or None),
         )
         # The other reading-context fields come from add_chapter_context.py.
         database.execute(

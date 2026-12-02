@@ -1,6 +1,7 @@
 {
   "Exodus 1": {
     "summary": "The book begins by naming the sons of Jacob who came to Egypt, and their family grows into a great people (Exodus 1:1–7). A new king who \"knew not Joseph\" fears them and makes them slaves, forcing them to build the store cities Pithom and Raamses (Exodus 1:8–14). He orders the Hebrew midwives, Shiphrah and Puah, to kill every newborn boy, but they fear God and refuse (Exodus 1:15–21). Then Pharaoh commands that every Hebrew son be thrown into the river (Exodus 1:22). This slavery is the problem the rest of the book answers.",
+    "brief": "Israel grows in Egypt until a new Pharaoh enslaves them and orders Hebrew baby boys killed, though the midwives fear God and refuse.",
     "whereWeAre": "Genesis ended with Jacob's family safe in Egypt and Joseph's death. Exodus picks up years later, after that family has grown into a nation. Then \"there arose up a new king over Egypt, which knew not Joseph\" (Exodus 1:8), and chapter 2 introduces the baby who will lead them out.",
     "keyFigures": [
       {
@@ -43,6 +44,7 @@
   },
   "Exodus 2": {
     "summary": "A Levite mother hides her baby son, then sets him in a basket among the reeds of the Nile. Pharaoh's daughter finds him, names him Moses, and raises him, while his own mother nurses him (Exodus 2:1–10). As a man, Moses kills an Egyptian who is beating a Hebrew and flees from Pharaoh to Midian (Exodus 2:11–15). There he helps the daughters of Reuel, the priest of Midian, at a well and marries Zipporah (Exodus 2:16–22). Back in Egypt, Israel groans under slavery, and God hears and remembers his covenant (Exodus 2:23–25).",
+    "brief": "Moses is hidden as a baby by the Nile and adopted by Pharaoh's daughter; as an adult he kills an Egyptian, flees to Midian, and God hears Israel's cries.",
     "whereWeAre": "Chapter 1 ended with Pharaoh ordering every Hebrew baby boy thrown into the Nile. This chapter tells how one of those boys, Moses, is saved and raised in Pharaoh's own palace. It ends with Moses living far away in Midian and God hearing Israel's cries, which leads to the burning bush in chapter 3.",
     "keyFigures": [
       {
@@ -97,6 +99,7 @@
   },
   "Exodus 3": {
     "summary": "While tending Jethro's flock at Horeb, Moses sees a bush that burns but is not consumed, and God calls him to take off his shoes on holy ground (Exodus 3:1–6). God says he has seen his people's misery and is sending Moses to bring them out of Egypt (Exodus 3:7–12). When Moses asks God's name, God answers, \"I AM THAT I AM\" (Exodus 3:13–15). God then tells Moses to gather the elders, go to Pharaoh, and expect Egypt to send Israel away with riches (Exodus 3:16–22).",
+    "brief": "God speaks to Moses from a burning bush, reveals his name “I AM,” and sends him to bring Israel out of Egypt.",
     "whereWeAre": "Moses has spent many years as a shepherd in Midian since fleeing Egypt in chapter 2. Now God meets him in a burning bush and calls him to go back and lead Israel out. Moses' doubts and objections continue into chapter 4.",
     "keyFigures": [
       {
@@ -146,27 +149,28 @@
       {
         "verse": 5,
         "reference": "Acts 7:33",
-        "explanation": "Instruction to Moses to remove his sandals on holy ground."
+        "explanation": "Stephen recounts God's command for Moses to remove his sandals because he stood on holy ground."
       },
       {
         "verse": 6,
         "reference": "Luke 20:37",
-        "explanation": "Jesus references the burning-bush declaration naming the patriarchs."
+        "explanation": "Jesus refers to God's words at the burning bush identifying himself as the God of Abraham, Isaac, and Jacob."
       },
       {
         "verse": 6,
         "reference": "Mark 12:26",
-        "explanation": "Words identifying himself as God of Abraham, Isaac, and Jacob."
+        "explanation": "Jesus quotes God's declaration at the burning bush that he is the God of Abraham, Isaac, and Jacob."
       },
       {
         "verse": 6,
         "reference": "Matthew 22:32",
-        "explanation": "Self-identification at the burning bush."
+        "explanation": "Jesus quotes God's words identifying himself as the God of Abraham, Isaac, and Jacob to discuss the resurrection."
       }
     ]
   },
   "Exodus 4": {
     "summary": "Moses fears that Israel will not believe him, so God gives him three signs: a rod that becomes a serpent, a hand made leprous and healed, and water turned to blood (Exodus 4:1–9). When Moses says he is slow of speech and begs God to send someone else, God sends Aaron to speak for him (Exodus 4:10–17). Moses takes his family and sets out for Egypt with \"the rod of God\" in his hand (Exodus 4:18–23). On the way, the LORD meets Moses and seeks to kill him until Zipporah circumcises their son (Exodus 4:24–26). Aaron meets Moses, they tell the elders everything, and the people believe and worship (Exodus 4:27–31).",
+    "brief": "God gives Moses three signs and sends Aaron to speak for him, and the elders of Israel believe and worship when they hear.",
     "whereWeAre": "God has just called Moses at the burning bush in chapter 3, but Moses is still not sure. God answers his fears with signs and gives him his brother Aaron as a helper. Moses heads back to Egypt, and in chapter 5 he stands before Pharaoh for the first time.",
     "keyFigures": [
       {
@@ -221,6 +225,7 @@
   },
   "Exodus 5": {
     "summary": "Moses and Aaron tell Pharaoh, \"Let my people go,\" but Pharaoh answers that he does not know the LORD (Exodus 5:1–5). He orders that the slaves gather their own straw and still make the same number of bricks (Exodus 5:6–14). The Israelite officers are beaten, and they blame Moses and Aaron (Exodus 5:15–21). Moses asks God why he has let things get worse (Exodus 5:22–23).",
+    "brief": "Moses and Aaron ask Pharaoh to let Israel go, but he makes the slaves' work harder, and Moses wonders why God has not helped.",
     "whereWeAre": "Moses and Aaron have returned to Egypt, and at the end of chapter 4 the people believed them. Now they tell Pharaoh, \"Let my people go\" (Exodus 5:1), and he answers by making the slaves' work harder. Moses' discouraged prayer leads into God's promises in chapter 6.",
     "keyFigures": [
       {
@@ -267,6 +272,7 @@
   },
   "Exodus 6": {
     "summary": "God answers Moses by repeating his name and his promises: he will free Israel, take them as his people, and bring them into the land (Exodus 6:1–8). The people are too crushed by their slavery to listen (Exodus 6:9). God sends Moses back to Pharaoh (Exodus 6:10–13). A family list traces Moses and Aaron through the tribe of Levi (Exodus 6:14–27), and Moses again says Pharaoh will not listen to him (Exodus 6:28–30).",
+    "brief": "God answers Moses by repeating his name and his promise to free Israel, though the crushed people will not listen, and a genealogy of Moses and Aaron follows.",
     "whereWeAre": "Chapter 5 ended with Moses asking God why things have gotten worse. God answers with a string of promises: he will free Israel and make them his own people. A family list then shows where Moses and Aaron come from before the plagues begin in chapter 7.",
     "keyFigures": [
       {
@@ -313,6 +319,7 @@
   },
   "Exodus 7": {
     "summary": "God tells Moses that he will harden Pharaoh's heart and bring Israel out by great judgments, and Moses, now eighty, goes to Pharaoh with Aaron (Exodus 7:1–7). Aaron's rod becomes a serpent and swallows the magicians' rods, but Pharaoh will not listen (Exodus 7:8–13). In the first plague, Aaron strikes the Nile, and its water turns to blood (Exodus 7:14–25).",
+    "brief": "Moses and Aaron confront Pharaoh, whose magicians imitate the sign of Aaron's staff; God then turns the waters of Egypt to blood, but Pharaoh refuses to listen.",
     "whereWeAre": "God sends Moses and Aaron back to Pharaoh after the family list in chapter 6. Here the contest begins: Aaron's staff becomes a serpent, and the Nile turns to blood. This is the first of ten plagues, which continue through chapter 11.",
     "keyFigures": [
       {
@@ -363,6 +370,7 @@
   },
   "Exodus 8": {
     "summary": "Frogs cover Egypt, and Pharaoh begs for relief, then hardens his heart once they are gone (Exodus 8:1–15). The dust becomes lice, and the magicians admit, \"This is the finger of God\" (Exodus 8:16–19). Swarms of flies fill Egypt but not the land of Goshen, and once again Pharaoh promises to let Israel go and then refuses (Exodus 8:20–32).",
+    "brief": "God sends frogs, lice, and flies upon Egypt, keeping the flies from Goshen; Pharaoh repeatedly refuses to let Israel go after the plagues are removed.",
     "whereWeAre": "The Nile turned to blood in chapter 7, but Pharaoh would not listen. Now come the second, third, and fourth plagues: frogs, lice, and flies. Pharaoh promises to let Israel go and then breaks his word, and the plagues keep coming in chapter 9.",
     "keyFigures": [
       {
@@ -415,6 +423,7 @@
   },
   "Exodus 9": {
     "summary": "A disease kills the livestock of Egypt, but not one animal of Israel's dies (Exodus 9:1–7). Ashes thrown into the air bring boils on people and animals, even the magicians (Exodus 9:8–12). God warns of a terrible hail, and those who fear his word bring their servants and animals inside (Exodus 9:13–21). The hail and fire strike Egypt but not Goshen (Exodus 9:22–26). Pharaoh says, \"I have sinned this time,\" but when the storm stops he hardens his heart again (Exodus 9:27–35).",
+    "brief": "God strikes Egypt's livestock, sends boils, and brings destructive hail, while protecting Israel's livestock and the land of Goshen from specified plagues; Pharaoh remains resistant.",
     "whereWeAre": "Three plagues came and went in chapter 8, and Pharaoh kept going back on his word. This chapter brings the fifth, sixth, and seventh plagues: dead livestock, boils, and hail. Egypt is falling apart, but Pharaoh still refuses, which sets up the locusts and darkness in chapter 10.",
     "keyFigures": [
       {
@@ -465,12 +474,13 @@
       {
         "verse": 16,
         "reference": "Romans 9:17",
-        "explanation": "Statement to Pharaoh about displaying divine power."
+        "explanation": "Paul quotes God's statement to Pharaoh that his power would be shown and his name proclaimed throughout the earth."
       }
     ]
   },
   "Exodus 10": {
     "summary": "Pharaoh's own servants beg him to let Israel go, but he offers to let only the men leave (Exodus 10:1–11). Locusts cover the land and eat everything the hail left (Exodus 10:12–20). Then a thick darkness covers Egypt for three days, while Israel has light in their homes (Exodus 10:21–23). Pharaoh refuses to let the flocks go and warns Moses never to see his face again (Exodus 10:24–29).",
+    "brief": "Locusts and three days of darkness come upon Egypt, and Pharaoh still refuses to let Israel leave and tells Moses never to see him again.",
     "whereWeAre": "Hail has just destroyed much of Egypt's crops in chapter 9. Now locusts eat what is left, and then darkness covers the land for three days. These are the eighth and ninth plagues; only one more remains, and chapter 11 announces it.",
     "keyFigures": [
       {
@@ -518,6 +528,7 @@
   },
   "Exodus 11": {
     "summary": "God tells Moses that one more plague will make Pharaoh send Israel away, and the people ask the Egyptians for silver and gold (Exodus 11:1–3). Moses warns that at midnight every firstborn in Egypt will die, from Pharaoh's son to the son of a servant girl, while Israel is spared (Exodus 11:4–8). Pharaoh still will not listen, just as God said (Exodus 11:9–10).",
+    "brief": "God announces the last plague, the death of every firstborn in Egypt, while Israel is spared, and Pharaoh still will not listen.",
     "whereWeAre": "Nine plagues have struck Egypt, and Pharaoh has just thrown Moses out in chapter 10. Now God announces the last and worst plague: the death of every firstborn. The chapter is a short pause before that night arrives in chapter 12.",
     "keyFigures": [
       {
@@ -560,6 +571,7 @@
   },
   "Exodus 12": {
     "summary": "God gives the Passover: each household kills a lamb, puts its blood on the doorposts, and eats the meal ready to leave, for \"when I see the blood, I will pass over you\" (Exodus 12:1–13). Israel is to keep the feast of unleavened bread every year to remember this day (Exodus 12:14–28). At midnight the LORD strikes the firstborn of Egypt, and Pharaoh sends Israel away (Exodus 12:29–36). About six hundred thousand men, with their families, leave Rameses after 430 years in Egypt (Exodus 12:37–42). The chapter ends with rules for who may eat the Passover (Exodus 12:43–51).",
+    "brief": "Israel eats the first Passover with lamb's blood on their doorposts, the firstborn of Egypt die, and Pharaoh sends the people out after 430 years.",
     "whereWeAre": "In chapter 11 God warned that every firstborn in Egypt would die. Here he tells Israel how to be safe: by the blood of a lamb on their doorposts. That night the plague falls, Israel finally leaves Egypt, and chapter 13 tells them how to remember it.",
     "keyFigures": [
       {
@@ -611,12 +623,13 @@
       {
         "verse": 46,
         "reference": "John 19:36",
-        "explanation": "The requirement that none of the Passover lamb's bones be broken."
+        "explanation": "The Passover law forbids breaking the lamb's bones; John describes Jesus' unbroken bones as fulfillment of Scripture."
       }
     ]
   },
   "Exodus 13": {
     "summary": "God claims every firstborn as his, and Moses tells the people to keep the feast and explain it to their children (Exodus 13:1–16). God leads Israel by the longer road through the wilderness, Moses carries Joseph's bones, and the LORD goes before them in a pillar of cloud by day and fire by night (Exodus 13:17–22).",
+    "brief": "God commands Israel to consecrate its firstborn and remember the departure from Egypt, then guides the people through the wilderness by cloud during the day and fire at night.",
     "whereWeAre": "Israel has just left Egypt on the night of the first Passover. Before the journey goes far, God tells them how to remember this day in every generation. Then he leads them by a cloud and a fire toward the sea, where chapter 14 takes place.",
     "keyFigures": [
       {
@@ -661,12 +674,13 @@
       {
         "verse": 2,
         "reference": "Luke 2:23",
-        "explanation": "Consecrating every firstborn male to the Lord."
+        "explanation": "Luke cites the law requiring every firstborn male to be set apart for the Lord when describing Jesus' presentation."
       }
     ]
   },
   "Exodus 14": {
     "summary": "God leads Israel to camp by the sea, and Pharaoh chases them with six hundred chariots (Exodus 14:1–9). The people panic, but Moses says, \"Fear ye not, stand still, and see the salvation of the LORD\" (Exodus 14:10–14). Moses stretches out his hand, the sea divides, and Israel walks through on dry ground (Exodus 14:15–22). The waters return over the Egyptian army, and Israel fears the LORD and believes him and Moses (Exodus 14:23–31).",
+    "brief": "Pharaoh pursues Israel to the sea, where God parts the waters so his people walk through on dry ground and the Egyptian army is drowned.",
     "whereWeAre": "Israel left Egypt in chapter 12 and is now camped by the sea. Pharaoh changes his mind and chases them with his chariots. Moses tells the people, \"stand still, and see the salvation of the LORD\" (Exodus 14:13), and in chapter 15 Israel sings about what they have just seen.",
     "keyFigures": [
       {
@@ -717,6 +731,7 @@
   },
   "Exodus 15": {
     "summary": "Moses and Israel sing to the LORD, who \"hath triumphed gloriously\" over Pharaoh's army (Exodus 15:1–18). Miriam leads the women with timbrels and dancing (Exodus 15:19–21). Three days later, the water at Marah is bitter, and God shows Moses a tree that makes it sweet (Exodus 15:22–26). The people camp at Elim, with its twelve wells and seventy palm trees (Exodus 15:27).",
+    "brief": "Moses and Miriam lead Israel in songs of praise for the rescue at the sea, then God makes the bitter water at Marah sweet.",
     "whereWeAre": "Israel has just walked through the sea on dry ground, and the Egyptian army is gone. The people celebrate with a song. Then reality sets in: three days into the desert they find no good water, and the complaining of the wilderness years begins, continuing in chapter 16.",
     "keyFigures": [
       {
@@ -763,6 +778,7 @@
   },
   "Exodus 16": {
     "summary": "In the wilderness of Sin, the people complain that they had more food in Egypt (Exodus 16:1–3). God promises \"bread from heaven,\" and Moses and Aaron tell the people the LORD has heard them (Exodus 16:4–12). Quail come in the evening and manna in the morning, and each person gathers just enough (Exodus 16:13–21). On the sixth day they gather twice as much so they can rest on the Sabbath (Exodus 16:22–30). A jar of manna is kept as a reminder, and Israel eats manna for forty years (Exodus 16:31–36).",
+    "brief": "As Israel complains of hunger, God sends quail in the evening and provides manna each morning, with instructions for gathering it and resting on the Sabbath.",
     "whereWeAre": "About a month after leaving Egypt, the people run out of food. They complain, and God sends quail and manna, bread from heaven. Chapter 17 brings the next test, a lack of water.",
     "keyFigures": [
       {
@@ -809,12 +825,13 @@
       {
         "verse": 18,
         "reference": "2 Corinthians 8:15",
-        "explanation": "The manna account about gathering without excess or lack."
+        "explanation": "Paul quotes the manna account, where those who gathered much had nothing left over and those who gathered little had no lack."
       }
     ]
   },
   "Exodus 17": {
     "summary": "At Rephidim there is no water, and the people quarrel with Moses, so God tells him to strike a rock at Horeb, and water flows (Exodus 17:1–7). Amalek attacks, and Israel wins while Aaron and Hur hold up Moses' hands (Exodus 17:8–13). God tells Moses to write the victory in a book, and Moses builds an altar called Jehovahnissi (Exodus 17:14–16).",
+    "brief": "God brings water from the rock at Rephidim, and Israel defeats Amalek while Aaron and Hur hold up Moses' hands.",
     "whereWeAre": "God has just given manna in chapter 16, but now there is no water. The people quarrel, and God brings water from a rock. Then Israel fights its first battle, against Amalek, before Moses' father-in-law arrives in chapter 18.",
     "keyFigures": [
       {
@@ -869,6 +886,7 @@
   },
   "Exodus 18": {
     "summary": "Jethro brings Moses' wife and sons to the camp, rejoices at all God has done, and offers sacrifices (Exodus 18:1–12). Watching Moses judge the people from morning to evening, Jethro advises him to choose able men to judge the smaller cases (Exodus 18:13–23). Moses does as he says, and Jethro goes home (Exodus 18:24–27).",
+    "brief": "Jethro visits Moses, rejoices in what God has done, and advises him to appoint capable men to help judge the people.",
     "whereWeAre": "Israel has come through the sea, hunger, thirst, and battle, and is camped near the mountain of God. Moses' father-in-law, Jethro, visits and helps him organize the people. In chapter 19 Israel arrives at Mount Sinai, and the story shifts from escape to covenant.",
     "keyFigures": [
       {
@@ -919,6 +937,7 @@
   },
   "Exodus 19": {
     "summary": "In the third month after leaving Egypt, Israel camps before Mount Sinai, and God calls them to be \"a kingdom of priests, and an holy nation\" (Exodus 19:1–6). The people answer, \"All that the LORD hath spoken we will do\" (Exodus 19:7–8). For three days they wash their clothes and keep away from the mountain (Exodus 19:9–15). Then the LORD comes down on Sinai in fire, with thunder, lightning, smoke, and a loud trumpet (Exodus 19:16–25).",
+    "brief": "Israel camps at Mount Sinai, where God calls them a kingdom of priests and a holy nation and comes down on the mountain in fire.",
     "whereWeAre": "Three months after leaving Egypt, Israel reaches Mount Sinai. God saved them from slavery; now he invites them to be his own people. This chapter prepares them for God to speak the Ten Commandments in chapter 20.",
     "keyFigures": [
       {
@@ -961,6 +980,7 @@
   },
   "Exodus 20": {
     "summary": "God speaks the Ten Commandments, beginning with the reminder that he brought Israel out of Egypt (Exodus 20:1–17). The people are afraid and ask Moses to speak to them instead, and Moses goes near the thick darkness where God is (Exodus 20:18–21). God gives rules for simple altars of earth or uncut stone (Exodus 20:22–26).",
+    "brief": "God speaks the Ten Commandments to Israel from Sinai, and the frightened people ask Moses to speak with God for them.",
     "whereWeAre": "Israel is camped at Mount Sinai and watched God come down on the mountain in fire and smoke in chapter 19. Now God speaks the Ten Commandments. They are the heart of the covenant, and chapters 21–23 show how they apply to daily life.",
     "keyFigures": [
       {
@@ -1004,107 +1024,108 @@
       {
         "verse": 5,
         "reference": "Deuteronomy 5:9",
-        "explanation": "The second commandment repeats God's prohibition of bowing to or serving idols."
+        "explanation": "Deuteronomy repeats the command not to bow down to or serve idols."
       },
       {
         "verse": 6,
         "reference": "Deuteronomy 5:10",
-        "explanation": "The second commandment repeats God's promise of mercy to those who love him and keep his commandments."
+        "explanation": "Deuteronomy repeats God's promise of mercy to those who love him and keep his commandments."
       },
       {
         "verse": 12,
         "reference": "Deuteronomy 5:16",
-        "explanation": "Repeated commandment: honoring one's father and mother. Also found in Deuteronomy 5:16."
+        "explanation": "Deuteronomy repeats the command to honor father and mother, along with its promise of long life."
       },
       {
         "verse": 12,
         "reference": "Ephesians 6:2-3",
-        "explanation": "The commandment to honor father and mother and its promise."
+        "explanation": "Paul quotes the command to honor father and mother and points out its accompanying promise."
       },
       {
         "verse": 12,
         "reference": "Luke 18:20",
-        "explanation": "The command to honor father and mother."
+        "explanation": "Jesus includes the command to honor father and mother among the commandments he names."
       },
       {
         "verse": 12,
         "reference": "Mark 10:19",
-        "explanation": "The command to honor father and mother."
+        "explanation": "Jesus includes the command to honor father and mother among the commandments he names."
       },
       {
         "verse": 12,
         "reference": "Mark 7:10",
-        "explanation": "The command to honor father and mother."
+        "explanation": "Jesus cites Moses' command to honor father and mother while challenging traditions that set it aside."
       },
       {
         "verse": 12,
         "reference": "Matthew 15:4",
-        "explanation": "The command to honor father and mother."
+        "explanation": "Jesus cites God's command to honor father and mother while condemning traditions that undermine it."
       },
       {
         "verse": 12,
         "reference": "Matthew 19:19",
-        "explanation": "The command to honor father and mother."
+        "explanation": "Jesus repeats the command to honor father and mother in his conversation about the commandments."
       },
       {
         "verse": 13,
         "reference": "Deuteronomy 5:17",
-        "explanation": "Repeated commandment: identical prohibition against killing. Also found in Deuteronomy 5:17."
+        "explanation": "Deuteronomy repeats the commandment prohibiting killing."
       },
       {
         "verse": 13,
         "reference": "James 2:11",
-        "explanation": "The command against murder is explicitly repeated."
+        "explanation": "James cites the command against killing alongside the command against adultery."
       },
       {
         "verse": 13,
         "reference": "Matthew 19:18",
-        "explanation": "The command against murder is explicitly repeated."
+        "explanation": "Jesus repeats the commandment against killing when listing commandments."
       },
       {
         "verse": 13,
         "reference": "Matthew 5:21",
-        "explanation": "The commandment not to kill."
+        "explanation": "Jesus quotes the commandment against killing and goes on to address anger toward others."
       },
       {
         "verse": 13,
         "reference": "Romans 13:9",
-        "explanation": "The command against murder is explicitly repeated."
+        "explanation": "Paul repeats the commandment against killing among commands summed up by loving one's neighbor."
       },
       {
         "verse": 14,
         "reference": "Deuteronomy 5:18",
-        "explanation": "Repeated commandment: prohibition against adultery. Also found in Deuteronomy 5:18."
+        "explanation": "Deuteronomy repeats the commandment against adultery."
       },
       {
         "verse": 14,
         "reference": "Matthew 5:27",
-        "explanation": "The commandment against adultery."
+        "explanation": "Jesus quotes the commandment against adultery and goes on to address lust."
       },
       {
         "verse": 15,
         "reference": "Deuteronomy 5:19",
-        "explanation": "Repeated commandment: identical prohibition against stealing. Also found in Deuteronomy 5:19."
+        "explanation": "Deuteronomy repeats the commandment against stealing."
       },
       {
         "verse": 16,
         "reference": "Deuteronomy 5:20",
-        "explanation": "Repeated commandment: forbid bearing false witness. Also found in Deuteronomy 5:20."
+        "explanation": "Deuteronomy repeats the commandment against bearing false witness against one's neighbor."
       },
       {
         "verse": 17,
         "reference": "Deuteronomy 5:21",
-        "explanation": "Repeated commandment: forbid coveting what belongs to a neighbor. Also found in Deuteronomy 5:21."
+        "explanation": "Deuteronomy repeats the command not to covet anything belonging to one's neighbor."
       },
       {
         "verse": 17,
         "reference": "Romans 7:7",
-        "explanation": "The commandment not to covet."
+        "explanation": "Paul quotes the command not to covet while explaining how the law made him aware of sin."
       }
     ]
   },
   "Exodus 21": {
     "summary": "God gives laws for Hebrew servants, who go free in the seventh year, and for women sold as servants (Exodus 21:1–11). He sets penalties for murder, kidnapping, and injuries, separating deliberate killing from accidents and making the penalty fit the harm (Exodus 21:12–27). An owner is responsible for a dangerous ox or an open pit (Exodus 21:28–36). Some of these laws fit an ancient way of life that can feel strange or troubling to modern readers.",
+    "brief": "God gives Israel laws governing Hebrew servants, violence, bodily injuries, and damage caused by animals, including specific penalties and compensation for different offenses.",
     "whereWeAre": "God has just given the Ten Commandments in chapter 20. Chapters 21–23 apply them to everyday cases, starting here with servants, violence, and injuries. These laws are called \"the book of the covenant\" (Exodus 24:7), which Israel agrees to in chapter 24.",
     "keyFigures": [
       {
@@ -1143,17 +1164,18 @@
       {
         "verse": 17,
         "reference": "Matthew 15:4",
-        "explanation": "Concerning cursing one's father or mother."
+        "explanation": "Jesus cites the law's penalty for cursing one's father or mother while confronting traditions that set aside God's command."
       },
       {
         "verse": 24,
         "reference": "Matthew 5:38",
-        "explanation": "The legal formula eye for eye and tooth for tooth."
+        "explanation": "Jesus quotes the law's 'eye for eye' principle before teaching his disciples not to retaliate against wrongdoing."
       }
     ]
   },
   "Exodus 22": {
     "summary": "Laws cover theft, damage to crops, and property left in someone's care (Exodus 22:1–15). Other laws deal with seduction, sorcery, and sacrifice to other gods (Exodus 22:16–20). God warns that he will hear the cry of the stranger, the widow, and the orphan if they are mistreated (Exodus 22:21–24). Loans to the poor must not be used to exploit them (Exodus 22:25–27), and Israel must honor God and give him its firstfruits and firstborn (Exodus 22:28–31).",
+    "brief": "God gives laws about property, justice, and worship, and warns Israel to protect the stranger, the widow, and the orphan.",
     "whereWeAre": "The laws that began in chapter 21 continue. This chapter covers stolen property, damages, and loans, and it gives special protection to strangers, widows, and orphans. Chapter 23 finishes this section of laws.",
     "keyFigures": [
       {
@@ -1192,6 +1214,7 @@
   },
   "Exodus 23": {
     "summary": "God commands honest witnesses, fair judges, and kindness even to an enemy's animal (Exodus 23:1–9). The land rests every seventh year, and people and animals rest every seventh day (Exodus 23:10–13). Israel gathers for three feasts each year (Exodus 23:14–19). God promises to send an angel ahead of them and to drive out the nations of Canaan, but Israel must not worship their gods (Exodus 23:20–33).",
+    "brief": "God commands fair witnesses and kindness to enemies, sets rest days and three yearly feasts, and promises an angel to lead Israel into the land.",
     "whereWeAre": "This chapter finishes the laws that began in chapter 21. It covers fair courts, rest for the land and for workers, and three yearly feasts. It ends with God's promise to lead Israel into the land, and in chapter 24 the people formally accept the covenant.",
     "keyFigures": [
       {
@@ -1230,6 +1253,7 @@
   },
   "Exodus 24": {
     "summary": "God calls Moses, Aaron, Nadab, Abihu, and seventy elders to come up and worship (Exodus 24:1–2). Moses reads the book of the covenant, the people promise to obey, and he sprinkles them with \"the blood of the covenant\" (Exodus 24:3–8). The elders see the God of Israel and eat and drink before him (Exodus 24:9–11). Then Moses goes up into the cloud and stays on the mountain forty days and forty nights (Exodus 24:12–18).",
+    "brief": "Israel promises to obey the covenant, Moses seals it with sacrificial blood, and he goes up Mount Sinai for forty days and forty nights.",
     "whereWeAre": "God has given the Ten Commandments and the laws of chapters 21–23. Now Israel formally agrees to the covenant, sealed with sacrifice and a meal before God. Moses then climbs the mountain for forty days, where he receives the plans for the tabernacle in chapters 25–31.",
     "keyFigures": [
       {
@@ -1280,6 +1304,7 @@
   },
   "Exodus 25": {
     "summary": "God asks the people for willing gifts so that they can build a sanctuary where he will dwell among them (Exodus 25:1–9). He gives the plan for the ark and its mercy seat, with two cherubims of gold (Exodus 25:10–22). He describes the table for the showbread (Exodus 25:23–30) and the lampstand of pure gold, telling Moses to follow the pattern he was shown (Exodus 25:31–40). This begins a long section about the design and building of the tabernacle, God's tent.",
+    "brief": "God asks Israel for willing gifts to build a sanctuary and gives Moses the designs for the ark, the table, and the lampstand.",
     "whereWeAre": "Moses is on the mountain for forty days after the covenant ceremony in chapter 24. God begins giving him plans for the tabernacle, a tent where God will live among his people. This chapter covers the ark, the table, and the lampstand, and the plans continue through chapter 31.",
     "keyFigures": [
       {
@@ -1320,12 +1345,13 @@
       {
         "verse": 40,
         "reference": "Hebrews 8:5",
-        "explanation": "Instruction to make the tabernacle according to the pattern shown."
+        "explanation": "Hebrews recalls God's instruction for Moses to make the tabernacle according to the pattern shown on the mountain."
       }
     ]
   },
   "Exodus 26": {
     "summary": "God describes the curtains of fine linen with cherubims, and the coverings of goats' hair and skins (Exodus 26:1–14). The tent stands on boards set in silver sockets and held by bars (Exodus 26:15–30). A veil divides the holy place from the most holy place, where the ark will stand (Exodus 26:31–37).",
+    "brief": "God describes the tabernacle's curtains, framework, and the veil dividing the holy place from the most holy place.",
     "whereWeAre": "In chapter 25 God described the furniture for the tabernacle. Now he describes the tent itself: its curtains, its frames, and the veil that closes off the most holy place. Chapter 27 moves outside to the altar and the courtyard.",
     "keyFigures": [
       {
@@ -1364,6 +1390,7 @@
   },
   "Exodus 27": {
     "summary": "God describes a bronze altar for burnt offerings, with horns on its corners and poles to carry it (Exodus 27:1–8). A courtyard of linen hangings surrounds the tabernacle (Exodus 27:9–19). The people are to bring pure olive oil, and Aaron and his sons must keep the lamp burning before the LORD (Exodus 27:20–21).",
+    "brief": "God describes the bronze altar, the courtyard around the tabernacle, and the oil to keep the lamp burning.",
     "whereWeAre": "Chapter 26 described the tent of the tabernacle. Now the plans move outside, to the bronze altar and the courtyard around it. Chapter 28 turns from the building to the priests who will serve there.",
     "keyFigures": [
       {
@@ -1406,6 +1433,7 @@
   },
   "Exodus 28": {
     "summary": "God chooses Aaron and his sons as priests and tells Moses to have skilled workers make holy garments (Exodus 28:1–5). The ephod carries two stones engraved with the names of the tribes (Exodus 28:6–14). The breastplate holds twelve stones for the twelve tribes, with the Urim and the Thummim (Exodus 28:15–30). Aaron's robe has bells and pomegranates on its hem (Exodus 28:31–35), and his turban bears a gold plate reading \"HOLINESS TO THE LORD\" (Exodus 28:36–38). Coats, sashes, and caps are made for his sons (Exodus 28:39–43).",
+    "brief": "God chooses Aaron and his sons as priests and describes their holy garments, including the ephod, the breastplate with twelve stones, and the gold plate reading “HOLINESS TO THE LORD.”",
     "whereWeAre": "The plans for the tabernacle itself were finished in chapters 25–27. Now God chooses Aaron and his sons as priests and describes the clothes they will wear. Chapter 29 explains how they will be set apart for this work.",
     "keyFigures": [
       {
@@ -1456,6 +1484,7 @@
   },
   "Exodus 29": {
     "summary": "God explains how Aaron and his sons will be set apart: washing, dressing, anointing, and sacrifices over seven days (Exodus 29:1–37). A lamb is to be offered every morning and every evening (Exodus 29:38–42). God promises to meet with Israel and to \"dwell among the children of Israel\" (Exodus 29:43–46).",
+    "brief": "God explains how to set Aaron and his sons apart as priests, commands daily offerings, and promises to dwell among Israel.",
     "whereWeAre": "Chapter 28 described the priests' clothes. This chapter explains the seven-day ceremony that will set Aaron and his sons apart as priests. It ends with God's promise to live among Israel, and chapter 30 adds the last items for the tabernacle.",
     "keyFigures": [
       {
@@ -1498,6 +1527,7 @@
   },
   "Exodus 30": {
     "summary": "God describes a golden altar for burning incense every morning and evening (Exodus 30:1–10). Every man counted in a census gives half a shekel, rich and poor alike (Exodus 30:11–16). A bronze basin is made for the priests to wash in (Exodus 30:17–21). God gives recipes for the holy anointing oil (Exodus 30:22–33) and the holy incense, which must never be made for personal use (Exodus 30:34–38).",
+    "brief": "God describes the incense altar, the half-shekel offering, the bronze basin, and the holy anointing oil and incense.",
     "whereWeAre": "The priests and their ordination were described in chapters 28–29. Now God adds the last pieces of the plan: the incense altar, a census offering, a washing basin, and special oil and incense. Chapter 31 names the craftsmen and ends Moses' forty days on the mountain.",
     "keyFigures": [
       {
@@ -1540,6 +1570,7 @@
   },
   "Exodus 31": {
     "summary": "God fills Bezaleel of Judah with his Spirit and gives him Aholiab of Dan to lead the work on the tabernacle (Exodus 31:1–11). He repeats that the Sabbath is a sign between him and Israel forever (Exodus 31:12–17). Then he gives Moses \"two tables of testimony\" written \"with the finger of God\" (Exodus 31:18).",
+    "brief": "God fills Bezalel with his Spirit, appoints skilled workers for the tabernacle, commands Israel to keep the Sabbath, and gives Moses the stone tablets.",
     "whereWeAre": "This is the last of the tabernacle instructions that began in chapter 25. God names the craftsmen, repeats the Sabbath command, and gives Moses the two stone tablets. But while Moses has been on the mountain, the people below have been busy, as chapter 32 reveals.",
     "keyFigures": [
       {
@@ -1586,6 +1617,7 @@
   },
   "Exodus 32": {
     "summary": "While Moses is on the mountain, the people ask Aaron to make them gods, and he makes a golden calf (Exodus 32:1–6). God tells Moses what they have done, and Moses pleads for them (Exodus 32:7–14). Moses comes down, breaks the tablets, and burns the calf (Exodus 32:15–20). Aaron makes excuses (Exodus 32:21–24), and the Levites answer Moses' call and kill about three thousand men (Exodus 32:25–29). Moses offers his own life for the people's sin, and the LORD sends a plague (Exodus 32:30–35).",
+    "brief": "While Moses is on the mountain, Aaron makes a golden calf for the people, and Moses breaks the tablets, then pleads with God for their forgiveness.",
     "whereWeAre": "Moses has been on the mountain for forty days receiving God's plans in chapters 25–31. Meanwhile, the people grow tired of waiting and make a golden calf. Only weeks after promising to obey, they break the covenant, and chapters 33–34 ask whether God will still go with them.",
     "keyFigures": [
       {
@@ -1642,12 +1674,13 @@
       {
         "verse": 6,
         "reference": "1 Corinthians 10:7",
-        "explanation": "Israel eating, drinking, and rising to play."
+        "explanation": "Paul quotes Israel's eating, drinking, and rising to play during the golden calf incident as a warning against idolatry."
       }
     ]
   },
   "Exodus 33": {
     "summary": "God tells Israel to go on to the land but says he will not go with them himself, and the people mourn and take off their ornaments (Exodus 33:1–6). Moses meets the LORD in a tent outside the camp, where God speaks with him \"face to face\" (Exodus 33:7–11). Moses pleads for God's presence to go with them, and God agrees (Exodus 33:12–17). When Moses asks to see God's glory, God covers him with his hand so that he sees only God's back (Exodus 33:18–23).",
+    "brief": "God warns that he will not go among Israel, but after Moses pleads, he promises his presence and tells Moses he will show him his glory.",
     "whereWeAre": "The golden calf in chapter 32 has broken the covenant, and God says he will not go with Israel himself. Moses pleads with God to stay with his people. God agrees and promises to show Moses his glory, which happens in chapter 34.",
     "keyFigures": [
       {
@@ -1694,12 +1727,13 @@
       {
         "verse": 19,
         "reference": "Romans 9:15",
-        "explanation": "Words about having mercy and compassion."
+        "explanation": "Paul quotes God's declaration to Moses that he will show mercy and compassion according to his will."
       }
     ]
   },
   "Exodus 34": {
     "summary": "Moses cuts two new tablets, and the LORD passes by, proclaiming that he is \"merciful and gracious, longsuffering\" (Exodus 34:1–9). God renews the covenant and its commands about worship, the feasts, and the firstborn, and Moses spends forty more days on the mountain (Exodus 34:10–28). When he comes down, his face shines, so he wears a veil after speaking God's words to the people (Exodus 34:29–35).",
+    "brief": "God renews the covenant with new tablets, proclaims himself merciful and gracious, and Moses' face shines after he speaks with him.",
     "whereWeAre": "Moses broke the first stone tablets in chapter 32 and pleaded with God in chapter 33. Now God gives new tablets and renews the covenant. Moses comes down with a shining face, and in chapter 35 the building of the tabernacle begins.",
     "keyFigures": [
       {
@@ -1742,12 +1776,13 @@
       {
         "verse": 6,
         "reference": "Numbers 14:18",
-        "explanation": "Description of himself as longsuffering, merciful, and forgiving in his intercession."
+        "explanation": "Moses repeats God's description of himself as longsuffering and abundant in mercy while pleading for Israel."
       }
     ]
   },
   "Exodus 35": {
     "summary": "Moses repeats the Sabbath command (Exodus 35:1–3), then asks everyone \"of a willing heart\" to bring gifts for the tabernacle (Exodus 35:4–19). Men and women bring gold, cloth, skins, wood, and spices, and skilled women spin yarn (Exodus 35:20–29). Moses names Bezaleel and Aholiab as the master craftsmen and teachers (Exodus 35:30–35).",
+    "brief": "Moses repeats the Sabbath command and asks for gifts, and willing men and women bring materials for the tabernacle.",
     "whereWeAre": "The covenant has been renewed after the golden calf in chapters 32–34. Now Israel finally starts to build the tabernacle God described in chapters 25–31. The people bring gifts, and the work continues through chapter 40.",
     "keyFigures": [
       {
@@ -1798,6 +1833,7 @@
   },
   "Exodus 36": {
     "summary": "The people bring so many gifts that the workers tell Moses there is more than enough, and he stops the giving (Exodus 36:1–7). The craftsmen make the curtains and coverings (Exodus 36:8–19), the boards and bars (Exodus 36:20–34), and the veil and the door hanging (Exodus 36:35–38).",
+    "brief": "The people bring more than enough, and the skilled workers begin building the tabernacle's curtains, frames, and veil.",
     "whereWeAre": "In chapter 35 the people began bringing gifts for the tabernacle. They bring so much that Moses has to tell them to stop. Then the craftsmen make the curtains and frames, and chapter 37 turns to the furniture.",
     "keyFigures": [
       {
@@ -1844,6 +1880,7 @@
   },
   "Exodus 37": {
     "summary": "Bezaleel makes the ark and the mercy seat with its cherubims (Exodus 37:1–9) and the table for the showbread (Exodus 37:10–16). He makes the lampstand of pure gold, with its flowers and buds (Exodus 37:17–24), and the altar of incense, the holy oil, and the incense (Exodus 37:25–29). Everything follows the designs God gave Moses in chapters 25–30.",
+    "brief": "Bezaleel makes the ark, the table, the lampstand, and the incense altar, following the designs God gave Moses.",
     "whereWeAre": "The tent's curtains and frames were made in chapter 36. Now Bezaleel makes the furniture for the inside: the ark, the table, the lampstand, and the incense altar. Chapter 38 moves out to the altar and the courtyard.",
     "keyFigures": [
       {
@@ -1878,6 +1915,7 @@
   },
   "Exodus 38": {
     "summary": "The workers make the bronze altar (Exodus 38:1–7) and the bronze basin, from mirrors given by the women who served at the tabernacle door (Exodus 38:8). They make the courtyard and its hangings (Exodus 38:9–20). Then the gold, silver, and bronze are counted under Ithamar, Aaron's son (Exodus 38:21–31). Every gift is counted, showing the work was done honestly.",
+    "brief": "The workers build the bronze altar, the basin, and the courtyard, and the metals given for the tabernacle are carefully counted.",
     "whereWeAre": "The furniture inside the tabernacle was made in chapter 37. This chapter makes the bronze altar, the washing basin, and the courtyard, and it counts the metals used. Chapter 39 finishes with the priests' clothes.",
     "keyFigures": [
       {
@@ -1924,6 +1962,7 @@
   },
   "Exodus 39": {
     "summary": "The workers make the priests' holy garments, the ephod, the breastplate, the robe, and the gold plate, \"as the LORD commanded Moses\" (Exodus 39:1–31). All the finished work is brought to Moses, who sees that it was done just as commanded and blesses the people (Exodus 39:32–43).",
+    "brief": "The workers make the priests' garments as the LORD commanded, and Moses inspects the finished work and blesses the people.",
     "whereWeAre": "The tabernacle and its furniture were made in chapters 36–38. Now the priests' clothes are made, and all the finished work is brought to Moses. He sees it was done just as God commanded, and in chapter 40 the tabernacle is set up.",
     "keyFigures": [
       {
@@ -1962,6 +2001,7 @@
   },
   "Exodus 40": {
     "summary": "God tells Moses to set up the tabernacle on the first day of the first month and to anoint Aaron and his sons as priests (Exodus 40:1–15). Moses sets up the tent and puts everything in its place, doing \"according to all that the LORD commanded him\" (Exodus 40:16–33). Then the cloud covers the tent, and the glory of the LORD fills the tabernacle so that Moses cannot enter (Exodus 40:34–35). From then on, Israel travels when the cloud lifts and stays when it rests (Exodus 40:36–38).",
+    "brief": "Moses sets up the tabernacle, and the glory of the LORD fills it as a cloud that guides Israel's travels.",
     "whereWeAre": "All the pieces of the tabernacle were finished and checked in chapter 39. Now Moses sets it up, and \"the glory of the LORD filled the tabernacle\" (Exodus 40:34). Exodus ends with God living among his people, and Leviticus begins with God speaking to Moses from this tent.",
     "keyFigures": [
       {

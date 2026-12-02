@@ -23,37 +23,7 @@ struct HomePrayerTimerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PrayerTimerCard(
-            isTimerRunning: timerController.isRunning,
-            isPaused: timerController.isPaused,
-            remainingSeconds: timerController.remainingSeconds,
-            totalSeconds: timerController.totalSeconds,
-            formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: verseOfDay,
-            canUndoStop: timerController.undoableStop != nil,
-            onOpenSetup: onOpenSetup,
-            // Presets open the prayer screen when the card's "Guided prayer" switch is on.
-            onStartPreset: { PrayerSessionLauncher.startPreset(minutes: $0, context: modelContext) },
-            onTogglePause: { timerController.togglePause() },
-            onAddOne: { timerController.addOne() },
-            onAddFive: { timerController.addFive() },
-            onStop: { timerController.stop() },
-            onUndoStop: { timerController.undoStop() },
-            onOpenPrayerList: onOpenPrayerList,
-            onBeginGuided: {
-                // With nothing to pray for today, setup offers the starter prayer.
-                if !PrayerSessionLauncher.beginRemembered(context: modelContext) {
-                    guidedReview = GuidedPrayerReviewRequest(minutes: nil)
-                }
-            },
-            onReviewGuided: { guidedReview = GuidedPrayerReviewRequest(minutes: $0) },
-            onReturnToPrayer: canReturnToPrayer ? { PrayerSessionPresenter.shared.returnToSession() } : nil,
-            // The banner above every screen shows the running timer; the card stays compact.
-            onOpenTimer: {
-                Haptics.selection()
-                PrayerTimerBannerState.shared.showsTimer = true
-            }
-            )
+            timerCard
         }
         .sheet(item: $guidedReview, onDismiss: {
             PrayerSessionPresenter.shared.presentQueued()
@@ -65,6 +35,57 @@ struct HomePrayerTimerCard: View {
         }
     }
 
+    // Built apart from `body`, with each action a named method, so the card's long list of
+    // arguments type-checks quickly.
+    private var timerCard: PrayerTimerCard {
+        PrayerTimerCard(
+            isTimerRunning: timerController.isRunning,
+            isPaused: timerController.isPaused,
+            remainingSeconds: timerController.remainingSeconds,
+            totalSeconds: timerController.totalSeconds,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            verseOfDay: verseOfDay,
+            canUndoStop: timerController.undoableStop != nil,
+            onOpenSetup: onOpenSetup,
+            onStartPreset: startPreset,
+            onTogglePause: { timerController.togglePause() },
+            onAddOne: { timerController.addOne() },
+            onAddFive: { timerController.addFive() },
+            onStop: { timerController.stop() },
+            onUndoStop: { timerController.undoStop() },
+            onOpenPrayerList: onOpenPrayerList,
+            onBeginGuided: beginGuided,
+            onReviewGuided: reviewGuided,
+            onReturnToPrayer: canReturnToPrayer ? { returnToPrayer() } : nil,
+            onOpenTimer: openTimer
+        )
+    }
+
+    /// Presets open the prayer screen when the card's "Guided prayer" switch is on.
+    private func startPreset(minutes: Int) {
+        PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext)
+    }
+
+    private func beginGuided() {
+        // With nothing to pray for today, setup offers the starter prayer.
+        if !PrayerSessionLauncher.beginRemembered(context: modelContext) {
+            guidedReview = GuidedPrayerReviewRequest(minutes: nil)
+        }
+    }
+
+    private func reviewGuided(minutes: Int?) {
+        guidedReview = GuidedPrayerReviewRequest(minutes: minutes)
+    }
+
+    private func returnToPrayer() {
+        PrayerSessionPresenter.shared.returnToSession()
+    }
+
+    /// The banner above every screen shows the running timer; the card stays compact.
+    private func openTimer() {
+        Haptics.selection()
+        PrayerTimerBannerState.shared.showsTimer = true
+    }
 }
 
 private struct GuidedPrayerReviewRequest: Identifiable {

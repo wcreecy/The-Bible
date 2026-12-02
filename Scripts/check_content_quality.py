@@ -101,9 +101,12 @@ class Checker:
     def add(self, book, where, check, detail=""):
         self.issues[book].append((where, check, detail))
 
-    def style(self, book, where, text, heading=False):
-        """Checks that apply to every piece of displayed text. Title-case headings may capitalize "His"."""
-        for match in SINGLE_QUOTED.finditer(text):
+    def style(self, book, where, text, heading=False, kjv_quotes=True):
+        """Checks that apply to every piece of displayed text. Title-case headings may capitalize "His".
+
+        Book stories are modern retellings, so they pass kjv_quotes=False to skip the KJV wording check.
+        """
+        for match in SINGLE_QUOTED.finditer(text) if kjv_quotes else []:
             quote = match.group(1)
             normalized = normalize(quote)
             if len(normalized.split()) < 3 or normalized in self.bible or normalized in self.notes:
@@ -189,7 +192,7 @@ class Checker:
         ]
         for query, label in sources:
             for book, text in self.database.execute(query):
-                self.style(book, f"{book} overview: {label}", text)
+                self.style(book, f"{book} overview: {label}", text, kjv_quotes=label != "story")
         for book, passage in self.database.execute("SELECT book_name, passage FROM book_story_sections"):
             self.style(book, f"{book} overview: story heading", passage, heading=True)
 

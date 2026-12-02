@@ -3,7 +3,8 @@
 
 The content is hand-written in Scripts/book_content/*.md (the format is described in
 book_content_tools.py) and replaces the book_history and book_story_sections tables.
-Every quotation must match the app's KJV and every passage label must exist in it.
+Every When & Where quotation must match the app's KJV and every passage label must exist in it.
+Story dialogue is modern wording, so it isn't checked against the KJV.
 
 The script stops if the database holds story sections the .md files would not recreate,
 so a change made directly in the database is never lost; write it back first with
