@@ -52,6 +52,7 @@ struct WhoAmIGameView: View {
             .padding()
         }
         .tabBarContentClearance()
+        .pinnedGameStartAction()
         // Next pinned above the tab bar, so the result and verse never push it out of reach.
         .pinnedGameActionButton(isShown: vm.started && !vm.isComplete && !vm.isPaused && vm.roundOver) {
             roundActions

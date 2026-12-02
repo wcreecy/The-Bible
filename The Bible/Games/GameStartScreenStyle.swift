@@ -78,6 +78,29 @@ struct GameStartActionBar: View {
     }
 }
 
+/// The primary action a game setup screen asks its hosting screen to pin above the tab bar.
+private struct GamePinnedStartAction: Equatable {
+    let title: LocalizedStringKey
+    let tint: Color
+    let isEnabled: Bool
+    let action: () -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        // The action and tint belong to a stable game screen. The values that can change while
+        // setup is visible are the label and whether its content is ready to start.
+        String(describing: lhs.title) == String(describing: rhs.title)
+            && lhs.isEnabled == rhs.isEnabled
+    }
+}
+
+private struct GamePinnedStartActionPreferenceKey: PreferenceKey {
+    static let defaultValue: GamePinnedStartAction? = nil
+
+    static func reduce(value: inout GamePinnedStartAction?, nextValue: () -> GamePinnedStartAction?) {
+        value = nextValue() ?? value
+    }
+}
+
 struct GameSplashLaunchLayout<Preview: View, Configuration: View, Facts: View>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -163,8 +186,8 @@ struct GameSplashLaunchLayout<Preview: View, Configuration: View, Facts: View>: 
                     .frame(minHeight: 360)
                 }
             } else {
-                // Phone layout: everything the player touches sits above the fold, with
-                // Start directly under the settings instead of behind a disclosure.
+                // Phone layout keeps the configuration together while the host pins Start above
+                // the tab bar, so a long setup never pushes the primary action out of reach.
                 VStack(spacing: 16) {
                     facts
 
@@ -181,12 +204,53 @@ struct GameSplashLaunchLayout<Preview: View, Configuration: View, Facts: View>: 
                     ReviewModeSetting()
                     configuration
                         .disabled(!isConfigurationEnabled)
-
-                    GameStartActionBar(startTitle, tint: tint, isEnabled: isStartEnabled, action: startAction)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .preference(
+            key: GamePinnedStartActionPreferenceKey.self,
+            value: horizontalSizeClass == .compact || dynamicTypeSize.isAccessibilitySize
+                ? GamePinnedStartAction(
+                    title: startTitle,
+                    tint: tint,
+                    isEnabled: isStartEnabled,
+                    action: startAction
+                )
+                : nil
+        )
+    }
+}
+
+extension View {
+    /// Pins a setup screen's primary action above the tab bar while its configuration scrolls.
+    func pinnedGameStartAction() -> some View {
+        modifier(GamePinnedStartActionModifier())
+    }
+}
+
+private struct GamePinnedStartActionModifier: ViewModifier {
+    @State private var startAction: GamePinnedStartAction?
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let startAction {
+                    GameStartActionBar(
+                        startAction.title,
+                        tint: startAction.tint,
+                        isEnabled: startAction.isEnabled,
+                        action: startAction.action
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy, value: startAction != nil)
+            .onPreferenceChange(GamePinnedStartActionPreferenceKey.self) { startAction = $0 }
     }
 }
 

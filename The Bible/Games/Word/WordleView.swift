@@ -261,6 +261,7 @@ struct WordleView: View {
     }
     .tabBarContentClearance()
     .environment(\.gameColorBlindMode, colorBlindMode)
+    .pinnedGameStartAction()
     .pinnedGameActionButton(
       isShown: horizontalSizeClass != nil && vm.roundOver && canPlayNextWord
     ) {

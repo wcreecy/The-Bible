@@ -117,6 +117,7 @@ struct QuizView: View {
             .gameKeyboardInput(isActive: vm.phase == .playing && !vm.isPaused, onKey: handleKeyPress)
         }
         .background(AppBackgroundView(tab: .games))
+        .pinnedGameStartAction()
         .verseActionToast($verseToast)
         // Restarts with each question so the first second is a full second.
         .task(id: vm.timerID) {

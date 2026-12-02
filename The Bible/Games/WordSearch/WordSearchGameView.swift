@@ -135,6 +135,7 @@ struct WordSearchGameView: View {
         )
         .onChange(of: vm.grid) { keyboardCell = nil }
         .tabBarContentClearance()
+        .pinnedGameStartAction()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

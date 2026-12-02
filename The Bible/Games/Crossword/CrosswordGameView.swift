@@ -43,6 +43,7 @@ struct CrosswordGameView: View {
     var body: some View {
         gameContent
         .tabBarContentClearance()
+        .pinnedGameStartAction()
         .pinnedGameActionButton(isShown: isPad && vm.phase == .finished) {
             Button("Next Puzzle", systemImage: "arrow.right", action: startPuzzle)
                 .buttonStyle(GameProminentButtonStyle(tint: Self.tint))

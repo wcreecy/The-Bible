@@ -95,6 +95,7 @@ struct ScrambleGameView: View {
             .gameKeyboardInput(isActive: vm.phase == .playing && !vm.isPaused && !isRevealConfirmationPresented && selectedPassage == nil, onKey: handleKeyboardPress)
         }
         .background(AppBackgroundView(tab: .games))
+        .pinnedGameStartAction()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

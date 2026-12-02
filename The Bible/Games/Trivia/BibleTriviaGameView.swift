@@ -59,6 +59,7 @@ struct BibleTriviaGameView: View {
                 )
             }
         }
+        .pinnedGameStartAction()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

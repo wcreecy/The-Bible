@@ -85,6 +85,7 @@ struct BookOrderGameView: View {
             onKey: handleKeyPress
         )
         .tabBarContentClearance()
+        .pinnedGameStartAction()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

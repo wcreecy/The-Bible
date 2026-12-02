@@ -550,13 +550,7 @@ private struct GuidedPrayThroughSummary: View {
     let onPrepareTopics: (() -> Void)?
 
     private var source: String {
-        guard !fallsBack else { return "Next guided prayer" }
-        switch mode {
-        case .suggested, .timerOnly: return "Next guided prayer"
-        case .all: return "All topics"
-        case .lists: return "Lists you chose"
-        case .topics: return "Topics you chose"
-        }
+        "Next Guided Prayer"
     }
 
     /// "Zoe's Health, Zoe's Protection, Mom's Health +2" when titles are allowed, else the count.

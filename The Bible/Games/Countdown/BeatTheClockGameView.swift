@@ -36,6 +36,7 @@ struct BeatTheClockGameView: View {
             actions: { actions },
             timer: { largeTimer }
         )
+        .pinnedGameStartAction()
         .gameKeyboardInput(
             isActive: vm.phase == .playing && !vm.isPaused && !isGiveUpConfirmationPresented && !showAnswers,
             onKey: handleKeyPress

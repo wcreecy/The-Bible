@@ -64,6 +64,7 @@ struct HangmanGameView: View {
             .gameKeyboardInput(isActive: vm.phase == .playing && !isGiveUpConfirmationPresented && selectedPassage == nil, onKey: handleKeyPress)
         }
         .tabBarContentClearance()
+        .pinnedGameStartAction()
         // Pinned above the tab bar, so the answer, clue and verse never push it out of reach.
         .pinnedGameActionButton(isShown: vm.phase == .playing && vm.roundOver) {
             nextWordButton
