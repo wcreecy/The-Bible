@@ -311,7 +311,7 @@ struct SettingsReadingProgressSection: View {
             Text("Reading View")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Choose which bookmark, pinned verse, favorite, note, and Scripture connection icons appear beside each verse reference. Tap a note or Scripture connection icon to open it.")
+                Text("Choose which bookmark, pinned verse, favorite, note, and Scripture connection icons appear beside each verse reference. Tap a note or Scripture connection icon to open it; tap any other icon for that verse's actions.")
                 Text("Read progress reflects your reading statistics and disappears when they are reset.")
                 Text("Printed King James Bibles set supplied words in italics, such as “ye *are* the branches.”")
             }
@@ -357,26 +357,48 @@ struct SettingsVerseMarkersCard: View {
             Divider()
                 .padding(.leading, 36)
 
+            // Each toggle shows its marker as it looks in the reader, so this list doubles as
+            // the legend for those icons.
             VStack(spacing: 10) {
-                Toggle("Bookmark", isOn: $showsBookmarkMarkers)
-                    .accessibilityIdentifier("bookmarkMarkerToggle")
+                Toggle(isOn: $showsBookmarkMarkers) {
+                    markerLabel("Bookmark", systemImage: "bookmark.fill", color: .bookmarkTint)
+                }
+                .accessibilityIdentifier("bookmarkMarkerToggle")
 
-                Toggle("Pinned Verse", isOn: $showsPinnedVerseMarker)
-                    .accessibilityIdentifier("pinnedVerseMarkerToggle")
+                Toggle(isOn: $showsPinnedVerseMarker) {
+                    markerLabel("Pinned Verse", systemImage: "widget.small", color: .orange)
+                }
+                .accessibilityIdentifier("pinnedVerseMarkerToggle")
 
-                Toggle("Favorites", isOn: $showsFavoriteMarkers)
-                    .accessibilityIdentifier("favoriteMarkerToggle")
+                Toggle(isOn: $showsFavoriteMarkers) {
+                    markerLabel("Favorites", systemImage: "heart.fill", color: .red)
+                }
+                .accessibilityIdentifier("favoriteMarkerToggle")
 
-                Toggle("Notes", isOn: $showsNoteMarkers)
-                    .accessibilityIdentifier("noteMarkerToggle")
+                Toggle(isOn: $showsNoteMarkers) {
+                    markerLabel("Notes", systemImage: "note.text", color: .blue)
+                }
+                .accessibilityIdentifier("noteMarkerToggle")
 
-                Toggle("Scripture Connections", isOn: $showsCrossReferenceMarkers)
-                    .accessibilityIdentifier("crossReferenceMarkerToggle")
+                Toggle(isOn: $showsCrossReferenceMarkers) {
+                    markerLabel("Scripture Connections", systemImage: "arrow.triangle.branch", color: .accentColor)
+                }
+                .accessibilityIdentifier("crossReferenceMarkerToggle")
             }
             .padding(.leading, 36)
             .disabled(!showsVerseMarkers)
         }
         .padding(.vertical, 4)
+    }
+
+    private func markerLabel(_ title: LocalizedStringKey, systemImage: String, color: Color) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(color)
+                .opacity(showsVerseMarkers ? 1 : 0.4)
+        }
     }
 }
 

@@ -234,9 +234,13 @@ final class ReadingViewModel {
         markActivity()
     }
 
+    /// The words on the marked verse's actions button, shown until verse actions are first opened.
+    static let verseActionsHintID = "reader.verseActions"
+
     func handleVerseLongPress(verseNumber: Int) {
         menuVerse = verseNumber
         ContextualTipView.complete("reader.shortcuts")
+        ContextualTipView.complete(Self.verseActionsHintID)
         recordDirectEngagement(with: SeenVerseUpdate(
             bookName: currentBook.name,
             chapter: currentChapter.number,

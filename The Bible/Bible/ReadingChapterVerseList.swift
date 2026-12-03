@@ -19,6 +19,10 @@ struct ReadingChapterVerseList: View {
     @AppStorage(ReaderDisplaySettings.showsFavoriteMarkersKey) private var showsFavoriteMarkers: Bool = true
     @AppStorage(ReaderDisplaySettings.showsNoteMarkersKey) private var showsNoteMarkers: Bool = true
     @AppStorage(ReaderDisplaySettings.showsCrossReferenceMarkersKey) private var showsCrossReferenceMarkers: Bool = true
+    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
+    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var tipsResetGeneration = 0
+    @AppStorage(ContextualTipView.dismissedGenerationKey(for: ReadingViewModel.verseActionsHintID))
+    private var verseActionsHintDismissed = -1
     @State private var pencilHoveredVerse: Int?
 
     let bookName: String
@@ -78,6 +82,11 @@ struct ReadingChapterVerseList: View {
         })
     }
 
+    /// Retired the first time the reader opens verse actions, however they open them.
+    private var showsVerseActionsHint: Bool {
+        contextualTipsEnabled && verseActionsHintDismissed != tipsResetGeneration
+    }
+
     var body: some View {
         let verses = viewModel.currentChapter.verses
         // Build this once per update instead of scanning the saved items for every verse.
@@ -104,6 +113,8 @@ struct ReadingChapterVerseList: View {
                 chapterNumber: chapterNumber,
                 isHighlighted: viewModel.highlightedVerse == verse.number,
                 isSelected: viewModel.selectedVerse == verse.number,
+                isShowingActions: viewModel.menuVerse == verse.number,
+                showsActionsHint: showsVerseActionsHint,
                 isFavorite: chapterStatus.favoriteVerseNumbers.contains(verse.number),
                 hasNote: chapterStatus.hasNote(verse.number),
                 isBookmarked: chapterStatus.bookmarkedVerseNumbers.contains(verse.number),
@@ -146,6 +157,14 @@ struct ReadingChapterVerseList: View {
                     let generator = UIImpactFeedbackGenerator(style: .heavy)
                     generator.impactOccurred()
                     viewModel.handleVerseLongPress(verseNumber: number)
+                },
+                onToggleActions: {
+                    Haptics.selection()
+                    if viewModel.menuVerse == verse.number {
+                        viewModel.clearMenuIfNeeded()
+                    } else {
+                        viewModel.handleVerseLongPress(verseNumber: verse.number)
+                    }
                 },
                 onOpenNote: {
                     onOpenNote(verse)

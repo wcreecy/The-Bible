@@ -75,6 +75,27 @@ private struct VerseActionButtonStyle: ButtonStyle {
     }
 }
 
+/// An action row icon with its name underneath, so the row reads without guessing at icons.
+private struct VerseActionLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: systemImage)
+            Text(title)
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+}
+
 /// A verse menu that queries the saved items itself. Screens that show many menus at once
 /// (such as search results) should run the queries once and use `VerseActionMenuContent`.
 @MainActor
@@ -270,22 +291,23 @@ struct VerseActionMenuContent: View {
         switch presentation {
         case .buttons:
             // One-tap highlight colors, then the most-used actions: the three ways to keep a
-            // verse and Share. The rest are in More, with text labels.
+            // verse and Share. Each is named under its icon; the rest are in More.
             VStack(spacing: 4) {
                 if showsHighlightColors {
                     highlightColorStrip
                 }
 
                 HStack(spacing: 0) {
+                    // The same icon as the note marker beside the verse, so the two read as one.
                     Button(action: { isShowingNoteEditor = true }) {
-                        Image(systemName: "highlighter")
+                        VerseActionLabel("Note", systemImage: "note.text")
                             .foregroundStyle(existingNote == nil ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.accentColor))
                     }
                     .accessibilityLabel(noteActionTitle)
                     .frame(maxWidth: .infinity)
 
                     Button(action: toggleFavorite) {
-                        Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        VerseActionLabel("Favorite", systemImage: isFavorite ? "heart.fill" : "heart")
                             .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
                     }
                     .accessibilityLabel(favoriteActionTitle)
@@ -293,7 +315,7 @@ struct VerseActionMenuContent: View {
 
                     // The one bookmark: where the reader stopped, shown first by Continue Reading.
                     Button(action: bookmark) {
-                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                        VerseActionLabel("Bookmark", systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(isBookmarked ? AnyShapeStyle(Color.bookmarkTint) : AnyShapeStyle(.primary))
                     }
                     .accessibilityLabel(bookmarkActionTitle)
@@ -305,7 +327,7 @@ struct VerseActionMenuContent: View {
                     // Every icon in this row is primary until its action is on (a red heart, a
                     // filled bookmark), so color always means "this verse has it".
                     VerseShareMenu(verse: verse, onCopy: copy, onCreateImage: showImageComposer) {
-                        Image(systemName: "square.and.arrow.up")
+                        VerseActionLabel("Share", systemImage: "square.and.arrow.up")
                             .frame(minWidth: 40, minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -316,7 +338,7 @@ struct VerseActionMenuContent: View {
                     Menu {
                         menuItems(omitting: [.note, .favorite, .bookmark, .copy, .share, .chapterInsights])
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        VerseActionLabel("More", systemImage: "ellipsis.circle")
                             .frame(minWidth: 40, minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -544,7 +566,7 @@ struct VerseActionMenuContent: View {
         Button {
             isShowingNoteEditor = true
         } label: {
-            Label(noteActionTitle, systemImage: "highlighter")
+            Label(noteActionTitle, systemImage: "note.text")
         }
     }
 

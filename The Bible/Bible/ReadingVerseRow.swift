@@ -22,6 +22,11 @@ struct ReadingVerseRow: View {
     let isHighlighted: Bool
     /// The verse the reader tapped to keep their place.
     let isSelected: Bool
+    /// This verse's action row is open below it.
+    let isShowingActions: Bool
+    /// Spells out what the marked verse's actions button does, until the reader first opens
+    /// verse actions.
+    let showsActionsHint: Bool
     let isFavorite: Bool
     let hasNote: Bool
     let isBookmarked: Bool
@@ -53,6 +58,8 @@ struct ReadingVerseRow: View {
     let onVisibilityChange: (Bool) -> Void
     let onTap: (Verse) -> Void
     let onLongPress: (Int) -> Void
+    /// Opens or closes the verse's action row; used by the actions button and the saved markers.
+    let onToggleActions: () -> Void
     /// Opens the verse's note; used by the note marker.
     let onOpenNote: () -> Void
     /// Opens the Scripture connections associated with this verse.
@@ -104,6 +111,13 @@ struct ReadingVerseRow: View {
 
                     if showsMarkers {
                         markers
+                    }
+
+                    // The marked verse shows where its actions are, so tapping again isn't the
+                    // only (and an invisible) way to find them. Other verses stay uncluttered.
+                    if isSelected {
+                        Spacer(minLength: 0)
+                        actionsButton
                     }
                 }
                 .font(.caption)
@@ -199,21 +213,48 @@ struct ReadingVerseRow: View {
             .contentShape(Rectangle().inset(by: -10))
                 .accessibilityHidden(true)
         }
+        // Every marker can be tapped. These three open the verse's actions, where each is
+        // changed, so no icon beside a verse is just decoration.
         if showsFavoriteMarker && isFavorite {
-            Image(systemName: "heart.fill")
-                .foregroundStyle(.red)
-                .accessibilityHidden(true)
+            savedMarker(systemImage: "heart.fill", color: .red)
         }
         if showsBookmarkMarker && isBookmarked {
-            Image(systemName: "bookmark.fill")
-                .foregroundStyle(Color.bookmarkTint)
-                .accessibilityHidden(true)
+            savedMarker(systemImage: "bookmark.fill", color: .bookmarkTint)
         }
         if showsPinnedVerseMarker && isPinnedToWidget {
-            Image(systemName: "widget.small")
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
+            savedMarker(systemImage: "widget.small", color: .orange)
         }
+    }
+
+    private func savedMarker(systemImage: String, color: Color) -> some View {
+        Button(action: onToggleActions) {
+            Image(systemName: systemImage)
+                .foregroundStyle(color)
+        }
+        .buttonStyle(.plain)
+        .contentShape(Rectangle().inset(by: -10))
+        .accessibilityHidden(true)
+    }
+
+    /// Opens the marked verse's actions. Named in words until the reader has found them once.
+    private var actionsButton: some View {
+        Button(action: onToggleActions) {
+            if showsActionsHint && !isShowingActions {
+                Label("Tap for notes & more", systemImage: "ellipsis.circle")
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Self.placeColor.opacity(0.15), in: Capsule())
+            } else {
+                Image(systemName: isShowingActions ? "ellipsis.circle.fill" : "ellipsis.circle")
+                    .imageScale(.large)
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Self.placeColor)
+        .contentShape(Rectangle().inset(by: -10))
+        // The row's own "Show verse actions" action covers this for VoiceOver.
+        .accessibilityHidden(true)
+        .accessibilityIdentifier("verseActionsButton")
     }
 
     /// The color of "your place": the verse the reader opened at, and the verse tapped to keep

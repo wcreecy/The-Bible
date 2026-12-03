@@ -203,14 +203,14 @@ struct ReaderTips: View {
             ContextualTipView(
                 id: tip.rawValue,
                 title: "Reader shortcuts",
-                message: "Tap a verse to select it, then tap it again for notes, highlights, favorites, and more. Swipe left or right to change chapters.",
+                message: "Tap a verse to mark your place. Tap the ⋯ beside it, or the verse again, for notes, highlights, favorites, and more. Press and hold any verse for its actions without moving your place. Swipe left or right to change chapters.",
                 systemImage: "hand.draw"
             )
         case .statusIcons:
             ContextualTipView(
                 id: tip.rawValue,
                 title: "Understand verse icons",
-                message: "Icons beside a verse's reference show your bookmark, favorites, notes, and Scripture connections. Tap a note or Scripture connection icon to open it. Change this in Settings › Bible Reader.",
+                message: "Icons beside a verse's reference show your bookmark, favorites, notes, and Scripture connections. Tap a note or Scripture connection icon to open it, or any other icon for the verse's actions. Change this in Settings › Bible Reader.",
                 systemImage: "info.circle"
             )
         }
