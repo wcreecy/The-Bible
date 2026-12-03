@@ -10,6 +10,64 @@ struct PrayerStatsSummary {
 
     var weekSeconds: Int { week.reduce(0) { $0 + $1.seconds } }
     var hasHistory: Bool { bestStreak > 0 || lastSessionSeconds > 0 }
+
+    /// Weeks start on Sunday, matching the card's day labels.
+    static var weekCalendar: Calendar {
+        var calendar = Calendar.autoupdatingCurrent
+        calendar.timeZone = .autoupdatingCurrent
+        calendar.firstWeekday = 1
+        return calendar
+    }
+
+    /// Builds the summary from per-day totals. Streaks continue from the archive's saved
+    /// run, so days removed by the retention cutoff still count.
+    static func make(
+        dailyTotals totals: [String: Int],
+        archive: DailyTimeArchive?,
+        lastSessionSeconds: Int = 0,
+        now: Date = Date(),
+        calendar cal: Calendar = weekCalendar
+    ) -> PrayerStatsSummary {
+        let minimum = DailyTimeArchive.minimumStreakSeconds
+        let today = cal.startOfDay(for: now)
+        var summary = PrayerStatsSummary()
+        summary.lastSessionSeconds = lastSessionSeconds
+
+        if let interval = cal.dateInterval(of: .weekOfYear, for: now) {
+            summary.week = (0..<7).compactMap { offset in
+                guard let date = cal.date(byAdding: .day, value: offset, to: interval.start) else { return nil }
+                return (date, totals[BibleStatsStore.isoDateString(date, calendar: cal), default: 0])
+            }
+        }
+
+        func metMinimum(on date: Date) -> Bool {
+            totals[BibleStatsStore.isoDateString(date, calendar: cal), default: 0] >= minimum
+        }
+
+        // Walk forward from the archive's cutoff, or from the first recorded day.
+        var runner = StreakRunner()
+        var cursor = today
+        if let archive, let cutoff = StatsHistoryRetention.date(fromDayKey: archive.cutoff, calendar: cal) {
+            cursor = cal.startOfDay(for: cutoff)
+            runner = StreakRunner(run: archive.streakRunAtCutoff, best: archive.bestStreak)
+        } else if let earliest = totals.keys.min(),
+                  let earliestDate = StatsHistoryRetention.date(fromDayKey: earliest, calendar: cal) {
+            cursor = cal.startOfDay(for: earliestDate)
+        }
+        while cursor < today {
+            runner.advance(goalMet: metMinimum(on: cursor))
+            guard let next = cal.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+
+        // Today counts once its minimum is met; until then the streak runs through yesterday.
+        if metMinimum(on: today) {
+            runner.advance(goalMet: true)
+        }
+        summary.currentStreak = runner.run
+        summary.bestStreak = runner.best
+        return summary
+    }
 }
 
 /// What a timer session is for. Each kind keeps its own stats, so study time never
@@ -56,6 +114,14 @@ nonisolated enum PrayerTimerKind: String, CaseIterable, Identifiable, Sendable {
         case .study: "studyLastSessionV1"
         }
     }
+
+    /// Days older than the retention cutoff, folded into running totals.
+    var archiveKey: String {
+        switch self {
+        case .prayer: "prayerHistoryArchiveV1"
+        case .study: "studyHistoryArchiveV1"
+        }
+    }
 }
 
 extension Notification.Name {
@@ -85,7 +151,7 @@ final class PrayerStatsStore {
 
     /// The store that syncs under the given iCloud key, if any.
     static func store(owningKey key: String) -> PrayerStatsStore? {
-        all.first { $0.contributionsKey == key || $0.lastSessionKey == key }
+        all.first { $0.contributionsKey == key || $0.lastSessionKey == key || $0.archiveKey == key }
     }
 
     let kind: PrayerTimerKind
@@ -96,9 +162,14 @@ final class PrayerStatsStore {
 
     var contributionsKey: String { kind.contributionsKey }
     var lastSessionKey: String { kind.lastSessionKey }
+    var archiveKey: String { kind.archiveKey }
+
+    var history: DailyTimeHistory {
+        DailyTimeHistory(contributionsKey: contributionsKey, archiveKey: archiveKey)
+    }
 
     /// Seconds per day per device.
-    typealias Contributions = [String: [String: Int]]
+    typealias Contributions = DailyTimeArchive.Contributions
 
     /// The most recent session on any device; the latest one wins when merging.
     struct LastSession: Codable, Equatable {
@@ -107,7 +178,7 @@ final class PrayerStatsStore {
     }
 
     /// A day counts toward the prayer streak once this much time is recorded.
-    static let minimumStreakSeconds = 60
+    static let minimumStreakSeconds = DailyTimeArchive.minimumStreakSeconds
 
     // Written by the first, device-only version; moved into the synced keys on first load.
     private let legacyDailyKey = "prayerDailySecondsV1"
@@ -115,12 +186,7 @@ final class PrayerStatsStore {
 
     private var defaults: UserDefaults { .standard }
 
-    private var calendar: Calendar {
-        var calendar = Calendar.autoupdatingCurrent
-        calendar.timeZone = .autoupdatingCurrent
-        calendar.firstWeekday = 1
-        return calendar
-    }
+    private var calendar: Calendar { PrayerStatsSummary.weekCalendar }
 
     // MARK: - Storage
 
@@ -148,9 +214,26 @@ final class PrayerStatsStore {
         }
     }
 
-    /// Seconds per day, summed across devices.
+    /// Seconds per day, summed across devices. Days older than the retention cutoff are only
+    /// in the archive.
     func dailySeconds() -> [String: Int] {
         loadContributions().mapValues { devices in devices.values.reduce(0) { $0 + max(0, $1) } }
+    }
+
+    /// Every recorded second, including archived days.
+    var allTimeSeconds: Int {
+        dailySeconds().values.reduce(0, +) + (history.loadArchive()?.totalSeconds ?? 0)
+    }
+
+    /// Folds days older than the retention cutoff into the archive and syncs both records
+    /// if anything moved. Safe to call often; it only does work once a month.
+    func compactHistoryIfNeeded(now: Date = Date()) {
+        var contributions = loadContributions()
+        guard !contributions.isEmpty, history.compact(&contributions, now: now) else { return }
+        saveContributions(contributions)
+        iCloudSyncCoordinator.shared.pushKey(archiveKey)
+        iCloudSyncCoordinator.shared.pushKey(contributionsKey)
+        AppDataChanges.shared.prayerStatsChanged()
     }
 
     private func migrateLegacyIfNeeded() {
@@ -208,6 +291,7 @@ final class PrayerStatsStore {
     func clearLocal() {
         defaults.removeObject(forKey: contributionsKey)
         defaults.removeObject(forKey: lastSessionKey)
+        history.clearArchive()
         defaults.removeObject(forKey: legacyDailyKey)
         defaults.removeObject(forKey: legacyLastSessionKey)
         AppDataChanges.shared.prayerStatsChanged()
@@ -238,53 +322,13 @@ final class PrayerStatsStore {
     // MARK: - Summary
 
     func summary(now: Date = Date()) -> PrayerStatsSummary {
-        let totals = dailySeconds()
-        let cal = calendar
-        let today = cal.startOfDay(for: now)
-        var summary = PrayerStatsSummary()
-        summary.lastSessionSeconds = loadLastSession()?.seconds ?? 0
-
-        if let interval = cal.dateInterval(of: .weekOfYear, for: now) {
-            summary.week = (0..<7).compactMap { offset in
-                guard let date = cal.date(byAdding: .day, value: offset, to: interval.start) else { return nil }
-                return (date, totals[BibleStatsStore.isoDateString(date, calendar: cal), default: 0])
-            }
-        }
-
-        func prayed(on date: Date) -> Bool {
-            totals[BibleStatsStore.isoDateString(date, calendar: cal), default: 0] >= Self.minimumStreakSeconds
-        }
-
-        // Current streak: today counts once prayed; until then the streak runs through yesterday.
-        var day = today
-        if !prayed(on: day) {
-            day = cal.date(byAdding: .day, value: -1, to: day) ?? day
-        }
-        while prayed(on: day) {
-            summary.currentStreak += 1
-            guard let previous = cal.date(byAdding: .day, value: -1, to: day) else { break }
-            day = previous
-        }
-
-        // Best streak over every recorded day.
-        let prayedDays = totals
-            .filter { $0.value >= Self.minimumStreakSeconds }
-            .compactMap { StatsHistoryRetention.date(fromDayKey: $0.key, calendar: cal) }
-            .map { cal.startOfDay(for: $0) }
-            .sorted()
-        var run = 0
-        var previous: Date?
-        for date in prayedDays {
-            if let previous, cal.dateComponents([.day], from: previous, to: date).day == 1 {
-                run += 1
-            } else {
-                run = 1
-            }
-            summary.bestStreak = max(summary.bestStreak, run)
-            previous = date
-        }
-
-        return summary
+        PrayerStatsSummary.make(
+            dailyTotals: dailySeconds(),
+            archive: history.loadArchive(),
+            lastSessionSeconds: loadLastSession()?.seconds ?? 0,
+            now: now,
+            calendar: calendar
+        )
     }
 }
 
@@ -298,14 +342,55 @@ func prayerMinutesText(_ seconds: Int) -> String {
     return "\(hours) hr \(rest) min"
 }
 
-/// Prayer and study stats for the Stats screen, one kind at a time.
+/// What the Prayer & Study card shows: one timer kind, or time in the Study Bible screens.
+private enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
+    // The first two match `PrayerTimerKind`'s raw values, so a saved selection carries over.
+    case prayer
+    case study
+    case studyBible
+
+    var id: String { rawValue }
+
+    var timerKind: PrayerTimerKind? {
+        PrayerTimerKind(rawValue: rawValue)
+    }
+
+    /// "Study Timer", so it isn't mistaken for the time in study screens, which is
+    /// "Study Bible" here and "Study" on the Your Time card.
+    var pickerTitle: String {
+        switch self {
+        case .prayer: PrayerTimerKind.prayer.title
+        case .study: PrayerTimerKind.study.sessionName
+        case .studyBible: "Study Bible"
+        }
+    }
+
+    var systemImage: String {
+        timerKind?.systemImage ?? "text.book.closed.fill"
+    }
+
+    /// The activity in a sentence, such as "5 min of prayer".
+    var activityName: String {
+        timerKind?.title.lowercased() ?? "Study Bible time"
+    }
+
+    func summary() -> PrayerStatsSummary {
+        if let timerKind {
+            PrayerStatsStore.store(for: timerKind).summary()
+        } else {
+            StudyTimeTracker.shared.summary()
+        }
+    }
+}
+
+/// Prayer, study timer, and Study Bible stats for the Stats screen, one at a time.
 struct PrayerStatsCard: View {
     private let weekdaySymbols = ["S", "M", "T", "W", "Th", "F", "Sa"]
 
     @AppStorage(AppStorageKey.prayerStatsSelectedKind) private var selectedKindRaw = PrayerTimerKind.prayer.rawValue
 
-    private var kind: PrayerTimerKind {
-        PrayerTimerKind(rawValue: selectedKindRaw) ?? .prayer
+    private var source: PrayerStatsCardSource {
+        PrayerStatsCardSource(rawValue: selectedKindRaw) ?? .prayer
     }
 
     /// Bumped when prayer stats change so the summary is recomputed.
@@ -313,21 +398,19 @@ struct PrayerStatsCard: View {
 
     var body: some View {
         let _ = revision
-        let summary = PrayerStatsStore.store(for: kind).summary()
+        let summary = source.summary()
         let maxSeconds = max(60, summary.week.map(\.seconds).max() ?? 0)
 
         HeroCard(
             title: "Prayer & Study",
             subtitle: nil,
-            icon: kind.systemImage,
+            icon: source.systemImage,
             tint: .indigo
         ) {
             VStack(alignment: .leading, spacing: 16) {
-                Picker("Timer type", selection: $selectedKindRaw) {
-                    ForEach(PrayerTimerKind.allCases) { kind in
-                        // "Study Timer", so it isn't mistaken for the time in study screens
-                        // that the Your Time card calls Study.
-                        Text(kind == .study ? kind.sessionName : kind.title).tag(kind.rawValue)
+                Picker("Activity", selection: $selectedKindRaw) {
+                    ForEach(PrayerStatsCardSource.allCases) { source in
+                        Text(source.pickerTitle).tag(source.rawValue)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -351,7 +434,7 @@ struct PrayerStatsCard: View {
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(
-                            "\(day.date.formatted(.dateTime.weekday(.wide))), \(prayerMinutesText(day.seconds)) of \(kind.title.lowercased())"
+                            "\(day.date.formatted(.dateTime.weekday(.wide))), \(prayerMinutesText(day.seconds)) of \(source.activityName)"
                         )
                     }
                 }
@@ -361,17 +444,25 @@ struct PrayerStatsCard: View {
                     Label("Last session: \(prayerMinutesText(summary.lastSessionSeconds))", systemImage: "clock.arrow.circlepath")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                } else if kind == .prayer {
-                    Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 } else {
-                    Text("Start the timer on Home as \(kind.title) to track your \(kind.title.lowercased()) time here.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    switch source {
+                    case .prayer:
+                        Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    case .study:
+                        Text("Start the timer on Home as Study to track your study time here.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    case .studyBible:
+                        // Study Bible time has no sessions, so this explains what's counted.
+                        Text("Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
-                if kind == .prayer {
+                if source == .prayer {
                     PrayerTopicStatsSection(tint: .indigo)
                 }
             }
@@ -379,6 +470,9 @@ struct PrayerStatsCard: View {
         // Refresh on appear too, in case stats changed while Stats was hidden.
         .onAppear { revision += 1 }
         .onChange(of: AppDataChanges.shared.prayerStats) {
+            revision += 1
+        }
+        .onChange(of: AppDataChanges.shared.studyTime) {
             revision += 1
         }
     }

@@ -4,14 +4,22 @@ import Foundation
 /// at 1 MB, so per-day records older than this are folded into running totals or dropped.
 enum StatsHistoryRetention {
     static let retainedMonths = 24
+    /// Prayer, study timer, and Study Bible time. Their per-day records only feed the current
+    /// week and streaks, and their archives keep totals and streaks exact, so a shorter window
+    /// leaves room in the store for reading history.
+    static let retainedTimeMonths = 6
 
     /// The first day still kept per day, as a `yyyy-MM-dd` key: the 1st of the month
-    /// `retainedMonths` ago. It moves once a month, so archives change rarely.
-    static func cutoffDayKey(now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) -> String {
+    /// `months` ago. It moves once a month, so archives change rarely.
+    static func cutoffDayKey(
+        now: Date = Date(),
+        months: Int = retainedMonths,
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> String {
         var cal = calendar
         cal.timeZone = .autoupdatingCurrent
         let monthStart = cal.date(from: cal.dateComponents([.year, .month], from: now)) ?? now
-        let cutoff = cal.date(byAdding: .month, value: -retainedMonths, to: monthStart) ?? monthStart
+        let cutoff = cal.date(byAdding: .month, value: -months, to: monthStart) ?? monthStart
         return BibleStatsStore.isoDateString(cutoff, calendar: cal)
     }
 

@@ -10,6 +10,9 @@ struct DailyTimeArchive: Codable, Equatable {
     /// Seconds per day per device, the layout of the per-day records this archive replaces.
     typealias Contributions = [String: [String: Int]]
 
+    /// A day counts toward a streak once this much time is recorded.
+    static let minimumStreakSeconds = 60
+
     /// Days before this `yyyy-MM-dd` key are included here instead of stored per day.
     var cutoff: String = ""
     /// Archived seconds per device.
@@ -135,7 +138,7 @@ struct DailyTimeHistory {
         var archive = loadArchive() ?? DailyTimeArchive()
         guard archive.fold(
             &contributions,
-            upTo: StatsHistoryRetention.cutoffDayKey(now: now),
+            upTo: StatsHistoryRetention.cutoffDayKey(now: now, months: StatsHistoryRetention.retainedTimeMonths),
             minimumStreakSeconds: DailyTimeArchive.minimumStreakSeconds
         ) else { return false }
         saveArchive(archive)
@@ -150,9 +153,9 @@ struct DailyTimeHistory {
         return contributions.filter { !StatsHistoryRetention.isBeforeCutoff($0.key, cutoff: cutoff) }
     }
 
-    /// Merges an archive from iCloud into this device's, bringing this device's per-day
-    /// records up to the merged cutoff. Returns the merged archive and whether the local
-    /// per-day records changed.
+    /// Merges an archive from iCloud into this device's and saves it. Days in
+    /// `contributions` before the merged cutoff are folded in and removed; the caller saves
+    /// `contributions` if they changed.
     func mergeIncomingArchive(
         _ remote: DailyTimeArchive,
         contributions: inout Contributions

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import The_Bible
+@testable import Bible
 
 @MainActor
 struct TimeHistoryRetentionTests {
@@ -166,8 +166,9 @@ struct TimeHistoryRetentionTests {
 
     // MARK: - Sync size
 
-    /// Fills every synced record that grows day by day with the most the retention cutoff
-    /// keeps (24 months, plus the current month), as several devices used daily, and checks
+    /// Fills every synced record that grows day by day with the most its retention cutoff
+    /// keeps (24 months of reading and 6 of prayer and study time, each plus the current
+    /// month), as several devices used daily, and checks
     /// it stays within budget. The rest of the 1 MB store holds data that doesn't grow with
     /// time, such as verses read and settings.
     @Test
@@ -175,15 +176,23 @@ struct TimeHistoryRetentionTests {
         let devices = (0..<3).map { _ in UUID().uuidString }
         let books = ["Psalms", "John", "1 Thessalonians"]
         let now = try date("2026-12-31")
-        let cutoff = try date(StatsHistoryRetention.cutoffDayKey(now: now, calendar: calendar))
+        let readingCutoff = try date(StatsHistoryRetention.cutoffDayKey(now: now, calendar: calendar))
+        let timeCutoffKey = StatsHistoryRetention.cutoffDayKey(
+            now: now,
+            months: StatsHistoryRetention.retainedTimeMonths,
+            calendar: calendar
+        )
+        let timeCutoff = try date(timeCutoffKey)
 
         var timeRecord: DailyTimeArchive.Contributions = [:]
         var reading: BibleStatsStore.ReadingContributions = [:]
-        var day = cutoff
+        var day = readingCutoff
         while day <= now {
             let key = BibleStatsStore.isoDateString(day, calendar: calendar)
             for device in devices {
-                timeRecord[key, default: [:]][device] = 1_234
+                if day >= timeCutoff {
+                    timeRecord[key, default: [:]][device] = 1_234
+                }
                 for book in books {
                     reading[key, default: [:]][book, default: [:]][device] = 1_234
                 }
@@ -191,7 +200,7 @@ struct TimeHistoryRetentionTests {
             day = try #require(calendar.date(byAdding: .day, value: 1, to: day))
         }
         let archive = DailyTimeArchive(
-            cutoff: StatsHistoryRetention.cutoffDayKey(now: now, calendar: calendar),
+            cutoff: timeCutoffKey,
             devices: Dictionary(uniqueKeysWithValues: devices.map { ($0, 9_999_999) }),
             streakRunAtCutoff: 999,
             bestStreak: 999

@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 #if canImport(UIKit)
 import UIKit
@@ -11,6 +12,12 @@ import UIKit
 // Domain mirrors/merges live in the `+<Domain>.swift` extensions. Dispatch and debounced
 // pushes are in `+Push.swift`, full reconcile passes in `+Reconcile.swift`, the synced key
 // registry in `+KeyRegistry.swift`, and lifecycle decisions in `KVSSyncLifecyclePolicy`.
+
+nonisolated private let syncLogger = Logger(
+    subsystem: "The Bible",
+    category: "iCloudSync"
+)
+
 @MainActor
 final class iCloudSyncCoordinator {
     static let shared = iCloudSyncCoordinator()
@@ -35,6 +42,9 @@ final class iCloudSyncCoordinator {
     private(set) var lastReconciliationDate: Date?
     private var initialSyncTask: Task<Void, Never>?
     private var metricsTask: Task<Void, Never>?
+    /// Whether this launch already logged that the store is close to full, so the warning
+    /// isn't repeated after every sync.
+    private var didWarnAboutStoreSize = false
     private var hasCompletedInitialDownload = false
     /// When this launch (or the latest account change) began waiting for the cloud download.
     private var downloadWaitStart: Date?
@@ -157,6 +167,7 @@ final class iCloudSyncCoordinator {
         if hasCompletedInitialDownload {
             reconcileAllKeysFromKVS()
             BibleStatsStore.shared.compactReadingHistoryIfNeeded()
+            compactTimeHistoryIfNeeded()
             updateStoreMetrics()
         }
     }
@@ -213,9 +224,10 @@ final class iCloudSyncCoordinator {
         if MissedGameQuestionStore.shared.takePendingMigrationPublish() {
             pushKey(MissedGameQuestionStore.storageKey)
         }
-        // Fold reading history older than ~2 years into its archive, after merging, so
-        // the archive is built from every device's days.
+        // Fold reading, prayer, and study history older than ~2 years into their archives,
+        // after merging, so each archive is built from every device's days.
         BibleStatsStore.shared.compactReadingHistoryIfNeeded()
+        compactTimeHistoryIfNeeded()
         updateStoreMetrics()
         AppDataChanges.shared.syncStatusChanged()
     }
@@ -474,6 +486,7 @@ final class iCloudSyncCoordinator {
             guard !Task.isCancelled, let self else { return }
             self.cloudKeyCount = metrics.keyCount
             self.approximateCloudBytes = metrics.bytes
+            self.warnIfStoreIsNearlyFull(metrics)
             AppDataChanges.shared.syncStatusChanged()
         }
     }
@@ -481,9 +494,34 @@ final class iCloudSyncCoordinator {
     /// iCloud key-value storage allows 1 MB in total across all keys.
     nonisolated static let keyValueStoreLimitBytes = 1_048_576
 
-    private nonisolated static func measureStore() -> (keyCount: Int, bytes: Int) {
+    /// Above this much of the limit, sync logs a warning naming the largest values, well
+    /// before writes start failing with a quota violation.
+    nonisolated static let keyValueStoreWarningBytes = keyValueStoreLimitBytes * 3 / 4
+
+    private func warnIfStoreIsNearlyFull(_ metrics: StoreMetrics) {
+        guard metrics.bytes > Self.keyValueStoreWarningBytes else {
+            didWarnAboutStoreSize = false
+            return
+        }
+        guard !didWarnAboutStoreSize else { return }
+        didWarnAboutStoreSize = true
+        let largest = metrics.largest.map { "\($0.key) \($0.bytes / 1024) KB" }.joined(separator: ", ")
+        syncLogger.warning("iCloud key-value storage is \(metrics.bytes / 1024, privacy: .public) KB of its 1 MB limit. Largest: \(largest, privacy: .public)")
+    }
+
+    private struct StoreMetrics: Sendable {
+        let keyCount: Int
+        let bytes: Int
+        let largest: [(key: String, bytes: Int)]
+    }
+
+    private nonisolated static func measureStore() -> StoreMetrics {
         let sizes = valueSizes()
-        return (sizes.count, sizes.reduce(0) { $0 + $1.bytes })
+        return StoreMetrics(
+            keyCount: sizes.count,
+            bytes: sizes.reduce(0) { $0 + $1.bytes },
+            largest: Array(sizes.sorted { $0.bytes > $1.bytes }.prefix(3))
+        )
     }
 
     /// The largest values in iCloud key-value storage, biggest first, to see which data is

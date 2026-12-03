@@ -15,6 +15,8 @@ final class StudyTimeTracker {
     typealias Contributions = [String: [String: Int]]
 
     static let contributionsKey = "studyTimeContributionsV1"
+    /// Days older than the retention cutoff, folded into running totals.
+    static let archiveKey = "studyTimeHistoryArchiveV1"
     /// Device-only daily totals written by earlier versions; moved into this device's
     /// contributions on first load.
     private static let legacyDailyTotalsKey = "studyTimeDailyTotals"
@@ -58,8 +60,28 @@ final class StudyTimeTracker {
         dailyTotals()[Self.dayKey(for: date), default: 0]
     }
 
+    /// Every recorded second, including archived days.
     var allTimeSeconds: Int {
-        dailyTotals().values.reduce(0, +)
+        dailyTotals().values.reduce(0, +) + (history.loadArchive()?.totalSeconds ?? 0)
+    }
+
+    var history: DailyTimeHistory {
+        DailyTimeHistory(contributionsKey: Self.contributionsKey, archiveKey: Self.archiveKey)
+    }
+
+    /// This week's study time and streaks, for the Prayer & Study card.
+    func summary(now: Date = .now) -> PrayerStatsSummary {
+        PrayerStatsSummary.make(dailyTotals: dailyTotals(), archive: history.loadArchive(), now: now)
+    }
+
+    /// Folds days older than the retention cutoff into the archive and syncs both records
+    /// if anything moved. Safe to call often; it only does work once a month.
+    func compactHistoryIfNeeded(now: Date = .now) {
+        var contributions = loadContributions()
+        guard !contributions.isEmpty, history.compact(&contributions, now: now) else { return }
+        saveContributions(contributions)
+        iCloudSyncCoordinator.shared.pushKey(Self.archiveKey)
+        iCloudSyncCoordinator.shared.pushKey(Self.contributionsKey)
     }
 
     private func beginSession() {
@@ -124,6 +146,7 @@ final class StudyTimeTracker {
             checkpointDate = .now
         }
         UserDefaults.standard.removeObject(forKey: Self.contributionsKey)
+        history.clearArchive()
         UserDefaults.standard.removeObject(forKey: Self.legacyDailyTotalsKey)
         AppDataChanges.shared.studyTimeChanged()
     }
@@ -150,7 +173,8 @@ final class StudyTimeTracker {
         AppDataChanges.shared.studyTimeChanged()
     }
 
-    /// Seconds per day, summed across devices.
+    /// Seconds per day, summed across devices. Days older than the retention cutoff are only
+    /// in the archive.
     private func dailyTotals() -> [String: Int] {
         loadContributions().mapValues { devices in devices.values.reduce(0) { $0 + max(0, $1) } }
     }

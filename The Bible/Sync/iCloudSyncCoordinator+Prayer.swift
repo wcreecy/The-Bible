@@ -100,8 +100,8 @@ extension iCloudSyncCoordinator {
         let key = record.history.contributionsKey
         let remote = decode(kvs.data(forKey: key), as: DailyTimeArchive.Contributions.self) ?? [:]
         let merged = record.history.dropArchivedDays(from: PrayerStatsStore.merged(record.load(), remote))
-        guard !merged.isEmpty, merged != remote,
-              let data = try? JSONEncoder().encode(merged) else { return }
+        // An empty result still replaces a cloud copy that only held archived days.
+        guard merged != remote, let data = try? JSONEncoder().encode(merged) else { return }
         kvs.set(data, forKey: key)
     }
 
@@ -144,6 +144,8 @@ extension iCloudSyncCoordinator {
         let merged = record.history.mergeIncomingArchive(remote, contributions: &contributions)
         if contributions != before {
             record.save(contributions)
+            // Republish without the folded days, which shrinks the cloud copy.
+            publishTimeContributions(record)
             enqueueKeyForSync(record.history.contributionsKey)
         }
         if merged != remote, let data = try? JSONEncoder().encode(merged) {
