@@ -69,8 +69,10 @@ extension iCloudSyncCoordinator {
     // KVS -> Local
     func mergePrayerStatsIncoming(forKey key: String) {
         var changedLocally = catchUpOnReset(.prayer, seenIn: key)
-        // A value from before the latest reset is replaced with this device's copy.
+        // A value from before the latest reset is replaced with this device's copy, or an
+        // out-of-date upload could hide time recorded since the reset.
         if hasStaleScopedValue(forKey: key) {
+            mirrorPrayerStatsKeyToKVS(key)
             enqueueKeyForSync(key)
         }
 

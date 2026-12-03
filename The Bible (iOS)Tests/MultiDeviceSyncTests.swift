@@ -185,6 +185,52 @@ struct MultiDeviceSyncTests {
         #expect(prayerSeconds(on: [phone, tablet]) == [0, 0])
     }
 
+    @Test
+    func anOutOfDateUploadDoesNotHideReadingRecordedSinceTheReset() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        let laptop = iCloud.addDevice("laptop")
+        read(100, on: laptop)
+        iCloud.settle()
+
+        laptop.isOnline = false
+        phone.run { iCloudSyncCoordinator.shared.resetAllBibleStatsAndSessions() }
+        iCloud.settle()
+        read(50, on: tablet)
+        iCloud.settle()
+        // Not knowing about the reset, the laptop reads too. When it reconnects, its upload,
+        // stamped with the old reset, replaces the tablet's newer value on the server.
+        read(30, on: laptop)
+        laptop.isOnline = true
+
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet, laptop]) == [50, 50, 50])
+    }
+
+    @Test
+    func anOutOfDateUploadDoesNotHidePrayerRecordedSinceTheReset() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        let laptop = iCloud.addDevice("laptop")
+        pray(100, on: laptop)
+        iCloud.settle()
+
+        laptop.isOnline = false
+        phone.run { iCloudSyncCoordinator.shared.resetAllPrayerAndStudyTime() }
+        iCloud.settle()
+        pray(40, on: tablet)
+        iCloud.settle()
+        pray(20, on: laptop)
+        laptop.isOnline = true
+
+        #expect(iCloud.settle() != nil)
+        #expect(prayerSeconds(on: [phone, tablet, laptop]) == [40, 40, 40])
+    }
+
     /// A known limit: per-day records can't separate time before and after a reset, so
     /// reading done on a device before it hears about the reset is cleared with the rest.
     @Test

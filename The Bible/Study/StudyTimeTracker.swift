@@ -144,9 +144,9 @@ final class StudyTimeTracker {
         if checkpointDate != nil {
             checkpointDate = .now
         }
-        UserDefaults.standard.removeObject(forKey: Self.contributionsKey)
+        SyncStorage.defaults.removeObject(forKey: Self.contributionsKey)
         history.clearArchive()
-        UserDefaults.standard.removeObject(forKey: Self.legacyDailyTotalsKey)
+        SyncStorage.defaults.removeObject(forKey: Self.legacyDailyTotalsKey)
         AppDataChanges.shared.studyTimeChanged()
     }
 
@@ -154,7 +154,7 @@ final class StudyTimeTracker {
 
     func loadContributions() -> Contributions {
         migrateLegacyTotalsIfNeeded()
-        let defaults = UserDefaults.standard
+        let defaults = SyncStorage.defaults
         guard let data = defaults.data(forKey: Self.contributionsKey) else { return [:] }
         return PersistedDecoding.decode(
             Contributions.self,
@@ -167,7 +167,7 @@ final class StudyTimeTracker {
     /// Saves contributions, including ones merged from another device.
     func saveContributions(_ contributions: Contributions) {
         if let data = try? JSONEncoder().encode(contributions) {
-            UserDefaults.standard.set(data, forKey: Self.contributionsKey)
+            SyncStorage.defaults.set(data, forKey: Self.contributionsKey)
         }
         AppDataChanges.shared.studyTimeChanged()
     }
@@ -180,7 +180,7 @@ final class StudyTimeTracker {
 
     /// Moves the device-only totals of earlier versions into this device's contributions.
     private func migrateLegacyTotalsIfNeeded() {
-        let defaults = UserDefaults.standard
+        let defaults = SyncStorage.defaults
         guard defaults.object(forKey: Self.legacyDailyTotalsKey) != nil else { return }
 
         let legacy = Self.legacyDailyTotals(in: defaults)

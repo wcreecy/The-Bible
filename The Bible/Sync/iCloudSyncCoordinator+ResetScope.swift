@@ -99,12 +99,12 @@ extension iCloudSyncCoordinator {
         // new activity, which must survive.
         switch scope {
         case .reading:
-            ReadingSessionsStore.shared.clearAll()
+            SyncStorage.clearLocalReadingSessions()
             BibleStatsStore.shared.clearAllLocal()
             for key in Self.bibleStatsKeys + Self.sessionKeys {
                 defaults.removeObject(forKey: tsKey(for: key))
             }
-            if let shared = UserDefaults(suiteName: "group.bible.app") {
+            if let shared = SyncStorage.appGroupDefaults {
                 for key in Self.lastReadWidgetKeys {
                     shared.removeObject(forKey: key)
                 }

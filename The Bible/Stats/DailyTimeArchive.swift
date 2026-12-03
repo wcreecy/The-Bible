@@ -109,7 +109,7 @@ struct DailyTimeHistory {
     let contributionsKey: String
     let archiveKey: String
 
-    private var defaults: UserDefaults { .standard }
+    private var defaults: UserDefaults { SyncStorage.defaults }
 
     func loadArchive() -> DailyTimeArchive? {
         guard let data = defaults.data(forKey: archiveKey) else { return nil }

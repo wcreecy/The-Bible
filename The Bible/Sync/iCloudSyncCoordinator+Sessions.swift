@@ -49,9 +49,11 @@ extension iCloudSyncCoordinator {
         guard Self.sessionKeys.contains(key) else { return }
         catchUpOnReset(.reading, seenIn: key)
 
-        // Nothing from before the latest reset is merged; this device's copy replaces it.
+        // Nothing from before the latest reset is merged. This device's copy replaces it, or
+        // an out-of-date upload could hide sessions recorded since the reset.
         guard let remoteData = scopedData(forKey: key) else {
             if hasStaleScopedValue(forKey: key) {
+                mirrorSessionsKeyToKVS(key)
                 enqueueKeyForSync(key)
             }
             return

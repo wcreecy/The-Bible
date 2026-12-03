@@ -76,9 +76,11 @@ extension iCloudSyncCoordinator {
             BibleStatsStore.shared.resetCaches()
             AppDataChanges.shared.bibleStatsChanged()
         }
-        // Nothing from before the latest reset is merged; this device's copy replaces it.
+        // Nothing from before the latest reset is merged. This device's copy replaces it, or
+        // an out-of-date upload could hide activity recorded since the reset.
         guard let remoteData = scopedData(forKey: key) else {
             if hasStaleScopedValue(forKey: key) {
+                mirrorBibleStatsKeyToKVS(key)
                 enqueueKeyForSync(key)
             }
             return
@@ -110,17 +112,17 @@ extension iCloudSyncCoordinator {
         case Self.stats_keyTotals:
             typealias Map = [String: Int]
             let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyDailyTotals:
             typealias Map = [String: Int]
             let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyDailyTotalsByBook:
             typealias Map = [String: [String: Int]]
             let merged = mergeNestedIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyReadingContributions:
             typealias Map = [String: [String: [String: Int]]]
@@ -129,7 +131,7 @@ extension iCloudSyncCoordinator {
             let merged = BibleStatsStore.shared.compactedContributions(
                 mergeContributionMap(localData: localData, remoteData: remoteData)
             )
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyReadingHistoryArchive:
             guard let remote = decode(remoteData, as: ReadingHistoryArchive.self), !remote.isEmpty else { return }
@@ -141,38 +143,38 @@ extension iCloudSyncCoordinator {
                 remote: remote,
                 localContributions: &contributions
             )
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
             if contributions != before,
-               let data = try? JSONEncoder().encode(contributions) {
+               let data = try? BibleStatsStore.encoder.encode(contributions) {
                 defaults.set(data, forKey: Self.stats_keyReadingContributions)
             }
 
         case Self.stats_keyVisitedChapters:
             typealias Arr = [String]
             let mergedSet = mergeStringSet(localData: localData, remoteData: remoteData, type: Arr.self)
-            if let data = try? JSONEncoder().encode(Array(mergedSet)) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(mergedSet.sorted()) { defaults.set(data, forKey: key) }
 
         case Self.stats_keySeenVersesByChapter:
             typealias Map = [String: [Int]]
             let merged = mergeSeenVerses(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyChapterCompletionDates:
             typealias Map = [String: Date]
             let merged = mergeDateMap(localData: localData, remoteData: remoteData, type: Map.self, strategy: .earliest)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyChapterResetDates, Self.stats_keySeenVersesUpdatedAt:
             typealias Map = [String: Date]
             let merged = mergeDateMap(localData: localData, remoteData: remoteData, type: Map.self, strategy: .latest)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyLastRead:
             typealias Entry = BibleStatsStore.LastRead
             // An unreadable cloud copy is ignored; this device's copy replaces it below.
             guard decode(remoteData, as: Entry.self) != nil else { break }
             let merged = mergeLastRead(localData: localData, remoteData: remoteData, type: Entry.self)
-            if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
+            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyReadingSessions:
             // Sessions merge in mergeSessionsIncoming; this key isn't routed here.

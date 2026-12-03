@@ -30,8 +30,9 @@ final class iCloudSyncCoordinator {
         case quotaExceeded
     }
 
-    let kvs = CloudKeyValueStore.shared
-    let defaults = UserDefaults.standard
+    /// The iCloud key-value store and the settings synced through it (see `SyncStorage`).
+    var kvs: NSUbiquitousKeyValueStore { SyncStorage.cloud }
+    var defaults: UserDefaults { SyncStorage.defaults }
 
     private(set) var syncState: SyncState = .notStarted
     private(set) var lastErrorMessage: String?
@@ -98,7 +99,7 @@ final class iCloudSyncCoordinator {
             self,
             selector: #selector(handleKVSExternalChange(_:)),
             name: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
-            object: kvs
+            object: CloudKeyValueStore.shared
         )
 
         // Account changes (user logs in/out or switches accounts)

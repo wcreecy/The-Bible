@@ -11,7 +11,7 @@ extension iCloudSyncCoordinator {
         defaults.set(now, forKey: bibleStatsLastSeenEpochLocalKey)
 
         // 2) Clear local stores (sessions via API so caches/listeners update)
-        ReadingSessionsStore.shared.clearAll()
+        SyncStorage.clearLocalReadingSessions()
         BibleStatsStore.shared.clearAllLocal()
         for key in Self.bibleStatsKeys + Self.sessionKeys {
             defaults.removeObject(forKey: tsKey(for: key))
@@ -41,7 +41,7 @@ extension iCloudSyncCoordinator {
         for key in Self.lastReadWidgetKeys {
             kvs.removeObject(forKey: key)
         }
-        if let shared = UserDefaults(suiteName: "group.bible.app") {
+        if let shared = SyncStorage.appGroupDefaults {
             for key in Self.lastReadWidgetKeys {
                 shared.removeObject(forKey: key)
             }

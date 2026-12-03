@@ -184,7 +184,7 @@ final class PrayerStatsStore {
     private let legacyDailyKey = "prayerDailySecondsV1"
     private let legacyLastSessionKey = "prayerLastSessionSeconds"
 
-    private var defaults: UserDefaults { .standard }
+    private var defaults: UserDefaults { SyncStorage.defaults }
 
     private var calendar: Calendar { PrayerStatsSummary.weekCalendar }
 

@@ -22,8 +22,7 @@ final class BibleStatsStore {
         static let keyChapterResetDates = AppStorageKey.chapterResetDates           // [String: Date] keyed by "Book:Chapter"
         static let keySeenVersesUpdatedAt = AppStorageKey.seenVersesUpdatedAt       // [String: Date] keyed by "Book:Chapter"
         static let keyReadingHistoryArchive = AppStorageKey.readingHistoryArchiveV1 // ReadingHistoryArchive: totals older than ~2 years
-        // Swap this to your app group if desired:
-        static var provider: UserDefaults { UserDefaults.standard }
+        static var provider: UserDefaults { SyncStorage.defaults }
 
         // Migration flag
         static let keyDidMigrateDailyKeysToLocal = AppStorageKey.didMigrateDailyKeysToLocal
@@ -145,9 +144,18 @@ final class BibleStatsStore {
         return PersistedDecoding.decode(T.self, from: data, key: key, keepingUnreadableIn: defaults) ?? defaultValue
     }
 
+    /// Encodes reading stats with sorted keys, so the same content always produces the same
+    /// bytes. Sync compares bytes to decide whether to republish; with dictionaries' varying
+    /// key order, devices holding identical stats kept rewriting each other's copies.
+    static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return encoder
+    }()
+
     func saveJSON<T: Encodable>(_ value: T, key: String) {
         let defaults = Defaults.provider
-        if let data = try? JSONEncoder().encode(value) {
+        if let data = try? Self.encoder.encode(value) {
             defaults.set(data, forKey: key)
         }
     }
