@@ -73,6 +73,20 @@ struct PrayerListView: View {
     }
 
     var body: some View {
+        withDialogs(withSheets(
+            listContent
+                .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
+                .prayerPrivacyLock()
+                .navigationTitle("Prayer List")
+                .toolbar { toolbarContent }
+        ))
+        .persistenceFailureAlert(failure: $persistenceFailure)
+    }
+
+    // The list, toolbar, sheets, and dialogs are built in separate members so the modifier
+    // chain type-checks quickly; as one `body` it went past the compiler's time limit.
+
+    private var listContent: some View {
         List {
             if topics.isEmpty && lists.isEmpty {
                 emptyState
@@ -115,131 +129,137 @@ struct PrayerListView: View {
                 }
             }
         }
-        .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
-        .prayerPrivacyLock()
-        .navigationTitle("Prayer List")
-        .toolbar {
-            if showsStartButton && !(topics.isEmpty && lists.isEmpty) && !isStartRowVisible {
-                ToolbarItem(placement: .primaryAction) {
-                    // The bar shows it as an indigo circle with the icon, beside +.
-                    Button("Pray", systemImage: "hands.sparkles.fill") {
-                        Haptics.selection()
-                        showsSetup = true
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(.indigo)
-                    .accessibilityLabel("Prepare to Pray")
-                    .accessibilityIdentifier("prayerListToolbarPrayButton")
-                }
-            }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        if showsStartButton && !(topics.isEmpty && lists.isEmpty) && !isStartRowVisible {
             ToolbarItem(placement: .primaryAction) {
-                Menu("Add", systemImage: "plus") {
-                    Button("New Topic", systemImage: "hands.sparkles") {
-                        editor = EditorTarget()
-                    }
-                    Button("Paste Multiple Requests", systemImage: "doc.on.clipboard") {
-                        showsBulkEntry = true
-                    }
-                    Button("New List", systemImage: "list.bullet") {
-                        listNameDraft = ""
-                        isAddingList = true
-                    }
-                    Button("Prayer Reminders", systemImage: "bell") {
-                        showsReminders = true
-                    }
-                    if lists.count > 1 {
-                        Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
-                            showsReorderLists = true
-                        }
+                // The bar shows it as an indigo circle with the icon, beside +.
+                Button("Pray", systemImage: "hands.sparkles.fill") {
+                    Haptics.selection()
+                    showsSetup = true
+                }
+                .buttonStyle(.glassProminent)
+                .tint(.indigo)
+                .accessibilityLabel("Prepare to Pray")
+                .accessibilityIdentifier("prayerListToolbarPrayButton")
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Menu("Add", systemImage: "plus") {
+                Button("New Topic", systemImage: "hands.sparkles") {
+                    editor = EditorTarget()
+                }
+                Button("Paste Multiple Requests", systemImage: "doc.on.clipboard") {
+                    showsBulkEntry = true
+                }
+                Button("New List", systemImage: "list.bullet") {
+                    listNameDraft = ""
+                    isAddingList = true
+                }
+                Button("Prayer Reminders", systemImage: "bell") {
+                    showsReminders = true
+                }
+                if lists.count > 1 {
+                    Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
+                        showsReorderLists = true
                     }
                 }
-                .accessibilityIdentifier("prayerListAddMenu")
             }
+            .accessibilityIdentifier("prayerListAddMenu")
         }
-        .sheet(isPresented: $showsBulkEntry) {
-            NavigationStack { PrayerBulkEntryView() }
-        }
-        .sheet(isPresented: $showsReminders) {
-            PrayerRemindersSheet()
-        }
-        .sheet(isPresented: $showsReorderLists) {
-            NavigationStack {
-                PrayerListOrderView()
+    }
+
+    private func withSheets(_ content: some View) -> some View {
+        content
+            .sheet(isPresented: $showsBulkEntry) {
+                NavigationStack { PrayerBulkEntryView() }
             }
-            .presentationDetents([.medium, .large])
-        }
-        .sheet(item: $reorderingList) { list in
-            NavigationStack {
-                PrayerTopicOrderView(list: list)
+            .sheet(isPresented: $showsReminders) {
+                PrayerRemindersSheet()
             }
-            .presentationDetents([.medium, .large])
-        }
-        .sheet(item: $editor, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) { target in
-            NavigationStack {
-                PrayerTopicEditorView(
-                    topic: target.topic,
-                    list: target.list,
-                    title: target.title,
-                    showsPrayNow: showsStartButton,
-                    onSaved: {
-                        if let id = target.quickAddListID {
-                            quickAddDrafts.clear(for: id)
+            .sheet(isPresented: $showsReorderLists) {
+                NavigationStack {
+                    PrayerListOrderView()
+                }
+                .presentationDetents([.medium, .large])
+            }
+            .sheet(item: $reorderingList) { list in
+                NavigationStack {
+                    PrayerTopicOrderView(list: list)
+                }
+                .presentationDetents([.medium, .large])
+            }
+            .sheet(item: $editor, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) { target in
+                NavigationStack {
+                    PrayerTopicEditorView(
+                        topic: target.topic,
+                        list: target.list,
+                        title: target.title,
+                        showsPrayNow: showsStartButton,
+                        onSaved: {
+                            if let id = target.quickAddListID {
+                                quickAddDrafts.clear(for: id)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
-        }
-        .sheet(isPresented: $showsSetup, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) {
-            PrayerStudyTimerSetupView(fixedMode: .guided) { choice in
-                PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+            .sheet(isPresented: $showsSetup, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) {
+                PrayerStudyTimerSetupView(fixedMode: .guided) { choice in
+                    PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+                }
+                .presentationDetents([.large])
             }
-            .presentationDetents([.large])
-        }
-        .alert("New List", isPresented: $isAddingList) {
-            TextField("Name", text: $listNameDraft)
-            Button("Add", action: addList)
-            Button("Cancel", role: .cancel) {}
-        }
-        .alert("Rename List", isPresented: Binding(
-            get: { renamingList != nil },
-            set: { if !$0 { renamingList = nil } }
-        )) {
-            TextField("Name", text: $listNameDraft)
-            Button("Save", action: renameList)
-            Button("Cancel", role: .cancel) {}
-        }
-        .confirmationDialog(
-            "Delete \u{201C}\(deletingList?.name ?? "")\u{201D}?",
-            isPresented: Binding(
-                get: { deletingList != nil },
-                set: { if !$0 { deletingList = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("Delete List and Its Topics", role: .destructive, action: deleteList)
-        } message: {
-            Text("Its topics are deleted too. Answered and archived prayers are kept.")
-        }
-        .confirmationDialog(
-            "Delete \u{201C}\(deletingTopic?.title ?? "")\u{201D}?",
-            isPresented: Binding(
-                get: { deletingTopic != nil },
-                set: { if !$0 { deletingTopic = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("Delete Topic", role: .destructive) {
-                guard let topic = deletingTopic else { return }
-                update { modelContext.delete(topic) }
+    }
+
+    private func withDialogs(_ content: some View) -> some View {
+        content
+            .alert("New List", isPresented: $isAddingList) {
+                TextField("Name", text: $listNameDraft)
+                Button("Add", action: addList)
+                Button("Cancel", role: .cancel) {}
             }
-            Button("Archive Instead") {
-                guard let topic = deletingTopic else { return }
-                update { topic.archive() }
+            .alert("Rename List", isPresented: Binding(
+                get: { renamingList != nil },
+                set: { if !$0 { renamingList = nil } }
+            )) {
+                TextField("Name", text: $listNameDraft)
+                Button("Save", action: renameList)
+                Button("Cancel", role: .cancel) {}
             }
-        } message: {
-            Text("Its prayer history is deleted too. Archiving stops it coming up and keeps its history.")
-        }
-        .persistenceFailureAlert(failure: $persistenceFailure)
+            .confirmationDialog(
+                "Delete \u{201C}\(deletingList?.name ?? "")\u{201D}?",
+                isPresented: Binding(
+                    get: { deletingList != nil },
+                    set: { if !$0 { deletingList = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Delete List and Its Topics", role: .destructive, action: deleteList)
+            } message: {
+                Text("Its topics are deleted too. Answered and archived prayers are kept.")
+            }
+            .confirmationDialog(
+                "Delete \u{201C}\(deletingTopic?.title ?? "")\u{201D}?",
+                isPresented: Binding(
+                    get: { deletingTopic != nil },
+                    set: { if !$0 { deletingTopic = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Delete Topic", role: .destructive) {
+                    guard let topic = deletingTopic else { return }
+                    update { modelContext.delete(topic) }
+                }
+                Button("Archive Instead") {
+                    guard let topic = deletingTopic else { return }
+                    update { topic.archive() }
+                }
+            } message: {
+                Text("Its prayer history is deleted too. Archiving stops it coming up and keeps its history.")
+            }
     }
 
     private func matching(_ candidates: [PrayerTopic]) -> [PrayerTopic] {
