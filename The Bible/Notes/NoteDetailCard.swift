@@ -24,10 +24,14 @@ struct NoteDetailCard: View {
                     VStack(alignment: .leading, spacing: 20) {
                         details(for: item)
                         if item.hasNoteText {
-                            Text(BibleReferenceLinker.linkify(NoteFormattedContent.decode(item.formattedContent, fallback: item.content)))
+                            Text(editableText(for: item))
                                 .font(.body)
                                 .lineSpacing(5)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityAction(named: "Edit note", editAction)
+                            Text("Tap note text to edit. Tap a reference to preview it.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         } else {
                             // A verse highlighted without a note, opened from Saved Verses.
                             VStack(alignment: .leading, spacing: 10) {
@@ -57,6 +61,10 @@ struct NoteDetailCard: View {
         .heroCardSurface()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.openURL, OpenURLAction { url in
+            if url.scheme == "note-edit" {
+                editAction()
+                return .handled
+            }
             guard let reference = BibleReferenceLinker.parse(url: url) else {
                 return .systemAction(url)
             }
@@ -66,6 +74,23 @@ struct NoteDetailCard: View {
         .sheet(item: $selectedScriptureReference) { reference in
             ScripturePassageSheet(reference: reference.passageReference)
         }
+    }
+
+    /// Plain text opens the editor; existing links keep their own destinations.
+    private func editableText(for item: NotesListItem) -> AttributedString {
+        var text = BibleReferenceLinker.linkify(
+            NoteFormattedContent.decode(item.formattedContent, fallback: item.content)
+        )
+        guard let editURL = URL(string: "note-edit://current") else { return text }
+        let plainRanges = text.runs.filter { $0.link == nil }.map(\.range)
+        for range in plainRanges {
+            text[range].link = editURL
+            // Keep the note's formatting instead of styling ordinary text as a blue link.
+            if text[range].foregroundColor == nil {
+                text[range].foregroundColor = .primary
+            }
+        }
+        return text
     }
 
     /// The type, plus the passage for a personal note (a Scripture note shows its verses below).
@@ -223,10 +248,7 @@ struct NoteDetailHeader: View {
                 }
                 .accessibilityLabel("Share note")
 
-                Button(action: editAction) {
-                    Image(systemName: "pencil")
-                }
-                .accessibilityLabel("Edit note")
+
             }
             .buttonStyle(.glass)
         }
