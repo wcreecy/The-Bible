@@ -113,6 +113,13 @@ extension iCloudSyncCoordinator {
             clearPrayerStatsLocally()
         }
         defaults.set(epoch, forKey: lastSeenEpochKey(for: scope))
+        // Found through one key's stamp, before the epoch key arrived: merge every key now,
+        // so the activity recorded since the reset is all back before this device publishes.
+        if key != nil {
+            DispatchQueue.main.async { [weak self] in
+                self?.reconcileAllKeysFromKVS()
+            }
+        }
         return true
     }
 

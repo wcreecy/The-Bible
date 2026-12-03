@@ -238,6 +238,55 @@ struct TwoDeviceSyncScenarioTests {
         #expect(duplicateDelivery.bookTotals == ["John": 300, "Acts": 120])
     }
 
+    // MARK: - Reading and prayer reset stamps
+
+    private let resetEpoch = 1_800_000_000.0
+    private let payload = Data("fresh".utf8)
+
+    @Test
+    func activityRecordedAfterAResetSurvivesADeviceCatchingUp() {
+        // The phone reset stats; the tablet recorded new reading and published it stamped with
+        // that reset. The laptop was offline and hasn't seen the reset yet.
+        let tabletValue = ResetStampedValue.make(payload, epoch: resetEpoch)
+
+        // The stamp itself proves the reset, so the laptop applies it before merging...
+        #expect(ResetStampedValue.read(tabletValue, currentEpoch: resetEpoch - 100)
+            == .newerReset(epoch: resetEpoch, payload: payload))
+        // ...and afterwards merges the tablet's new reading instead of deleting it.
+        #expect(ResetStampedValue.read(tabletValue, currentEpoch: resetEpoch) == .current(payload))
+    }
+
+    @Test
+    func valuesFromBeforeAResetAreIgnored() {
+        let offlineValue = ResetStampedValue.make(payload, epoch: resetEpoch - 100)
+
+        #expect(ResetStampedValue.read(offlineValue, currentEpoch: resetEpoch) == .stale)
+    }
+
+    @Test
+    func unstampedValuesAreKeptOnlyUntilTheFirstReset() {
+        // Values published before stamping merge as they always did...
+        #expect(ResetStampedValue.read(payload, currentEpoch: 0) == .current(payload))
+        // ...but after a reset there's no telling whether they predate it.
+        #expect(ResetStampedValue.read(payload, currentEpoch: resetEpoch) == .stale)
+    }
+
+    @Test
+    func aMissingOrUnreadableValueIsNotADeletion() {
+        #expect(ResetStampedValue.read(nil, currentEpoch: resetEpoch) == .missing)
+        #expect(ResetStampedValue.read(["unexpected": 1], currentEpoch: resetEpoch) == .missing)
+    }
+
+    @Test
+    func stampedValuesSurviveAPropertyListRoundTrip() throws {
+        // iCloud key-value storage keeps values as property lists.
+        let stamped = ResetStampedValue.make(payload, epoch: resetEpoch)
+        let data = try PropertyListSerialization.data(fromPropertyList: stamped, format: .binary, options: 0)
+        let restored = try PropertyListSerialization.propertyList(from: data, format: nil)
+
+        #expect(ResetStampedValue.read(restored, currentEpoch: resetEpoch) == .current(payload))
+    }
+
     @Test
     func resetEpochOnlyAppliesOnceAndNeverForOlderCloudData() {
         #expect(KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: 100, lastSeenEpoch: 99))

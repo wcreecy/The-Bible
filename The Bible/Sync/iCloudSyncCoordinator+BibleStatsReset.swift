@@ -4,11 +4,21 @@ import Foundation
 
 extension iCloudSyncCoordinator {
     func resetAllBibleStatsAndSessions() {
-        // 1) Clear local stores (sessions via API so caches/listeners update)
+        // 1) Set the new epoch in KVS and locally first. Everything published from here on is
+        // stamped with it, and other devices clear their copies when they see it.
+        let now = Date().timeIntervalSince1970
+        kvs.set(now, forKey: bibleStatsResetEpochKVSKey)
+        defaults.set(now, forKey: bibleStatsLastSeenEpochLocalKey)
+
+        // 2) Clear local stores (sessions via API so caches/listeners update)
         ReadingSessionsStore.shared.clearAll()
         BibleStatsStore.shared.clearAllLocal()
+        for key in Self.bibleStatsKeys + Self.sessionKeys {
+            defaults.removeObject(forKey: tsKey(for: key))
+        }
 
-        // 2) Remove KVS copies for Bible stats + sessions keys
+        // 3) Remove KVS copies for Bible stats + sessions keys. Nothing can have been recorded
+        // since this reset yet, so they're all old; removing them frees the space.
         let kvsKeysToRemove: [String] = [
             BibleStatsStore.Defaults.keyTotals,
             BibleStatsStore.Defaults.keyDailyTotals,
@@ -36,11 +46,6 @@ extension iCloudSyncCoordinator {
                 shared.removeObject(forKey: key)
             }
         }
-
-        // 3) Set/reset epoch in both KVS and local so older devices won’t re-populate
-        let now = Date().timeIntervalSince1970
-        kvs.set(now, forKey: bibleStatsResetEpochKVSKey)
-        defaults.set(now, forKey: bibleStatsLastSeenEpochLocalKey)
 
         // 4) Refresh the UI immediately, then flush the deletion to iCloud off-main.
         BibleStatsStore.shared.resetCaches()

@@ -55,47 +55,15 @@ extension iCloudSyncCoordinator {
 
         var mergedGameKey = false
         var touchedAny = false
-        var appliedBibleReset = false
         var appliedGameReset = false
-        var appliedPrayerReset = false
 
-        // Check for a remote Bible stats reset epoch first; if newer than local, clear local data.
-        let incomingEpoch = kvs.double(forKey: bibleStatsResetEpochKVSKey)
-        if incomingEpoch > 0 {
-            let lastSeen = defaults.double(forKey: bibleStatsLastSeenEpochLocalKey)
-            if KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: incomingEpoch, lastSeenEpoch: lastSeen) {
-                // Clear sessions via API (updates caches/listeners and KVS)
-                ReadingSessionsStore.shared.clearAll()
-                // Clear Bible stats locally and caches
-                BibleStatsStore.shared.clearAllLocal()
-                for key in Self.bibleStatsKeys + Self.sessionKeys {
-                    kvs.removeObject(forKey: key)
-                }
-                for key in Self.lastReadWidgetKeys {
-                    kvs.removeObject(forKey: key)
-                }
-                if let shared = UserDefaults(suiteName: "group.bible.app") {
-                    for key in Self.lastReadWidgetKeys {
-                        shared.removeObject(forKey: key)
-                    }
-                }
-                appliedBibleReset = true
-                touchedAny = true
-                // Record last-seen epoch locally to prevent re-clearing
-                defaults.set(incomingEpoch, forKey: bibleStatsLastSeenEpochLocalKey)
-            }
-        }
-
-        // Prayer and study time have their own epoch, so they can be reset apart from reading.
-        let incomingPrayerEpoch = kvs.double(forKey: prayerStatsResetEpochKVSKey)
-        if incomingPrayerEpoch > 0 {
-            let lastSeenPrayer = defaults.double(forKey: prayerStatsLastSeenEpochLocalKey)
-            if KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: incomingPrayerEpoch, lastSeenEpoch: lastSeenPrayer) {
-                clearPrayerStats()
-                appliedPrayerReset = true
-                touchedAny = true
-                defaults.set(incomingPrayerEpoch, forKey: prayerStatsLastSeenEpochLocalKey)
-            }
+        // Apply any reading or prayer reset made on another device. Only this device's copy
+        // is cleared; the stamps on the cloud values keep anything from before the reset out
+        // of the merge below, while activity recorded since the reset is merged as usual.
+        let appliedBibleReset = catchUpOnReset(.reading)
+        let appliedPrayerReset = catchUpOnReset(.prayer)
+        if appliedBibleReset || appliedPrayerReset {
+            touchedAny = true
         }
 
         // Check for a remote Game stats reset epoch; if newer than local, clear local game data only.
@@ -122,14 +90,9 @@ extension iCloudSyncCoordinator {
         }
 
         for key in allKnownKeys {
-            // A reset epoch is authoritative. Don't merge stale values that arrived in
-            // the same KVS snapshot after the local stores were just cleared.
-            if appliedBibleReset && (Self.bibleStatsKeys.contains(key) || Self.sessionKeys.contains(key)) {
-                continue
-            }
-            if appliedPrayerReset && Self.prayerStatsKeys.contains(key) {
-                continue
-            }
+            // A game reset is authoritative. Don't merge stale values that arrived in the
+            // same KVS snapshot after the local stores were just cleared. (Reading and prayer
+            // values carry their reset epoch, so stale ones are skipped as they're read.)
             if appliedGameReset
                 && (allKnownGameDataKeys.contains(key) || Self.missedQuestionKeys.contains(key)) {
                 continue

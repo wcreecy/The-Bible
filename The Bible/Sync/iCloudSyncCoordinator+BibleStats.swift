@@ -47,21 +47,22 @@ extension iCloudSyncCoordinator {
     // Local -> KVS
     func mirrorBibleStatsKeyToKVS(_ key: String) {
         guard Self.bibleStatsKeys.contains(key) else { return }
+        catchUpOnReset(.reading, seenIn: key)
 
         let localTimestamp = readLocalTimestamp(for: key)
         let remoteTimestamp = readRemoteTimestamp(for: key)
-        guard remoteTimestamp <= localTimestamp || (remoteTimestamp == 0 && localTimestamp == 0) else {
+        // A value from before the latest reset is replaced whatever its timestamp says.
+        guard remoteTimestamp <= localTimestamp
+                || (remoteTimestamp == 0 && localTimestamp == 0)
+                || hasStaleScopedValue(forKey: key) else {
             return
         }
 
-        let localData = defaults.data(forKey: key)
-        let remoteData = kvs.object(forKey: key) as? Data
-        if localData != remoteData {
-            if let data = localData {
-                kvs.set(data, forKey: key)
-            } else if remoteData != nil {
-                kvs.removeObject(forKey: key)
-            }
+        // Having nothing here never removes the cloud copy: another device may have recorded
+        // it since the latest reset. Resets are the only way stats are deleted everywhere.
+        guard let localData = defaults.data(forKey: key) else { return }
+        if localData != scopedData(forKey: key) {
+            setScopedData(localData, forKey: key)
         }
         if localTimestamp > 0 {
             kvs.set(localTimestamp, forKey: tsKey(for: key))
@@ -71,6 +72,17 @@ extension iCloudSyncCoordinator {
     // KVS -> Local
     func mergeBibleStatsIncoming(forKey key: String) {
         guard Self.bibleStatsKeys.contains(key) else { return }
+        if catchUpOnReset(.reading, seenIn: key) {
+            BibleStatsStore.shared.resetCaches()
+            AppDataChanges.shared.bibleStatsChanged()
+        }
+        // Nothing from before the latest reset is merged; this device's copy replaces it.
+        guard let remoteData = scopedData(forKey: key) else {
+            if hasStaleScopedValue(forKey: key) {
+                enqueueKeyForSync(key)
+            }
+            return
+        }
 
         let remoteTimestamp = readRemoteTimestamp(for: key)
         let localTimestamp = readLocalTimestamp(for: key)
@@ -78,11 +90,7 @@ extension iCloudSyncCoordinator {
         // is always merged so a stale device cannot replace newer history wholesale.
         if key == Self.stats_keyLastRead && (remoteTimestamp > 0 || localTimestamp > 0) {
             if remoteTimestamp > localTimestamp {
-                if let remoteValue = kvs.object(forKey: key) {
-                    defaults.set(remoteValue, forKey: key)
-                } else {
-                    defaults.removeObject(forKey: key)
-                }
+                defaults.set(remoteData, forKey: key)
                 defaults.set(remoteTimestamp, forKey: tsKey(for: key))
                 BibleStatsStore.shared.resetCaches()
                 AppDataChanges.shared.bibleStatsChanged()
@@ -93,55 +101,29 @@ extension iCloudSyncCoordinator {
             return
         }
 
-        // Legacy values without timestamps retain the existing safe merge behavior.
-        // Remote deletion: clear local copy and notify
-        if kvs.object(forKey: key) == nil {
-            defaults.removeObject(forKey: key)
-            BibleStatsStore.shared.resetCaches()
-            AppDataChanges.shared.bibleStatsChanged()
-            return
-        }
-
-        guard let remoteData = kvs.object(forKey: key) as? Data else { return }
+        // A missing or empty cloud value isn't a deletion. It may just not have downloaded
+        // yet, or come from a device that hasn't recorded anything since the latest reset.
+        // Reset epochs are the only deletion signal, so everything here is merged.
         let localData = defaults.data(forKey: key)
-
-        // Helper: treat empty payloads as a reset for this domain.
-        func clearAndNotify() {
-            defaults.removeObject(forKey: key)
-            BibleStatsStore.shared.resetCaches()
-            AppDataChanges.shared.bibleStatsChanged()
-        }
 
         switch key {
         case Self.stats_keyTotals:
             typealias Map = [String: Int]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyDailyTotals:
             typealias Map = [String: Int]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyDailyTotalsByBook:
             typealias Map = [String: [String: Int]]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let merged = mergeNestedIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyReadingContributions:
             typealias Map = [String: [String: [String: Int]]]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             // Days the archive already covers are dropped, so a device that hasn't
             // trimmed yet can't add them back.
             let merged = BibleStatsStore.shared.compactedContributions(
@@ -167,25 +149,16 @@ extension iCloudSyncCoordinator {
 
         case Self.stats_keyVisitedChapters:
             typealias Arr = [String]
-            if let remote = decode(remoteData, as: Arr.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let mergedSet = mergeStringSet(localData: localData, remoteData: remoteData, type: Arr.self)
             if let data = try? JSONEncoder().encode(Array(mergedSet)) { defaults.set(data, forKey: key) }
 
         case Self.stats_keySeenVersesByChapter:
             typealias Map = [String: [Int]]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let merged = mergeSeenVerses(localData: localData, remoteData: remoteData, type: Map.self)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyChapterCompletionDates:
             typealias Map = [String: Date]
-            if let remote = decode(remoteData, as: Map.self), remote.isEmpty {
-                clearAndNotify(); return
-            }
             let merged = mergeDateMap(localData: localData, remoteData: remoteData, type: Map.self, strategy: .earliest)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
@@ -196,19 +169,14 @@ extension iCloudSyncCoordinator {
 
         case Self.stats_keyLastRead:
             typealias Entry = BibleStatsStore.LastRead
-            // If remote payload is present but decodes to nil (corrupt), treat as clear.
-            if decode(remoteData, as: Entry.self) == nil {
-                clearAndNotify(); return
-            }
+            // An unreadable cloud copy is ignored; this device's copy replaces it below.
+            guard decode(remoteData, as: Entry.self) != nil else { break }
             let merged = mergeLastRead(localData: localData, remoteData: remoteData, type: Entry.self)
             if let data = try? JSONEncoder().encode(merged) { defaults.set(data, forKey: key) }
 
         case Self.stats_keyReadingSessions:
-            // Sessions array: if empty -> clear; else accept wholesale (sessions are append-only analytics)
-            if let arr = PersistedDecoding.decode([ReadingSessionsStore.Session].self, from: remoteData, name: "iCloud readingSessions"), arr.isEmpty {
-                clearAndNotify(); return
-            }
-            defaults.set(remoteData, forKey: key)
+            // Sessions merge in mergeSessionsIncoming; this key isn't routed here.
+            break
 
         default:
             break
@@ -224,9 +192,9 @@ extension iCloudSyncCoordinator {
         // Publish a repaired union back to KVS. This is important when this device
         // had local entries the remote snapshot did not yet contain.
         if let mergedData = defaults.data(forKey: key),
-           mergedData != (kvs.object(forKey: key) as? Data) {
+           mergedData != scopedData(forKey: key) {
             let timestamp = Date().timeIntervalSince1970
-            kvs.set(mergedData, forKey: key)
+            setScopedData(mergedData, forKey: key)
             kvs.set(timestamp, forKey: tsKey(for: key))
             defaults.set(timestamp, forKey: tsKey(for: key))
             enqueueKeyForSync(key)

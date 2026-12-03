@@ -139,8 +139,7 @@ final class StudyTimeTracker {
     }
 
     /// Removes all recorded study time on this device. An active session keeps counting from now.
-    /// The prayer and study time reset calls this through `iCloudSyncCoordinator.clearPrayerStats()`,
-    /// which also removes the iCloud copy.
+    /// Prayer and study time resets call this through `iCloudSyncCoordinator.clearPrayerStatsLocally()`.
     func clearAll() {
         if checkpointDate != nil {
             checkpointDate = .now

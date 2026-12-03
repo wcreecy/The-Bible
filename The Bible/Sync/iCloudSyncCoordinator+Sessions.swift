@@ -19,21 +19,25 @@ extension iCloudSyncCoordinator {
     // Local -> KVS
     func mirrorSessionsKeyToKVS(_ key: String) {
         guard Self.sessionKeys.contains(key) else { return }
+        catchUpOnReset(.reading, seenIn: key)
 
         let localTimestamp = readLocalTimestamp(for: key)
         let remoteTimestamp = readRemoteTimestamp(for: key)
-        guard remoteTimestamp <= localTimestamp || (remoteTimestamp == 0 && localTimestamp == 0) else {
+        guard remoteTimestamp <= localTimestamp
+                || (remoteTimestamp == 0 && localTimestamp == 0)
+                || hasStaleScopedValue(forKey: key) else {
             return
         }
 
-        let localSessions = decode(
-            defaults.data(forKey: key),
-            as: [ReadingSessionsStore.Session].self
-        ) ?? []
-        let localData = Self.cloudSessionPayload(from: localSessions)
-        let remoteData = kvs.object(forKey: key) as? Data
+        // Publish the union with the cloud's sessions since the latest reset, so a device
+        // that has just cleared its own can't replace sessions recorded elsewhere.
+        let remoteData = scopedData(forKey: key)
+        let sessions = remoteData.map {
+            mergeSessions(localData: defaults.data(forKey: key), remoteData: $0, type: [ReadingSessionsStore.Session].self)
+        } ?? (decode(defaults.data(forKey: key), as: [ReadingSessionsStore.Session].self) ?? [])
+        let localData = Self.cloudSessionPayload(from: sessions)
         if localData != remoteData {
-            kvs.set(localData, forKey: key)
+            setScopedData(localData, forKey: key)
         }
         if localTimestamp > 0 {
             kvs.set(localTimestamp, forKey: tsKey(for: key))
@@ -43,8 +47,15 @@ extension iCloudSyncCoordinator {
     // KVS -> Local
     func mergeSessionsIncoming(forKey key: String) {
         guard Self.sessionKeys.contains(key) else { return }
+        catchUpOnReset(.reading, seenIn: key)
 
-        guard let remoteData = kvs.object(forKey: key) as? Data else { return }
+        // Nothing from before the latest reset is merged; this device's copy replaces it.
+        guard let remoteData = scopedData(forKey: key) else {
+            if hasStaleScopedValue(forKey: key) {
+                enqueueKeyForSync(key)
+            }
+            return
+        }
         let localData = defaults.data(forKey: key)
         typealias Arr = [ReadingSessionsStore.Session]
         var merged = mergeSessions(localData: localData, remoteData: remoteData, type: Arr.self)
@@ -59,9 +70,9 @@ extension iCloudSyncCoordinator {
             // Sessions are append-only history. Republish the union so opening a
             // stale device cannot replace sessions recorded on another device.
             let cloudData = Self.cloudSessionPayload(from: merged)
-            if cloudData != (kvs.object(forKey: key) as? Data) {
+            if cloudData != remoteData {
                 let timestamp = Date().timeIntervalSince1970
-                kvs.set(cloudData, forKey: key)
+                setScopedData(cloudData, forKey: key)
                 kvs.set(timestamp, forKey: tsKey(for: key))
                 defaults.set(timestamp, forKey: tsKey(for: key))
                 enqueueKeyForSync(key)
