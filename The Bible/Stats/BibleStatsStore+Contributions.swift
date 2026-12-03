@@ -4,12 +4,35 @@ import Foundation
 extension BibleStatsStore {
     typealias ReadingContributions = [String: [String: [String: Int]]]
 
-    /// Identifies this install in per-device stats (reading and prayer contributions).
+    /// The device ID for history imported from the shared totals older versions kept.
+    static let legacyContributionDevice = "legacy"
+
+    /// Identifies this install in per-device stats (reading, prayer, and study time).
+    ///
+    /// Settings come back with a backup, so a phone set up from another's backup would
+    /// arrive with the same ID, and the two would keep overwriting each other's records.
+    /// The vendor ID differs on every device, so when it no longer matches the one saved
+    /// with the ID, this is a different device and gets an ID of its own. Its copy of the
+    /// other device's entries stays filed under the old ID, so nothing is counted twice.
     var installationID: String {
-        let key = "readingStatsInstallationID"
-        if let value = Defaults.provider.string(forKey: key) { return value }
+        let defaults = Defaults.provider
+        let vendor = SyncStorage.vendorIdentifier()
+        if let stored = defaults.string(forKey: AppStorageKey.statsInstallationID) {
+            let storedVendor = defaults.string(forKey: AppStorageKey.statsInstallationVendorID)
+            let isRestoredCopy = vendor != nil && storedVendor != nil && storedVendor != vendor
+            if !isRestoredCopy {
+                // Installs from before the check learn their vendor ID now.
+                if storedVendor == nil, let vendor {
+                    defaults.set(vendor, forKey: AppStorageKey.statsInstallationVendorID)
+                }
+                return stored
+            }
+        }
         let value = UUID().uuidString
-        Defaults.provider.set(value, forKey: key)
+        defaults.set(value, forKey: AppStorageKey.statsInstallationID)
+        if let vendor {
+            defaults.set(vendor, forKey: AppStorageKey.statsInstallationVendorID)
+        }
         return value
     }
 
@@ -20,7 +43,7 @@ extension BibleStatsStore {
             let legacy = loadJSON(key: Defaults.keyDailyTotalsByBook, default: [String: [String: Int]]())
             for (day, books) in legacy {
                 for (book, seconds) in books where seconds > 0 {
-                    decoded[day, default: [:]][book, default: [:]]["legacy", default: 0] = seconds
+                    decoded[day, default: [:]][book, default: [:]][Self.legacyContributionDevice, default: 0] = seconds
                 }
             }
             if !decoded.isEmpty {
@@ -40,6 +63,14 @@ extension BibleStatsStore {
         saveJSON(contributions, key: Defaults.keyReadingContributions)
         cacheHasReadingContributions = true
         iCloudSyncCoordinator.shared.pushKey(Defaults.keyReadingContributions)
+        AppDataChanges.shared.bibleStatsChanged()
+    }
+
+    /// Saves contributions merged from other devices. Nothing is pushed back: each device
+    /// publishes only its own record.
+    func saveReadingContributionsFromSync(_ contributions: ReadingContributions) {
+        cacheReadingContributions = contributions
+        saveJSON(contributions, key: Defaults.keyReadingContributions)
         AppDataChanges.shared.bibleStatsChanged()
     }
 

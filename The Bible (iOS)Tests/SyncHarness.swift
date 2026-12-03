@@ -13,12 +13,21 @@ import Foundation
 /// storage switch must not be interleaved with other main-actor work.
 @MainActor
 final class SimulatedICloud {
-    fileprivate(set) var server: [String: Any] = [:]
+    /// The latest upload for each key. Tests may seed it with what an older app version uploaded.
+    var server: [String: Any] = [:]
     private(set) var devices: [SimulatedDevice] = []
 
     func addDevice(_ name: String) -> SimulatedDevice {
         let device = SimulatedDevice(name: name, iCloud: self)
         devices.append(device)
+        return device
+    }
+
+    /// A new device set up from `source`'s backup: it starts with a copy of that device's
+    /// settings, but it's different hardware, so its vendor ID differs.
+    func addDevice(_ name: String, restoredFrom source: SimulatedDevice) -> SimulatedDevice {
+        let device = addDevice(name)
+        device.restoreSettings(from: source)
         return device
     }
 
@@ -71,6 +80,8 @@ final class SimulatedDevice {
     private let defaults: UserDefaults
     private let appGroupDefaults: UserDefaults
     private let cloud = InMemoryUbiquitousKeyValueStore()
+    /// What `identifierForVendor` returns on this device.
+    private let vendorID = UUID().uuidString
     /// The server's values as of this device's last sync, to tell its own changes apart.
     private var lastSynced: [String: Any] = [:]
 
@@ -92,9 +103,11 @@ final class SimulatedDevice {
             SyncStorage.defaults,
             SyncStorage.cloud,
             SyncStorage.appGroupDefaults,
-            SyncStorage.clearLocalReadingSessions
+            SyncStorage.clearLocalReadingSessions,
+            SyncStorage.vendorIdentifier
         )
         SyncStorage.defaults = defaults
+        SyncStorage.vendorIdentifier = { [vendorID] in vendorID }
         SyncStorage.cloud = cloud
         SyncStorage.appGroupDefaults = appGroupDefaults
         SyncStorage.clearLocalReadingSessions = { [defaults] in
@@ -106,6 +119,7 @@ final class SimulatedDevice {
             SyncStorage.cloud = saved.1
             SyncStorage.appGroupDefaults = saved.2
             SyncStorage.clearLocalReadingSessions = saved.3
+            SyncStorage.vendorIdentifier = saved.4
             BibleStatsStore.shared.resetCaches()
         }
         return try body()
@@ -170,6 +184,12 @@ final class SimulatedDevice {
                     NSUbiquitousKeyValueStoreChangedKeysKey: keys
                 ]
             ))
+        }
+    }
+
+    fileprivate func restoreSettings(from source: SimulatedDevice) {
+        for (key, value) in source.defaults.persistentDomain(forName: source.suiteName) ?? [:] {
+            defaults.set(value, forKey: key)
         }
     }
 

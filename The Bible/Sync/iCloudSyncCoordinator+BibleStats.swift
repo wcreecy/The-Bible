@@ -17,37 +17,79 @@ extension iCloudSyncCoordinator {
     // Reading sessions (JSON array)
     static var stats_keyReadingSessions: String { "readingSessions" }
 
-    static var bibleStatsKeys: [String] {
-        [
-            stats_keyTotals,
-            stats_keyDailyTotals,
-            stats_keyDailyTotalsByBook,
-            stats_keyVisitedChapters,
-            stats_keyLastRead,
-            stats_keySeenVersesByChapter,
-            stats_keyChapterCompletionDates,
-            stats_keyReadingContributions,
-            stats_keyChapterResetDates,
-            stats_keySeenVersesUpdatedAt,
-            stats_keyReadingHistoryArchive
-        ]
+    /// How each reading stats key merges when a copy arrives from iCloud.
+    enum BibleStatsMergeRule {
+        /// An array of strings, merged as a set.
+        case unionSet
+        /// Seen verses: for each chapter, the union of verse numbers.
+        case seenVerses
+        /// Seconds per name; the larger value wins.
+        case maxMap
+        /// Seconds per day per book; the larger value wins.
+        case nestedMaxMap
+        /// A date per chapter; the earlier one wins.
+        case earliestDateMap
+        /// A date per chapter; the later one wins.
+        case latestDateMap
+        /// Reading time per day, book, and device.
+        case contributions
+        /// Totals folded out of the retained days.
+        case archive
+        /// One reading position; the newest one wins.
+        case lastRead
     }
 
-    /// Keys whose merged values can resurrect a chapter that was marked unread.
-    private static var chapterProgressKeys: Set<String> {
-        [
-            stats_keySeenVersesByChapter,
-            stats_keyVisitedChapters,
-            stats_keyChapterCompletionDates,
-            stats_keyChapterResetDates,
-            stats_keySeenVersesUpdatedAt
-        ]
+    /// What this device publishes for a key.
+    enum BibleStatsPublishing {
+        /// Its merged copy of the shared value.
+        case shared
+        /// Nothing. For the totals older versions kept, which current versions compute
+        /// from contributions: they're only imported, by a device with no contributions yet.
+        case importOnly
+        /// Only its own record, under its own key (see `ReadingLedgerRecord`). The shared
+        /// value older versions write is still merged, for one release.
+        case ownLedger
     }
+
+    struct BibleStatsSyncEntry {
+        let key: String
+        let rule: BibleStatsMergeRule
+        var publishing = BibleStatsPublishing.shared
+        /// Whether a merged copy can bring back a chapter marked unread, so chapter resets
+        /// have to be reapplied after merging.
+        var isChapterProgress = false
+    }
+
+    /// Every reading stats key with its merge rule. Adding a key means choosing its rule
+    /// here, so it can't fall through to the wrong one.
+    static let bibleStatsSyncTable: [BibleStatsSyncEntry] = [
+        BibleStatsSyncEntry(key: stats_keyTotals, rule: .maxMap, publishing: .importOnly),
+        BibleStatsSyncEntry(key: stats_keyDailyTotals, rule: .maxMap, publishing: .importOnly),
+        BibleStatsSyncEntry(key: stats_keyDailyTotalsByBook, rule: .nestedMaxMap, publishing: .importOnly),
+        BibleStatsSyncEntry(key: stats_keyVisitedChapters, rule: .unionSet, isChapterProgress: true),
+        BibleStatsSyncEntry(key: stats_keyLastRead, rule: .lastRead),
+        BibleStatsSyncEntry(key: stats_keySeenVersesByChapter, rule: .seenVerses, isChapterProgress: true),
+        BibleStatsSyncEntry(key: stats_keyChapterCompletionDates, rule: .earliestDateMap, isChapterProgress: true),
+        BibleStatsSyncEntry(key: stats_keyReadingContributions, rule: .contributions, publishing: .ownLedger),
+        BibleStatsSyncEntry(key: stats_keyChapterResetDates, rule: .latestDateMap, isChapterProgress: true),
+        BibleStatsSyncEntry(key: stats_keySeenVersesUpdatedAt, rule: .latestDateMap, isChapterProgress: true),
+        BibleStatsSyncEntry(key: stats_keyReadingHistoryArchive, rule: .archive)
+    ]
+
+    private static let bibleStatsEntriesByKey: [String: BibleStatsSyncEntry] = Dictionary(
+        uniqueKeysWithValues: bibleStatsSyncTable.map { ($0.key, $0) }
+    )
+
+    static var bibleStatsKeys: [String] { bibleStatsSyncTable.map(\.key) }
 
     // Local -> KVS
     func mirrorBibleStatsKeyToKVS(_ key: String) {
-        guard Self.bibleStatsKeys.contains(key) else { return }
+        guard let entry = Self.bibleStatsEntriesByKey[key], entry.publishing != .importOnly else { return }
         catchUpOnReset(.reading, seenIn: key)
+        if entry.publishing == .ownLedger {
+            publishOwnReadingLedger()
+            return
+        }
 
         let localTimestamp = readLocalTimestamp(for: key)
         let remoteTimestamp = readRemoteTimestamp(for: key)
@@ -71,35 +113,24 @@ extension iCloudSyncCoordinator {
 
     // KVS -> Local
     func mergeBibleStatsIncoming(forKey key: String) {
-        guard Self.bibleStatsKeys.contains(key) else { return }
+        guard let entry = Self.bibleStatsEntriesByKey[key] else { return }
         if catchUpOnReset(.reading, seenIn: key) {
             BibleStatsStore.shared.resetCaches()
             AppDataChanges.shared.bibleStatsChanged()
         }
+        // Once contributions are saved, the older totals are computed from them, so a copy
+        // of those keys has nothing to add.
+        if entry.publishing == .importOnly && BibleStatsStore.shared.hasReadingContributions { return }
         // Nothing from before the latest reset is merged. This device's copy replaces it, or
         // an out-of-date upload could hide activity recorded since the reset.
         guard let remoteData = scopedData(forKey: key) else {
-            if hasStaleScopedValue(forKey: key) {
+            if entry.publishing == .shared && hasStaleScopedValue(forKey: key) {
                 mirrorBibleStatsKeyToKVS(key)
                 enqueueKeyForSync(key)
             }
             return
         }
-
-        let remoteTimestamp = readRemoteTimestamp(for: key)
-        let localTimestamp = readLocalTimestamp(for: key)
-        // Last-read is a single replaceable value. Cumulative reading history below
-        // is always merged so a stale device cannot replace newer history wholesale.
-        if key == Self.stats_keyLastRead && (remoteTimestamp > 0 || localTimestamp > 0) {
-            if remoteTimestamp > localTimestamp {
-                defaults.set(remoteData, forKey: key)
-                defaults.set(remoteTimestamp, forKey: tsKey(for: key))
-                BibleStatsStore.shared.resetCaches()
-                AppDataChanges.shared.bibleStatsChanged()
-            } else if localTimestamp > remoteTimestamp {
-                mirrorBibleStatsKeyToKVS(key)
-                enqueueKeyForSync(key)
-            }
+        if entry.rule == .lastRead && mergeLastReadIncoming(remoteData: remoteData) {
             return
         }
 
@@ -108,32 +139,26 @@ extension iCloudSyncCoordinator {
         // Reset epochs are the only deletion signal, so everything here is merged.
         let localData = defaults.data(forKey: key)
 
-        switch key {
-        case Self.stats_keyTotals:
-            typealias Map = [String: Int]
-            let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+        switch entry.rule {
+        case .maxMap:
+            save(mergeIntMapMax(localData: localData, remoteData: remoteData, type: [String: Int].self), forKey: key)
 
-        case Self.stats_keyDailyTotals:
-            typealias Map = [String: Int]
-            let merged = mergeIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+        case .nestedMaxMap:
+            save(mergeNestedIntMapMax(localData: localData, remoteData: remoteData, type: [String: [String: Int]].self), forKey: key)
 
-        case Self.stats_keyDailyTotalsByBook:
-            typealias Map = [String: [String: Int]]
-            let merged = mergeNestedIntMapMax(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
-
-        case Self.stats_keyReadingContributions:
-            typealias Map = [String: [String: [String: Int]]]
+        case .contributions:
+            // Loaded through the store rather than read raw: on a device updated from a
+            // version that kept only the older totals, that first turns its history into a
+            // contribution. Otherwise the merged key would hide that history for good.
+            let local = BibleStatsStore.shared.loadReadingContributions()
+            let remote = decode(remoteData, as: BibleStatsStore.ReadingContributions.self) ?? [:]
             // Days the archive already covers are dropped, so a device that hasn't
             // trimmed yet can't add them back.
-            let merged = BibleStatsStore.shared.compactedContributions(
-                mergeContributionMap(localData: localData, remoteData: remoteData)
-            )
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+            save(BibleStatsStore.shared.compactedContributions(
+                mergeContributionMap(local: local, remote: remote)
+            ), forKey: key)
 
-        case Self.stats_keyReadingHistoryArchive:
+        case .archive:
             guard let remote = decode(remoteData, as: ReadingHistoryArchive.self), !remote.isEmpty else { return }
             let local = decode(localData, as: ReadingHistoryArchive.self) ?? ReadingHistoryArchive()
             var contributions = BibleStatsStore.shared.loadReadingContributions()
@@ -143,57 +168,43 @@ extension iCloudSyncCoordinator {
                 remote: remote,
                 localContributions: &contributions
             )
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
-            if contributions != before,
-               let data = try? BibleStatsStore.encoder.encode(contributions) {
-                defaults.set(data, forKey: Self.stats_keyReadingContributions)
+            save(merged, forKey: key)
+            if contributions != before {
+                save(contributions, forKey: Self.stats_keyReadingContributions)
+                // The days just archived leave this device's record too.
+                publishOwnReadingLedger()
             }
 
-        case Self.stats_keyVisitedChapters:
-            typealias Arr = [String]
-            let mergedSet = mergeStringSet(localData: localData, remoteData: remoteData, type: Arr.self)
-            if let data = try? BibleStatsStore.encoder.encode(mergedSet.sorted()) { defaults.set(data, forKey: key) }
+        case .unionSet:
+            save(mergeStringSet(localData: localData, remoteData: remoteData, type: [String].self).sorted(), forKey: key)
 
-        case Self.stats_keySeenVersesByChapter:
-            typealias Map = [String: [Int]]
-            let merged = mergeSeenVerses(localData: localData, remoteData: remoteData, type: Map.self)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+        case .seenVerses:
+            save(mergeSeenVerses(localData: localData, remoteData: remoteData, type: [String: [Int]].self), forKey: key)
 
-        case Self.stats_keyChapterCompletionDates:
-            typealias Map = [String: Date]
-            let merged = mergeDateMap(localData: localData, remoteData: remoteData, type: Map.self, strategy: .earliest)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+        case .earliestDateMap:
+            save(mergeDateMap(localData: localData, remoteData: remoteData, type: [String: Date].self, strategy: .earliest), forKey: key)
 
-        case Self.stats_keyChapterResetDates, Self.stats_keySeenVersesUpdatedAt:
-            typealias Map = [String: Date]
-            let merged = mergeDateMap(localData: localData, remoteData: remoteData, type: Map.self, strategy: .latest)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
+        case .latestDateMap:
+            save(mergeDateMap(localData: localData, remoteData: remoteData, type: [String: Date].self, strategy: .latest), forKey: key)
 
-        case Self.stats_keyLastRead:
-            typealias Entry = BibleStatsStore.LastRead
-            // An unreadable cloud copy is ignored; this device's copy replaces it below.
-            guard decode(remoteData, as: Entry.self) != nil else { break }
-            let merged = mergeLastRead(localData: localData, remoteData: remoteData, type: Entry.self)
-            if let data = try? BibleStatsStore.encoder.encode(merged) { defaults.set(data, forKey: key) }
-
-        case Self.stats_keyReadingSessions:
-            // Sessions merge in mergeSessionsIncoming; this key isn't routed here.
-            break
-
-        default:
-            break
+        case .lastRead:
+            // Last-read has no timestamps only when both copies predate them: keep the later
+            // position. An unreadable cloud copy is ignored; this device's copy replaces it.
+            guard decode(remoteData, as: BibleStatsStore.LastRead.self) != nil else { break }
+            save(mergeLastRead(localData: localData, remoteData: remoteData, type: BibleStatsStore.LastRead.self), forKey: key)
         }
 
         // Drop progress for chapters marked unread before the union is republished,
         // so a stale device's verses do not bring them back.
-        if Self.chapterProgressKeys.contains(key) {
+        if entry.isChapterProgress {
             BibleStatsStore.shared.resetCaches()
             BibleStatsStore.shared.applyChapterResets()
         }
 
         // Publish a repaired union back to KVS. This is important when this device
         // had local entries the remote snapshot did not yet contain.
-        if let mergedData = defaults.data(forKey: key),
+        if entry.publishing == .shared,
+           let mergedData = defaults.data(forKey: key),
            mergedData != scopedData(forKey: key) {
             let timestamp = Date().timeIntervalSince1970
             setScopedData(mergedData, forKey: key)
@@ -202,9 +213,39 @@ extension iCloudSyncCoordinator {
             enqueueKeyForSync(key)
         }
 
+        // Entries the shared record now holds can leave this device's own record.
+        if entry.publishing == .ownLedger {
+            publishOwnReadingLedger()
+        }
+
         // Invalidate caches and notify after any merge
         BibleStatsStore.shared.resetCaches()
         AppDataChanges.shared.bibleStatsChanged()
+    }
+
+    /// Last-read is a single replaceable value, so the newer copy wins outright. Cumulative
+    /// reading history is always merged instead, so a stale device can't replace newer
+    /// history wholesale. Copies without timestamps fall back to the merge above.
+    private func mergeLastReadIncoming(remoteData: Data) -> Bool {
+        let key = Self.stats_keyLastRead
+        let remoteTimestamp = readRemoteTimestamp(for: key)
+        let localTimestamp = readLocalTimestamp(for: key)
+        guard remoteTimestamp > 0 || localTimestamp > 0 else { return false }
+        if remoteTimestamp > localTimestamp {
+            defaults.set(remoteData, forKey: key)
+            defaults.set(remoteTimestamp, forKey: tsKey(for: key))
+            BibleStatsStore.shared.resetCaches()
+            AppDataChanges.shared.bibleStatsChanged()
+        } else if localTimestamp > remoteTimestamp {
+            mirrorBibleStatsKeyToKVS(key)
+            enqueueKeyForSync(key)
+        }
+        return true
+    }
+
+    /// Saves a merged value with the stats encoder, so equal content gives equal bytes.
+    private func save<T: Encodable>(_ value: T, forKey key: String) {
+        if let data = try? BibleStatsStore.encoder.encode(value) { defaults.set(data, forKey: key) }
     }
 
     // MARK: - Merge helpers (stats)
@@ -228,10 +269,10 @@ extension iCloudSyncCoordinator {
         return merged
     }
 
-    private func mergeContributionMap(localData: Data?, remoteData: Data) -> [String: [String: [String: Int]]] {
-        typealias Map = [String: [String: [String: Int]]]
-        let local = decode(localData, as: Map.self) ?? [:]
-        let remote = decode(remoteData, as: Map.self) ?? [:]
+    func mergeContributionMap(
+        local: BibleStatsStore.ReadingContributions,
+        remote: BibleStatsStore.ReadingContributions
+    ) -> BibleStatsStore.ReadingContributions {
         var merged = local
         for (day, books) in remote {
             for (book, devices) in books {

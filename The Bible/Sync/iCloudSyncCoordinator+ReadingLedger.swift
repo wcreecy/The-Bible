@@ -98,10 +98,6 @@ extension iCloudSyncCoordinator {
     static var readingLedgerKeyPrefix: String { readingLedger.keyPrefix }
     static var retiredReadingLedgerKey: String { readingLedger.retiredKey }
 
-    static func isReadingLedgerKey(_ key: String) -> Bool {
-        readingLedger.isKey(key)
-    }
-
     func publishOwnReadingLedger() {
         publishOwnLedger(Self.readingLedger)
     }

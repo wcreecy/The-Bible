@@ -354,7 +354,7 @@ final class iCloudSyncCoordinator {
         // A timestamp and its value may arrive in separate notifications. Resolve
         // timestamp companion keys back to their data keys so neither update is lost.
         let keysToProcess = Set(changedKeys.compactMap { changedKey -> String? in
-            if allKnownKeys.contains(changedKey) {
+            if allKnownKeys.contains(changedKey) || Self.isDeviceLedgerKey(changedKey) {
                 return changedKey
             }
             let prefix = "__ts__"
@@ -372,9 +372,12 @@ final class iCloudSyncCoordinator {
                 mergedGameKey = true
             }
             // Merge only for domains we own in coordinator
-            if allKnownKeys.contains(key) {
+            if allKnownKeys.contains(key) || Self.isDeviceLedgerKey(key) {
                 mergeIncomingKVSValue(forKey: key)
             }
+        }
+        if keysToProcess.contains(where: Self.isDeviceLedgerKey) {
+            retireInactiveDeviceLedgers()
         }
 
         // Invalidate caches so subsequent reads reflect merged values

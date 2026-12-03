@@ -6,6 +6,10 @@ extension iCloudSyncCoordinator {
     // MARK: - KVS -> Local dispatch
 
     func mergeIncomingKVSValue(forKey key: String) {
+        if Self.isDeviceLedgerKey(key) {
+            mergeDeviceLedgerIncoming(forKey: key)
+            return
+        }
         if Self.settingsKeys.contains(key) {
             mergeSettingsIncoming(forKey: key)
             return
@@ -107,6 +111,16 @@ extension iCloudSyncCoordinator {
                 touchedAny = true
                 continue
             }
+        }
+
+        // Each device's records have their own keys, so they aren't in the fixed lists.
+        let deviceLedgerKeys = kvs.dictionaryRepresentation.keys.filter(Self.isDeviceLedgerKey)
+        for key in deviceLedgerKeys.sorted() {
+            mergeIncomingKVSValue(forKey: key)
+            touchedAny = true
+        }
+        if !deviceLedgerKeys.isEmpty && isInitialDownloadComplete {
+            retireInactiveDeviceLedgers()
         }
 
         if touchedAny {

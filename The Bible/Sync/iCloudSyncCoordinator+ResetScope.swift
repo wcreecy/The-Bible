@@ -68,8 +68,10 @@ extension iCloudSyncCoordinator {
 
     /// Which reset clears a key, or nil when no reset epoch covers it.
     func resetScope(forKey key: String) -> StatsResetScope? {
-        if Self.bibleStatsKeys.contains(key) || Self.sessionKeys.contains(key) { return .reading }
-        if Self.prayerStatsKeys.contains(key) { return .prayer }
+        if Self.bibleStatsKeys.contains(key) || Self.sessionKeys.contains(key) || Self.readingLedger.isKey(key) {
+            return .reading
+        }
+        if Self.prayerStatsKeys.contains(key) || Self.timeLedger.isKey(key) { return .prayer }
         return nil
     }
 

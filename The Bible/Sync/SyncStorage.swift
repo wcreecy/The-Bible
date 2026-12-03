@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Where reading, prayer, and study stats and their iCloud sync keep their data.
 ///
@@ -14,4 +17,13 @@ enum SyncStorage {
     /// Clears this device's reading sessions. Sessions persist through their own store, so a
     /// test replaces this to clear just the simulated device's copy.
     static var clearLocalReadingSessions: () -> Void = { ReadingSessionsStore.shared.clearAll() }
+    /// This device's `identifierForVendor`, which differs on every device and isn't restored
+    /// from backups. Nil when the system can't provide it yet, such as just after a restart.
+    static var vendorIdentifier: () -> String? = {
+        #if canImport(UIKit)
+        UIDevice.current.identifierForVendor?.uuidString
+        #else
+        nil
+        #endif
+    }
 }

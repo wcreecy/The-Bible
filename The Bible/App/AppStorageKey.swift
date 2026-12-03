@@ -151,6 +151,10 @@ enum AppStorageKey {
     static let chapterResetDates = "chapterResetDates"
     static let seenVersesUpdatedAt = "seenVersesUpdatedAt"
     static let readingHistoryArchiveV1 = "readingHistoryArchiveV1"
+    static let readingLedgerPublishedV1 = "readingLedgerPublishedV1"
+    static let timeLedgerPublishedV1 = "timeLedgerPublishedV1"
+    static let statsInstallationID = "readingStatsInstallationID"
+    static let statsInstallationVendorID = "readingStatsInstallationVendorID"
     static let didMigrateDailyKeysToLocal = "didMigrateDailyKeysToLocal"
 
     // Today challenges

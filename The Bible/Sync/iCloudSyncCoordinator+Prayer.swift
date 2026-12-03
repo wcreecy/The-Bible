@@ -2,9 +2,9 @@ import Foundation
 
 /// Prayer and study timer stats sync. Each kind has its own set of keys.
 ///
-/// - `prayerContributionsV1` / `studyContributionsV1`: JSON `[day: [device: seconds]]`.
-///   Each device only adds to its own entries, so copies merge by keeping the larger value
-///   per day and device.
+/// - `prayerContributionsV1` / `studyContributionsV1`: JSON `[day: [device: seconds]]`,
+///   written by older versions. Current versions merge them for one release but publish
+///   their own time in a per-device record instead (`TimeLedgerRecord`).
 /// - `prayerLastSessionV1` / `studyLastSessionV1`: JSON `{ seconds, endedAt }`. The most
 ///   recent session wins.
 /// - `prayerHistoryArchiveV1` / `studyHistoryArchiveV1`: JSON `DailyTimeArchive`, the days
@@ -24,13 +24,19 @@ extension iCloudSyncCoordinator {
     }
 
     /// A synced time record and how to read and write its local per-day copy.
-    private struct TimeRecord {
+    struct TimeRecord {
         let history: DailyTimeHistory
         let load: () -> DailyTimeArchive.Contributions
         let save: (DailyTimeArchive.Contributions) -> Void
     }
 
-    private func timeRecord(owningKey key: String) -> TimeRecord? {
+    /// Prayer, the study timer, and Study Bible time.
+    var timeRecords: [TimeRecord] {
+        PrayerTimerKind.allCases.compactMap { timeRecord(owningKey: $0.contributionsKey) }
+            + [timeRecord(owningKey: StudyTimeTracker.contributionsKey)].compactMap { $0 }
+    }
+
+    func timeRecord(owningKey key: String) -> TimeRecord? {
         if key == StudyTimeTracker.contributionsKey || key == StudyTimeTracker.archiveKey {
             let tracker = StudyTimeTracker.shared
             return TimeRecord(history: tracker.history, load: tracker.loadContributions, save: tracker.saveContributions)
@@ -53,7 +59,7 @@ extension iCloudSyncCoordinator {
             if key == record.history.archiveKey {
                 mergeTimeArchive(record)
             } else {
-                publishTimeContributions(record)
+                publishOwnTimeLedger()
             }
             return
         }
@@ -105,21 +111,9 @@ extension iCloudSyncCoordinator {
         }
     }
 
-    /// Publishes the union of this device's and the cloud's per-day records, so entries only
-    /// another device has written are kept.
-    private func publishTimeContributions(_ record: TimeRecord) {
-        let key = record.history.contributionsKey
-        let remote = decode(scopedData(forKey: key), as: DailyTimeArchive.Contributions.self) ?? [:]
-        let merged = record.history.dropArchivedDays(from: PrayerStatsStore.merged(record.load(), remote))
-        // An empty result still replaces a cloud copy that only held archived days, or one
-        // from before the latest reset.
-        guard merged != remote || hasStaleScopedValue(forKey: key),
-              let data = try? JSONEncoder().encode(merged) else { return }
-        setScopedData(data, forKey: key)
-    }
-
-    /// Merges the cloud's per-day records into this device's. Returns whether the local copy
-    /// changed.
+    /// Merges the per-day records older versions write into this device's. Nothing is
+    /// published back; this device's own record is updated instead. Returns whether the
+    /// local copy changed.
     private func mergeIncomingTimeContributions(_ record: TimeRecord) -> Bool {
         let key = record.history.contributionsKey
         guard let remote = decode(scopedData(forKey: key), as: DailyTimeArchive.Contributions.self) else { return false }
@@ -129,11 +123,8 @@ extension iCloudSyncCoordinator {
         if changed {
             record.save(merged)
         }
-        // This device had entries the cloud copy lacked; republish the union.
-        if merged != remote, let data = try? JSONEncoder().encode(merged) {
-            setScopedData(data, forKey: key)
-            enqueueKeyForSync(key)
-        }
+        // Entries the shared record now holds can leave this device's own record.
+        publishOwnTimeLedger()
         return changed
     }
 
@@ -157,9 +148,8 @@ extension iCloudSyncCoordinator {
         let merged = record.history.mergeIncomingArchive(remote, contributions: &contributions)
         if contributions != before {
             record.save(contributions)
-            // Republish without the folded days, which shrinks the cloud copy.
-            publishTimeContributions(record)
-            enqueueKeyForSync(record.history.contributionsKey)
+            // Republish without the folded days, which shrinks this device's record.
+            publishOwnTimeLedger()
         }
         if merged != remote, let data = try? JSONEncoder().encode(merged) {
             setScopedData(data, forKey: key)
@@ -182,6 +172,7 @@ extension iCloudSyncCoordinator {
         for key in Self.prayerStatsKeys {
             kvs.removeObject(forKey: key)
         }
+        removeAllLedgers(Self.timeLedger)
 
         let _ = Task.detached {
             CloudKeyValueStore.shared.synchronize()
@@ -199,5 +190,6 @@ extension iCloudSyncCoordinator {
         PrayerTimerController.shared.prayerStatsWereCleared(at: clearedAt)
         PrayerSessionClock.statsClearedAt = clearedAt
         StudyTimeTracker.shared.clearAll()
+        defaults.removeObject(forKey: Self.timeLedger.publishedRecordKey)
     }
 }

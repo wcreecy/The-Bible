@@ -184,17 +184,24 @@ struct TimeHistoryRetentionTests {
         )
         let timeCutoff = try date(timeCutoffKey)
 
-        var timeRecord: DailyTimeArchive.Contributions = [:]
-        var reading: BibleStatsStore.ReadingContributions = [:]
+        // Prayer, study timer, and Study Bible time: one record per device for all three.
+        let timeKeys = PrayerTimerKind.allCases.map(\.contributionsKey) + [StudyTimeTracker.contributionsKey]
+        var time = devices.map { TimeLedgerRecord(installation: $0, updated: now, records: [:]) }
+        // Each device publishes its own reading record. During the migration release the
+        // shared record older versions wrote stays as well, but each device's record then
+        // holds only what's new since it updated, so the two don't double the space.
+        var reading = devices.map { ReadingLedgerRecord(installation: $0, updated: now, days: [:]) }
         var day = readingCutoff
         while day <= now {
             let key = BibleStatsStore.isoDateString(day, calendar: calendar)
-            for device in devices {
-                if day >= timeCutoff {
-                    timeRecord[key, default: [:]][device] = 1_234
+            for index in time.indices where day >= timeCutoff {
+                for timeKey in timeKeys {
+                    time[index].records[timeKey, default: [:]][key] = 1_234
                 }
+            }
+            for index in reading.indices {
                 for book in books {
-                    reading[key, default: [:]][book, default: [:]][device] = 1_234
+                    reading[index].days[key, default: [:]][book] = 1_234
                 }
             }
             day = try #require(calendar.date(byAdding: .day, value: 1, to: day))
@@ -206,12 +213,11 @@ struct TimeHistoryRetentionTests {
             bestStreak: 999
         )
 
-        // Prayer, study timer, and Study Bible time each sync a per-day record and an archive.
-        let timeKeyCount = PrayerTimerKind.allCases.count + 1
+        // Each kind of time also syncs an archive.
         let encoder = JSONEncoder()
-        let bytes = try cloudBytes(encoder.encode(reading))
-            + timeKeyCount * (try cloudBytes(encoder.encode(timeRecord)))
-            + timeKeyCount * (try cloudBytes(encoder.encode(archive)))
+        let bytes = try reading.reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
+            + time.reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
+            + timeKeys.count * (try cloudBytes(encoder.encode(archive)))
             + iCloudSyncCoordinator.maximumCloudSessionBytes
 
         let budget = iCloudSyncCoordinator.keyValueStoreLimitBytes / 2

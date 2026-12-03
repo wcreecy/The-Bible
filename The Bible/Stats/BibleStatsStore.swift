@@ -22,6 +22,8 @@ final class BibleStatsStore {
         static let keyChapterResetDates = AppStorageKey.chapterResetDates           // [String: Date] keyed by "Book:Chapter"
         static let keySeenVersesUpdatedAt = AppStorageKey.seenVersesUpdatedAt       // [String: Date] keyed by "Book:Chapter"
         static let keyReadingHistoryArchive = AppStorageKey.readingHistoryArchiveV1 // ReadingHistoryArchive: totals older than ~2 years
+        /// This device's reading record as last published. Local only.
+        static let keyReadingLedgerPublished = AppStorageKey.readingLedgerPublishedV1
         static var provider: UserDefaults { SyncStorage.defaults }
 
         // Migration flag
@@ -133,6 +135,7 @@ final class BibleStatsStore {
         d.removeObject(forKey: Defaults.keyChapterResetDates)
         d.removeObject(forKey: Defaults.keySeenVersesUpdatedAt)
         d.removeObject(forKey: Defaults.keyReadingHistoryArchive)
+        d.removeObject(forKey: Defaults.keyReadingLedgerPublished)
         resetCaches()
     }
 

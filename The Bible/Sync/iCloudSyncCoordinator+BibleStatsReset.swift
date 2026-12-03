@@ -36,6 +36,7 @@ extension iCloudSyncCoordinator {
         for k in kvsKeysToRemove {
             kvs.removeObject(forKey: k)
         }
+        removeAllLedgers(Self.readingLedger)
 
         // Last Read is also mirrored outside the stats store for the widget.
         for key in Self.lastReadWidgetKeys {

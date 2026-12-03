@@ -437,4 +437,28 @@ struct TwoDeviceSyncScenarioTests {
         #expect(after.maps[solvedKey]?[day] == 1)
         #expect(after.nestedMaps[nestedKey]?[day]?["John"] == 8)
     }
+
+    /// Each reading key keeps the merge rule it shipped with. Changing one changes how
+    /// devices combine each other's data, so it should be a deliberate edit here too.
+    @Test
+    func everyReadingStatsKeyHasItsMergeRule() {
+        typealias Coordinator = iCloudSyncCoordinator
+        let rules = Dictionary(uniqueKeysWithValues: Coordinator.bibleStatsSyncTable.map {
+            ($0.key, "\($0.rule) \($0.publishing)\($0.isChapterProgress ? " progress" : "")")
+        })
+        #expect(rules == [
+            Coordinator.stats_keyTotals: "maxMap importOnly",
+            Coordinator.stats_keyDailyTotals: "maxMap importOnly",
+            Coordinator.stats_keyDailyTotalsByBook: "nestedMaxMap importOnly",
+            Coordinator.stats_keyVisitedChapters: "unionSet shared progress",
+            Coordinator.stats_keyLastRead: "lastRead shared",
+            Coordinator.stats_keySeenVersesByChapter: "seenVerses shared progress",
+            Coordinator.stats_keyChapterCompletionDates: "earliestDateMap shared progress",
+            Coordinator.stats_keyReadingContributions: "contributions ownLedger",
+            Coordinator.stats_keyChapterResetDates: "latestDateMap shared progress",
+            Coordinator.stats_keySeenVersesUpdatedAt: "latestDateMap shared progress",
+            Coordinator.stats_keyReadingHistoryArchive: "archive shared"
+        ])
+        #expect(Coordinator.bibleStatsKeys.count == rules.count)
+    }
 }
