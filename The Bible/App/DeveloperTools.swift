@@ -212,7 +212,7 @@ enum DeveloperTools {
     }
 
     /// Removes the notes and highlights made by Generate Sample Data and the edge-case seeds.
-    /// Stats and saved verses aren't tagged, so Reset Data is how those are cleared.
+    /// Stats and saved verses aren't tagged, so Delete Data is how those are cleared.
     @discardableResult
     static func removeSeededNotes(in context: ModelContext) throws -> Int {
         var removed = 0
@@ -248,7 +248,7 @@ enum DeveloperTools {
         return picked
     }
 
-    /// Saves random verses as favorites. They aren't tagged, so Reset Data or Delete All Data clears them.
+    /// Saves random verses as favorites. They aren't tagged, so Delete Data clears them.
     @discardableResult
     static func seedRandomFavorites(count: Int = 10, in context: ModelContext) async throws -> Int {
         let existing = try context.fetch(FetchDescriptor<Favorite>())
@@ -290,36 +290,11 @@ enum DeveloperTools {
 
     // MARK: - Delete all data
 
-    /// Erases everything the app keeps: the whole library, reading and game stats, the reading
-    /// position and pinned verse, note drafts, and every setting.
+    /// Erases everything the app keeps, the same as Settings > Delete Data > Delete All Data.
     /// Library deletions sync to CloudKit, and the stats resets are broadcast through iCloud,
     /// so other devices on the account are cleared too.
     static func deleteAllData(in context: ModelContext) async throws {
-        try context.delete(model: Favorite.self)
-        try context.delete(model: VerseNote.self)
-        try context.delete(model: UserNote.self)
-        try context.delete(model: Bookmark.self)
-        try context.delete(model: SavedCrossReference.self)
-        try context.delete(model: ReadingProgress.self)
-        try context.save()
-
-        iCloudSyncCoordinator.shared.resetAllGameDataToZero()
-        iCloudSyncCoordinator.shared.resetAllBibleStatsAndSessions()
-
-        await PinnedVerseStore.shared.clear()
-        ReadingPositionStore.shared.clear()
-
-        let fileManager = FileManager.default
-        let support = URL.applicationSupportDirectory
-        try? fileManager.removeItem(at: support.appending(path: "NoteDrafts", directoryHint: .isDirectory))
-
-        DeveloperSettingsReset.perform()
-
-        AppDataChanges.shared.bibleStatsChanged()
-        AppDataChanges.shared.gameStatsChanged()
-        AppDataChanges.shared.prayerStatsChanged()
-        AppDataChanges.shared.studyTimeChanged()
-        AppDataChanges.shared.chapterProgressChanged()
+        try await AppDataEraser.deleteEverything(in: context)
     }
 }
 #endif

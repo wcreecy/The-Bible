@@ -27,9 +27,6 @@ extension iCloudSyncCoordinator {
             kvs.removeObject(forKey: k)
         }
 
-        // Prayer stats are shown under Reading Stats and reset with them.
-        clearPrayerStats()
-
         // Last Read is also mirrored outside the stats store for the widget.
         for key in Self.lastReadWidgetKeys {
             kvs.removeObject(forKey: key)

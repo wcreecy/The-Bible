@@ -13,6 +13,7 @@ enum DeveloperSampleData {
     static func generate(in context: ModelContext) async {
         let books = await BibleRepository.shared.loadAllBooks()
         generateReadingStats(books: books)
+        await generateReadingProgressSamples(books: books)
         generateGameStats()
         generateMissedQuestions()
         generateAppUsageSplit()
@@ -30,45 +31,74 @@ enum DeveloperSampleData {
             developerSampleLogger.error("Unable to save developer prayer samples: \(error.localizedDescription, privacy: .public)")
         }
 
+        do {
+            try await generateSavedStudyConnections(in: context)
+        } catch {
+            developerSampleLogger.error("Unable to save developer study connection samples: \(error.localizedDescription, privacy: .public)")
+        }
+
         AppDataChanges.shared.bibleStatsChanged()
+        AppDataChanges.shared.chapterProgressChanged()
         AppDataChanges.shared.gameStatsChanged()
+        AppDataChanges.shared.prayerStatsChanged()
         AppDataChanges.shared.studyTimeChanged()
     }
 
     /// Seeds prayer lists with a mix of topics: pinned, dated, with verses, and answered.
-    /// Skipped once any list exists, so running it again doesn't duplicate them.
+    /// Existing lists are reused and sample topics are added only when missing.
     private static func generatePrayerList(in context: ModelContext) throws {
-        guard try context.fetchCount(FetchDescriptor<PrayerList>()) == 0 else { return }
-
-        let family = PrayerList(name: "Family", sortOrder: 0)
-        let church = PrayerList(name: "Church", sortOrder: 1)
-        let personal = PrayerList(name: "Personal", sortOrder: 2)
-        [family, church, personal].forEach(context.insert)
-
-        let surgery = PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)
-        surgery.eventDate = Calendar.current.date(byAdding: .day, value: 2, to: Date())
-        let spouse = PrayerTopic(title: "My spouse", category: .family, list: family)
-        spouse.frequency = .everySession
-        let kids = PrayerTopic(title: "The kids' faith", category: .faith, list: family)
-        kids.verseReferences = ["Proverbs 22:6"]
-        let pastor = PrayerTopic(title: "Pastor Mike", notes: "Wisdom for the new building plans.", list: church)
-        let missions = PrayerTopic(title: "Missionaries in Kenya", category: .church, list: church)
-        let interview = PrayerTopic(title: "Job interview", notes: "Thursday morning.", list: personal)
-        let answered = PrayerTopic(title: "Safe travel for Sarah", category: .protection, list: personal)
-        // A few weeks of history, so Stats and the editor have prayed-for times to show.
-        for (topic, daysAgo) in [(interview, [3, 5, 9, 12]), (spouse, [1, 2, 4, 6, 8, 11, 15]), (answered, [6, 8, 10, 13, 16, 20])] {
-            for day in daysAgo.reversed() {
-                topic.markPrayed(at: Calendar.current.date(byAdding: .day, value: -day, to: Date()) ?? Date())
-            }
+        let existingLists = try context.fetch(FetchDescriptor<PrayerList>())
+        func sampleList(_ name: String, order: Int) -> PrayerList {
+            if let existing = existingLists.first(where: { $0.name == name }) { return existing }
+            let list = PrayerList(name: name, sortOrder: order)
+            context.insert(list)
+            return list
         }
-        answered.markAnswered(at: Calendar.current.date(byAdding: .day, value: -5, to: Date()) ?? Date(), note: "She made it home safely.")
-        // After the history above, which would otherwise archive the Pray Once topic.
-        interview.frequency = .once
-        missions.frequency = .nextSession
-        pastor.prayerWeekdays = [1]
 
-        for (index, topic) in [surgery, spouse, kids, pastor, missions, interview, answered].enumerated() {
+        let family = sampleList("Family", order: 0)
+        let church = sampleList("Church", order: 1)
+        let personal = sampleList("Personal", order: 2)
+        let existingTitles = Set(try context.fetch(FetchDescriptor<PrayerTopic>()).map(\.title))
+        let now = Date()
+        let samples: [(String, PrayerTopic)] = [
+            ("Mom's surgery", PrayerTopic(title: "Mom's surgery", notes: "Knee replacement on Tuesday.", category: .health, list: family)),
+            ("My spouse", PrayerTopic(title: "My spouse", category: .family, list: family)),
+            ("The kids' faith", PrayerTopic(title: "The kids' faith", category: .faith, list: family)),
+            ("Pastor Mike", PrayerTopic(title: "Pastor Mike", notes: "Wisdom for the new building plans.", list: church)),
+            ("Missionaries in Kenya", PrayerTopic(title: "Missionaries in Kenya", category: .church, list: church)),
+            ("Job interview", PrayerTopic(title: "Job interview", notes: "Thursday morning.", list: personal)),
+            ("Safe travel for Sarah", PrayerTopic(title: "Safe travel for Sarah", category: .protection, list: personal))
+        ]
+
+        for (index, (title, topic)) in samples.enumerated() where !existingTitles.contains(title) {
             topic.sortOrder = index
+            switch title {
+            case "Mom's surgery":
+                topic.eventDate = Calendar.current.date(byAdding: .day, value: 2, to: now)
+            case "My spouse":
+                topic.frequency = .everySession
+                for daysAgo in [15, 11, 8, 6, 4, 2, 1] {
+                    topic.markPrayed(at: Calendar.current.date(byAdding: .day, value: -daysAgo, to: now) ?? now)
+                }
+            case "The kids' faith":
+                topic.verseReferences = ["Proverbs 22:6"]
+            case "Pastor Mike":
+                topic.prayerWeekdays = [1]
+            case "Missionaries in Kenya":
+                topic.frequency = .nextSession
+            case "Job interview":
+                topic.frequency = .once
+                for daysAgo in [12, 9, 5, 3] {
+                    topic.markPrayed(at: Calendar.current.date(byAdding: .day, value: -daysAgo, to: now) ?? now)
+                }
+            case "Safe travel for Sarah":
+                for daysAgo in [20, 16, 13, 10, 8, 6] {
+                    topic.markPrayed(at: Calendar.current.date(byAdding: .day, value: -daysAgo, to: now) ?? now)
+                }
+                topic.markAnswered(at: Calendar.current.date(byAdding: .day, value: -5, to: now) ?? now, note: "She made it home safely.")
+            default:
+                break
+            }
             context.insert(topic)
         }
         try context.save()
@@ -93,7 +123,7 @@ enum DeveloperSampleData {
             "\($0.bookName)|\($0.chapterNumber)|\($0.verseNumber)"
         })
 
-        for target in favoriteTargets where favoriteLocations.count < 10 {
+        for target in favoriteTargets {
             guard let verse = books.first(where: { $0.name == target.0 })?
                 .chapters.first(where: { $0.number == target.1 })?
                 .verses.first(where: { $0.number == target.2 }) else {
@@ -115,7 +145,7 @@ enum DeveloperSampleData {
             "\($0.bookName)|\($0.chapterNumber)|\($0.verseNumber)"
         })
 
-        for target in favoriteTargets where highlightLocations.count < 10 {
+        for target in favoriteTargets {
             guard let verse = books.first(where: { $0.name == target.0 })?
                 .chapters.first(where: { $0.number == target.1 })?
                 .verses.first(where: { $0.number == target.2 }) else {
@@ -177,29 +207,23 @@ enum DeveloperSampleData {
             context.insert(note)
         }
 
+        let sampleBookmark = ("John", 3, 16)
         let existingBookmarks = try context.fetch(FetchDescriptor<Bookmark>())
-        if existingBookmarks.isEmpty {
-            for _ in 0..<50 {
-                guard let book = books.randomElement(),
-                      let chapter = book.chapters.randomElement(),
-                      let verse = chapter.verses.randomElement(),
-                      !verse.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                    continue
-                }
-
-                let bookmark = Bookmark()
-                bookmark.bookName = book.name
-                bookmark.chapterNumber = chapter.number
-                bookmark.verseNumber = verse.number
-                bookmark.verseText = verse.text
-                bookmark.createdAt = Calendar.autoupdatingCurrent.date(
-                    byAdding: .day,
-                    value: -Int.random(in: 1...90),
-                    to: Date()
-                ) ?? Date()
-                context.insert(bookmark)
-                break
-            }
+        if !existingBookmarks.contains(where: {
+            $0.bookName == sampleBookmark.0
+                && $0.chapterNumber == sampleBookmark.1
+                && $0.verseNumber == sampleBookmark.2
+        }),
+           let verse = books.first(where: { $0.name == sampleBookmark.0 })?
+                .chapters.first(where: { $0.number == sampleBookmark.1 })?
+                .verses.first(where: { $0.number == sampleBookmark.2 }) {
+            let bookmark = Bookmark()
+            bookmark.bookName = sampleBookmark.0
+            bookmark.chapterNumber = sampleBookmark.1
+            bookmark.verseNumber = sampleBookmark.2
+            bookmark.verseText = verse.text
+            bookmark.createdAt = Calendar.autoupdatingCurrent.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+            context.insert(bookmark)
         }
 
         if context.hasChanges {
@@ -290,12 +314,72 @@ enum DeveloperSampleData {
         store.saveJSON(contributions, key: BibleStatsStore.Defaults.keyReadingContributions)
         ReadingSessionsStore.shared.appendSessions(sessions)
 
-        if let book = books.randomElement(), let chapter = book.chapters.randomElement() {
+        if store.loadLastRead() == nil,
+           let book = books.randomElement(),
+           let chapter = book.chapters.randomElement() {
             store.saveLastRead(
                 bookName: book.name,
                 chapterNumber: chapter.number,
                 date: Date().addingTimeInterval(-Double.random(in: 300...7_200))
             )
+        }
+    }
+
+    /// Saves a handful of real curated Scripture connections so Study's saved-only view
+    /// and connection detail screens have sample content.
+    private static func generateSavedStudyConnections(in context: ModelContext) async throws {
+        let entries = await CrossReferenceExplorerEntry.loadAll()
+        guard !entries.isEmpty else { return }
+
+        let existingIDs = Set(try context.fetch(FetchDescriptor<SavedCrossReference>()).map(\.entryID))
+        for entry in entries where !existingIDs.contains(entry.id) {
+            context.insert(SavedCrossReference(entryID: entry.id))
+            if try context.fetchCount(FetchDescriptor<SavedCrossReference>()) >= 5 { break }
+        }
+        if context.hasChanges {
+            try context.save()
+        }
+    }
+
+    /// Seeds reader-facing state as well as the reading-time charts: a resume position,
+    /// partial chapter progress, and a pinned verse when none is already set.
+    private static func generateReadingProgressSamples(books: [Book]) async {
+        guard let book = books.first(where: { $0.name == "John" }) ?? books.first,
+              let chapter = book.chapters.first else { return }
+
+        let stats = BibleStatsStore.shared
+        stats.markVisited(bookName: book.name, chapterNumber: chapter.number)
+        let sampleUpdates = Set(chapter.verses.prefix(3).map {
+            SeenVerseUpdate(
+                bookName: book.name,
+                chapter: chapter.number,
+                verse: $0.number,
+                totalVerses: chapter.verses.count
+            )
+        })
+        stats.markVersesSeen(sampleUpdates)
+
+        if let verse = chapter.verses.first {
+            if ReadingPositionStore.shared.current == nil {
+                ReadingPositionStore.shared.record(
+                    bookName: book.name,
+                    chapter: chapter.number,
+                    verse: verse.number
+                )
+                ReadingPositionStore.shared.flush()
+            }
+
+            await PinnedVerseStore.shared.load()
+            if PinnedVerseStore.shared.pinnedBookName.isEmpty,
+               PinnedVerseStore.shared.pinnedChapterNumber == 0,
+               PinnedVerseStore.shared.pinnedVerseNumber == 0 {
+                await PinnedVerseStore.shared.set(
+                    bookName: book.name,
+                    chapter: chapter.number,
+                    verse: verse.number,
+                    text: verse.text
+                )
+            }
         }
     }
 

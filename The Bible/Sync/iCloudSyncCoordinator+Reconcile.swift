@@ -57,6 +57,7 @@ extension iCloudSyncCoordinator {
         var touchedAny = false
         var appliedBibleReset = false
         var appliedGameReset = false
+        var appliedPrayerReset = false
 
         // Check for a remote Bible stats reset epoch first; if newer than local, clear local data.
         let incomingEpoch = kvs.double(forKey: bibleStatsResetEpochKVSKey)
@@ -70,7 +71,6 @@ extension iCloudSyncCoordinator {
                 for key in Self.bibleStatsKeys + Self.sessionKeys {
                     kvs.removeObject(forKey: key)
                 }
-                clearPrayerStats()
                 for key in Self.lastReadWidgetKeys {
                     kvs.removeObject(forKey: key)
                 }
@@ -83,6 +83,18 @@ extension iCloudSyncCoordinator {
                 touchedAny = true
                 // Record last-seen epoch locally to prevent re-clearing
                 defaults.set(incomingEpoch, forKey: bibleStatsLastSeenEpochLocalKey)
+            }
+        }
+
+        // Prayer and study time have their own epoch, so they can be reset apart from reading.
+        let incomingPrayerEpoch = kvs.double(forKey: prayerStatsResetEpochKVSKey)
+        if incomingPrayerEpoch > 0 {
+            let lastSeenPrayer = defaults.double(forKey: prayerStatsLastSeenEpochLocalKey)
+            if KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: incomingPrayerEpoch, lastSeenEpoch: lastSeenPrayer) {
+                clearPrayerStats()
+                appliedPrayerReset = true
+                touchedAny = true
+                defaults.set(incomingPrayerEpoch, forKey: prayerStatsLastSeenEpochLocalKey)
             }
         }
 
@@ -112,9 +124,10 @@ extension iCloudSyncCoordinator {
         for key in allKnownKeys {
             // A reset epoch is authoritative. Don't merge stale values that arrived in
             // the same KVS snapshot after the local stores were just cleared.
-            if appliedBibleReset && (Self.bibleStatsKeys.contains(key)
-                || Self.sessionKeys.contains(key)
-                || Self.prayerStatsKeys.contains(key)) {
+            if appliedBibleReset && (Self.bibleStatsKeys.contains(key) || Self.sessionKeys.contains(key)) {
+                continue
+            }
+            if appliedPrayerReset && Self.prayerStatsKeys.contains(key) {
                 continue
             }
             if appliedGameReset
@@ -155,7 +168,7 @@ extension iCloudSyncCoordinator {
         if isInitialDownloadComplete {
             GameStatsLedger.shared.reconcile()
         }
-        if appliedBibleReset || appliedGameReset {
+        if appliedBibleReset || appliedGameReset || appliedPrayerReset {
             recordReconciliation(result: "Applied a remote reset")
         } else if touchedAny {
             recordReconciliation(result: "Applied remote changes")

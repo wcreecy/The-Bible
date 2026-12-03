@@ -286,7 +286,7 @@ final class PrayerStatsStore {
         AppDataChanges.shared.prayerStatsChanged()
     }
 
-    /// Clears this device's copy only. Use `iCloudSyncCoordinator.resetAllBibleStatsAndSessions()`
+    /// Clears this device's copy only. Use `iCloudSyncCoordinator.resetAllPrayerAndStudyTime()`
     /// to clear every device.
     func clearLocal() {
         defaults.removeObject(forKey: contributionsKey)

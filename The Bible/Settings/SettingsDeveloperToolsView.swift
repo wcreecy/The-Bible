@@ -162,12 +162,12 @@ struct SettingsDeveloperToolsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This adds about 90 days of randomized reading and game activity, 30 days of study, game, and prayer & study timer time, at least 10 favorite verses, and sample notes. Reading, study, and game data can be removed later from Reset Data.")
+                Text("This adds sample prayer lists and topics, reading progress, a pinned verse, a bookmark, favorites, notes, and about 90 days of reading and game activity. Sample statistics are added to existing statistics. Clear them later with Delete Data.")
             }
             .alert("Sample Data Created", isPresented: $showingSampleDataCompletion) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("The Home, Stats, Favorites, and Notes views now have sample data to display.")
+                Text("The Home, Bible, Prayer, Stats, Favorites, and Notes views now have sample data to display.")
             }
 
             Picker("Resume Reading Preview", selection: $resumeReadingPreview) {
@@ -202,7 +202,7 @@ struct SettingsDeveloperToolsView: View {
                 titleVisibility: .visible
             ) {
                 Button("Reset", role: .destructive) {
-                    DeveloperSettingsReset.perform()
+                    AppSettingsReset.perform()
                     showingSettingsResetCompletion = true
                 }
                 Button("Cancel", role: .cancel) {}
@@ -211,7 +211,7 @@ struct SettingsDeveloperToolsView: View {
             }
             .alert("App Settings Reset", isPresented: $showingSettingsResetCompletion) {
                 Button("Open System Settings") {
-                    DeveloperSettingsReset.openSystemSettings()
+                    AppSettingsReset.openSystemSettings()
                 }
                 Button("Done", role: .cancel) {}
             } message: {
@@ -496,12 +496,12 @@ struct SettingsDeveloperToolsView: View {
                     refreshLibraryCounts()
                 }
             } message: {
-                Text("Removes the notes and highlights made by Generate Sample Data and the buttons above. Anything you wrote with the same titles goes too. Stats and saved verses aren't tagged; clear them with Reset Data.")
+                Text("Removes the notes and highlights made by Generate Sample Data and the buttons above. Anything you wrote with the same titles goes too. Stats and saved verses aren't tagged; clear them with Delete Data.")
             }
         } header: {
             Label("Test Content", systemImage: "square.stack.3d.up")
         } footer: {
-            Text("Large and long content for checking lists, search, editing, and sync. To check empty states, use a fresh install or Reset Data.")
+            Text("Large and long content for checking lists, search, editing, and sync. To check empty states, use a fresh install or Delete Data.")
         }
     }
 

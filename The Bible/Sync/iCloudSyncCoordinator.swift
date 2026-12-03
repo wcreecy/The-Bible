@@ -88,6 +88,11 @@ final class iCloudSyncCoordinator {
     let gameStatsResetEpochKVSKey = "gameStatsResetEpoch"            // in KVS
     let gameStatsLastSeenEpochLocalKey = "gameStatsLastSeenResetEpoch" // in local defaults
 
+    // MARK: - Reset epoch for prayer and study time
+
+    let prayerStatsResetEpochKVSKey = "prayerStatsResetEpoch"            // in KVS
+    let prayerStatsLastSeenEpochLocalKey = "prayerStatsLastSeenResetEpoch" // in local defaults
+
     private init() {
         NotificationCenter.default.addObserver(
             self,
@@ -337,6 +342,10 @@ final class iCloudSyncCoordinator {
             return
         }
         if changedKeys.contains(bibleStatsResetEpochKVSKey) {
+            reconcileAllKeysFromKVS()
+            return
+        }
+        if changedKeys.contains(prayerStatsResetEpochKVSKey) {
             reconcileAllKeysFromKVS()
             return
         }

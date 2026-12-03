@@ -155,8 +155,24 @@ extension iCloudSyncCoordinator {
         return merged != local || contributions != before
     }
 
-    /// Clears prayer, study timer, and Study Bible time on this device and in iCloud, as part
-    /// of a reading stats reset.
+    /// Clears prayer, study timer, and Study Bible time on every device. The reset epoch tells
+    /// other devices to clear their copies, so none of them can restore the deleted time.
+    func resetAllPrayerAndStudyTime() {
+        clearPrayerStats()
+
+        let now = Date().timeIntervalSince1970
+        kvs.set(now, forKey: prayerStatsResetEpochKVSKey)
+        defaults.set(now, forKey: prayerStatsLastSeenEpochLocalKey)
+
+        let _ = Task.detached {
+            NSUbiquitousKeyValueStore.default.synchronize()
+            await MainActor.run {
+                iCloudSyncCoordinator.shared.lastPushDate = Date()
+            }
+        }
+    }
+
+    /// Clears prayer, study timer, and Study Bible time on this device and in iCloud.
     func clearPrayerStats() {
         PrayerStatsStore.all.forEach { $0.clearLocal() }
         StudyTimeTracker.shared.clearAll()

@@ -69,6 +69,13 @@ final class PrayerPrivacyLock {
         _ = await authenticate(reason: "Authenticate to view your prayer list.")
     }
 
+    /// Asks for Face ID before the prayer list is deleted, so the lock can't be bypassed by
+    /// deleting the list. Returns true right away when the lock is off.
+    func authenticateToDelete() async -> Bool {
+        guard isLockEnabled else { return true }
+        return await authenticate(reason: "Authenticate to delete your prayer list.")
+    }
+
     private func authenticate(reason: String) async -> Bool {
         guard !isAuthenticating else { return false }
         isAuthenticating = true

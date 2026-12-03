@@ -170,17 +170,14 @@ enum AppDataEraser {
         }
     }
 
-    /// Deletes every category, then the rest of what the app keeps: the pinned verse, note
-    /// drafts, prayer reminders, and every setting.
+    /// Deletes every category, then the rest of what the app keeps: the pinned verse, prayer
+    /// reminders, and every setting.
     static func deleteEverything(in context: ModelContext) async throws {
         for category in AppDataCategory.allCases {
             try delete(category, in: context)
         }
 
         await PinnedVerseStore.shared.clear()
-
-        let drafts = URL.applicationSupportDirectory.appending(path: "NoteDrafts", directoryHint: .isDirectory)
-        try? FileManager.default.removeItem(at: drafts)
 
         let reminders = PrayerReminderStore.shared
         reminders.reminders.map(\.id).forEach(reminders.delete)

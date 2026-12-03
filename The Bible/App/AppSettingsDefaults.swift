@@ -6,7 +6,7 @@ import UIKit
 /// the debug "Reset Permissions & Settings" restores them.
 ///
 /// Game settings are stored as the raw value of their enum, so each must be a real raw value;
-/// `DeveloperSettingsResetTests` checks this.
+/// `DeveloperSettingsResetTests` checks this against `AppSettingsReset`.
 enum AppSettingsDefaults {
     static var preferences: [String: Any] {
         [

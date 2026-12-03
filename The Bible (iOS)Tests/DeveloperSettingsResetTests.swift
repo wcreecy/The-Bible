@@ -26,7 +26,7 @@ struct DeveloperSettingsResetTests {
     @Test
     func everyGameSettingIsResetToARealValue() {
         for setting in gameSettings {
-            let value = DeveloperSettingsReset.defaultValues[setting.key] as? String
+            let value = AppSettingsReset.defaultValues[setting.key] as? String
 
             #expect(value != nil, "\(setting.key) isn't reset to a string")
             #expect(setting.isValid(value ?? ""), "\(setting.key) is reset to \"\(value ?? "nil")\", which isn't one of its values")
@@ -51,7 +51,7 @@ struct DeveloperSettingsResetTests {
     @Test
     func theResetMatchesWhatEachGameStartsWith() {
         withNoStoredGameSettings {
-            let reset = DeveloperSettingsReset.defaultValues
+            let reset = AppSettingsReset.defaultValues
             let countdown = BeatTheClockGameViewModel()
             let hangman = HangmanGameViewModel()
 

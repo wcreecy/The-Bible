@@ -82,10 +82,10 @@ struct SettingsiCloudDetailView: View {
     }
 }
 
-struct SettingsResetDataDetailView: View {
+struct SettingsDeleteDataDetailView: View {
     var body: some View {
-        SettingsDetailForm(title: "Reset Data") {
-            SettingsResetDataSection()
+        SettingsDetailForm(title: "Delete Data") {
+            SettingsDeleteDataSection()
         }
     }
 }

@@ -89,9 +89,37 @@ final class BibleSearchModel {
     private var searchTask: Task<Void, Never>?
 
     init() {
-        recentSearches = (UserDefaults.standard.string(forKey: Self.recentSearchesKey) ?? "")
+        loadRecentSearches()
+        // Settings > Delete Data can clear the list while a search screen is open.
+        NotificationCenter.default.addObserver(
+            forName: .recentSearchesCleared,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.loadRecentSearches()
+            }
+        }
+    }
+
+    static var savedRecentSearchCount: Int {
+        savedRecentSearches.count
+    }
+
+    /// Forgets every recent search, including on search screens already open.
+    static func clearRecentSearches() {
+        UserDefaults.standard.removeObject(forKey: recentSearchesKey)
+        NotificationCenter.default.post(name: .recentSearchesCleared, object: nil)
+    }
+
+    private static var savedRecentSearches: [String] {
+        (UserDefaults.standard.string(forKey: recentSearchesKey) ?? "")
             .components(separatedBy: "\n")
             .filter { !$0.isEmpty }
+    }
+
+    private func loadRecentSearches() {
+        recentSearches = Self.savedRecentSearches
     }
 
     var trimmedQuery: String {

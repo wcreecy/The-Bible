@@ -402,6 +402,26 @@ final class ReadingPlanStore {
         save()
     }
 
+    /// Stops every plan and deletes every custom plan, for Settings > Delete Data. The stopped
+    /// and deleted records stay, as they do for `stop` and `deleteCustomPlan`, so the change
+    /// reaches other devices instead of being merged away.
+    func clearAll(now: Date = Date()) {
+        for (id, var enrollment) in document.enrollments where !enrollment.isStopped {
+            enrollment.isStopped = true
+            enrollment.updatedAt = now
+            document.enrollments[id] = enrollment
+        }
+        for (id, var record) in document.customPlans where !record.isDeleted {
+            record.isDeleted = true
+            record.days = []
+            record.updatedAt = now
+            document.customPlans[id] = record
+        }
+        session = nil
+        viewedVerses = [:]
+        save()
+    }
+
     static func verseCounts(forBook bookName: String) -> [Int] {
         BibleData.books.first { $0.name == bookName }?.chapters.map(\.verses.count) ?? []
     }

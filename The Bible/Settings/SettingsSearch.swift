@@ -39,7 +39,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .notifications: "Notifications"
         case .permissions: "Permissions"
         case .iCloud: "iCloud Sync"
-        case .resetData: "Reset Data"
+        case .resetData: "Delete Data"
         case .feedback: "Share Feedback"
         case .acknowledgements: "Acknowledgements"
         }
@@ -100,7 +100,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .iCloud:
             ["Sync", "CloudKit", "Stats Sync", "Devices", "Backup"]
         case .resetData:
-            ["Reset Statistics", "Delete", "Game Data", "Reading Data", "Clear"]
+            ["Reset Data", "Reset Statistics", "Erase", "Delete All Data", "Notes", "Highlights", "Favorites", "Bookmarks", "Prayer List", "Reading Data", "Reading Plans", "Prayer Time", "Study Time", "Game Data", "Recent Searches", "Clear"]
         case .feedback:
             ["Contact", "Report a Problem", "Bug", "Suggestion", "Email"]
         case .acknowledgements:
@@ -125,7 +125,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .notifications: SettingsNotificationsDetailView()
         case .permissions: SettingsPermissionsDetailView()
         case .iCloud: SettingsiCloudDetailView()
-        case .resetData: SettingsResetDataDetailView()
+        case .resetData: SettingsDeleteDataDetailView()
         case .feedback: FeedbackView()
         case .acknowledgements: AcknowledgementsView()
         }

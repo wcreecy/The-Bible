@@ -352,6 +352,26 @@ struct ReadingPlanLimitAndSessionTests {
     }
 
     @Test
+    func clearAllStopsEveryPlanAndStaysClearedAfterAMerge() throws {
+        let store = makeStore()
+        #expect(store.start("a"))
+        store.setDay(1, of: "a", complete: true)
+        let customID = try #require(store.createCustomPlan(bookName: "Test", dayCount: 2, style: .inOrder))
+        let before = store.document
+
+        store.clearAll(now: Date().addingTimeInterval(60))
+        #expect(store.activePlans.isEmpty)
+        #expect(store.finishedPlans.isEmpty)
+        #expect(store.customPlans.isEmpty)
+
+        // Another device's older copy must not bring the plans back.
+        store.merge(remote: before)
+        #expect(store.activePlans.isEmpty)
+        #expect(store.finishedPlans.isEmpty)
+        #expect(store.plan(id: customID) == nil)
+    }
+
+    @Test
     func deletedCustomPlansKeepOnlyASmallRecord() throws {
         let store = makeStore()
         let id = try #require(store.createCustomPlan(bookName: "Test", dayCount: 4, style: .inOrder))

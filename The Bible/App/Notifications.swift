@@ -65,6 +65,9 @@ extension Notification.Name {
     // Posted when chapter read/verse progress changes anywhere in the app.
     static let chapterProgressChanged = Notification.Name("chapterProgressChanged")
 
+    // Posted when Settings > Delete Data clears the recent Bible searches.
+    static let recentSearchesCleared = Notification.Name("recentSearchesCleared")
+
     // Navigation requests go through `AppRouter`, not notifications.
 
     // MARK: - Home layout

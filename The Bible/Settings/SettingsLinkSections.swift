@@ -470,13 +470,13 @@ struct SettingsDataManagementLinksSection: View {
                 }
             }
 
-            // Last, and neutral: the destructive buttons (and their typed confirmation) are on the detail page.
+            // Last, and neutral: the destructive buttons (and their hold to confirm) are on the detail page.
             NavigationLink {
-                SettingsResetDataDetailView()
+                SettingsDeleteDataDetailView()
             } label: {
                 SettingsNavigationRow(
-                    title: "Reset Data",
-                    subtitle: "Permanently reset game or reading statistics",
+                    title: "Delete Data",
+                    subtitle: "Choose what to delete, or delete everything",
                     systemImage: "trash"
                 )
             }
