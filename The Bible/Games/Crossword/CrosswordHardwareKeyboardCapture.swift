@@ -86,6 +86,7 @@ final class CrosswordHardwareKeyboardResponder: UIView, UIKeyInput {
     func insertText(_ text: String) {
         let letters = text.filter(\.isLetter)
         guard !letters.isEmpty else { return }
+        GameKeyboardEcho.shared.pressLetters(in: letters)
         onText(String(letters))
     }
 
@@ -93,6 +94,7 @@ final class CrosswordHardwareKeyboardResponder: UIView, UIKeyInput {
         let now = ProcessInfo.processInfo.systemUptime
         guard now - lastDeleteTime > 0.08 else { return }
         lastDeleteTime = now
+        GameKeyboardEcho.shared.press(.delete)
         onDelete()
     }
 

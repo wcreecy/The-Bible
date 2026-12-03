@@ -131,26 +131,39 @@ public struct GameProminentButtonStyle: ButtonStyle {
 /// Tonal background with clear affordance and state colors.
 public struct GameKeyButtonStyle: ButtonStyle {
     public var tint: Color
+    /// Shows the key pressed without a touch, such as when its key is typed on a hardware keyboard.
+    public var showsPressed: Bool
     @Environment(\.isEnabled) private var isEnabled
 
-    public init(tint: Color) { self.tint = tint }
+    public init(tint: Color, showsPressed: Bool = false) {
+        self.tint = tint
+        self.showsPressed = showsPressed
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
+        // A finger hides a touched key, so the touch press stays subtle. A typed key isn't
+        // covered, so it flashes solid and shrinks enough to catch the eye.
+        let typed = showsPressed && isEnabled
+        let shape = RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous)
         configuration.label
             .font(.headline)
-            .foregroundStyle(isEnabled ? tint : .secondary)
+            .foregroundStyle(typed ? .white : isEnabled ? tint : .secondary)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .glassEffect(
                 .regular
-                    .tint((isEnabled ? tint : .gray).opacity(pressed ? 0.24 : 0.16))
+                    .tint((isEnabled ? tint : .gray).opacity(typed ? 0.9 : pressed ? 0.24 : 0.16))
                     .interactive(isEnabled),
                 in: .rect(cornerRadius: AppDesignMetrics.compactControlCornerRadius)
             )
-            .contentShape(RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous))
-            .scaleEffect(pressed ? 0.98 : 1.0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: configuration.isPressed)
+            .overlay {
+                shape.strokeBorder(tint, lineWidth: 2).opacity(typed ? 1 : 0)
+            }
+            .contentShape(shape)
+            .scaleEffect(typed ? 0.9 : pressed ? 0.98 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: pressed)
+            .animation(typed ? .easeOut(duration: 0.06) : .spring(response: 0.3, dampingFraction: 0.7), value: typed)
     }
 }
 

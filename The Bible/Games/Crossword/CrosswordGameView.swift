@@ -778,6 +778,7 @@ struct CrosswordGameView: View {
 
         switch press.key {
         case .delete:
+            GameKeyboardEcho.shared.press(.delete)
             vm.deleteBackward()
         case .tab:
             vm.moveToEntry(offset: press.modifiers.contains(.shift) ? -1 : 1)
@@ -801,6 +802,7 @@ struct CrosswordGameView: View {
             guard press.modifiers.intersection([.command, .control, .option]).isEmpty,
                   let letter = press.characters.first,
                   letter.isLetter else { return .ignored }
+            GameKeyboardEcho.shared.pressLetters(in: String(letter))
             vm.type(letter)
         }
         restoreBoardFocus()

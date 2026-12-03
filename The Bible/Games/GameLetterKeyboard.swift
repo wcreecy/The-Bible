@@ -11,6 +11,53 @@ enum GameKeyAppearance {
     static let plain = GameKeyAppearance.standard(tint: .accentColor)
 }
 
+/// Keys just typed on a hardware keyboard, so the on-screen keyboard can show the same key
+/// pressed. The hardware input handlers report each key; `GameLetterKeyboard` reads them.
+@MainActor
+@Observable
+final class GameKeyboardEcho {
+    enum Key: Hashable {
+        case letter(Character)
+        case delete
+        case enter
+    }
+
+    static let shared = GameKeyboardEcho()
+
+    /// Long enough to notice while typing quickly, short enough that keys don't linger.
+    private static let pressDuration: Duration = .milliseconds(220)
+
+    private(set) var pressedKeys: Set<Key> = []
+    @ObservationIgnored private var releaseTasks: [Key: Task<Void, Never>] = [:]
+
+    private init() {}
+
+    func press(_ key: Key) {
+        pressedKeys.insert(key)
+        // Typing the same key again keeps it down a little longer instead of flickering.
+        releaseTasks[key]?.cancel()
+        releaseTasks[key] = Task { [weak self] in
+            try? await Task.sleep(for: Self.pressDuration)
+            guard !Task.isCancelled, let self else { return }
+            self.pressedKeys.remove(key)
+            self.releaseTasks[key] = nil
+        }
+    }
+
+    /// Presses the letter key for each A–Z letter in `text`; other characters have no key.
+    func pressLetters(in text: String) {
+        for character in text where character.isASCII && character.isLetter {
+            if let letter = character.uppercased().first {
+                press(.letter(letter))
+            }
+        }
+    }
+
+    func isPressed(_ key: Key) -> Bool {
+        pressedKeys.contains(key)
+    }
+}
+
 /// The Enter key under the letters, for games that submit a whole word.
 struct GameKeyboardEnterKey {
     var isEnabled: Bool
@@ -21,6 +68,7 @@ struct GameKeyboardEnterKey {
 /// key sizes, Delete key, and A–Z / QWERTY switch, which is remembered across games.
 struct GameLetterKeyboard: View {
     @AppStorage(AppStorageKey.gameKeyboardUsesABCLayout) private var usesABCLayout = false
+    @State private var echo = GameKeyboardEcho.shared
 
     let keyHeight: CGFloat
     /// `false` once the round is over: keys dim and stop typing.
@@ -66,7 +114,10 @@ struct GameLetterKeyboard: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: keyHeight)
                 }
-                .buttonStyle(GameKeyButtonStyle(tint: enterKey.isEnabled ? .green : .gray))
+                .buttonStyle(GameKeyButtonStyle(
+                    tint: enterKey.isEnabled ? .green : .gray,
+                    showsPressed: echo.isPressed(.enter)
+                ))
                 .disabled(!isActive || !enterKey.isEnabled)
             }
         }
@@ -92,14 +143,15 @@ struct GameLetterKeyboard: View {
         .disabled(!isActive || !acceptsLetters)
         .accessibilityLabel(Text("Letter \(String(letter))"))
         .accessibilityValue(keyValue(letter))
+        let isTyped = echo.isPressed(.letter(letter))
 
         switch appearance(letter) {
         case .standard(let tint):
-            button.buttonStyle(GameKeyButtonStyle(tint: tint))
+            button.buttonStyle(GameKeyButtonStyle(tint: tint, showsPressed: isTyped))
         case .filled(let fill, let foreground):
-            button.buttonStyle(FilledGameKeyButtonStyle(fill: fill, foreground: foreground))
+            button.buttonStyle(FilledGameKeyButtonStyle(fill: fill, foreground: foreground, showsPressed: isTyped))
         case .segmented(let fills, let foreground):
-            button.buttonStyle(FilledGameKeyButtonStyle(fills: fills, foreground: foreground))
+            button.buttonStyle(FilledGameKeyButtonStyle(fills: fills, foreground: foreground, showsPressed: isTyped))
         }
     }
 
@@ -124,7 +176,7 @@ struct GameLetterKeyboard: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: keyHeight)
         }
-        .buttonStyle(GameKeyButtonStyle(tint: .red))
+        .buttonStyle(GameKeyButtonStyle(tint: .red, showsPressed: echo.isPressed(.delete)))
         .frame(maxWidth: 64)
         .disabled(!isActive || !canDelete)
         .accessibilityLabel("Delete")

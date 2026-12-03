@@ -91,13 +91,20 @@ final class GameKeyboardResponder: UIView, UIKeyInput {
     func insertText(_ text: String) {
         guard isActive, !hasPresentedController else { return }
         for character in text {
-            let key: KeyEquivalent = character == "\r" || character == "\n" ? .return : KeyEquivalent(character)
+            let isReturn = character == "\r" || character == "\n"
+            if isReturn {
+                GameKeyboardEcho.shared.press(.enter)
+            } else {
+                GameKeyboardEcho.shared.pressLetters(in: String(character))
+            }
+            let key: KeyEquivalent = isReturn ? .return : KeyEquivalent(character)
             _ = onKey(GameKeyboardPress(key: key, characters: String(character)))
         }
     }
 
     func deleteBackward() {
         guard isActive, !hasPresentedController else { return }
+        GameKeyboardEcho.shared.press(.delete)
         _ = onKey(GameKeyboardPress(key: .delete, characters: "\u{8}"))
     }
 
@@ -125,7 +132,9 @@ final class GameKeyboardResponder: UIView, UIKeyInput {
         case UIKeyCommand.inputDownArrow: key = .downArrow
         case UIKeyCommand.inputLeftArrow: key = .leftArrow
         case UIKeyCommand.inputRightArrow: key = .rightArrow
-        case "\r": key = .return
+        case "\r":
+            key = .return
+            GameKeyboardEcho.shared.press(.enter)
         case "\u{1B}": key = .escape
         default: return
         }

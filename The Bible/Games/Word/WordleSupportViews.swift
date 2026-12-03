@@ -463,19 +463,24 @@ struct WordLetterBox: View {
 struct FilledGameKeyButtonStyle: ButtonStyle {
     var fills: [Color]
     var foreground: Color = .white
+    /// Shows the key pressed without a touch, such as when its key is typed on a hardware keyboard.
+    var showsPressed = false
     @Environment(\.isEnabled) private var isEnabled
 
-    init(fill: Color, foreground: Color = .white) {
-        self.init(fills: [fill], foreground: foreground)
+    init(fill: Color, foreground: Color = .white, showsPressed: Bool = false) {
+        self.init(fills: [fill], foreground: foreground, showsPressed: showsPressed)
     }
 
-    init(fills: [Color], foreground: Color = .white) {
+    init(fills: [Color], foreground: Color = .white, showsPressed: Bool = false) {
         self.fills = fills
         self.foreground = foreground
+        self.showsPressed = showsPressed
     }
 
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
+        // A typed key isn't covered by a finger, so it flashes brighter and shrinks further.
+        let typed = showsPressed && isEnabled
         configuration.label
             .foregroundStyle(isEnabled ? foreground : .secondary)
             .padding(.vertical, 8)
@@ -487,13 +492,18 @@ struct FilledGameKeyButtonStyle: ButtonStyle {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    .fill(Color.white.opacity(typed ? 0.35 : 0))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(typed ? foreground : Color.white.opacity(0.12), lineWidth: typed ? 2 : 1)
             )
             .shadow(color: .black.opacity(pressed ? 0.06 : 0.12), radius: pressed ? 1 : 2, x: 0, y: pressed ? 0 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .hoverEffect(.lift)
-            .scaleEffect(pressed ? 0.98 : 1.0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: configuration.isPressed)
+            .scaleEffect(typed ? 0.9 : pressed ? 0.98 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.85), value: pressed)
+            .animation(typed ? .easeOut(duration: 0.06) : .spring(response: 0.3, dampingFraction: 0.7), value: typed)
     }
 }
 
