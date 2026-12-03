@@ -4,6 +4,7 @@ import SwiftUI
 /// Settings > Delete Data: a button for each kind of data, and one for everything.
 struct SettingsDeleteDataView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.persistenceStoreMode) private var storeMode
 
     @State private var counts: [AppDataCategory: Int] = [:]
     @State private var pendingHold: DataDeletion?
@@ -48,7 +49,7 @@ struct SettingsDeleteDataView: View {
                 .foregroundStyle(.red)
                 .accessibilityIdentifier("deleteAllDataButton")
             } footer: {
-                Text("Deletes everything above, plus your pinned verse, prayer reminders, and settings. Deletions also apply to your other devices signed in to iCloud and can't be undone.")
+                Text(DataDeletion.everythingFooter(storeMode: storeMode))
             }
         }
         // Presented from the page, outside the Form. The Form builds and rebuilds its sections
@@ -59,7 +60,7 @@ struct SettingsDeleteDataView: View {
         .sheet(item: $pendingHold) { deletion in
             HoldToConfirmSheet(
                 title: deletion.confirmationTitle,
-                message: deletion.confirmationMessage,
+                message: deletion.confirmationMessage(storeMode: storeMode),
                 buttonTitle: "Hold to Delete",
                 confirmTitle: deletion.confirmTitle,
                 holdDuration: 5
@@ -81,7 +82,7 @@ struct SettingsDeleteDataView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { category in
-            Text(category.confirmationMessage)
+            Text(category.confirmationMessage(storeMode: storeMode))
         }
         .alert(
             failedDeletion?.title ?? "",
@@ -234,14 +235,26 @@ private enum DataDeletion: Identifiable, Hashable {
         }
     }
 
-    var confirmationMessage: String {
+    func confirmationMessage(storeMode: PersistenceStoreMode) -> String {
         switch self {
         case .category(let category):
-            category.confirmationMessage
+            category.confirmationMessage(storeMode: storeMode)
         case .allStats:
             "Reading stats, prayer and study time, and game stats will be deleted on all your devices. Your notes, highlights, favorites, bookmarks, prayer list, and reading plans stay."
         case .everything:
-            "Your notes, highlights, favorites, bookmarks, prayer list, reading plans, reading stats, prayer and study time, game stats, reminders, and settings will be deleted on all your devices."
+            if storeMode == .cloudKit {
+                "Your notes, highlights, favorites, bookmarks, prayer list, reading plans, and all stats will be deleted on all your devices, along with prayer reminders set to sync. Your pinned verse, unfinished games, and settings are reset on this device."
+            } else {
+                "Your reading plans and all stats will be deleted on all your devices, along with prayer reminders set to sync. iCloud sync for your library is off, so your notes, highlights, favorites, bookmarks, and prayer list are deleted on this device, along with your pinned verse, unfinished games, and settings."
+            }
         }
+    }
+
+    /// What Delete All Data reaches, for the footer under it.
+    static func everythingFooter(storeMode: PersistenceStoreMode) -> String {
+        let reach = storeMode == .cloudKit
+            ? "Your content, stats, and synced reminders are also deleted on your other devices signed in to iCloud; the rest is reset on this device only."
+            : "Stats, reading plans, and synced reminders are also deleted on your other devices signed in to iCloud; the rest is deleted on this device only."
+        return "Deletes everything above, plus your pinned verse, prayer reminders, unfinished games, and settings. \(reach) This can’t be undone."
     }
 }

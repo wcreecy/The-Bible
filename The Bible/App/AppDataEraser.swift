@@ -77,18 +77,31 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
 
     var confirmationTitle: String { "Delete \(title)?" }
 
-    var confirmationMessage: String {
+    /// Whether deleting this category reaches the person's other devices. Library content
+    /// syncs only through the CloudKit store; when the app fell back to a local store, it's
+    /// deleted on this device alone. Stats and reading plans sync through iCloud key-value
+    /// storage, which doesn't depend on the store.
+    func deletesOnAllDevices(storeMode: PersistenceStoreMode) -> Bool {
         switch self {
+        case .notes, .highlights, .favorites, .bookmarks, .prayerList: storeMode == .cloudKit
+        case .readingData, .readingPlans, .prayerAndStudyTime, .games: true
+        case .recentSearches: false
+        }
+    }
+
+    func confirmationMessage(storeMode: PersistenceStoreMode) -> String {
+        let devices = deletesOnAllDevices(storeMode: storeMode) ? "on all your devices" : "on this device"
+        return switch self {
         case .notes:
-            "Every verse note and personal note will be deleted on all your devices. Highlights on those verses stay."
+            "Every verse note and personal note will be deleted \(devices). Highlights on those verses stay."
         case .highlights:
-            "Every highlight will be removed on all your devices. Notes written on highlighted verses stay."
+            "Every highlight will be removed \(devices). Notes written on highlighted verses stay."
         case .favorites:
-            "Every favorite verse will be removed on all your devices."
+            "Every favorite verse will be removed \(devices)."
         case .bookmarks:
-            "Every bookmark and saved cross reference will be deleted on all your devices."
+            "Every bookmark and saved cross reference will be deleted \(devices)."
         case .prayerList:
-            "Every prayer list and topic, including answered and archived prayers, will be deleted on all your devices."
+            "Every prayer list and topic, including answered and archived prayers, will be deleted \(devices)."
         case .readingData:
             "Reading time, sessions, chapters read, and your last read position will be deleted on all your devices. Reading plan days already checked off stay."
         case .readingPlans:
@@ -108,23 +121,37 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
 /// epoch so other devices clear their copies instead of restoring them.
 @MainActor
 enum AppDataEraser {
-    /// How many items a category holds, or nil when it isn't a list of things.
+    /// How many items a category holds, or nil when it isn't a list of things or they
+    /// couldn't be counted. An unknown count leaves the row enabled, so a failed fetch can't
+    /// hide data that's still there.
     static func count(of category: AppDataCategory, in context: ModelContext) -> Int? {
+        do {
+            return try itemCount(of: category, in: context)
+        } catch {
+            logger.error("Couldn't count \(category.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    private static func itemCount(of category: AppDataCategory, in context: ModelContext) throws -> Int? {
         switch category {
         case .notes:
-            let verseNotes = (try? context.fetch(FetchDescriptor<VerseNote>())) ?? []
-            let userNotes = (try? context.fetchCount(FetchDescriptor<UserNote>())) ?? 0
+            let verseNotes = try context.fetch(FetchDescriptor<VerseNote>())
+            let userNotes = try context.fetchCount(FetchDescriptor<UserNote>())
             return verseNotes.filter(hasWrittenText).count + userNotes
         case .highlights:
-            return (try? context.fetchCount(FetchDescriptor<VerseNote>(predicate: #Predicate { $0.highlightColor != "" }))) ?? 0
+            return try context.fetchCount(FetchDescriptor<VerseNote>(predicate: #Predicate { $0.highlightColor != "" }))
         case .favorites:
-            return (try? context.fetchCount(FetchDescriptor<Favorite>())) ?? 0
+            return try context.fetchCount(FetchDescriptor<Favorite>())
         case .bookmarks:
-            let bookmarks = (try? context.fetchCount(FetchDescriptor<Bookmark>())) ?? 0
-            let crossReferences = (try? context.fetchCount(FetchDescriptor<SavedCrossReference>())) ?? 0
+            let bookmarks = try context.fetchCount(FetchDescriptor<Bookmark>())
+            let crossReferences = try context.fetchCount(FetchDescriptor<SavedCrossReference>())
             return bookmarks + crossReferences
         case .prayerList:
-            return (try? context.fetchCount(FetchDescriptor<PrayerTopic>())) ?? 0
+            // Lists count too: an empty list is still something to delete.
+            let lists = try context.fetchCount(FetchDescriptor<PrayerList>())
+            let topics = try context.fetchCount(FetchDescriptor<PrayerTopic>())
+            return lists + topics
         case .readingPlans:
             let store = ReadingPlanStore.shared
             return store.activePlans.count + store.finishedPlans.count + store.customPlans.count
@@ -201,8 +228,23 @@ enum AppDataEraser {
         return result
     }
 
+    /// What the app keeps on this device outside the categories and settings: unfinished
+    /// WORD boards, the Practice word order, recently asked questions, Book Order's saved
+    /// misses and recently seen books, and where each Book Story retelling was left.
+    static let unfinishedGameAndStudyKeys = [
+        AppStorageKey.wordleDailyProgress,
+        AppStorageKey.wordlePracticeProgress,
+        AppStorageKey.wordlePracticeWordBag,
+        AppStorageKey.wordleLastPracticeWord,
+        AppStorageKey.gameQuestionRecency,
+        AppStorageKey.bookOrderSavedPuzzles,
+        AppStorageKey.bookOrderBookLastSeen,
+        AppStorageKey.bookStoryProgress
+    ]
+
     /// Deletes every category, then the rest of what the app keeps: the pinned verse, prayer
-    /// reminders, and every setting. A retry passes just the categories that failed.
+    /// reminders, unfinished games, and every setting. A retry passes just the categories
+    /// that failed.
     ///
     /// The rest waits until every category is gone. Resetting settings turns off the prayer
     /// list lock, so it must not run while a prayer list it protects is still there.
@@ -217,6 +259,8 @@ enum AppDataEraser {
 
         let reminders = PrayerReminderStore.shared
         reminders.reminders.map(\.id).forEach(reminders.delete)
+
+        unfinishedGameAndStudyKeys.forEach(UserDefaults.standard.removeObject(forKey:))
 
         AppSettingsReset.perform()
         result.deletedEverythingElse = true

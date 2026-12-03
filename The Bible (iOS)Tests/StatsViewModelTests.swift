@@ -11,6 +11,20 @@ struct StatsViewModelTests {
     }
 
     @Test
+    func changesMadeWhileHiddenRefreshWhenStatsReturns() async throws {
+        let model = StatsViewModel()
+        #expect(model.start())
+        model.stop()
+        // Let the observation task begin listening before the change is posted.
+        try await Task.sleep(for: .milliseconds(100))
+
+        NotificationCenter.default.post(name: .bibleStatsExternallyUpdated, object: nil)
+        try await Task.sleep(for: .milliseconds(100))
+
+        #expect(model.start())
+    }
+
+    @Test
     func totalsRowsListEveryBookInCanonicalOrderOrMostReadFirst() {
         let model = StatsViewModel()
         model.perBookAllTimeSessionTotals = ["Mark": 100, "John": 100, "Genesis": 5]

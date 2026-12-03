@@ -67,6 +67,9 @@ final class StatsViewModel {
     @ObservationIgnored private var pendingRefresh: Task<Void, Never>?
     @ObservationIgnored private var isVisible = false
     @ObservationIgnored private var isStale = true
+    /// The local day of the last refresh. The weekly and 7-day figures count back from today,
+    /// so a new day needs a refresh even when no data changed.
+    @ObservationIgnored private var lastRefreshDay: Date?
     private static let refreshDelay: Duration = .milliseconds(500)
 
     /// Call when Stats appears. Refreshes now if anything changed while it was hidden,
@@ -75,16 +78,19 @@ final class StatsViewModel {
     func start() -> Bool {
         isVisible = true
         startObservingIfNeeded()
+        if lastRefreshDay != Calendar.autoupdatingCurrent.startOfDay(for: Date()) {
+            isStale = true
+        }
         guard isStale else { return false }
         refreshAll()
         return true
     }
 
-    /// Call when Stats disappears. Later changes wait until it's shown again.
+    /// Call when Stats disappears. Later changes wait until it's shown again. Observation
+    /// keeps running, so changes made while hidden still mark the data stale; otherwise
+    /// returning would show the old numbers until the next change arrived.
     func stop() {
         isVisible = false
-        observationTask?.cancel()
-        observationTask = nil
         if pendingRefresh != nil {
             pendingRefresh?.cancel()
             pendingRefresh = nil
@@ -137,6 +143,7 @@ final class StatsViewModel {
         var calendar = Calendar.autoupdatingCurrent
         calendar.timeZone = TimeZone.autoupdatingCurrent
         let now = Date()
+        lastRefreshDay = calendar.startOfDay(for: now)
         let snapshot = BibleStatsStore.shared.statisticsSnapshot()
         let sessions = ReadingSessionsStore.shared.allSessions().filter(ReadingSessionsStore.isValid)
 

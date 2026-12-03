@@ -8,9 +8,10 @@ struct ChapterInsightsView: View {
     @State private var location: ChapterLocation
     @State private var insights: ChapterInsights?
     @State private var neighborSummaries: [ChapterLocation: String] = [:]
-    @State private var isLoading = true
     @State private var studyTimeSourceID = UUID()
     /// The chapter `insights` was loaded for; returning from a pushed page shouldn't reload.
+    /// Until it matches `location`, the page shows loading rather than the previous chapter's
+    /// insights under the new chapter's title.
     @State private var loadedLocation: ChapterLocation?
     @AppStorage(AppStorageKey.lastStudiedBook) private var lastStudiedBook = ""
     @AppStorage(AppStorageKey.lastStudiedChapter) private var lastStudiedChapter = 0
@@ -31,7 +32,7 @@ struct ChapterInsightsView: View {
 
     var body: some View {
         Group {
-            if isLoading {
+            if loadedLocation != location {
                 ProgressView("Loading chapter insights…")
             } else if let insights {
                 insightsContent(insights)
@@ -135,7 +136,6 @@ struct ChapterInsightsView: View {
     private func loadInsights() async {
         guard loadedLocation != location else { return }
         let requested = location
-        isLoading = insights == nil
         let loaded = await ChapterInsightsRepository.shared.insights(
             forBookNamed: requested.bookName,
             chapterNumber: requested.chapterNumber
@@ -158,7 +158,6 @@ struct ChapterInsightsView: View {
         }
         neighborSummaries = summaries
         loadedLocation = requested
-        isLoading = false
     }
 }
 

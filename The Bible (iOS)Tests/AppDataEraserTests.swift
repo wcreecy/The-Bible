@@ -51,4 +51,19 @@ struct AppDataEraserTests {
         #expect(message.contains("Deleted Notes, but couldn’t delete Prayer List."))
         #expect(message.contains("settings are kept until everything else is deleted"))
     }
+
+    @Test func libraryDeletionsOnlyPromiseOtherDevicesWhenTheLibrarySyncs() {
+        #expect(AppDataCategory.notes.confirmationMessage(storeMode: .cloudKit).contains("on all your devices"))
+        #expect(AppDataCategory.notes.confirmationMessage(storeMode: .localOnly).contains("on this device"))
+        // Stats sync through iCloud key-value storage whatever the library store is.
+        #expect(AppDataCategory.games.deletesOnAllDevices(storeMode: .localOnly))
+        #expect(!AppDataCategory.recentSearches.deletesOnAllDevices(storeMode: .cloudKit))
+    }
+
+    @Test func deleteAllCoversUnfinishedGamesAndQuestionHistory() {
+        let keys = AppDataEraser.unfinishedGameAndStudyKeys
+        #expect(keys.contains(AppStorageKey.wordleDailyProgress))
+        #expect(keys.contains(AppStorageKey.wordlePracticeProgress))
+        #expect(keys.contains(AppStorageKey.gameQuestionRecency))
+    }
 }
