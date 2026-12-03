@@ -11,8 +11,8 @@ struct OriginalWordsView: View {
     @State private var model: OriginalWordsModel
     /// The word whose dictionary entry is showing. Choosing another replaces it.
     @State private var selectedWordID: Int?
-    /// Choosing a word in the half-height sheet raises it, so the docked entry has room.
-    @State private var detent: PresentationDetent = .medium
+    /// Open the word study at full height while still allowing the sheet to be resized.
+    @State private var detent: PresentationDetent = .large
     /// The word whose list of verses is open.
     @State private var usageWord: OriginalWord?
 
@@ -42,10 +42,9 @@ struct OriginalWordsView: View {
         hidesSmallWords ? model.words.filter { !$0.isSmallWord } : model.words
     }
 
-    /// At accessibility text sizes the entry is too big to dock beside the tiles, so it opens as
-    /// a sheet of its own.
+    /// Give every definition its own reading space, separate from the verse and word tiles.
     private var showsEntryInSheet: Bool {
-        dynamicTypeSize.isAccessibilitySize
+        true
     }
 
     private var currentVerse: VerseLocation {
@@ -203,6 +202,9 @@ struct OriginalWordsView: View {
                     entryPanel(for: word, maximumHeight: nil)
                         .padding()
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .navigationTitle("Word Meaning")
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { select(nil) }
@@ -212,7 +214,9 @@ struct OriginalWordsView: View {
                     WordUsageView(word: word, translation: model.translation, onOpen: openVerse)
                 }
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(Color(uiColor: .systemBackground))
         }
     }
 

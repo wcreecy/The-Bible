@@ -161,7 +161,7 @@ struct WordEntryPanel: View {
 
     @ViewBuilder
     private var header: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if maximumHeight == nil || dynamicTypeSize.isAccessibilitySize {
             // Too wide for one row: the word and close button, then its transliteration and number.
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top, spacing: 8) {
