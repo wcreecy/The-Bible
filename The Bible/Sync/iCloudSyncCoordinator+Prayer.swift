@@ -1,85 +1,80 @@
 import Foundation
 
-/// Prayer and study timer stats sync. Each kind has its own pair of keys.
+/// Prayer and study timer stats sync. Each kind has its own set of keys.
 ///
 /// - `prayerContributionsV1` / `studyContributionsV1`: JSON `[day: [device: seconds]]`.
 ///   Each device only adds to its own entries, so copies merge by keeping the larger value
 ///   per day and device.
 /// - `prayerLastSessionV1` / `studyLastSessionV1`: JSON `{ seconds, endedAt }`. The most
 ///   recent session wins.
+/// - `prayerHistoryArchiveV1` / `studyHistoryArchiveV1`: JSON `DailyTimeArchive`, the days
+///   older than the retention cutoff. Merged by maximum; days it covers are dropped from the
+///   per-day records, so a device that hasn't compacted yet can't add them back.
 ///
-/// - `studyTimeContributionsV1`: Study Bible time (`StudyTimeTracker`), in the same
-///   `[day: [device: seconds]]` form and merged the same way.
+/// - `studyTimeContributionsV1` / `studyTimeHistoryArchiveV1`: Study Bible time
+///   (`StudyTimeTracker`), in the same forms and merged the same way.
 ///
 /// All are cleared everywhere by the reading stats reset epoch.
 @MainActor
 extension iCloudSyncCoordinator {
     static var prayerStatsKeys: [String] {
-        PrayerTimerKind.allCases.flatMap { [$0.contributionsKey, $0.lastSessionKey] }
-            + [StudyTimeTracker.contributionsKey]
+        PrayerTimerKind.allCases.flatMap { [$0.contributionsKey, $0.lastSessionKey, $0.archiveKey] }
+            + [StudyTimeTracker.contributionsKey, StudyTimeTracker.archiveKey]
+    }
+
+    /// A synced time record and how to read and write its local per-day copy.
+    private struct TimeRecord {
+        let history: DailyTimeHistory
+        let load: () -> DailyTimeArchive.Contributions
+        let save: (DailyTimeArchive.Contributions) -> Void
+    }
+
+    private func timeRecord(owningKey key: String) -> TimeRecord? {
+        if key == StudyTimeTracker.contributionsKey || key == StudyTimeTracker.archiveKey {
+            let tracker = StudyTimeTracker.shared
+            return TimeRecord(history: tracker.history, load: tracker.loadContributions, save: tracker.saveContributions)
+        }
+        guard let store = PrayerStatsStore.store(owningKey: key), key != store.lastSessionKey else { return nil }
+        return TimeRecord(history: store.history, load: store.loadContributions, save: store.saveContributions)
+    }
+
+    /// Folds prayer, study timer, and Study Bible days older than the retention cutoff into
+    /// their archives. Run after merging, so each archive is built from every device's days.
+    func compactTimeHistoryIfNeeded() {
+        PrayerStatsStore.all.forEach { $0.compactHistoryIfNeeded() }
+        StudyTimeTracker.shared.compactHistoryIfNeeded()
     }
 
     // Local -> KVS
     func mirrorPrayerStatsKeyToKVS(_ key: String) {
-        if key == StudyTimeTracker.contributionsKey {
-            // Publish the union, so entries only another device has written are kept.
-            let remote = decode(kvs.data(forKey: key), as: StudyTimeTracker.Contributions.self) ?? [:]
-            let merged = PrayerStatsStore.merged(StudyTimeTracker.shared.loadContributions(), remote)
-            guard !merged.isEmpty, merged != remote,
-                  let data = try? JSONEncoder().encode(merged) else { return }
-            kvs.set(data, forKey: key)
+        if let record = timeRecord(owningKey: key) {
+            if key == record.history.archiveKey {
+                mergeTimeArchive(record)
+            } else {
+                publishTimeContributions(record)
+            }
             return
         }
 
-        guard let store = PrayerStatsStore.store(owningKey: key) else { return }
-
-        switch key {
-        case store.contributionsKey:
-            // Publish the union, so entries only another device has written are kept.
-            let remote = decode(kvs.data(forKey: key), as: PrayerStatsStore.Contributions.self) ?? [:]
-            let merged = PrayerStatsStore.merged(store.loadContributions(), remote)
-            guard !merged.isEmpty, merged != remote,
-                  let data = try? JSONEncoder().encode(merged) else { return }
-            kvs.set(data, forKey: key)
-
-        case store.lastSessionKey:
-            let remote = decode(kvs.data(forKey: key), as: PrayerStatsStore.LastSession.self)
-            guard let newest = PrayerStatsStore.newer(store.loadLastSession(), remote),
-                  newest != remote,
-                  let data = try? JSONEncoder().encode(newest) else { return }
-            kvs.set(data, forKey: key)
-
-        default:
-            break
-        }
+        guard let store = PrayerStatsStore.store(owningKey: key), key == store.lastSessionKey else { return }
+        let remote = decode(kvs.data(forKey: key), as: PrayerStatsStore.LastSession.self)
+        guard let newest = PrayerStatsStore.newer(store.loadLastSession(), remote),
+              newest != remote,
+              let data = try? JSONEncoder().encode(newest) else { return }
+        kvs.set(data, forKey: key)
     }
 
     // KVS -> Local
     func mergePrayerStatsIncoming(forKey key: String) {
-        if key == StudyTimeTracker.contributionsKey {
-            mergeStudyTimeIncoming()
-            return
-        }
-
-        guard let store = PrayerStatsStore.store(owningKey: key) else { return }
         var changedLocally = false
 
-        switch key {
-        case store.contributionsKey:
-            guard let remote = decode(kvs.data(forKey: key), as: PrayerStatsStore.Contributions.self) else { return }
-            let local = store.loadContributions()
-            let merged = PrayerStatsStore.merged(local, remote)
-            if merged != local {
-                store.saveContributions(merged)
-                changedLocally = true
+        if let record = timeRecord(owningKey: key) {
+            if key == record.history.archiveKey {
+                changedLocally = mergeTimeArchive(record)
+            } else {
+                changedLocally = mergeIncomingTimeContributions(record)
             }
-            // This device had entries the cloud copy lacked; republish the union.
-            if merged != remote, let data = try? JSONEncoder().encode(merged) {
-                kvs.set(data, forKey: key)
-                enqueueKeyForSync(key)
-            }
-
-        case store.lastSessionKey:
+        } else if let store = PrayerStatsStore.store(owningKey: key), key == store.lastSessionKey {
             guard let remote = decode(kvs.data(forKey: key), as: PrayerStatsStore.LastSession.self) else { return }
             let local = store.loadLastSession()
             let newest = PrayerStatsStore.newer(local, remote)
@@ -91,30 +86,71 @@ extension iCloudSyncCoordinator {
                 kvs.set(data, forKey: key)
                 enqueueKeyForSync(key)
             }
-
-        default:
-            break
         }
 
-        if changedLocally {
+        // Study Bible time posts its own change when saved.
+        if changedLocally, StudyTimeTracker.contributionsKey != key, StudyTimeTracker.archiveKey != key {
             AppDataChanges.shared.prayerStatsChanged()
         }
     }
 
-    private func mergeStudyTimeIncoming() {
-        let key = StudyTimeTracker.contributionsKey
-        guard let remote = decode(kvs.data(forKey: key), as: StudyTimeTracker.Contributions.self) else { return }
-        let tracker = StudyTimeTracker.shared
-        let local = tracker.loadContributions()
-        let merged = PrayerStatsStore.merged(local, remote)
-        if merged != local {
-            tracker.saveContributions(merged)
+    /// Publishes the union of this device's and the cloud's per-day records, so entries only
+    /// another device has written are kept.
+    private func publishTimeContributions(_ record: TimeRecord) {
+        let key = record.history.contributionsKey
+        let remote = decode(kvs.data(forKey: key), as: DailyTimeArchive.Contributions.self) ?? [:]
+        let merged = record.history.dropArchivedDays(from: PrayerStatsStore.merged(record.load(), remote))
+        guard !merged.isEmpty, merged != remote,
+              let data = try? JSONEncoder().encode(merged) else { return }
+        kvs.set(data, forKey: key)
+    }
+
+    /// Merges the cloud's per-day records into this device's. Returns whether the local copy
+    /// changed.
+    private func mergeIncomingTimeContributions(_ record: TimeRecord) -> Bool {
+        let key = record.history.contributionsKey
+        guard let remote = decode(kvs.data(forKey: key), as: DailyTimeArchive.Contributions.self) else { return false }
+        let local = record.load()
+        let merged = record.history.dropArchivedDays(from: PrayerStatsStore.merged(local, remote))
+        let changed = merged != local
+        if changed {
+            record.save(merged)
         }
         // This device had entries the cloud copy lacked; republish the union.
         if merged != remote, let data = try? JSONEncoder().encode(merged) {
             kvs.set(data, forKey: key)
             enqueueKeyForSync(key)
         }
+        return changed
+    }
+
+    /// Merges this device's archive with the cloud's, folding local days the merged cutoff
+    /// now covers, and publishes the result if the cloud copy lacked anything. Returns
+    /// whether local data changed.
+    @discardableResult
+    private func mergeTimeArchive(_ record: TimeRecord) -> Bool {
+        let key = record.history.archiveKey
+        let local = record.history.loadArchive()
+        guard let remote = decode(kvs.data(forKey: key), as: DailyTimeArchive.self), !remote.isEmpty else {
+            // Nothing in the cloud yet; publish this device's archive, if it has one.
+            if let local, let data = try? JSONEncoder().encode(local) {
+                kvs.set(data, forKey: key)
+            }
+            return false
+        }
+
+        var contributions = record.load()
+        let before = contributions
+        let merged = record.history.mergeIncomingArchive(remote, contributions: &contributions)
+        if contributions != before {
+            record.save(contributions)
+            enqueueKeyForSync(record.history.contributionsKey)
+        }
+        if merged != remote, let data = try? JSONEncoder().encode(merged) {
+            kvs.set(data, forKey: key)
+            enqueueKeyForSync(key)
+        }
+        return merged != local || contributions != before
     }
 
     /// Clears prayer, study timer, and Study Bible time on this device and in iCloud, as part
