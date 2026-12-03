@@ -2,10 +2,6 @@ import SwiftUI
 
 struct ReadingInsightsCardView: View {
     let insights: ReadingInsights
-    /// Average session length per active day over the last 7 days.
-    let dailyAverageSessions: [(date: Date, seconds: Int)]
-    let averageSessionSeconds: Int
-    let formatSeconds: (Int) -> String
 
     var body: some View {
         // Which days had reading lives in the Reading History card, so this one sticks to
@@ -27,14 +23,6 @@ struct ReadingInsightsCardView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-
-                Divider()
-
-                AverageSessionSection(
-                    dailyAverages: dailyAverageSessions,
-                    avgSessionSeconds: averageSessionSeconds,
-                    formatSeconds: formatSeconds
-                )
             }
         }
     }

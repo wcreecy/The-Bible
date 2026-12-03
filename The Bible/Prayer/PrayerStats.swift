@@ -10,6 +10,23 @@ struct PrayerStatsSummary {
 
     var weekSeconds: Int { week.reduce(0) { $0 + $1.seconds } }
     var hasHistory: Bool { bestStreak > 0 || lastSessionSeconds > 0 }
+    /// Days this week with at least a minute, the same rule as the streak and the widget's dots.
+    var daysThisWeek: Int { week.filter { $0.seconds >= DailyTimeArchive.minimumStreakSeconds }.count }
+
+    /// Days in the last `count` days, ending today, with at least a minute.
+    static func activeDays(
+        inLast count: Int,
+        dailyTotals: [String: Int],
+        now: Date = Date(),
+        calendar: Calendar = weekCalendar
+    ) -> Int {
+        let today = calendar.startOfDay(for: now)
+        return (0..<max(0, count)).filter { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return false }
+            return dailyTotals[BibleStatsStore.isoDateString(date, calendar: calendar), default: 0]
+                >= DailyTimeArchive.minimumStreakSeconds
+        }.count
+    }
 
     /// Weeks start on Sunday, matching the card's day labels.
     static var weekCalendar: Calendar {
@@ -373,10 +390,23 @@ enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
     /// timer run alongside reading, so their time can overlap it.
     var countingNote: String {
         switch self {
-        case .prayer: "Counts while a prayer timer or guided prayer is running. It can overlap with reading."
-        case .study: "Counts while the Study timer runs, alongside any reading or Study Bible time."
-        case .studyBible: "Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References."
+        case .prayer: "Counts while a prayer timer or guided prayer is running. It can overlap with reading. A day counts after a minute."
+        case .study: "Counts while the Study timer runs, alongside any reading or Study Bible time. A day counts after a minute."
+        case .studyBible: "Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References. A day counts after a minute."
         }
+    }
+
+    /// Only prayer shows a streak and longest run.
+    var showsStreak: Bool { self == .prayer }
+
+    /// "3 of 7": days this week, Sunday to Saturday, with at least a minute.
+    static func daysText(_ days: Int) -> String {
+        "\(min(max(0, days), 7)) of 7"
+    }
+
+    /// "1 day" / "4 days"
+    static func dayCount(_ days: Int) -> String {
+        days == 1 ? "1 day" : "\(days) days"
     }
 
     /// The activity in a sentence, such as "5 min of prayer".
@@ -425,10 +455,14 @@ struct PrayerStatsCard: View {
                 }
                 .pickerStyle(.segmented)
 
+                // Days lead; minutes follow. Only prayer keeps a streak: study time is
+                // screen or timer time, which a streak would turn into a target.
                 HStack(spacing: 10) {
+                    metric("Days", value: PrayerStatsCardSource.daysText(summary.daysThisWeek), systemImage: "calendar")
+                    if source.showsStreak {
+                        metric("Streak", value: PrayerStatsCardSource.dayCount(summary.currentStreak), systemImage: "flame.fill")
+                    }
                     metric("This Week", value: prayerMinutesText(summary.weekSeconds), systemImage: "clock.fill")
-                    metric("Streak", value: summary.currentStreak == 1 ? "1 day" : "\(summary.currentStreak) days", systemImage: "flame.fill")
-                    metric("Best", value: summary.bestStreak == 1 ? "1 day" : "\(summary.bestStreak) days", systemImage: "trophy.fill")
                 }
 
                 HStack(alignment: .bottom, spacing: 6) {
@@ -469,6 +503,12 @@ struct PrayerStatsCard: View {
                             // Study Bible time has no sessions; the note below says what's counted.
                             EmptyView()
                         }
+                    }
+
+                    if source.showsStreak, summary.bestStreak > 0 {
+                        Text("Longest run: \(PrayerStatsCardSource.dayCount(summary.bestStreak))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
 
                     Text(source.countingNote)

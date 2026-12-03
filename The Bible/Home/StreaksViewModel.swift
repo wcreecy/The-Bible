@@ -54,6 +54,24 @@ enum StreakWording {
         return "\(progress) · \(daysInARow(current)) so far"
     }
 
+    /// The caption under the streak number while a run is going.
+    static let currentRunCaption = "Days in a row"
+
+    /// "day read this week" / "days read this week", beside the number when no run is going.
+    static func daysReadThisWeekUnit(_ days: Int) -> String {
+        days == 1 ? "day read this week" : "days read this week"
+    }
+
+    /// Shown instead of a number when nothing has been read yet this week.
+    static let quietWeekHeadline = "Ready when you are"
+
+    /// After a run ends: the run in the past tense and an invitation for today, rather than a 0.
+    static func endedRunCaption(lastRun: Int) -> String {
+        guard lastRun > 0 else { return "Reach today's goal to begin a streak." }
+        let run = lastRun == 1 ? "1 day" : "\(lastRun) days"
+        return "Your last run was \(run). Read today to begin again."
+    }
+
     /// "1 day in a row" / "12 days in a row"
     static func daysInARow(_ days: Int) -> String {
         days == 1 ? "1 day in a row" : "\(days) days in a row"
@@ -122,6 +140,19 @@ final class StreaksViewModel {
         return (0..<7).compactMap { offset in
             calendar.date(byAdding: .day, value: offset, to: interval.start)
         }
+    }
+
+    /// Days this week with any reading, up to today.
+    func daysRead(in dates: [Date], summary: StreakSummary, relativeTo today: Date = Date()) -> Int {
+        Self.daysRead(in: dates, dailyTotals: summary.dailyTotals, calendar: calendar, today: today)
+    }
+
+    static func daysRead(in dates: [Date], dailyTotals: [String: Int], calendar: Calendar, today: Date = Date()) -> Int {
+        let endOfToday = calendar.startOfDay(for: today)
+        return dates.filter { date in
+            calendar.startOfDay(for: date) <= endOfToday
+                && dailyTotals[BibleStatsStore.isoDateString(date, calendar: calendar), default: 0] > 0
+        }.count
     }
 
     /// Status for a day in the week row, using an already computed summary so no

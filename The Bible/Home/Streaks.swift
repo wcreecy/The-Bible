@@ -1,19 +1,16 @@
 import SwiftUI
 
-/// Home's Your Progress card: the reading streak and today's goal, then how today's time split
-/// between reading, study, and games.
+/// Home's Your Progress card: the reading streak, this week, and today's goal. Time from other
+/// activities lives on their own Stats cards, so reading isn't compared with games here.
 struct StreaksCard: View {
     /// Opens Reading Stats from See All or a tap on the card.
     var onOpenStats: () -> Void = {}
     /// Opens the reader at the bookmarked verse.
     var onReadNow: () -> Void = {}
 
-    @Environment(\.scenePhase) private var scenePhase
     @State private var vm = StreaksViewModel()
     @State private var isDailyGoalEditorPresented = false
     @State private var celebratingMilestone: Int?
-    @State private var todayStudySeconds = 0
-    @State private var todayGameSeconds = 0
     /// The highest milestone already celebrated for the current streak.
     @AppStorage(AppStorageKey.streakCelebratedMilestone) private var celebratedMilestone = 0
 
@@ -43,7 +40,8 @@ struct StreaksCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 StreakHeadline(
                     current: summary.current,
-                    best: summary.best,
+                    daysReadThisWeek: vm.daysRead(in: weekDates, summary: summary),
+                    lastRun: summary.lastRun,
                     milestone: StreakMilestone.reached(by: summary.current)
                 )
 
@@ -61,12 +59,6 @@ struct StreaksCard: View {
                     dates: weekDates,
                     statusForDate: { vm.weekStatus(for: $0, summary: summary) },
                     onEditGoal: { isDailyGoalEditorPresented = true }
-                )
-
-                TodayTimeSection(
-                    readingSeconds: summary.todaySeconds,
-                    studySeconds: todayStudySeconds,
-                    gameSeconds: todayGameSeconds
                 )
 
                 if !summary.todayGoalMet {
@@ -93,23 +85,6 @@ struct StreaksCard: View {
         .sheet(isPresented: $isDailyGoalEditorPresented) {
             DailyGoalEditorView()
         }
-        .onAppear(perform: refreshOtherActivity)
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active { refreshOtherActivity() }
-        }
-        .onChange(of: AppDataChanges.shared.studyTime) {
-            todayStudySeconds = StudyTimeTracker.shared.seconds()
-        }
-        .onChange(of: AppDataChanges.shared.gameStats) {
-            todayGameSeconds = GameStats.shared.playSeconds()
-        }
-    }
-
-    /// Study and game time aren't part of the streak, so they're read here rather than
-    /// from the streak summary.
-    private func refreshOtherActivity() {
-        todayStudySeconds = StudyTimeTracker.shared.seconds()
-        todayGameSeconds = GameStats.shared.playSeconds()
     }
 
     /// Celebrates the first time the current streak reaches a milestone. When a streak
@@ -141,40 +116,34 @@ private func goalProgressTint(progress: Double, goalMet: Bool) -> Color {
 
 // MARK: - Headline
 
+/// The running streak, or once it has ended, this week's reading days and the last run in the
+/// past tense, so a break never shows as a large 0. The best streak lives in Reading Insights.
 private struct StreakHeadline: View {
     let current: Int
-    let best: Int
+    let daysReadThisWeek: Int
+    let lastRun: Int
     let milestone: Int
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(current, format: .number)
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: Double(current)))
-                        .foregroundStyle(current > 0 ? Color.orange : Color.secondary)
-                    Text(current == 1 ? "day" : "days")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                if current > 0 {
+                    count(current, unit: current == 1 ? "day" : "days")
+                    caption(StreakWording.currentRunCaption)
+                } else {
+                    if daysReadThisWeek > 0 {
+                        count(daysReadThisWeek, unit: StreakWording.daysReadThisWeekUnit(daysReadThisWeek))
+                    } else {
+                        Text(StreakWording.quietWeekHeadline)
+                            .font(.title2.weight(.bold))
+                    }
+                    caption(StreakWording.endedRunCaption(lastRun: lastRun))
                 }
-                Text(current > 0 ? "Current streak" : "Meet today's goal to start a streak")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 8)
 
             VStack(alignment: .trailing, spacing: 6) {
-                Label {
-                    Text("Best \(dayCount(best))")
-                } icon: {
-                    Image(systemName: "trophy.fill")
-                        .foregroundStyle(.yellow)
-                }
-                .font(.subheadline.weight(.semibold))
-
                 if milestone > 0 {
                     Label(StreakMilestone.title(for: milestone), systemImage: "medal.fill")
                         .font(.caption.weight(.semibold))
@@ -189,115 +158,36 @@ private struct StreakHeadline: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
+    private func count(_ value: Int, unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(value, format: .number)
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(value)))
+                .foregroundStyle(.orange)
+            Text(unit)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var accessibilityLabel: String {
-        var parts = ["Current streak, \(dayCount(current))", "Best streak, \(dayCount(best))"]
+        guard current > 0 else {
+            let week = daysReadThisWeek > 0
+                ? "\(daysReadThisWeek) \(StreakWording.daysReadThisWeekUnit(daysReadThisWeek))"
+                : StreakWording.quietWeekHeadline
+            return "\(week). \(StreakWording.endedRunCaption(lastRun: lastRun))"
+        }
+        var parts = ["\(StreakWording.currentRunCaption), \(dayCount(current))"]
         if milestone > 0 { parts.append("Milestone reached, \(StreakMilestone.title(for: milestone))") }
         return parts.joined(separator: ". ")
-    }
-}
-
-// MARK: - Today's time
-
-/// Today's reading, study, and game time as one bar, with each part labeled below.
-private struct TodayTimeSection: View {
-    let readingSeconds: Int
-    let studySeconds: Int
-    let gameSeconds: Int
-
-    private var reading: Int { max(0, readingSeconds) }
-    private var study: Int { max(0, studySeconds) }
-    private var games: Int { max(0, gameSeconds) }
-    private var total: Int { reading + study + games }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                Text("Today's Time")
-                    .font(.subheadline.weight(.semibold))
-
-                Spacer()
-
-                Text(Self.formatted(total))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-
-            GeometryReader { proxy in
-                let parts = [(reading, Color.blue), (study, Color.mint), (games, Color.indigo)].filter { $0.0 > 0 }
-                let spacing: CGFloat = parts.count > 1 ? 3 : 0
-                let available = max(0, proxy.size.width - spacing * CGFloat(max(0, parts.count - 1)))
-
-                HStack(spacing: spacing) {
-                    ForEach(parts.indices, id: \.self) { index in
-                        Rectangle()
-                            .fill(parts[index].1.gradient)
-                            .frame(width: available * Double(parts[index].0) / Double(max(1, total)))
-                    }
-                    if total == 0 {
-                        Rectangle()
-                            .fill(Color.secondary.opacity(0.15))
-                    }
-                }
-                .clipShape(Capsule())
-            }
-            .frame(height: 12)
-            .accessibilityHidden(true)
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { legend }
-                VStack(alignment: .leading, spacing: 4) { legend }
-            }
-        }
-        .padding(12)
-        .background {
-            RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous)
-                .fill(Color.orange.opacity(0.08))
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            "Today's time, \(Self.formatted(total)). Reading \(Self.formatted(reading)), study \(Self.formatted(study)), games \(Self.formatted(games))."
-        )
-    }
-
-    @ViewBuilder
-    private var legend: some View {
-        TimeLegend(title: "Reading", seconds: reading, tint: .blue)
-        TimeLegend(title: "Study", seconds: study, tint: .mint)
-        TimeLegend(title: "Games", seconds: games, tint: .indigo)
-    }
-
-    /// "45s", "12m", or "1h 5m".
-    static func formatted(_ seconds: Int) -> String {
-        let seconds = max(0, seconds)
-        guard seconds >= 60 else { return "\(seconds)s" }
-        let hours = seconds / 3_600
-        let minutes = (seconds % 3_600) / 60
-        return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"
-    }
-}
-
-private struct TimeLegend: View {
-    let title: LocalizedStringResource
-    let seconds: Int
-    let tint: Color
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(tint)
-                .frame(width: 8, height: 8)
-
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Text(TodayTimeSection.formatted(seconds))
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -308,8 +198,8 @@ private struct NextMilestoneLabel: View {
 
     var body: some View {
         Label(StreakWording.nextMilestone(after: current), systemImage: "flag.checkered")
-        .font(.footnote)
-        .foregroundStyle(.secondary)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
     }
 }
 

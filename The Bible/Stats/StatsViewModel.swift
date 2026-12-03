@@ -29,8 +29,6 @@ final class StatsViewModel {
 
     // Charts datasets and consistency
     var last7Daily: [(date: Date, seconds: Int)] = []
-    var dailyAverageSessionsLast7: [(date: Date, seconds: Int)] = []
-    var avgSessionSecondsLast7: Int = 0
 
     var readingInsights = ReadingInsights()
 
@@ -147,7 +145,7 @@ final class StatsViewModel {
         let sessions = ReadingSessionsStore.shared.allSessions().filter(ReadingSessionsStore.isValid)
 
         refreshTotals(snapshot: snapshot, now: now, calendar: calendar)
-        refreshChartsAndMonth(snapshot: snapshot, sessions: sessions, now: now, calendar: calendar)
+        refreshChartsAndMonth(snapshot: snapshot, now: now, calendar: calendar)
         refreshSessionScopedPerBook(snapshot: snapshot, now: now, calendar: calendar)
         computeBibleProgress(snapshot: snapshot)
         readingInsights = ReadingInsightsCalculator.calculate(
@@ -185,7 +183,6 @@ final class StatsViewModel {
 
     private func refreshChartsAndMonth(
         snapshot: BibleStatsStore.StatisticsSnapshot,
-        sessions: [ReadingSessionsStore.Session],
         now: Date,
         calendar: Calendar
     ) {
@@ -202,18 +199,6 @@ final class StatsViewModel {
             }
             last7Daily = days
         }
-
-        // Sessions-based cards (keep as session analytics)
-        let cutoff = ReadingSessionsStore.startDate(forLastDays: 7, now: now, calendar: calendar)
-        let sessionsIn7Days = sessions.filter { $0.end >= cutoff }
-            .sorted { $0.end < $1.end }
-        avgSessionSecondsLast7 = StatsSeriesBuilder.averageSessionLength(sessions: sessionsIn7Days)
-        dailyAverageSessionsLast7 = StatsSeriesBuilder.dailyAverageSessionLengths(
-            sessions: sessionsIn7Days,
-            days: 7,
-            now: now,
-            calendar: calendar
-        )
     }
 
     private func refreshSessionScopedPerBook(

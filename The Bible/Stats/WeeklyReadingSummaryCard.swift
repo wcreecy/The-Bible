@@ -4,6 +4,8 @@ struct WeeklyReadingSummaryCard: View {
     let thisWeekSeconds: Int
     let activeDays: Int
     let topBook: String?
+    /// Days with prayer in the last 7, or nil when there's no prayer history to mention.
+    var prayerDays: Int? = nil
     let formatSeconds: (Int) -> String
 
     private var weekSeconds: Int { max(0, thisWeekSeconds) }
@@ -17,6 +19,13 @@ struct WeeklyReadingSummaryCard: View {
         ) {
             VStack(alignment: .leading, spacing: 14) {
                 summaryHeadline
+
+                // Days only, and never a 0: the prayer card has the details.
+                if let prayerDays, prayerDays > 0 {
+                    Label(Self.prayerLine(days: prayerDays), systemImage: PrayerTimerKind.prayer.systemImage)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.indigo)
+                }
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
@@ -51,6 +60,16 @@ struct WeeklyReadingSummaryCard: View {
         "You read on \(min(max(0, activeDays), 7)) of the last 7 days."
     }
 
+    /// The Days Read tile's value: "—" rather than a large 0, like the other tiles when empty.
+    static func daysReadValue(_ days: Int) -> String {
+        days > 0 ? "\(min(days, 7))" : "—"
+    }
+
+    /// "You prayed on 3 of the last 7 days."
+    static func prayerLine(days: Int) -> String {
+        "You prayed on \(min(max(0, days), 7)) of the last 7 days."
+    }
+
     static func headlineDetail(topBook: String?) -> String {
         guard let topBook else { return "Keep reading to discover your most-read book." }
         return "Most of your time was in \(topBook)."
@@ -82,8 +101,8 @@ struct WeeklyReadingSummaryCard: View {
     private var daysReadMetric: some View {
         WeeklyReadingMetric(
             title: "Days Read",
-            value: "\(activeDays)",
-            detail: "of the last 7",
+            value: Self.daysReadValue(activeDays),
+            detail: activeDays > 0 ? "of the last 7" : "last 7 days",
             systemImage: "calendar",
             tint: .blue
         )
@@ -153,6 +172,7 @@ private struct WeeklyReadingMetric: View {
                 thisWeekSeconds: 3_900,
                 activeDays: 5,
                 topBook: "John",
+                prayerDays: 3,
                 formatSeconds: { "\($0 / 3_600)h \(($0 % 3_600) / 60)m" }
             )
             WeeklyReadingSummaryCard(

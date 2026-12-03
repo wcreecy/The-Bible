@@ -7,6 +7,9 @@ import Foundation
 struct StreakRunner {
     private(set) var run: Int
     private(set) var best: Int
+    /// The length of the most recent run that ended, or 0 if none ended since this runner
+    /// started. Not saved anywhere; it's only for describing a streak that just ended.
+    private(set) var lastRun: Int = 0
 
     init(run: Int = 0, best: Int = 0) {
         self.run = run
@@ -18,6 +21,7 @@ struct StreakRunner {
             run += 1
             best = max(best, run)
         } else {
+            if run > 0 { lastRun = run }
             run = 0
         }
     }
@@ -29,6 +33,8 @@ struct StreakSummary {
     var best: Int = 0
     var todaySeconds: Int = 0
     var todayGoalSeconds: Int = 60
+    /// The most recent run that ended, or 0 if none is in the history walked.
+    var lastRun: Int = 0
     /// The per-day totals the summary was built from, for callers that need day lookups.
     var dailyTotals: [String: Int] = [:]
 
@@ -128,6 +134,7 @@ enum StreakTracker {
 
         summary.current = runner.run
         summary.best = runner.best
+        summary.lastRun = runner.lastRun
         return summary
     }
 

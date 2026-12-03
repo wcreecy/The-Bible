@@ -29,6 +29,8 @@ struct StatsWordingTests {
         #expect(WeeklyReadingSummaryCard.headline(activeDays: 9) == "You read on 7 of the last 7 days.")
         #expect(WeeklyReadingSummaryCard.headlineDetail(topBook: "John") == "Most of your time was in John.")
         #expect(WeeklyReadingSummaryCard.headlineDetail(topBook: nil) == "Keep reading to discover your most-read book.")
+        #expect(WeeklyReadingSummaryCard.daysReadValue(5) == "5")
+        #expect(WeeklyReadingSummaryCard.daysReadValue(0) == "—")
     }
 
     // MARK: - Reading Insights goal days
@@ -169,5 +171,89 @@ struct StatsWordingTests {
         #expect(GameWeekSummaryCardView.daysPlayedText(-1) == "You played on 0 of the last 7 days.")
         #expect(GameInsightsCardView.streakInvitation(current: 5) == "5 days in a row. Play today to add another.")
         #expect(GameInsightsCardView.streakInvitation(current: 1) == "1 day in a row. Play today to add another.")
+    }
+
+    // MARK: - Tier B: ended streaks, prayer days, counts without rankings
+
+    @Test
+    func runnerRemembersTheRunThatJustEnded() {
+        var runner = StreakRunner()
+        for met in [true, true, true, false, true, false, false] {
+            runner.advance(goalMet: met)
+        }
+        #expect(runner.run == 0)
+        #expect(runner.lastRun == 1)
+        #expect(runner.best == 3)
+
+        // A run carried in from the archive still counts as the last run once it ends.
+        var archived = StreakRunner(run: 12, best: 20)
+        archived.advance(goalMet: false)
+        #expect(archived.lastRun == 12)
+
+        var fresh = StreakRunner()
+        fresh.advance(goalMet: false)
+        #expect(fresh.lastRun == 0)
+    }
+
+    @Test
+    func endedStreakIsDescribedInThePastTenseWithAnInvitation() {
+        #expect(StreakWording.endedRunCaption(lastRun: 12) == "Your last run was 12 days. Read today to begin again.")
+        #expect(StreakWording.endedRunCaption(lastRun: 1) == "Your last run was 1 day. Read today to begin again.")
+        #expect(StreakWording.endedRunCaption(lastRun: 0) == "Reach today's goal to begin a streak.")
+        #expect(StreakWording.daysReadThisWeekUnit(1) == "day read this week")
+        #expect(StreakWording.daysReadThisWeekUnit(2) == "days read this week")
+    }
+
+    @Test
+    func daysReadThisWeekCountsAnyReadingUpToToday() {
+        let now = Date()
+        let dates = (-3...3).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
+        let totals = [
+            day(-3, from: now): 30,
+            day(-1, from: now): goalMetSeconds,
+            day(0, from: now): 0,
+            // Future days can't have reading, but shouldn't count if they somehow do.
+            day(2, from: now): 600
+        ]
+        #expect(StreaksViewModel.daysRead(in: dates, dailyTotals: totals, calendar: calendar, today: now) == 2)
+    }
+
+    @Test
+    func yourWeekMentionsPrayerInDaysOnly() {
+        #expect(WeeklyReadingSummaryCard.prayerLine(days: 3) == "You prayed on 3 of the last 7 days.")
+        #expect(WeeklyReadingSummaryCard.prayerLine(days: 12) == "You prayed on 7 of the last 7 days.")
+    }
+
+    @Test
+    func prayerDaysNeedAMinuteLikeTheStreak() {
+        let now = Date()
+        let totals = [
+            day(0, from: now): 60,
+            day(-2, from: now): 59,
+            day(-6, from: now): 600,
+            day(-7, from: now): 600
+        ]
+        #expect(PrayerStatsSummary.activeDays(inLast: 7, dailyTotals: totals, now: now, calendar: calendar) == 2)
+
+        var summary = PrayerStatsSummary()
+        summary.week = [(now, 120), (now, 30), (now, 0), (now, 60)]
+        #expect(summary.daysThisWeek == 2)
+    }
+
+    @Test
+    func prayerAndStudyCardLeadsWithDaysAndKeepsStreaksForPrayerOnly() {
+        #expect(PrayerStatsCardSource.daysText(3) == "3 of 7")
+        #expect(PrayerStatsCardSource.dayCount(1) == "1 day")
+        #expect(PrayerStatsCardSource.dayCount(21) == "21 days")
+        #expect(PrayerStatsCardSource.allCases.filter(\.showsStreak) == [.prayer])
+    }
+
+    @Test
+    func prayerTopicsShowCountsWithoutZeros() {
+        var summary = PrayerTopicMonthSummary()
+        #expect(PrayerTopicStatsSection.headline(summary) == "Pray through your list to see this month here.")
+        summary.prayedTimes = 42
+        summary.answered = 3
+        #expect(PrayerTopicStatsSection.headline(summary) == "Prayed 42 times · 3 answered")
     }
 }

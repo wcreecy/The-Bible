@@ -10,7 +10,6 @@ private enum StatsLayoutWidth {
 }
 
 private struct ReadingStatsSections<
-    ReadingAndGames: View,
     Progress: View,
     Insights: View,
     Totals: View,
@@ -19,7 +18,6 @@ private struct ReadingStatsSections<
     Prayer: View
 >: View {
     let usesWideLayout: Bool
-    let readingAndGames: ReadingAndGames
     let progress: Progress
     let insights: Insights
     let totals: Totals
@@ -33,17 +31,18 @@ private struct ReadingStatsSections<
                 // Reading History and Prayer sit in the columns too, so they don't
                 // stretch across the full width on iPad.
                 HStack(alignment: .top, spacing: 16) {
+                    // Reading History sits with Progress and Insights to keep the columns
+                    // about even.
                     VStack(spacing: 16) {
-                        readingAndGames
                         progress
                         insights
+                        history
                     }
                     .frame(maxWidth: StatsLayoutWidth.column, alignment: .topLeading)
 
                     VStack(spacing: 16) {
                         totals
                         genre
-                        history
                         prayer
                     }
                     .frame(maxWidth: StatsLayoutWidth.column, alignment: .topLeading)
@@ -51,7 +50,6 @@ private struct ReadingStatsSections<
                 .frame(maxWidth: .infinity, alignment: .top)
             } else {
                 VStack(spacing: 16) {
-                    readingAndGames
                     progress
                     insights
                     totals
@@ -295,6 +293,7 @@ struct StatsView: View {
                 thisWeekSeconds: model.thisWeekSeconds,
                 activeDays: model.activeReadingDaysThisWeek,
                 topBook: model.topBookThisWeek,
+                prayerDays: prayerDaysLast7,
                 formatSeconds: { BibleStatsStore.shared.format($0) }
             )
             .frame(maxWidth: summaryCardMaxWidth)
@@ -302,7 +301,6 @@ struct StatsView: View {
 
             ReadingStatsSections(
                 usesWideLayout: usesWideStatsLayout,
-                readingAndGames: ReadingAndGamesComparisonCard(),
                 progress: progressCard,
                 insights: readingInsightsCard,
                 totals: totalsCard,
@@ -311,6 +309,16 @@ struct StatsView: View {
                 prayer: PrayerStatsCard()
             )
         }
+    }
+
+    /// Days with prayer in the last 7 for Your Week, or nil with no prayer history. Activities
+    /// aren't compared by time on Stats; each keeps its minutes on its own card.
+    private var prayerDaysLast7: Int? {
+        // Reading this redraws Your Week when prayer time changes.
+        let _ = AppDataChanges.shared.prayerStats
+        let store = PrayerStatsStore.shared
+        guard store.summary().hasHistory else { return nil }
+        return PrayerStatsSummary.activeDays(inLast: 7, dailyTotals: store.dailySeconds())
     }
 
     private var readingHistoryCard: some View {
@@ -372,10 +380,7 @@ struct StatsView: View {
 
     private var readingInsightsCard: some View {
         ReadingInsightsCardView(
-            insights: model.readingInsights,
-            dailyAverageSessions: model.dailyAverageSessionsLast7,
-            averageSessionSeconds: model.avgSessionSecondsLast7,
-            formatSeconds: { BibleStatsStore.shared.format($0) }
+            insights: model.readingInsights
         )
         .frame(maxWidth: CGFloat.infinity, alignment: Alignment.topLeading)
     }

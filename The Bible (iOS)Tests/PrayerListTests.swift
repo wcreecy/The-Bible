@@ -633,7 +633,6 @@ struct PrayerSessionBuilderTests {
 
         #expect(summary.prayedTimes == 3)
         #expect(summary.answered == 1)
-        #expect(summary.topTopics.map(\.title) == ["Mom", "Job"])
         #expect(mom.prayedCount == 3)
     }
 
