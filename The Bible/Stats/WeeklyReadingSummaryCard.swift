@@ -9,8 +9,11 @@ struct WeeklyReadingSummaryCard: View {
 
     private var weekSeconds: Int { max(0, thisWeekSeconds) }
     private var previousWeekSeconds: Int { max(0, lastWeekSeconds) }
+    /// No comparison until there's reading in the last 7 days: "100% less" beside the
+    /// encouraging empty headline reads as a rebuke rather than an invitation.
     private var comparisonPercent: Int? {
-        ReadingInsights.comparisonPercent(recent: weekSeconds, previous: previousWeekSeconds)
+        guard weekSeconds > 0 else { return nil }
+        return ReadingInsights.comparisonPercent(recent: weekSeconds, previous: previousWeekSeconds)
     }
 
     var body: some View {
@@ -107,7 +110,9 @@ struct WeeklyReadingSummaryCard: View {
     }
 
     private func comparisonDetail(for comparison: Int?) -> String {
-        guard let comparison else { return "No previous activity" }
+        guard let comparison else {
+            return weekSeconds == 0 && previousWeekSeconds > 0 ? "No reading yet" : "No previous activity"
+        }
         if comparison == 0 { return "same as before" }
         return comparison > 0 ? "more reading" : "less reading"
     }

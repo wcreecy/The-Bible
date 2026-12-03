@@ -20,4 +20,11 @@ extension BibleStatsStore {
         cacheTotals = decoded
         return decoded
     }
+
+    /// All reading time: the retained days plus the days folded into the archive.
+    var allTimeReadingSeconds: Int {
+        let retained = loadDailyTotals().values.reduce(0) { $0 + max(0, $1) }
+        let archived = archivedBookTotals().values.reduce(0) { $0 + max(0, $1) }
+        return retained + archived
+    }
 }

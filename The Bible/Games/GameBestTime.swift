@@ -7,15 +7,15 @@ import Foundation
 enum GameBestTime {
     // MARK: Keys
 
-    static func crosswordKey(difficulty: String, largeBoard: Bool) -> String {
+    nonisolated static func crosswordKey(difficulty: String, largeBoard: Bool) -> String {
         "crosswordBestTime_\(difficulty)" + (largeBoard ? "_15" : "")
     }
 
-    static func wordSearchKey(difficulty: WordSearchEngine.Difficulty) -> String {
+    nonisolated static func wordSearchKey(difficulty: WordSearchEngine.Difficulty) -> String {
         "wordsearchBestTime_\(difficulty.rawValue)"
     }
 
-    static func bookOrderKey(tapInOrder: Bool, source: String, difficulty: String) -> String {
+    nonisolated static func bookOrderKey(tapInOrder: Bool, source: String, difficulty: String) -> String {
         "bookorderBestTime_" + (tapInOrder ? "tap_" : "") + "\(source)_\(difficulty)"
     }
 

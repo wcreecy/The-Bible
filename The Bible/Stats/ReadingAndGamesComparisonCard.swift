@@ -70,7 +70,7 @@ struct ReadingAndGamesComparisonCard: View {
                 .games: GameStats.shared.playSeconds(on: now)
             ],
             allTime: [
-                .reading: dailyReadingTotals.values.reduce(0) { $0 + max(0, $1) },
+                .reading: BibleStatsStore.shared.allTimeReadingSeconds,
                 .study: StudyTimeTracker.shared.allTimeSeconds,
                 .prayer: PrayerStatsStore.shared.allTimeSeconds,
                 .games: GameStats.shared.allTimePlaySeconds
