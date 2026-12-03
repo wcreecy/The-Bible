@@ -307,13 +307,7 @@ private struct NextMilestoneLabel: View {
     let current: Int
 
     var body: some View {
-        let next = StreakMilestone.next(after: current)
-        let remaining = next - current
-
-        Label(
-            "\(remaining == 1 ? "1 more day" : "\(remaining) more days") to your \(StreakMilestone.title(for: next))",
-            systemImage: "flag.checkered"
-        )
+        Label(StreakWording.nextMilestone(after: current), systemImage: "flag.checkered")
         .font(.footnote)
         .foregroundStyle(.secondary)
     }
@@ -440,21 +434,19 @@ private struct GoalStatusLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if summary.todayGoalMet {
-                Label("Goal complete · \(readMinutes) min today", systemImage: "checkmark.circle.fill")
+                Label(StreakWording.goalReached(minutesRead: readMinutes), systemImage: "checkmark.circle.fill")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.green)
             } else {
                 Label {
-                    Text(summary.current > 0
-                         ? "Read \(minutesLeft) min to keep your \(summary.current)-day streak"
-                         : "Read \(minutesLeft) min to start a new streak")
+                    Text(StreakWording.goalRemaining(minutesLeft: minutesLeft))
                 } icon: {
                     Image(systemName: summary.current > 0 ? "flame.fill" : "book.fill")
                         .foregroundStyle(.orange)
                 }
                 .font(.footnote.weight(.semibold))
 
-                Text("\(readMinutes) of \(goalMinutes) min today")
+                Text(StreakWording.goalProgress(minutesRead: readMinutes, goalMinutes: goalMinutes, current: summary.current))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -538,16 +530,10 @@ private struct ReadingWeekDay: View {
     private var accessibilityLabel: String {
         let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
 
-        switch status {
-        case .completed:
-            return "\(dateLabel), daily goal completed"
-        case .missed:
-            return "\(dateLabel), daily goal missed"
-        case .today:
+        guard let statusLabel = StreakWording.dayStatusAccessibility(status) else {
             return "\(dateLabel), today, \(Int(todayProgress * 100)) percent of daily goal"
-        case .future:
-            return "\(dateLabel), upcoming day"
         }
+        return "\(dateLabel), \(statusLabel)"
     }
 }
 

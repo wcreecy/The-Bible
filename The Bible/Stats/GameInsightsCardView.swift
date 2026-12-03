@@ -69,7 +69,7 @@ struct GameInsightsCardView: View {
 
                 let streak = stats.activityStreaks()
                 if streak.current > 0, activity.last?.answered == 0 {
-                    insightRow(icon: "flame", title: "Streak Grace", detail: "Play today to keep your \(streak.current)-day streak going.")
+                    insightRow(icon: "flame", title: "Streak", detail: Self.streakInvitation(current: streak.current))
                 }
 
                 activityHeatMap(activity)
@@ -126,6 +126,12 @@ struct GameInsightsCardView: View {
                 }
             }
         }
+    }
+
+    /// "5 days in a row. Play today to add another."
+    static func streakInvitation(current: Int) -> String {
+        let run = current == 1 ? "1 day in a row" : "\(current) days in a row"
+        return "\(run). Play today to add another."
     }
 
     private func insightRow(icon: String, title: String, detail: String) -> some View {

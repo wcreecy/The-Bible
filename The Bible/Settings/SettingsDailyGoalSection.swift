@@ -157,15 +157,13 @@ enum StreakReminderScheduler {
             if offset == 0 && summary.todayGoalMet { continue }
 
             let content = UNMutableNotificationContent()
-            if offset == 0 && summary.current > 0 {
-                // Today's progress is known, so this one can be specific.
-                let minutesLeft = max(1, Int((Double(summary.todayRemainingSeconds) / 60).rounded(.up)))
-                content.title = String(localized: "Keep your \(summary.current)-day streak going")
-                content.body = String(localized: "Read \(minutesLeft) more min today to reach your goal.")
-            } else {
-                content.title = String(localized: "Time in the Word")
-                content.body = String(localized: "A few minutes of reading today keeps your streak going.")
-            }
+            // Today's progress is known, so today's reminder can be specific.
+            let minutesLeft = offset == 0
+                ? max(1, Int((Double(summary.todayRemainingSeconds) / 60).rounded(.up)))
+                : nil
+            let wording = StreakWording.reminder(current: offset == 0 ? summary.current : 0, minutesLeft: minutesLeft)
+            content.title = wording.title
+            content.body = wording.body
             content.sound = .default
             content.userInfo = ["destination": destination]
 

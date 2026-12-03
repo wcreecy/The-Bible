@@ -61,7 +61,7 @@ struct TotalsCardView: View {
                 LazyVGrid(columns: chipGridColumns, spacing: 8) {
                     metricChip(title: activeBucketLabel, value: "\(activeBucketCount)")
                     metricChip(title: avgPerActiveBucketLabel, value: formatSeconds(avgSecondsPerActiveBucket))
-                    metricChip(title: "Top book", value: topBook)
+                    metricChip(title: "Most read", value: topBook)
                 }
 
                 // Chart
@@ -112,6 +112,11 @@ struct TotalsCardView: View {
                     ContentUnavailableView("No data in this period", systemImage: "chart.bar.xaxis")
                 }
 
+                Text(Self.countingNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
                 Button {
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
                         isExpanded.toggle()
@@ -156,6 +161,9 @@ struct TotalsCardView: View {
         // NOTE: Removed "entire card is tappable" gesture. It could intercept touches intended
         // for other controls (like the top mode picker) if view bounds overlap during animations.
     }
+
+    /// How reading time is counted, shown under the chart.
+    static let countingNote = "Counts while a chapter is open and you're using the app. Time in the Study Bible isn't included."
 
     /// The bar under the pointer: the one whose day, month or year holds the selected date.
     private var selectedBar: (date: Date, seconds: Int)? {

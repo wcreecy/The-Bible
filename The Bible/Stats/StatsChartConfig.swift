@@ -85,21 +85,21 @@ struct StatsChartConfig {
     // Moved label helpers here
     static func activeBucketLabel(for unit: Calendar.Component) -> String {
         switch unit {
-        case .day:        return "Active Days"
-        case .weekOfYear: return "Active Weeks"
-        case .month:      return "Active Months"
-        case .year:       return "Active Years"
-        default:          return "Active"
+        case .day:        return "Days Read"
+        case .weekOfYear: return "Weeks Read"
+        case .month:      return "Months Read"
+        case .year:       return "Years Read"
+        default:          return "Periods Read"
         }
     }
 
     static func avgPerActiveBucketLabel(for unit: Calendar.Component) -> String {
         switch unit {
-        case .day:        return "Avg per active day"
-        case .weekOfYear: return "Avg per active week"
-        case .month:      return "Avg per active month"
-        case .year:       return "Avg per active year"
-        default:          return "Avg per active period"
+        case .day:        return "Avg on days read"
+        case .weekOfYear: return "Avg on weeks read"
+        case .month:      return "Avg on months read"
+        case .year:       return "Avg on years read"
+        default:          return "Avg on periods read"
         }
     }
 

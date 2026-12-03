@@ -2,19 +2,11 @@ import SwiftUI
 
 struct WeeklyReadingSummaryCard: View {
     let thisWeekSeconds: Int
-    let lastWeekSeconds: Int
     let activeDays: Int
     let topBook: String?
     let formatSeconds: (Int) -> String
 
     private var weekSeconds: Int { max(0, thisWeekSeconds) }
-    private var previousWeekSeconds: Int { max(0, lastWeekSeconds) }
-    /// No comparison until there's reading in the last 7 days: "100% less" beside the
-    /// encouraging empty headline reads as a rebuke rather than an invitation.
-    private var comparisonPercent: Int? {
-        guard weekSeconds > 0 else { return nil }
-        return ReadingInsights.comparisonPercent(recent: weekSeconds, previous: previousWeekSeconds)
-    }
 
     var body: some View {
         HeroCard(
@@ -28,47 +20,70 @@ struct WeeklyReadingSummaryCard: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
-                        activeDaysMetric
+                        daysReadMetric
                         topBookMetric
-                        comparisonMetric
+                        timeMetric
                     }
 
                     VStack(spacing: 10) {
-                        activeDaysMetric
+                        daysReadMetric
                         topBookMetric
-                        comparisonMetric
+                        timeMetric
                     }
                 }
+
+                Text(Self.countingNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
+
+    // MARK: - Wording
+
+    /// How the card's days and time are counted, shown under the tiles.
+    static let countingNote = "A day counts if you read at all. Reading time counts while a chapter is open and pauses after 5 minutes without a touch."
+
+    /// "You read on 5 of the last 7 days." Days lead rather than minutes, so a short reading
+    /// counts as much as a long one.
+    static func headline(activeDays: Int) -> String {
+        "You read on \(min(max(0, activeDays), 7)) of the last 7 days."
+    }
+
+    static func headlineDetail(topBook: String?) -> String {
+        guard let topBook else { return "Keep reading to discover your most-read book." }
+        return "Most of your time was in \(topBook)."
+    }
+
+    // MARK: - Views
 
     private var summaryHeadline: some View {
         VStack(alignment: .leading, spacing: 4) {
             if weekSeconds > 0 {
-                Text("You read \(formatSeconds(weekSeconds)) in the last 7 days.")
+                Text(Self.headline(activeDays: activeDays))
                     .font(.title3.weight(.bold))
                     .monospacedDigit()
 
-                Text(headlineDetail)
+                Text(Self.headlineDetail(topBook: topBook))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Your reading week starts with one session.")
+                Text("Your reading week starts with one chapter.")
                     .font(.title3.weight(.bold))
 
-                Text("Open the Bible to begin building your weekly picture.")
+                Text("Open the Bible whenever you're ready.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
     }
 
-    private var activeDaysMetric: some View {
+    private var daysReadMetric: some View {
         WeeklyReadingMetric(
-            title: "Active Days",
+            title: "Days Read",
             value: "\(activeDays)",
-            detail: "of the last 7 days",
+            detail: "of the last 7",
             systemImage: "calendar",
             tint: .blue
         )
@@ -84,49 +99,14 @@ struct WeeklyReadingSummaryCard: View {
         )
     }
 
-    private var comparisonMetric: some View {
-        let comparison = comparisonPercent
-
-        return WeeklyReadingMetric(
-            title: "Vs. Previous 7 Days",
-            value: comparisonValue(for: comparison),
-            detail: comparisonDetail(for: comparison),
-            systemImage: comparisonSystemImage(for: comparison),
-            tint: comparisonTint(for: comparison)
+    private var timeMetric: some View {
+        WeeklyReadingMetric(
+            title: "Time",
+            value: weekSeconds > 0 ? formatSeconds(weekSeconds) : "—",
+            detail: "last 7 days",
+            systemImage: "clock",
+            tint: .teal
         )
-    }
-
-    private var headlineDetail: String {
-        guard let topBook else {
-            return "Keep reading to discover your most-read book."
-        }
-
-        return "You spent the most time in \(topBook)."
-    }
-
-    private func comparisonValue(for comparison: Int?) -> String {
-        guard let comparison else { return "—" }
-        return comparison == 0 ? "Even" : "\(abs(comparison))%"
-    }
-
-    private func comparisonDetail(for comparison: Int?) -> String {
-        guard let comparison else {
-            return weekSeconds == 0 && previousWeekSeconds > 0 ? "No reading yet" : "No previous activity"
-        }
-        if comparison == 0 { return "same as before" }
-        return comparison > 0 ? "more reading" : "less reading"
-    }
-
-    private func comparisonSystemImage(for comparison: Int?) -> String {
-        guard let comparison else { return "minus" }
-        if comparison == 0 { return "equal" }
-        return comparison > 0 ? "arrow.up.right" : "arrow.down.right"
-    }
-
-    private func comparisonTint(for comparison: Int?) -> Color {
-        guard let comparison else { return .secondary }
-        if comparison == 0 { return .teal }
-        return comparison > 0 ? .green : .orange
     }
 }
 
@@ -163,5 +143,25 @@ private struct WeeklyReadingMetric: View {
                 .fill(tint.opacity(0.08))
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+#Preview("Your Week") {
+    ScrollView {
+        VStack(spacing: 16) {
+            WeeklyReadingSummaryCard(
+                thisWeekSeconds: 3_900,
+                activeDays: 5,
+                topBook: "John",
+                formatSeconds: { "\($0 / 3_600)h \(($0 % 3_600) / 60)m" }
+            )
+            WeeklyReadingSummaryCard(
+                thisWeekSeconds: 0,
+                activeDays: 0,
+                topBook: nil,
+                formatSeconds: { "\($0 / 60)m" }
+            )
+        }
+        .padding()
     }
 }

@@ -343,7 +343,7 @@ func prayerMinutesText(_ seconds: Int) -> String {
 }
 
 /// What the Prayer & Study card shows: one timer kind, or time in the Study Bible screens.
-private enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
+enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
     // The first two match `PrayerTimerKind`'s raw values, so a saved selection carries over.
     case prayer
     case study
@@ -367,6 +367,16 @@ private enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
 
     var systemImage: String {
         timerKind?.systemImage ?? "text.book.closed.fill"
+    }
+
+    /// How this activity's time is counted, always shown on the card. Prayer and the study
+    /// timer run alongside reading, so their time can overlap it.
+    var countingNote: String {
+        switch self {
+        case .prayer: "Counts while a prayer timer or guided prayer is running. It can overlap with reading."
+        case .study: "Counts while the Study timer runs, alongside any reading or Study Bible time."
+        case .studyBible: "Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References."
+        }
     }
 
     /// The activity in a sentence, such as "5 min of prayer".
@@ -440,26 +450,31 @@ struct PrayerStatsCard: View {
                 }
                 .frame(height: 84, alignment: .bottom)
 
-                if summary.lastSessionSeconds > 0 {
-                    Label("Last session: \(prayerMinutesText(summary.lastSessionSeconds))", systemImage: "clock.arrow.circlepath")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else {
-                    switch source {
-                    case .prayer:
-                        Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
+                VStack(alignment: .leading, spacing: 6) {
+                    if summary.lastSessionSeconds > 0 {
+                        Label("Last session: \(prayerMinutesText(summary.lastSessionSeconds))", systemImage: "clock.arrow.circlepath")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                    case .study:
-                        Text("Start the timer on Home as Study to track your study time here.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    case .studyBible:
-                        // Study Bible time has no sessions, so this explains what's counted.
-                        Text("Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                    } else {
+                        switch source {
+                        case .prayer:
+                            Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        case .study:
+                            Text("Start the timer on Home as Study to track your study time here.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        case .studyBible:
+                            // Study Bible time has no sessions; the note below says what's counted.
+                            EmptyView()
+                        }
                     }
+
+                    Text(source.countingNote)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if source == .prayer {

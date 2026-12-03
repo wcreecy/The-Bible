@@ -13,15 +13,20 @@ struct ReadingInsightsCardView: View {
         HeroCard(title: "Reading Insights", icon: "lightbulb", tint: .yellow) {
             VStack(alignment: .leading, spacing: 14) {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    metric(title: "Goal streak", value: dayCount(insights.currentStreak),
-                           accessibilityTitle: "Current goal streak")
-                    metric(title: "Best streak", value: dayCount(insights.bestStreak),
-                           accessibilityTitle: "Longest goal streak")
-                    metric(title: "Goals met", value: goalCompletionText,
-                           accessibilityTitle: "Daily goals met in the last 30 days")
+                    metric(title: "Days in a row", value: dayCount(insights.currentStreak),
+                           accessibilityTitle: "Days in a row reaching your reading goal")
+                    metric(title: "Longest run", value: dayCount(insights.bestStreak),
+                           accessibilityTitle: "Longest run of days reaching your reading goal")
+                    metric(title: "Goal reached", value: goalDaysText,
+                           accessibilityTitle: "Days you reached your reading goal in the last 30 days")
                     metric(title: "Usual time", value: insights.consistentTimeLabel,
                            accessibilityTitle: "Usual reading time")
                 }
+
+                Text(Self.countingNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Divider()
 
@@ -38,10 +43,11 @@ struct ReadingInsightsCardView: View {
         days == 1 ? "1 day" : "\(days) days"
     }
 
-    private var goalCompletionText: String {
-        guard insights.evaluatedGoalDays > 0 else { return "—" }
-        let percent = Int((Double(insights.goalDaysMet) / Double(insights.evaluatedGoalDays) * 100).rounded())
-        return "\(percent)% (\(insights.goalDaysMet)/\(insights.evaluatedGoalDays))"
+    /// How the streak and goal days are counted, shown under the metrics.
+    static let countingNote = "A day counts when you reach that day's reading goal. Changing your goal doesn't rewrite past days."
+
+    private var goalDaysText: String {
+        ReadingInsights.goalDaysText(met: insights.goalDaysMet, evaluated: insights.evaluatedGoalDays)
     }
 
     /// A short label over its value. `accessibilityTitle` is the full name VoiceOver reads.

@@ -254,14 +254,6 @@ struct The_Bible__iOS_Tests {
     }
 
     @Test
-    func readingComparisonHandlesGrowthDeclineAndNoBaseline() {
-        #expect(ReadingInsights.comparisonPercent(recent: 900, previous: 600) == 50)
-        #expect(ReadingInsights.comparisonPercent(recent: 300, previous: 600) == -50)
-        #expect(ReadingInsights.comparisonPercent(recent: 300, previous: 0) == 100)
-        #expect(ReadingInsights.comparisonPercent(recent: 0, previous: 0) == nil)
-    }
-
-    @Test
     func cloudSessionPayloadIsBoundedAndKeepsRecentHistory() throws {
         let firstStart = Date().addingTimeInterval(-TimeInterval(3_000 * 60))
         let sessions = (0..<3_000).map { index in

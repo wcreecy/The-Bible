@@ -33,6 +33,68 @@ enum StreakMilestone {
     }
 }
 
+/// Streak and daily-goal copy shared by Home, Reading History and the streak reminder.
+/// It invites rather than warns: no "keep your streak" or "start a new streak", and a day
+/// without the goal is "not reached" rather than "missed".
+enum StreakWording {
+    /// "4 min to today's goal"
+    static func goalRemaining(minutesLeft: Int) -> String {
+        "\(max(1, minutesLeft)) min to today's goal"
+    }
+
+    /// "Today's goal reached · 12 min"
+    static func goalReached(minutesRead: Int) -> String {
+        "Today's goal reached · \(max(0, minutesRead)) min"
+    }
+
+    /// "3 of 5 min today", followed by "· 12 days in a row so far" while a run is going.
+    static func goalProgress(minutesRead: Int, goalMinutes: Int, current: Int) -> String {
+        let progress = "\(max(0, minutesRead)) of \(max(1, goalMinutes)) min today"
+        guard current > 0 else { return progress }
+        return "\(progress) · \(daysInARow(current)) so far"
+    }
+
+    /// "1 day in a row" / "12 days in a row"
+    static func daysInARow(_ days: Int) -> String {
+        days == 1 ? "1 day in a row" : "\(days) days in a row"
+    }
+
+    /// "Next milestone: 30 days", or "Next milestone: 1 year" past a year.
+    static func nextMilestone(after current: Int) -> String {
+        let next = StreakMilestone.next(after: current)
+        if next >= 365, next % 365 == 0 {
+            let years = next / 365
+            return years == 1 ? "Next milestone: 1 year" : "Next milestone: \(years) years"
+        }
+        return "Next milestone: \(next) days"
+    }
+
+    /// What VoiceOver says about a past or future day's goal, after the date.
+    static func dayStatusAccessibility(_ status: ReadingWeekStatus) -> String? {
+        switch status {
+        case .completed: "daily goal reached"
+        case .missed: "goal not reached"
+        case .future: "upcoming day"
+        case .today: nil
+        }
+    }
+
+    /// The daily reminder's title and body. Only today's reminder knows the current run and
+    /// minutes left; later days get the general invitation.
+    static func reminder(current: Int, minutesLeft: Int?) -> (title: String, body: String) {
+        if current > 0, let minutesLeft {
+            return (
+                String(localized: "A few minutes in the Word"),
+                String(localized: "\(max(1, minutesLeft)) min reaches today's reading goal. \(daysInARow(current)) so far.")
+            )
+        }
+        return (
+            String(localized: "Time in the Word"),
+            String(localized: "A few minutes of reading today is a good place to start.")
+        )
+    }
+}
+
 @MainActor
 @Observable
 final class StreaksViewModel {

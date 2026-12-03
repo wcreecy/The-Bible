@@ -119,6 +119,11 @@ struct ReadingHistoryCalendarCard: View {
                     }
                 }
 
+                Label("Marks days you reached your reading goal.", systemImage: "checkmark")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 if let hoveredDay {
                     Text(hoverDescription(for: hoveredDay, dailyTotals: dailyTotals))
                         .font(.footnote.weight(.semibold))
@@ -164,10 +169,11 @@ private struct ReadingHistoryDay: View {
                     .foregroundStyle(.green)
                     .offset(x: 8, y: -8)
             } else if status == .missed {
-                Image(systemName: "xmark")
-                    .font(.caption2.weight(.black))
-                    .foregroundStyle(.red)
-                    .offset(x: 8, y: -8)
+                // A quiet dot marks a day without the goal, as on Home, instead of a red ✗.
+                Circle()
+                    .fill(Color.secondary.opacity(0.5))
+                    .frame(width: 4, height: 4)
+                    .offset(y: 11)
             }
         }
         .frame(maxWidth: .infinity)
@@ -183,7 +189,7 @@ private struct ReadingHistoryDay: View {
         case .completed:
             .green.opacity(0.12)
         case .missed:
-            .red.opacity(0.09)
+            Color.secondary.opacity(0.06)
         case .today:
             .orange.opacity(0.12)
         case .future:
@@ -198,15 +204,9 @@ private struct ReadingHistoryDay: View {
     private var accessibilityLabel: String {
         let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
 
-        switch status {
-        case .completed:
-            return "\(dateLabel), daily goal completed"
-        case .missed:
-            return "\(dateLabel), daily goal missed"
-        case .today:
+        guard let statusLabel = StreakWording.dayStatusAccessibility(status) else {
             return "\(dateLabel), today, daily goal still in progress"
-        case .future:
-            return "\(dateLabel), upcoming day"
         }
+        return "\(dateLabel), \(statusLabel)"
     }
 }

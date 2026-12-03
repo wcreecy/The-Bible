@@ -11,7 +11,6 @@ final class StatsViewModel {
 
     // Derived
     var thisWeekSeconds: Int = 0
-    var lastWeekSeconds: Int = 0
 
     /// Chapters with every verse read.
     var chaptersCompleted: Int = 0
@@ -154,6 +153,7 @@ final class StatsViewModel {
         readingInsights = ReadingInsightsCalculator.calculate(
             dailyTotals: snapshot.dailyTotals,
             sessions: sessions,
+            hasArchivedHistory: BibleStatsStore.shared.loadReadingHistoryArchive() != nil,
             now: now,
             calendar: calendar
         )
@@ -180,18 +180,6 @@ final class StatsViewModel {
                 }
             }
             thisWeekSeconds = total
-        }
-
-        // Last week rolling window (7 days immediately prior)
-        do {
-            var total = 0
-            for i in 7..<14 {
-                if let d = calendar.date(byAdding: .day, value: -i, to: startOfToday) {
-                    let key = BibleStatsStore.isoDateString(d, calendar: calendar)
-                    total += max(0, dailyTotals[key, default: 0])
-                }
-            }
-            lastWeekSeconds = total
         }
     }
 

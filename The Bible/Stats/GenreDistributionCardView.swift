@@ -35,6 +35,10 @@ struct GenreDistributionCardView: View {
                 .pickerStyle(.segmented)
                 .tint(segmentedTint)
 
+                Text("Based on reading time.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
                 TestamentSplitBar(otSeconds: otSeconds, ntSeconds: ntSeconds, formatSeconds: formatSeconds)
 
                 Divider()

@@ -17,26 +17,13 @@ struct GameWeekSummaryCardView: View {
         )
     }
 
-    private var previousWeekAnswered: Int {
-        stats.dailySeriesLast(days: 14)
-            .prefix(7)
-            .reduce(0) { $0 + $1.answered }
+    private var daysPlayed: Int {
+        stats.dailySeriesLast(days: 7).filter { $0.answered > 0 }.count
     }
 
     private var thisWeekAccuracy: Int {
         guard thisWeek.answered > 0 else { return 0 }
         return Int((Double(thisWeek.correct) / Double(thisWeek.answered) * 100).rounded())
-    }
-
-    private var momentumPercent: Int? {
-        guard previousWeekAnswered > 0 else {
-            return thisWeek.answered > 0 ? 100 : nil
-        }
-
-        return Int(
-            ((Double(thisWeek.answered - previousWeekAnswered) / Double(previousWeekAnswered)) * 100)
-                .rounded()
-        )
     }
 
     private var strongestGame: StrongestGame? {
@@ -63,7 +50,7 @@ struct GameWeekSummaryCardView: View {
     var body: some View {
         HeroCard(
             title: "Your Game Week",
-            subtitle: "Recent activity and momentum",
+            subtitle: "Your last 7 days of play",
             icon: "sparkles",
             tint: .purple
         ) {
@@ -130,7 +117,7 @@ struct GameWeekSummaryCardView: View {
                     .font(.title3.weight(.bold))
                     .monospacedDigit()
 
-                Text(momentumDetail)
+                Text(Self.daysPlayedText(daysPlayed))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -164,20 +151,10 @@ struct GameWeekSummaryCardView: View {
         )
     }
 
-    private var momentumDetail: String {
-        guard let momentumPercent else {
-            return "Nothing from the previous 7 days to compare yet."
-        }
-
-        if momentumPercent == 0 {
-            return "You matched the previous 7 days' pace."
-        }
-
-        if momentumPercent > 0 {
-            return "That's \(momentumPercent)% more activity than the previous 7 days."
-        }
-
-        return "That's \(abs(momentumPercent))% less activity than the previous 7 days."
+    /// "You played on 4 of the last 7 days." Days rather than a change from last week, so a
+    /// quieter week doesn't read as falling behind.
+    static func daysPlayedText(_ days: Int) -> String {
+        "You played on \(min(max(0, days), 7)) of the last 7 days."
     }
 }
 

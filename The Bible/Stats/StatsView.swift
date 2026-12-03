@@ -293,7 +293,6 @@ struct StatsView: View {
         VStack(spacing: 16) {
             WeeklyReadingSummaryCard(
                 thisWeekSeconds: model.thisWeekSeconds,
-                lastWeekSeconds: model.lastWeekSeconds,
                 activeDays: model.activeReadingDaysThisWeek,
                 topBook: model.topBookThisWeek,
                 formatSeconds: { BibleStatsStore.shared.format($0) }
