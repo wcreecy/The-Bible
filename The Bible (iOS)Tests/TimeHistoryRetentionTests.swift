@@ -168,11 +168,16 @@ struct TimeHistoryRetentionTests {
 
     /// Fills every synced record that grows day by day with the most its retention cutoff
     /// keeps (24 months of reading and 6 of prayer and study time, each plus the current
-    /// month), as several devices used daily, and checks
-    /// it stays within budget. The rest of the 1 MB store holds data that doesn't grow with
-    /// time, such as verses read and settings.
-    @Test
-    func retainedHistoryFitsTheSyncBudget() throws {
+    /// month), as three devices used daily, and checks it stays within budget. The rest of
+    /// the 1 MB store holds data that doesn't grow with time, such as verses read and settings.
+    ///
+    /// Devices on current versions publish their whole history in their own record. A
+    /// device on an older version that only wrote the shared keys has its history in the
+    /// retired record instead, filed under its 36-character ID, which costs more per entry.
+    /// Each entry is in one place or the other, so the worst case is every device but the
+    /// one that retires still on an older version.
+    @Test(arguments: 0...2)
+    func retainedHistoryFitsTheSyncBudget(devicesOnOlderVersions: Int) throws {
         let devices = (0..<3).map { _ in UUID().uuidString }
         let books = ["Psalms", "John", "1 Thessalonians"]
         let now = try date("2026-12-31")
@@ -187,9 +192,6 @@ struct TimeHistoryRetentionTests {
         // Prayer, study timer, and Study Bible time: one record per device for all three.
         let timeKeys = PrayerTimerKind.allCases.map(\.contributionsKey) + [StudyTimeTracker.contributionsKey]
         var time = devices.map { TimeLedgerRecord(installation: $0, updated: now, records: [:]) }
-        // Each device publishes its own reading record. During the migration release the
-        // shared record older versions wrote stays as well, but each device's record then
-        // holds only what's new since it updated, so the two don't double the space.
         var reading = devices.map { ReadingLedgerRecord(installation: $0, updated: now, days: [:]) }
         var day = readingCutoff
         while day <= now {
@@ -213,10 +215,25 @@ struct TimeHistoryRetentionTests {
             bestStreak: 999
         )
 
+        let area = iCloudSyncCoordinator.readingLedger
+        let timeArea = iCloudSyncCoordinator.timeLedger
+        var retiredReading: DeviceLedgerEntries = [:]
+        var retiredTime: DeviceLedgerEntries = [:]
+        for index in 0..<devicesOnOlderVersions {
+            retiredReading = iCloudSyncCoordinator.shared.mergeContributionMap(
+                local: retiredReading, remote: area.entries(in: reading[index])
+            )
+            retiredTime = iCloudSyncCoordinator.shared.mergeContributionMap(
+                local: retiredTime, remote: timeArea.entries(in: time[index])
+            )
+        }
+
         // Each kind of time also syncs an archive.
         let encoder = JSONEncoder()
-        let bytes = try reading.reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
-            + time.reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
+        let bytes = try reading.dropFirst(devicesOnOlderVersions).reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
+            + time.dropFirst(devicesOnOlderVersions).reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
+            + (retiredReading.isEmpty ? 0 : try cloudBytes(encoder.encode(retiredReading)))
+            + (retiredTime.isEmpty ? 0 : try cloudBytes(encoder.encode(retiredTime)))
             + timeKeys.count * (try cloudBytes(encoder.encode(archive)))
             + iCloudSyncCoordinator.maximumCloudSessionBytes
 

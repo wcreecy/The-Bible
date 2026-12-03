@@ -13,47 +13,46 @@ struct TimeLedgerRecord: DeviceLedgerRecord {
 }
 
 /// Prayer, study timer, and Study Bible time, synced as one record per device for all
-/// three. Their shared per-day records are still merged for one release. Archives and the
-/// last session stay shared: each is one small value, merged by maximum or newest.
+/// three. See `DeviceLedgerArea` for how the shared per-day records older versions write
+/// are retired. Archives and the last session stay shared: each is one small value, merged
+/// by maximum or newest.
+///
+/// Entries are filed under the kind's shared per-day key, then day, then device.
 struct TimeLedgerArea: DeviceLedgerArea {
-    /// Retired devices' seconds per day per device, for each kind of time.
-    typealias Retired = [String: DailyTimeArchive.Contributions]
-
     let keyPrefix = "timeLedger_v1_"
     let scope = StatsResetScope.prayer
     let publishedRecordKey = AppStorageKey.timeLedgerPublishedV1
-    let emptyRetired: Retired = [:]
+    let sharedKeys = PrayerTimerKind.allCases.map(\.contributionsKey) + [StudyTimeTracker.contributionsKey]
 
     private var coordinator: iCloudSyncCoordinator { .shared }
 
     func ownRecord(installation: String, updated: Date) -> TimeLedgerRecord {
         var records: [String: [String: Int]] = [:]
         for kind in coordinator.timeRecords {
-            let key = kind.history.contributionsKey
-            // Entries the shared record already has don't need publishing again.
-            let shared = coordinator.scopedData(forKey: key)
-                .flatMap { coordinator.decode($0, as: DailyTimeArchive.Contributions.self) } ?? [:]
-            var days: [String: Int] = [:]
-            for (day, devices) in kind.load() {
-                guard let seconds = devices[installation], seconds > (shared[day]?[installation] ?? 0) else { continue }
-                days[day] = seconds
+            let days = kind.load().compactMapValues { devices in
+                devices[installation].flatMap { $0 > 0 ? $0 : nil }
             }
             if !days.isEmpty {
-                records[key] = days
+                records[kind.history.contributionsKey] = days
             }
         }
         return TimeLedgerRecord(installation: installation, updated: updated, records: records)
     }
 
-    func merge(_ record: TimeLedgerRecord) {
-        merge(retired: record.records.mapValues { days in
+    func entries(in record: TimeLedgerRecord) -> DeviceLedgerEntries {
+        record.records.mapValues { days in
             days.mapValues { [record.installation: $0] }
-        })
+        }
     }
 
-    func merge(retired: Retired) {
+    func entries(inShared data: Data, forKey key: String) -> DeviceLedgerEntries {
+        guard let contributions = coordinator.decode(data, as: DailyTimeArchive.Contributions.self) else { return [:] }
+        return [key: contributions]
+    }
+
+    func merge(_ entries: DeviceLedgerEntries) {
         var changed = false
-        for (key, incoming) in retired {
+        for (key, incoming) in entries {
             guard let kind = coordinator.timeRecord(owningKey: key), key == kind.history.contributionsKey else { continue }
             let local = kind.load()
             // Days the archive already covers are dropped, so they aren't counted again.
@@ -68,17 +67,9 @@ struct TimeLedgerArea: DeviceLedgerArea {
         }
     }
 
-    func folding(_ record: TimeLedgerRecord, into retired: Retired) -> Retired {
-        var result = retired
-        for (key, days) in record.records {
-            result[key] = PrayerStatsStore.merged(result[key] ?? [:], days.mapValues { [record.installation: $0] })
-        }
-        return result
-    }
-
-    func trimmed(_ retired: Retired) -> Retired {
-        var result: Retired = [:]
-        for (key, contributions) in retired {
+    func trimmed(_ entries: DeviceLedgerEntries) -> DeviceLedgerEntries {
+        var result: DeviceLedgerEntries = [:]
+        for (key, contributions) in entries {
             let history = coordinator.timeRecord(owningKey: key)?.history
             result[key] = history?.dropArchivedDays(from: contributions) ?? contributions
         }

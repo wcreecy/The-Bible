@@ -440,25 +440,30 @@ struct TwoDeviceSyncScenarioTests {
 
     /// Each reading key keeps the merge rule it shipped with. Changing one changes how
     /// devices combine each other's data, so it should be a deliberate edit here too.
+    /// Reading time isn't in the table: it syncs as a record per device, and the shared
+    /// keys older versions wrote for it are folded into the retired record and removed.
     @Test
     func everyReadingStatsKeyHasItsMergeRule() {
         typealias Coordinator = iCloudSyncCoordinator
         let rules = Dictionary(uniqueKeysWithValues: Coordinator.bibleStatsSyncTable.map {
-            ($0.key, "\($0.rule) \($0.publishing)\($0.isChapterProgress ? " progress" : "")")
+            ($0.key, "\($0.rule)\($0.isChapterProgress ? " progress" : "")")
         })
         #expect(rules == [
-            Coordinator.stats_keyTotals: "maxMap importOnly",
-            Coordinator.stats_keyDailyTotals: "maxMap importOnly",
-            Coordinator.stats_keyDailyTotalsByBook: "nestedMaxMap importOnly",
-            Coordinator.stats_keyVisitedChapters: "unionSet shared progress",
-            Coordinator.stats_keyLastRead: "lastRead shared",
-            Coordinator.stats_keySeenVersesByChapter: "seenVerses shared progress",
-            Coordinator.stats_keyChapterCompletionDates: "earliestDateMap shared progress",
-            Coordinator.stats_keyReadingContributions: "contributions ownLedger",
-            Coordinator.stats_keyChapterResetDates: "latestDateMap shared progress",
-            Coordinator.stats_keySeenVersesUpdatedAt: "latestDateMap shared progress",
-            Coordinator.stats_keyReadingHistoryArchive: "archive shared"
+            Coordinator.stats_keyVisitedChapters: "unionSet progress",
+            Coordinator.stats_keyLastRead: "lastRead",
+            Coordinator.stats_keySeenVersesByChapter: "seenVerses progress",
+            Coordinator.stats_keyChapterCompletionDates: "earliestDateMap progress",
+            Coordinator.stats_keyChapterResetDates: "latestDateMap progress",
+            Coordinator.stats_keySeenVersesUpdatedAt: "latestDateMap progress",
+            Coordinator.stats_keyReadingHistoryArchive: "archive"
         ])
+        #expect(Set(Coordinator.readingLedger.sharedKeys) == [
+            BibleStatsStore.Defaults.keyReadingContributions,
+            BibleStatsStore.Defaults.keyTotals,
+            BibleStatsStore.Defaults.keyDailyTotals,
+            BibleStatsStore.Defaults.keyDailyTotalsByBook
+        ])
+        #expect(Set(Coordinator.readingLedger.sharedKeys).isDisjoint(with: Coordinator.bibleStatsKeys))
         #expect(Coordinator.bibleStatsKeys.count == rules.count)
     }
 }

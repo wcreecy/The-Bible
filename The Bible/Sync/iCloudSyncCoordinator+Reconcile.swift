@@ -6,7 +6,7 @@ extension iCloudSyncCoordinator {
     // MARK: - KVS -> Local dispatch
 
     func mergeIncomingKVSValue(forKey key: String) {
-        if Self.isDeviceLedgerKey(key) {
+        if Self.isDeviceLedgerKey(key) || Self.isDeviceLedgerSharedKey(key) {
             mergeDeviceLedgerIncoming(forKey: key)
             return
         }
@@ -114,12 +114,14 @@ extension iCloudSyncCoordinator {
         }
 
         // Each device's records have their own keys, so they aren't in the fixed lists.
+        // (The shared keys older versions write are, and were merged above.)
         let deviceLedgerKeys = kvs.dictionaryRepresentation.keys.filter(Self.isDeviceLedgerKey)
         for key in deviceLedgerKeys.sorted() {
             mergeIncomingKVSValue(forKey: key)
             touchedAny = true
         }
-        if !deviceLedgerKeys.isEmpty && isInitialDownloadComplete {
+        let hasSharedLedgerKey = Self.deviceLedgerSharedKeys.contains { kvs.object(forKey: $0) != nil }
+        if (!deviceLedgerKeys.isEmpty || hasSharedLedgerKey) && isInitialDownloadComplete {
             retireInactiveDeviceLedgers()
         }
 

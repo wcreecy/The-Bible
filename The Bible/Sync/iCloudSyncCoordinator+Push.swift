@@ -16,6 +16,10 @@ extension iCloudSyncCoordinator {
     // MARK: - Local -> KVS dispatch
 
     func mirrorLocalKeyToKVS(_ key: String) {
+        if Self.isDeviceLedgerSharedKey(key) {
+            publishOwnDeviceLedger(forKey: key)
+            return
+        }
         if Self.settingsKeys.contains(key) {
             mirrorSettingsKeyToKVS(key)
             return

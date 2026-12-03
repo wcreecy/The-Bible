@@ -171,23 +171,22 @@ struct MultiDeviceSyncTests {
         #expect(readingSeconds(on: [phone, updated]) == [160, 160])
     }
 
-    /// History an older version left in the shared totals keys is imported once by a new
-    /// device, then reaches the others through its contributions. Current versions only
-    /// read those keys; they never republish them.
+    /// History an older version left in the shared totals keys is folded into the retired
+    /// record, filed as history from before per-device time, and the keys are removed.
+    /// Every device counts it, including one with older history of its own.
     @Test
-    func aNewDeviceImportsHistoryAnOlderVersionLeftInICloud() throws {
+    func historyInTheOlderTotalsKeysIsKeptAndTheKeysRemoved() throws {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
         let day = BibleStatsStore.isoDateString(today)
-        // Older versions upload bare, unstamped values.
-        let legacy: [String: Data] = [
-            BibleStatsStore.Defaults.keyTotals: try JSONEncoder().encode(["Psalms": 100]),
-            BibleStatsStore.Defaults.keyDailyTotals: try JSONEncoder().encode([day: 100]),
-            BibleStatsStore.Defaults.keyDailyTotalsByBook: try JSONEncoder().encode([day: ["Psalms": 100]])
+        let legacyKeys = [
+            BibleStatsStore.Defaults.keyTotals,
+            BibleStatsStore.Defaults.keyDailyTotals,
+            BibleStatsStore.Defaults.keyDailyTotalsByBook
         ]
-        for (key, data) in legacy {
-            iCloud.server[key] = data
-        }
+        try oldVersionUploads(["Psalms": 100], forKey: legacyKeys[0], in: iCloud)
+        try oldVersionUploads([day: 100], forKey: legacyKeys[1], in: iCloud)
+        try oldVersionUploads([day: ["Psalms": 100]], forKey: legacyKeys[2], in: iCloud)
         let phone = iCloud.addDevice("phone")
         // The tablet was updated from an older version and has history of its own.
         let tablet = iCloud.addDevice("tablet")
@@ -199,15 +198,28 @@ struct MultiDeviceSyncTests {
             store.saveJSON([yesterday: ["Genesis": 50]], key: BibleStatsStore.Defaults.keyDailyTotalsByBook)
         }
         iCloud.settle()
-        #expect(readingSeconds(on: [phone, tablet]) == [100, 150])
+        #expect(readingSeconds(on: [phone, tablet]) == [150, 150])
 
         read(60, on: phone)
 
         #expect(iCloud.settle() != nil)
         #expect(readingSeconds(on: [phone, tablet]) == [210, 210])
-        for (key, data) in legacy {
-            #expect(iCloud.server[key] as? Data == data)
+        for key in legacyKeys {
+            #expect(iCloud.server[key] == nil)
         }
+        // That history belongs to no device, so it stays in the retired record rather
+        // than in every device's own.
+        let legacy = BibleStatsStore.legacyContributionDevice
+        #expect(try retiredReading(in: iCloud) == [
+            day: ["Psalms": [legacy: 100]],
+            yesterday: ["Genesis": [legacy: 50]]
+        ])
+        for key in deviceLedgerKeys(in: iCloud) {
+            #expect(try ledgerRecord(key, in: iCloud).legacy == nil)
+        }
+        let laptop = iCloud.addDevice("laptop")
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: laptop) == 210)
     }
 
     // MARK: - Per-device reading records
@@ -273,41 +285,17 @@ struct MultiDeviceSyncTests {
         #expect(readingSeconds(on: devices) == [65, 65, 65])
     }
 
-    /// For one release, current versions still read the shared record older versions write,
-    /// but never write it, so those versions stop receiving updates until they update.
+    /// A device's record carries its whole history, including what the shared record an
+    /// older version wrote already held, so the retired record doesn't repeat it.
     @Test
-    func readingAnOlderVersionRecordsStillArrivesDuringTheMigration() throws {
-        let iCloud = SimulatedICloud()
-        defer { iCloud.tearDown() }
-        let day = BibleStatsStore.isoDateString(today)
-        let sharedKey = BibleStatsStore.Defaults.keyReadingContributions
-        let oldVersion = try JSONEncoder().encode([day: ["Psalms": ["OLD-VERSION-DEVICE": 100]]])
-        iCloud.server[sharedKey] = oldVersion
-        let phone = iCloud.addDevice("phone")
-        let tablet = iCloud.addDevice("tablet")
-        read(60, on: phone)
-
-        #expect(iCloud.settle() != nil)
-        #expect(readingSeconds(on: [phone, tablet]) == [160, 160])
-        #expect(iCloud.server[sharedKey] as? Data == oldVersion)
-
-        // The older version reads some more.
-        iCloud.server[sharedKey] = try JSONEncoder().encode([day: ["Psalms": ["OLD-VERSION-DEVICE": 150]]])
-        #expect(iCloud.settle() != nil)
-        #expect(readingSeconds(on: [phone, tablet]) == [210, 210])
-    }
-
-    /// A device's reading from before it updated is already in the shared record, so its
-    /// own record only carries what's new. That keeps the two from doubling the space used.
-    @Test
-    func readingAlreadyInTheSharedRecordIsNotPublishedAgain() throws {
+    func aDevicesRecordCarriesItsWholeHistory() throws {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
         let phone = iCloud.addDevice("phone")
         let tablet = iCloud.addDevice("tablet")
         let yesterday = BibleStatsStore.isoDateString(today.addingTimeInterval(-86_400))
         let shared = [yesterday: ["John": [installationID(of: phone): 500]]]
-        iCloud.server[BibleStatsStore.Defaults.keyReadingContributions] = try JSONEncoder().encode(shared)
+        try oldVersionUploads(shared, forKey: BibleStatsStore.Defaults.keyReadingContributions, in: iCloud)
         phone.run { BibleStatsStore.shared.saveJSON(shared, key: BibleStatsStore.Defaults.keyReadingContributions) }
 
         read(60, on: phone)
@@ -315,7 +303,9 @@ struct MultiDeviceSyncTests {
         #expect(iCloud.settle() != nil)
         #expect(readingSeconds(on: [phone, tablet]) == [560, 560])
         let key = try #require(deviceLedgerKeys(in: iCloud).first)
-        #expect(try ledgerRecord(key, in: iCloud).days.keys.sorted() == [BibleStatsStore.isoDateString(today)])
+        #expect(try ledgerRecord(key, in: iCloud).days.keys.sorted() == [yesterday, BibleStatsStore.isoDateString(today)])
+        #expect(iCloud.server[BibleStatsStore.Defaults.keyReadingContributions] == nil)
+        #expect(iCloud.server[iCloudSyncCoordinator.retiredReadingLedgerKey] == nil)
     }
 
     /// Reading kept only on a device updated from a version before contributions reaches
@@ -340,7 +330,7 @@ struct MultiDeviceSyncTests {
         #expect(readingSeconds(on: [phone, updated]) == [160, 160])
     }
 
-    private func publishInactiveRecord(_ record: ReadingLedgerRecord, in iCloud: SimulatedICloud) throws {
+    private func publishRecord(_ record: ReadingLedgerRecord, in iCloud: SimulatedICloud) throws {
         let data = try BibleStatsStore.encoder.encode(record)
         iCloud.server[ledgerPrefix + ReadingLedgerRecord.shortID(for: record.installation)] =
             ResetStampedValue.make(data, epoch: 0)
@@ -356,7 +346,7 @@ struct MultiDeviceSyncTests {
             updated: today.addingTimeInterval(-400 * 86_400),
             days: [day: ["Mark": 70]]
         )
-        try publishInactiveRecord(gone, in: iCloud)
+        try publishRecord(gone, in: iCloud)
         let phone = iCloud.addDevice("phone")
         let tablet = iCloud.addDevice("tablet")
         read(20, on: phone)
@@ -388,7 +378,7 @@ struct MultiDeviceSyncTests {
                 key: BibleStatsStore.Defaults.keyReadingContributions
             )
         }
-        try publishInactiveRecord(ReadingLedgerRecord(
+        try publishRecord(ReadingLedgerRecord(
             installation: laptopID,
             updated: today.addingTimeInterval(-400 * 86_400),
             days: [day: ["Mark": 70]]
@@ -461,23 +451,6 @@ struct MultiDeviceSyncTests {
     }
 
     @Test
-    func prayerAnOlderVersionRecordsStillArrivesDuringTheMigration() throws {
-        let iCloud = SimulatedICloud()
-        defer { iCloud.tearDown() }
-        let day = BibleStatsStore.isoDateString(today)
-        let sharedKey = PrayerTimerKind.prayer.contributionsKey
-        let oldVersion = try JSONEncoder().encode([day: ["OLD-VERSION-DEVICE": 100]])
-        iCloud.server[sharedKey] = oldVersion
-        let phone = iCloud.addDevice("phone")
-        let tablet = iCloud.addDevice("tablet")
-        pray(60, on: phone)
-
-        #expect(iCloud.settle() != nil)
-        #expect(prayerSeconds(on: [phone, tablet]) == [160, 160])
-        #expect(iCloud.server[sharedKey] as? Data == oldVersion)
-    }
-
-    @Test
     func aDeviceWithoutPrayerForAYearIsRetiredWithoutChangingTotals() throws {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
@@ -516,6 +489,284 @@ struct MultiDeviceSyncTests {
         #expect(iCloud.settle() != nil)
         #expect(timeLedgerKeys(in: iCloud).isEmpty)
         #expect(prayerSeconds(on: [phone, tablet]) == [0, 0])
+    }
+
+    // MARK: - Retiring the shared keys older versions write
+
+    /// What a version before per-device records uploads: bare, unstamped data.
+    private func oldVersionUploads<Value: Encodable>(_ value: Value, forKey key: String, in iCloud: SimulatedICloud) throws {
+        iCloud.server[key] = try JSONEncoder().encode(value)
+    }
+
+    /// A device still on the migration release, which writes its own record but leaves
+    /// out what the shared keys hold. This ID sorts after any simulated device's, so a
+    /// current device is the one that retires.
+    private let migrationDeviceID = "FFFFFFFF-0000-0000-0000-000000000000"
+    private let oldVersionDeviceID = "OLD-VERSION-DEVICE"
+
+    private func publishTimeRecord(_ record: TimeLedgerRecord, in iCloud: SimulatedICloud) throws {
+        iCloud.server[timeLedgerPrefix + ReadingLedgerRecord.shortID(for: record.installation)] =
+            ResetStampedValue.make(try BibleStatsStore.encoder.encode(record), epoch: 0)
+    }
+
+    private func retiredReading(in iCloud: SimulatedICloud) throws -> BibleStatsStore.ReadingContributions {
+        guard case .current(let data) = ResetStampedValue.read(
+            iCloud.server[iCloudSyncCoordinator.retiredReadingLedgerKey], currentEpoch: 0
+        ) else { throw CocoaError(.coderValueNotFound) }
+        return try JSONDecoder().decode(BibleStatsStore.ReadingContributions.self, from: data)
+    }
+
+    private func retiredTime(in iCloud: SimulatedICloud) throws -> [String: DailyTimeArchive.Contributions] {
+        guard case .current(let data) = ResetStampedValue.read(
+            iCloud.server[iCloudSyncCoordinator.retiredTimeLedgerKey], currentEpoch: 0
+        ) else { throw CocoaError(.coderValueNotFound) }
+        return try JSONDecoder().decode([String: DailyTimeArchive.Contributions].self, from: data)
+    }
+
+    private var timeSharedKeys: [String] {
+        PrayerTimerKind.allCases.map(\.contributionsKey) + [StudyTimeTracker.contributionsKey]
+    }
+
+    /// An older version, a device on the migration release, and two current devices. The
+    /// shared record holds the older version's reading and the migration device's from
+    /// before it updated; its own record has only what's new since.
+    @Test
+    func aMixOfVersionsCountsEveryonesReadingOnceWhenTheSharedRecordIsRemoved() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let yesterday = BibleStatsStore.isoDateString(today.addingTimeInterval(-86_400))
+        let sharedKey = BibleStatsStore.Defaults.keyReadingContributions
+        let shared = [
+            day: ["Psalms": [oldVersionDeviceID: 100]],
+            yesterday: ["John": [migrationDeviceID: 200]]
+        ]
+        try oldVersionUploads(shared, forKey: sharedKey, in: iCloud)
+        try publishRecord(ReadingLedgerRecord(
+            installation: migrationDeviceID,
+            updated: today,
+            days: [day: ["Mark": 50]]
+        ), in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        read(10, on: phone)
+        read(20, on: tablet)
+
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [380, 380])
+        #expect(iCloud.server[sharedKey] == nil)
+        // Only what no device's record holds is kept.
+        #expect(try retiredReading(in: iCloud) == shared)
+
+        // A device set up later counts all of it without the shared record.
+        let laptop = iCloud.addDevice("laptop")
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: laptop) == 380)
+    }
+
+    @Test
+    func aMixOfVersionsCountsEveryonesPrayerAndStudyTimeOnceWhenTheSharedRecordsAreRemoved() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let prayerKey = PrayerTimerKind.prayer.contributionsKey
+        try oldVersionUploads([day: [oldVersionDeviceID: 100, migrationDeviceID: 200]], forKey: prayerKey, in: iCloud)
+        try oldVersionUploads([day: [oldVersionDeviceID: 45]], forKey: StudyTimeTracker.contributionsKey, in: iCloud)
+        // The migration device prayed more since updating, so its record has that day too.
+        try publishTimeRecord(TimeLedgerRecord(
+            installation: migrationDeviceID,
+            updated: today,
+            records: [prayerKey: [day: 250]]
+        ), in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        pray(30, on: phone)
+        pray(20, on: tablet)
+
+        #expect(iCloud.settle() != nil)
+        #expect(prayerSeconds(on: [phone, tablet]) == [400, 400])
+        #expect([phone, tablet].map(studyBibleSeconds) == [45, 45])
+        for key in timeSharedKeys {
+            #expect(iCloud.server[key] == nil)
+        }
+
+        let laptop = iCloud.addDevice("laptop")
+        #expect(iCloud.settle() != nil)
+        #expect(prayerSeconds(on: laptop) == 400)
+        #expect(studyBibleSeconds(on: laptop) == 45)
+    }
+
+    /// The migration device's reading from before it updated is only in the shared
+    /// record. Removing that record must not lose it.
+    @Test
+    func aMigrationDevicesOlderHistorySurvivesTheSharedRecordsRemoval() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let yesterday = BibleStatsStore.isoDateString(today.addingTimeInterval(-86_400))
+        let sharedKey = BibleStatsStore.Defaults.keyReadingContributions
+        try oldVersionUploads([yesterday: ["John": [migrationDeviceID: 200]]], forKey: sharedKey, in: iCloud)
+        try publishRecord(ReadingLedgerRecord(installation: migrationDeviceID, updated: today, days: [:]), in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        read(10, on: phone)
+
+        #expect(iCloud.settle() != nil)
+        #expect(iCloud.server[sharedKey] == nil)
+        let tablet = iCloud.addDevice("tablet")
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [210, 210])
+    }
+
+    /// An older version that keeps running uploads its shared record again after it was
+    /// removed. Its new time is kept and the record removed again.
+    @Test
+    func aSharedRecordUploadedAgainIsFoldedInAndRemovedAgain() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let readingKey = BibleStatsStore.Defaults.keyReadingContributions
+        let prayerKey = PrayerTimerKind.prayer.contributionsKey
+        try oldVersionUploads([day: ["Psalms": [oldVersionDeviceID: 100]]], forKey: readingKey, in: iCloud)
+        try oldVersionUploads([day: [oldVersionDeviceID: 100]], forKey: prayerKey, in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        read(60, on: phone)
+        pray(60, on: tablet)
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [160, 160])
+        #expect(prayerSeconds(on: [phone, tablet]) == [160, 160])
+        #expect(iCloud.server[readingKey] == nil)
+        #expect(iCloud.server[prayerKey] == nil)
+
+        // The older version reads and prays some more and uploads everything it has.
+        try oldVersionUploads([day: ["Psalms": [oldVersionDeviceID: 150]]], forKey: readingKey, in: iCloud)
+        try oldVersionUploads([day: [oldVersionDeviceID: 150]], forKey: prayerKey, in: iCloud)
+
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [210, 210])
+        #expect(prayerSeconds(on: [phone, tablet]) == [210, 210])
+        #expect(iCloud.server[readingKey] == nil)
+        #expect(iCloud.server[prayerKey] == nil)
+        #expect(try retiredReading(in: iCloud) == [day: ["Psalms": [oldVersionDeviceID: 150]]])
+        #expect(try retiredTime(in: iCloud) == [prayerKey: [day: [oldVersionDeviceID: 150]]])
+    }
+
+    /// Once the shared record is gone, the migration device publishes its whole history
+    /// (as it does after updating, too), and the retired record drops what it repeats.
+    @Test
+    func theRetiredRecordDropsWhatADevicesRecordNowCovers() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let yesterday = BibleStatsStore.isoDateString(today.addingTimeInterval(-86_400))
+        try oldVersionUploads([
+            day: ["Psalms": [oldVersionDeviceID: 100]],
+            yesterday: ["John": [migrationDeviceID: 200]]
+        ], forKey: BibleStatsStore.Defaults.keyReadingContributions, in: iCloud)
+        try publishRecord(ReadingLedgerRecord(
+            installation: migrationDeviceID,
+            updated: today,
+            days: [day: ["Mark": 50]]
+        ), in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        read(10, on: phone)
+        iCloud.settle()
+        #expect(try retiredReading(in: iCloud)[yesterday]?["John"]?[migrationDeviceID] == 200)
+
+        try publishRecord(ReadingLedgerRecord(
+            installation: migrationDeviceID,
+            updated: today,
+            days: [day: ["Mark": 50], yesterday: ["John": 200]]
+        ), in: iCloud)
+
+        #expect(iCloud.settle() != nil)
+        #expect(try retiredReading(in: iCloud) == [day: ["Psalms": [oldVersionDeviceID: 100]]])
+        #expect(readingSeconds(on: [phone, tablet]) == [360, 360])
+
+        // Once every device's time is in its own record, the retired record goes too.
+        try oldVersionUploads(
+            [day: ["Psalms": [oldVersionDeviceID: 100]]],
+            forKey: BibleStatsStore.Defaults.keyReadingContributions,
+            in: iCloud
+        )
+        try publishRecord(ReadingLedgerRecord(
+            installation: oldVersionDeviceID,
+            updated: today,
+            days: [day: ["Psalms": 100]]
+        ), in: iCloud)
+        #expect(iCloud.settle() != nil)
+        #expect(iCloud.server[iCloudSyncCoordinator.retiredReadingLedgerKey] == nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [360, 360])
+    }
+
+    /// When a device on the migration release has the lowest key, it's the one that
+    /// retires, and it doesn't remove shared records. Current devices still count them.
+    @Test
+    func sharedRecordsStillCountWhileAMigrationDeviceRetires() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let yesterday = BibleStatsStore.isoDateString(today.addingTimeInterval(-86_400))
+        let lowestID = "00000000-0000-0000-0000-000000000000"
+        let sharedKey = BibleStatsStore.Defaults.keyReadingContributions
+        try oldVersionUploads([
+            day: ["Psalms": [oldVersionDeviceID: 100]],
+            yesterday: ["John": [lowestID: 200]]
+        ], forKey: sharedKey, in: iCloud)
+        try publishRecord(ReadingLedgerRecord(installation: lowestID, updated: today, days: [day: ["Mark": 50]]), in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        read(10, on: phone)
+        read(20, on: tablet)
+
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [380, 380])
+        #expect(iCloud.server[sharedKey] != nil)
+        #expect(iCloud.server[iCloudSyncCoordinator.retiredReadingLedgerKey] == nil)
+    }
+
+    /// A reset removes the shared records too. An older version that hasn't heard of the
+    /// reset may upload its record again; that copy predates the reset, so it's removed
+    /// without being counted.
+    @Test
+    func aResetRemovesSharedRecordsAndAnOlderUploadAfterItIsNotCounted() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let day = BibleStatsStore.isoDateString(today)
+        let readingKey = BibleStatsStore.Defaults.keyReadingContributions
+        let prayerKey = PrayerTimerKind.prayer.contributionsKey
+        let olderReading = [day: ["Psalms": [oldVersionDeviceID: 100]]]
+        let olderPrayer = [day: [oldVersionDeviceID: 100]]
+        try oldVersionUploads(olderReading, forKey: readingKey, in: iCloud)
+        try oldVersionUploads(olderPrayer, forKey: prayerKey, in: iCloud)
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        read(30, on: phone)
+        pray(30, on: tablet)
+        iCloud.settle()
+        #expect(readingSeconds(on: [phone, tablet]) == [130, 130])
+        #expect(prayerSeconds(on: [phone, tablet]) == [130, 130])
+
+        phone.run {
+            iCloudSyncCoordinator.shared.resetAllBibleStatsAndSessions()
+            iCloudSyncCoordinator.shared.resetAllPrayerAndStudyTime()
+        }
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [0, 0])
+        #expect(prayerSeconds(on: [phone, tablet]) == [0, 0])
+        #expect(iCloud.server[iCloudSyncCoordinator.retiredReadingLedgerKey] == nil)
+        #expect(iCloud.server[iCloudSyncCoordinator.retiredTimeLedgerKey] == nil)
+
+        try oldVersionUploads(olderReading, forKey: readingKey, in: iCloud)
+        try oldVersionUploads(olderPrayer, forKey: prayerKey, in: iCloud)
+        read(20, on: tablet)
+        pray(20, on: phone)
+
+        #expect(iCloud.settle() != nil)
+        #expect(readingSeconds(on: [phone, tablet]) == [20, 20])
+        #expect(prayerSeconds(on: [phone, tablet]) == [20, 20])
+        #expect(iCloud.server[readingKey] == nil)
+        #expect(iCloud.server[prayerKey] == nil)
     }
 
     // MARK: - Devices restored from a backup

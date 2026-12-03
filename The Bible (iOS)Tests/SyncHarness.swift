@@ -135,6 +135,7 @@ final class SimulatedDevice {
             let keys = iCloudSyncCoordinator.bibleStatsKeys
                 + iCloudSyncCoordinator.sessionKeys
                 + iCloudSyncCoordinator.prayerStatsKeys
+                + iCloudSyncCoordinator.deviceLedgerSharedKeys
             for key in keys {
                 coordinator.mirrorLocalKeyToKVS(key)
             }

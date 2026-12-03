@@ -376,7 +376,7 @@ final class iCloudSyncCoordinator {
                 mergeIncomingKVSValue(forKey: key)
             }
         }
-        if keysToProcess.contains(where: Self.isDeviceLedgerKey) {
+        if keysToProcess.contains(where: { Self.isDeviceLedgerKey($0) || Self.isDeviceLedgerSharedKey($0) }) {
             retireInactiveDeviceLedgers()
         }
 

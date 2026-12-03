@@ -6,8 +6,10 @@ struct ReadingLedgerRecord: DeviceLedgerRecord {
     var updated: Date
     /// Seconds per book per day, recorded on this device.
     var days: [String: [String: Int]]
-    /// History from a version before per-device contributions, which this device holds
-    /// and the shared record doesn't. Absent on most devices.
+    /// History from a version before per-device contributions that this device holds and
+    /// that isn't yet kept for everyone, in the retired record or a shared key. It belongs
+    /// to no device, so once the retiring device copies it into the retired record, it
+    /// leaves here. Absent on most devices.
     var legacy: [String: [String: Int]]? = nil
 
     var isEmpty: Bool { days.isEmpty && (legacy ?? [:]).isEmpty }
@@ -26,66 +28,84 @@ struct ReadingLedgerRecord: DeviceLedgerRecord {
     }
 }
 
-/// Reading time, synced as one record per device. The shared record older versions write,
-/// `readingTimeContributionsV2`, is still merged for one release.
+/// Reading time, synced as one record per device. See `DeviceLedgerArea` for how the
+/// shared keys older versions write are retired.
 struct ReadingLedgerArea: DeviceLedgerArea {
     let keyPrefix = "readingLedger_v1_"
     let scope = StatsResetScope.reading
     let publishedRecordKey = BibleStatsStore.Defaults.keyReadingLedgerPublished
-    let emptyRetired: BibleStatsStore.ReadingContributions = [:]
+    /// Per-device reading, and the totals versions before it kept. Current versions compute
+    /// those totals from contributions, so only the per-day, per-book totals hold anything
+    /// to keep: they're filed as legacy history, as a device updated from those versions
+    /// files its own.
+    let sharedKeys = [
+        BibleStatsStore.Defaults.keyReadingContributions,
+        BibleStatsStore.Defaults.keyTotals,
+        BibleStatsStore.Defaults.keyDailyTotals,
+        BibleStatsStore.Defaults.keyDailyTotalsByBook
+    ]
+    let unownedDevices: Set<String> = [BibleStatsStore.legacyContributionDevice]
 
     private var coordinator: iCloudSyncCoordinator { .shared }
     private var store: BibleStatsStore { .shared }
 
     func ownRecord(installation: String, updated: Date) -> ReadingLedgerRecord {
-        let contributions = store.loadReadingContributions()
-        // Entries the shared record already has don't need publishing again. Current
-        // versions no longer write it, so it never loses them.
-        let shared = coordinator.scopedData(forKey: BibleStatsStore.Defaults.keyReadingContributions)
-            .flatMap { coordinator.decode($0, as: BibleStatsStore.ReadingContributions.self) } ?? [:]
-
-        func unpublished(by device: String) -> [String: [String: Int]] {
-            var result: [String: [String: Int]] = [:]
-            for (day, books) in contributions {
-                for (book, devices) in books {
-                    guard let seconds = devices[device], seconds > (shared[day]?[book]?[device] ?? 0) else { continue }
-                    result[day, default: [:]][book] = seconds
+        let legacyDevice = BibleStatsStore.legacyContributionDevice
+        // Every device that merged legacy history holds it, so each would republish it.
+        // Only what isn't already kept for everyone is published.
+        let kept = coordinator.entriesKeptForEveryone(in: self)
+        var days: [String: [String: Int]] = [:]
+        var legacy: [String: [String: Int]] = [:]
+        for (day, books) in store.loadReadingContributions() {
+            for (book, devices) in books {
+                if let seconds = devices[installation], seconds > 0 {
+                    days[day, default: [:]][book] = seconds
+                }
+                if let seconds = devices[legacyDevice], seconds > (kept[day]?[book]?[legacyDevice] ?? 0) {
+                    legacy[day, default: [:]][book] = seconds
                 }
             }
-            return result
         }
-
-        let legacy = unpublished(by: BibleStatsStore.legacyContributionDevice)
         return ReadingLedgerRecord(
             installation: installation,
             updated: updated,
-            days: unpublished(by: installation),
+            days: days,
             legacy: legacy.isEmpty ? nil : legacy
         )
     }
 
-    func merge(_ record: ReadingLedgerRecord) {
-        merge(retired: record.contributions)
+    func entries(in record: ReadingLedgerRecord) -> DeviceLedgerEntries {
+        record.contributions
     }
 
-    func merge(retired: BibleStatsStore.ReadingContributions) {
+    func entries(inShared data: Data, forKey key: String) -> DeviceLedgerEntries {
+        switch key {
+        case BibleStatsStore.Defaults.keyReadingContributions:
+            return coordinator.decode(data, as: BibleStatsStore.ReadingContributions.self) ?? [:]
+        case BibleStatsStore.Defaults.keyDailyTotalsByBook:
+            let totals = coordinator.decode(data, as: [String: [String: Int]].self) ?? [:]
+            return totals.mapValues { books in
+                books.compactMapValues { $0 > 0 ? [BibleStatsStore.legacyContributionDevice: $0] : nil }
+            }
+        default:
+            return [:]
+        }
+    }
+
+    func merge(_ entries: DeviceLedgerEntries) {
         // On a device updated from a version before contributions, loading them turns its
         // older history into the "legacy" entries, which only it can publish.
         let local = store.loadReadingContributions()
         // Days the archive already covers are dropped, so they aren't counted again.
-        let merged = store.compactedContributions(coordinator.mergeContributionMap(local: local, remote: retired))
+        let merged = store.compactedContributions(coordinator.mergeContributionMap(local: local, remote: entries))
         if merged != local {
             store.saveReadingContributionsFromSync(merged)
         }
     }
 
-    func folding(_ record: ReadingLedgerRecord, into retired: BibleStatsStore.ReadingContributions) -> BibleStatsStore.ReadingContributions {
-        coordinator.mergeContributionMap(local: retired, remote: record.contributions)
-    }
-
-    func trimmed(_ retired: BibleStatsStore.ReadingContributions) -> BibleStatsStore.ReadingContributions {
+    func trimmed(_ entries: DeviceLedgerEntries) -> DeviceLedgerEntries {
         let cutoff = store.loadReadingHistoryArchive()?.cutoff ?? ""
-        return retired.filter { !StatsHistoryRetention.isBeforeCutoff($0.key, cutoff: cutoff) }
+        return entries.filter { !StatsHistoryRetention.isBeforeCutoff($0.key, cutoff: cutoff) }
     }
 
     func resetWasApplied() {
