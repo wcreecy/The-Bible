@@ -273,7 +273,7 @@ struct PrayerListView: View {
                     Button("Try a Starter Prayer") { showsSetup = true }
                         .buttonStyle(.bordered)
                 }
-                Button("Add a Topic", systemImage: "plus") {
+                Button("Add a Topic") {
                     editor = EditorTarget()
                 }
                 .buttonStyle(.borderedProminent)

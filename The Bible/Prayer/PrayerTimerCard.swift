@@ -391,8 +391,8 @@ struct PrayerTimerCard: View {
     }
 
     /// Guided's start: Begin starts straight away, with the timer the last setup chose if any;
-    /// Prayer List opens the place where topics can be managed.
-    /// Side by side at regular size, stacked at accessibility sizes so neither is squeezed.
+    /// Prayer List opens the place where topics can be managed. Compact labels keep the actions
+    /// side by side on iPhone.
     private func guidedStartSection(
         onBegin: @escaping () -> Void,
         onOpenPrayerList: (() -> Void)?,
@@ -408,7 +408,7 @@ struct PrayerTimerCard: View {
                 // The card's title and picker already say Guided. A remembered timer shows on
                 // the button, so it's clear what Begin will do.
                 Label(beginMinutes > 0 ? "Begin · \(beginMinutes) min" : "Begin", systemImage: "play.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.caption.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
@@ -422,8 +422,8 @@ struct PrayerTimerCard: View {
             if let onOpenPrayerList {
                 Button(action: onOpenPrayerList) {
                     // Equal widths keep the two primary destinations balanced on a compact card.
-                    Label("Prayer List", systemImage: "list.bullet")
-                        .font(.subheadline.weight(.semibold))
+                    Label("Topics", systemImage: "list.bullet")
+                        .font(.caption.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
