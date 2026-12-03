@@ -47,7 +47,7 @@ extension iCloudSyncCoordinator {
         AppDataChanges.shared.bibleStatsChanged()
         DebouncedWidgetReloader.shared.reload(kind: "LastReadWidget")
         let _ = Task.detached {
-            NSUbiquitousKeyValueStore.default.synchronize()
+            CloudKeyValueStore.shared.synchronize()
             await MainActor.run {
                 iCloudSyncCoordinator.shared.lastPushDate = Date()
             }

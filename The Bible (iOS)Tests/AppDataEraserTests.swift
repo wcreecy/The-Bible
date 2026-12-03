@@ -41,14 +41,14 @@ struct AppDataEraserTests {
         let result = AppDataDeletionResult(deleted: [.notes, .favorites], failed: [.highlights])
         let message = result.failureMessage(waitingOnEverythingElse: false)
 
-        #expect(message == "Notes and Favorites were deleted, but Highlights couldn’t be. Try Again deletes only what’s left.")
+        #expect(message == "Deleted Notes and Favorites, but couldn’t delete Highlights. Try Again deletes only what’s left.")
     }
 
     @Test func deleteAllExplainsWhatItKeptBack() {
         let result = AppDataDeletionResult(deleted: [.notes], failed: [.prayerList])
         let message = result.failureMessage(waitingOnEverythingElse: true)
 
-        #expect(message.contains("Notes was deleted, but Prayer List couldn’t be."))
+        #expect(message.contains("Deleted Notes, but couldn’t delete Prayer List."))
         #expect(message.contains("settings are kept until everything else is deleted"))
     }
 }

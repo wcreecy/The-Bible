@@ -208,6 +208,28 @@ struct The_Bible__iOS_App: App {
         logLikelyStoreLocations()
         #endif
 
+        // UI tests get an empty in-memory library that never syncs, so a test run can't
+        // read or change the person's notes, highlights, or prayer lists.
+        if UITestSupport.isActive {
+            do {
+                let testConfig = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+                let container = try ModelContainer(
+                    for: ReadingProgress.self,
+                        Favorite.self,
+                        Bookmark.self,
+                        SavedCrossReference.self,
+                        VerseNote.self,
+                        UserNote.self,
+                        PrayerList.self,
+                        PrayerTopic.self,
+                    configurations: testConfig
+                )
+                return (container, .inMemory)
+            } catch {
+                fatalError("Could not create the UI test ModelContainer: \(error)")
+            }
+        }
+
         // Primary: CloudKit-backed configuration
         do {
             debugLog("➡️ Creating CloudKit-backed ModelContainer…")

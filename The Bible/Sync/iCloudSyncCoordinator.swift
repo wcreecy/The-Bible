@@ -30,7 +30,7 @@ final class iCloudSyncCoordinator {
         case quotaExceeded
     }
 
-    let kvs = NSUbiquitousKeyValueStore.default
+    let kvs = CloudKeyValueStore.shared
     let defaults = UserDefaults.standard
 
     private(set) var syncState: SyncState = .notStarted
@@ -277,7 +277,7 @@ final class iCloudSyncCoordinator {
         }
         // Perform a single immediate synchronize off-main and stamp lastPushDate.
         let _ = Task.detached {
-            let succeeded = NSUbiquitousKeyValueStore.default.synchronize()
+            let succeeded = CloudKeyValueStore.shared.synchronize()
             await MainActor.run {
                 iCloudSyncCoordinator.shared.recordSynchronizeResult(succeeded, isPush: true)
                 completion?()
@@ -540,7 +540,7 @@ final class iCloudSyncCoordinator {
     }
 
     private nonisolated static func valueSizes() -> [(key: String, bytes: Int)] {
-        NSUbiquitousKeyValueStore.default.dictionaryRepresentation.map { key, value in
+        CloudKeyValueStore.shared.dictionaryRepresentation.map { key, value in
             let bytes = (try? PropertyListSerialization.data(
                 fromPropertyList: value,
                 format: .binary,

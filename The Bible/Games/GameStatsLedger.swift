@@ -63,7 +63,7 @@ final class GameStatsLedger {
     private let resetEpochKVSKey = AppStorageKey.gameStatsResetEpoch
     private let lastSeenEpochKey = AppStorageKey.gameStatsLastSeenResetEpoch
 
-    private let kvs = NSUbiquitousKeyValueStore.default
+    private let kvs = CloudKeyValueStore.shared
     private let defaults = UserDefaults.standard
     private var flushTask: Task<Void, Never>?
 

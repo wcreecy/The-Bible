@@ -10,9 +10,9 @@ import os
 /// The settings the tests depend on are also overridden for this launch only, so every run
 /// starts from the same Home.
 enum UITestSupport {
-    static let launchArgument = "-UITesting"
+    nonisolated static let launchArgument = "-UITesting"
 
-    static var isActive: Bool {
+    nonisolated static var isActive: Bool {
         ProcessInfo.processInfo.arguments.contains(launchArgument)
     }
 
@@ -102,7 +102,7 @@ enum UITestSupport {
 
 /// The iCloud key-value store the app syncs through. During UI tests it's an in-memory
 /// stand-in, so a test run never reads or changes the person's synced stats and settings.
-enum CloudKeyValueStore {
+nonisolated enum CloudKeyValueStore {
     static let shared: NSUbiquitousKeyValueStore = UITestSupport.isActive
         ? InMemoryUbiquitousKeyValueStore()
         : .default

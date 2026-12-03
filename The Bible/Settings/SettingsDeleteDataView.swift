@@ -8,7 +8,7 @@ struct SettingsDeleteDataView: View {
     @State private var counts: [AppDataCategory: Int] = [:]
     @State private var pendingHold: DataDeletion?
     @State private var pendingQuickDeletion: AppDataCategory?
-    @State private var failedDeletion: DataDeletion?
+    @State private var failedDeletion: FailedDeletion?
 
     var body: some View {
         SettingsDetailForm(title: "Delete Data") {
@@ -84,19 +84,19 @@ struct SettingsDeleteDataView: View {
             Text(category.confirmationMessage)
         }
         .alert(
-            "Couldn’t Delete Data",
+            failedDeletion?.title ?? "",
             isPresented: Binding(
                 get: { failedDeletion != nil },
                 set: { if !$0 { failedDeletion = nil } }
             ),
             presenting: failedDeletion
-        ) { deletion in
+        ) { failure in
             Button("Try Again") {
-                perform(deletion)
+                retry(failure)
             }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("Nothing was deleted. Please try again.")
+        } message: { failure in
+            Text(failure.message)
         }
     }
 
@@ -143,24 +143,37 @@ struct SettingsDeleteDataView: View {
 
     private func perform(_ deletion: DataDeletion) {
         Task {
-            do {
-                switch deletion {
-                case .category(let category):
-                    try AppDataEraser.delete(category, in: modelContext)
-                case .allStats:
-                    for category in AppDataCategory.stats {
-                        try AppDataEraser.delete(category, in: modelContext)
-                    }
-                case .everything:
-                    try await AppDataEraser.deleteEverything(in: modelContext)
-                }
-                Haptics.success()
-            } catch {
-                modelContext.rollback()
-                failedDeletion = deletion
+            let result: AppDataDeletionResult
+            switch deletion {
+            case .category(let category):
+                result = AppDataEraser.delete([category], in: modelContext)
+            case .allStats:
+                result = AppDataEraser.delete(AppDataCategory.stats, in: modelContext)
+            case .everything:
+                result = await AppDataEraser.deleteEverything(in: modelContext)
             }
-            refreshCounts()
+            finish(result, isDeletingEverything: deletion == .everything)
         }
+    }
+
+    /// Tries again with just what's left; what was already deleted stays deleted.
+    private func retry(_ failure: FailedDeletion) {
+        Task {
+            let remaining = failure.result.failed
+            let result = failure.isDeletingEverything
+                ? await AppDataEraser.deleteEverything(remaining, in: modelContext)
+                : AppDataEraser.delete(remaining, in: modelContext)
+            finish(result, isDeletingEverything: failure.isDeletingEverything)
+        }
+    }
+
+    private func finish(_ result: AppDataDeletionResult, isDeletingEverything: Bool) {
+        if result.failed.isEmpty {
+            Haptics.success()
+        } else {
+            failedDeletion = FailedDeletion(result: result, isDeletingEverything: isDeletingEverything)
+        }
+        refreshCounts()
     }
 
     private func refreshCounts() {
@@ -169,6 +182,22 @@ struct SettingsDeleteDataView: View {
             counts[category] = AppDataEraser.count(of: category, in: modelContext)
         }
         self.counts = counts
+    }
+}
+
+/// A deletion that didn't finish: what it deleted, and what Try Again still has to do.
+private struct FailedDeletion: Identifiable {
+    let id = UUID()
+    let result: AppDataDeletionResult
+    /// Delete All Data, which still has the pinned verse, reminders, and settings to delete.
+    let isDeletingEverything: Bool
+
+    var title: String {
+        result.deleted.isEmpty ? "Couldn’t Delete Data" : "Some Data Wasn’t Deleted"
+    }
+
+    var message: String {
+        result.failureMessage(waitingOnEverythingElse: isDeletingEverything)
     }
 }
 

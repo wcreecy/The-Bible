@@ -93,7 +93,7 @@ extension iCloudSyncCoordinator {
             // Perform synchronize off-main to avoid any chance of blocking UI.
             await withTaskCancellationHandler {
                 let _ = Task.detached {
-                    let succeeded = NSUbiquitousKeyValueStore.default.synchronize()
+                    let succeeded = CloudKeyValueStore.shared.synchronize()
                     await MainActor.run {
                         iCloudSyncCoordinator.shared.recordSynchronizeResult(succeeded, isPush: true)
                     }

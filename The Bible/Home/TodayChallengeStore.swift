@@ -24,7 +24,7 @@ final class TodayChallengeStore {
     private let storageKey = AppStorageKey.todayChallengesSnapshotV1
     private let cloudStorageKey = AppStorageKey.todayChallengesSnapshotV2
     let catalog = TodayChallengeCatalog.load()
-    private let cloudStore = NSUbiquitousKeyValueStore.default
+    private let cloudStore = CloudKeyValueStore.shared
     @ObservationIgnored private var corpusWaitTask: Task<Void, Never>?
     @ObservationIgnored private var cloudChangeTask: Task<Void, Never>?
     /// Ignores iCloud churn that changes only snapshot metadata, not the actual tasks people see.
@@ -307,7 +307,7 @@ final class TodayChallengeStore {
         todayChallengesLogger.debug("Published Today challenge snapshot to iCloud; count=\(snapshot.challenges.count, privacy: .public).")
 
         Task.detached {
-            NSUbiquitousKeyValueStore.default.synchronize()
+            CloudKeyValueStore.shared.synchronize()
         }
     }
 

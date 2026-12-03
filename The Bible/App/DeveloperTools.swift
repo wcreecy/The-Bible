@@ -294,7 +294,8 @@ enum DeveloperTools {
     /// Library deletions sync to CloudKit, and the stats resets are broadcast through iCloud,
     /// so other devices on the account are cleared too.
     static func deleteAllData(in context: ModelContext) async throws {
-        try await AppDataEraser.deleteEverything(in: context)
+        let result = await AppDataEraser.deleteEverything(in: context)
+        guard result.failed.isEmpty else { throw AppDataDeletionError(result: result) }
     }
 }
 #endif

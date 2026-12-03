@@ -197,7 +197,7 @@ struct ReadingView: View {
                 // Fallback nudge on app activation (device B):
                 // Ensure latest KVS values are pulled locally, then reload the Last Read widget timeline.
                 if newPhase == .active {
-                    NSUbiquitousKeyValueStore.default.synchronize()
+                    CloudKeyValueStore.shared.synchronize()
                     DebouncedWidgetReloader.shared.reload(kind: "LastReadWidget")
                 }
             }

@@ -485,6 +485,26 @@ final class PrayerTimerController {
         prayerSegmentStartDate = date.timeIntervalSince1970
     }
 
+    /// Call when prayer and study time are deleted, here or on another device. Time the
+    /// running session counted before the deletion went with it, so the open stretch
+    /// restarts now and the session total starts over; otherwise stopping the timer would
+    /// record the deleted time again. Time already saved to Apple Health is unaffected.
+    func prayerStatsWereCleared(at date: Date = Date()) {
+        if prayerSegmentStartDate > 0 {
+            prayerSegmentStartDate = date.timeIntervalSince1970
+        }
+        prayerSessionSeconds = 0
+        // Undo after a deletion brings the timer back, but not the deleted time.
+        if let stopped = undoableStop {
+            undoableStop = StoppedSession(
+                remainingSeconds: stopped.remainingSeconds,
+                totalSeconds: stopped.totalSeconds,
+                wasPaused: stopped.wasPaused,
+                sessionSeconds: 0
+            )
+        }
+    }
+
     private func endPrayerSegment(at endDate: Date) {
         defer { prayerSegmentStartDate = 0 }
         guard prayerSegmentStartDate > 0 else { return }

@@ -45,7 +45,9 @@ final class HealthKitManager {
 
     // Save a mindful session from start to end. If authorization isn't granted, this is a no-op.
     func saveMindfulSession(start: Date, end: Date, completion: ((Bool) -> Void)? = nil) {
-        guard isMindfulMinutesEnabled,
+        // UI tests must never add sessions to the person's Apple Health data.
+        guard !UITestSupport.isActive,
+              isMindfulMinutesEnabled,
               let healthStore,
               let mindfulType,
               healthStore.authorizationStatus(for: mindfulType) == .sharingAuthorized else {

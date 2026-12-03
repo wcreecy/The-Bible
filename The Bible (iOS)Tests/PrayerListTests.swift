@@ -648,7 +648,9 @@ struct PrayerSessionBuilderTests {
     }
 }
 
+/// Serialized because the deletion tests set the shared `statsClearedAt`.
 @MainActor
+@Suite(.serialized)
 struct PrayerSessionClockTests {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -702,6 +704,43 @@ struct PrayerSessionClockTests {
 
         #expect(clock.countedSeconds == 120)
         #expect(sessions().isEmpty)
+    }
+
+    @Test func timeBeforeAStatsDeletionIsNotRecordedAgain() {
+        defer { PrayerSessionClock.statsClearedAt = .distantPast }
+        let (clock, stretches, sessions) = clock()
+        clock.resume(at: start)
+        PrayerSessionClock.statsClearedAt = start.addingTimeInterval(200)
+        clock.finish(at: start.addingTimeInterval(300), recordsSession: true)
+
+        #expect(stretches().map(\.0) == [start.addingTimeInterval(200)])
+        #expect(clock.countedSeconds == 100)
+        #expect(sessions() == [100])
+    }
+
+    @Test func aStatsDeletionStartsTheSessionTotalOver() {
+        defer { PrayerSessionClock.statsClearedAt = .distantPast }
+        let (clock, _, sessions) = clock()
+        clock.resume(at: start)
+        clock.pause(at: start.addingTimeInterval(60))
+        PrayerSessionClock.statsClearedAt = start.addingTimeInterval(120)
+        clock.resume(at: start.addingTimeInterval(600))
+        clock.finish(at: start.addingTimeInterval(660), recordsSession: true)
+
+        #expect(clock.countedSeconds == 60)
+        #expect(sessions() == [60])
+    }
+
+    @Test func healthKeepsTheWholeStretchAfterADeletion() {
+        defer { PrayerSessionClock.statsClearedAt = .distantPast }
+        let (clock, _, _) = clock()
+        var mindfulEnds: [Date] = []
+        clock.endMindful = { mindfulEnds.append($0) }
+        clock.resume(at: start)
+        PrayerSessionClock.statsClearedAt = start.addingTimeInterval(200)
+        clock.finish(at: start.addingTimeInterval(300), recordsSession: false)
+
+        #expect(mindfulEnds == [start.addingTimeInterval(300)])
     }
 }
 

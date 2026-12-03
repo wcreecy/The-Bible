@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 import WidgetKit
 
@@ -170,12 +171,47 @@ enum AppDataEraser {
         }
     }
 
-    /// Deletes every category, then the rest of what the app keeps: the pinned verse, prayer
-    /// reminders, and every setting.
-    static func deleteEverything(in context: ModelContext) async throws {
-        for category in AppDataCategory.allCases {
-            try delete(category, in: context)
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "The Bible", category: "AppDataEraser")
+
+    /// Deletes each category, going on past any that fail. Each category saves on its own, so
+    /// earlier ones stay deleted when a later one fails; the result says which is which.
+    static func delete(_ categories: [AppDataCategory], in context: ModelContext) -> AppDataDeletionResult {
+        deleteEach(categories, rollback: context.rollback) { try delete($0, in: context) }
+    }
+
+    /// Runs `delete` for each category. A failure discards that category's unsaved changes, so
+    /// the next category's save can't commit half of it, and the rest still go ahead. Every
+    /// deletion is safe to repeat, so a retry can run just the failures.
+    static func deleteEach(
+        _ categories: [AppDataCategory],
+        rollback: () -> Void,
+        delete: (AppDataCategory) throws -> Void
+    ) -> AppDataDeletionResult {
+        var result = AppDataDeletionResult()
+        for category in categories {
+            do {
+                try delete(category)
+                result.deleted.append(category)
+            } catch {
+                rollback()
+                result.failed.append(category)
+                logger.error("Couldn't delete \(category.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
         }
+        return result
+    }
+
+    /// Deletes every category, then the rest of what the app keeps: the pinned verse, prayer
+    /// reminders, and every setting. A retry passes just the categories that failed.
+    ///
+    /// The rest waits until every category is gone. Resetting settings turns off the prayer
+    /// list lock, so it must not run while a prayer list it protects is still there.
+    static func deleteEverything(
+        _ categories: [AppDataCategory] = AppDataCategory.allCases,
+        in context: ModelContext
+    ) async -> AppDataDeletionResult {
+        var result = delete(categories, in: context)
+        guard result.failed.isEmpty else { return result }
 
         await PinnedVerseStore.shared.clear()
 
@@ -183,6 +219,8 @@ enum AppDataEraser {
         reminders.reminders.map(\.id).forEach(reminders.delete)
 
         AppSettingsReset.perform()
+        result.deletedEverythingElse = true
+        return result
     }
 
     // MARK: - Notes and highlights
@@ -228,5 +266,41 @@ enum AppDataEraser {
         let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let content = note.content.trimmingCharacters(in: .whitespacesAndNewlines)
         return !title.isEmpty || (!content.isEmpty && content != note.reference)
+    }
+}
+
+/// What a deletion did: the categories it deleted and the ones that failed.
+struct AppDataDeletionResult: Equatable {
+    var deleted: [AppDataCategory] = []
+    var failed: [AppDataCategory] = []
+    /// Whether Delete All Data also deleted the pinned verse, prayer reminders, and settings.
+    var deletedEverythingElse = false
+
+    /// Tells the person exactly what's gone and what's left, for the alert after a failure.
+    /// `waitingOnEverythingElse` is true when a Delete All Data retry still has the pinned
+    /// verse, reminders, and settings to do.
+    func failureMessage(waitingOnEverythingElse: Bool) -> String {
+        let failedTitles = failed.map(\.title).formatted(.list(type: .and))
+        var message: String
+        if deleted.isEmpty {
+            message = "Nothing was deleted."
+        } else {
+            let deletedTitles = deleted.map(\.title).formatted(.list(type: .and))
+            message = "Deleted \(deletedTitles), but couldn’t delete \(failedTitles)."
+        }
+        if waitingOnEverythingElse {
+            message += " Your pinned verse, prayer reminders, and settings are kept until everything else is deleted."
+        }
+        message += deleted.isEmpty ? " Please try again." : " Try Again deletes only what’s left."
+        return message
+    }
+}
+
+/// Delete All Data didn't finish. Thrown where a caller only needs to know that.
+struct AppDataDeletionError: LocalizedError {
+    let result: AppDataDeletionResult
+
+    var errorDescription: String? {
+        result.failureMessage(waitingOnEverythingElse: !result.deletedEverythingElse)
     }
 }

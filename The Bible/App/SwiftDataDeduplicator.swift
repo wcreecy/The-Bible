@@ -173,7 +173,7 @@ enum StoredVerseTextCleaner {
                 clean(key: key, in: shared)
             }
         }
-        let cloud = NSUbiquitousKeyValueStore.default
+        let cloud = CloudKeyValueStore.shared
         if let text = cloud.string(forKey: AppStorageKey.lastReadText), needsCleaning(text) {
             cloud.set(KJVTextCleaner.clean(text).text, forKey: AppStorageKey.lastReadText)
         }

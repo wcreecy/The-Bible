@@ -165,7 +165,7 @@ extension iCloudSyncCoordinator {
         defaults.set(now, forKey: prayerStatsLastSeenEpochLocalKey)
 
         let _ = Task.detached {
-            NSUbiquitousKeyValueStore.default.synchronize()
+            CloudKeyValueStore.shared.synchronize()
             await MainActor.run {
                 iCloudSyncCoordinator.shared.lastPushDate = Date()
             }
@@ -175,6 +175,10 @@ extension iCloudSyncCoordinator {
     /// Clears prayer, study timer, and Study Bible time on this device and in iCloud.
     func clearPrayerStats() {
         PrayerStatsStore.all.forEach { $0.clearLocal() }
+        // Sessions in progress must not record the deleted time again when they end.
+        let clearedAt = Date()
+        PrayerTimerController.shared.prayerStatsWereCleared(at: clearedAt)
+        PrayerSessionClock.statsClearedAt = clearedAt
         StudyTimeTracker.shared.clearAll()
         for key in Self.prayerStatsKeys {
             kvs.removeObject(forKey: key)
