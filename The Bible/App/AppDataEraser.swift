@@ -17,10 +17,10 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    /// Writing and saved verses people made themselves, which can't be rebuilt.
-    static let content: [Self] = [.notes, .highlights, .favorites, .bookmarks, .prayerList]
-    /// Stats and history the app records as it's used.
-    static let activity: [Self] = [.readingData, .readingPlans, .prayerAndStudyTime, .games, .recentSearches]
+    /// What people wrote, saved, or set up themselves, which can't be rebuilt.
+    static let content: [Self] = [.notes, .highlights, .favorites, .bookmarks, .prayerList, .readingPlans, .recentSearches]
+    /// Stats the app records as it's used. Delete All Stats deletes these together.
+    static let stats: [Self] = [.readingData, .prayerAndStudyTime, .games]
 
     var title: String {
         switch self {
@@ -29,10 +29,10 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .favorites: "Favorites"
         case .bookmarks: "Bookmarks & Cross References"
         case .prayerList: "Prayer List"
-        case .readingData: "Reading Data"
+        case .readingData: "Reading Stats"
         case .readingPlans: "Reading Plans"
         case .prayerAndStudyTime: "Prayer & Study Time"
-        case .games: "Game Data"
+        case .games: "Game Stats"
         case .recentSearches: "Recent Searches"
         }
     }
@@ -95,7 +95,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .prayerAndStudyTime:
             "Prayer timer, study timer, and Study Bible time will be deleted on all your devices. Time saved to Apple Health stays there."
         case .games:
-            "All game data will be deleted on all your devices: all-time counters, daily activity, streaks, best scores, per-game charts, and review questions."
+            "All game stats will be deleted on all your devices: all-time counters, daily activity, streaks, best scores, per-game charts, and review questions."
         case .recentSearches:
             "Your recent Bible searches will be cleared on this device."
         }

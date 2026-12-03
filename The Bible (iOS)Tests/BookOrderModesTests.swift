@@ -173,6 +173,68 @@ struct BookOrderModesTests {
         }
     }
 
+    // MARK: - Overall totals
+
+    private var overallAnswered: Int { UserDefaults.standard.integer(forKey: "bookorderAllTimeAnswered_all") }
+    private var overallCorrect: Int { UserDefaults.standard.integer(forKey: "bookorderAllTimeCorrect_all") }
+
+    private func modeAnswered(_ mode: BookOrderMode) -> Int {
+        GameStats.shared.modeResults(.bookorder, modes: [mode.rawValue]).first?.answered ?? 0
+    }
+
+    /// Plays a whole round, answering the first `right` questions right and the rest wrong.
+    private func play(_ game: BookOrderQuickRound, right: Int) {
+        for index in game.questions.indices {
+            let question = game.current!
+            let answer = index < right
+                ? question.correctAnswer
+                : question.options.first { $0 != question.correctAnswer }!
+            game.choose(answer)
+            game.next()
+        }
+    }
+
+    @Test func aQuickRoundCountsOnceOverallAndEachAnswerInItsMode() async {
+        let missed = MissedGameQuestionStore(entries: [])
+        await withRestoredDefaults {
+            let answered = overallAnswered, correct = overallCorrect, modeCount = modeAnswered(.missingBook)
+            let game = round(.missingBook, missed: missed)
+            play(game, right: 8)
+            #expect(game.isFinished)
+            #expect(overallAnswered == answered + 1)
+            // 8 of 10 meets the bar for a won round.
+            #expect(overallCorrect == correct + 1)
+            #expect(modeAnswered(.missingBook) == modeCount + BookOrderQuickRound.questionsPerRound)
+        }
+    }
+
+    @Test func aQuickRoundBelowTheBarCountsAsNotWon() async {
+        let missed = MissedGameQuestionStore(entries: [])
+        await withRestoredDefaults {
+            let answered = overallAnswered, correct = overallCorrect
+            let game = round(.whichSection, missed: missed)
+            play(game, right: 7)
+            #expect(overallAnswered == answered + 1)
+            #expect(overallCorrect == correct)
+        }
+    }
+
+    @Test func aRoundLeftPartwayCountsOnceAndAnUnplayedOneNotAtAll() async {
+        let missed = MissedGameQuestionStore(entries: [])
+        await withRestoredDefaults {
+            let answered = overallAnswered
+            let unplayed = round(.beforeAfter, missed: missed)
+            unplayed.stop()
+            #expect(overallAnswered == answered)
+
+            let game = round(.beforeAfter, missed: missed)
+            game.choose(game.current!.correctAnswer)
+            game.stop()
+            game.stop()
+            #expect(overallAnswered == answered + 1)
+        }
+    }
+
     @Test func aMissIsSavedByBookAndARightAnswerClearsIt() async {
         let missed = MissedGameQuestionStore(entries: [])
         await withRestoredDefaults {

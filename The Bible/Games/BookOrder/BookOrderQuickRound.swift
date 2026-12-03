@@ -87,6 +87,9 @@ final class BookOrderQuickRound {
     static let questionsPerRound = 10
     /// Seconds in a Before or After? round.
     static let beforeAfterSeconds = 60
+    /// The share of a round's answers that must be right for the round to count as won in
+    /// Book Order's overall totals. Guessing gets about half of Before or After? right.
+    static let wonRoundAccuracy = 0.8
 
     let mode: BookOrderMode
     let difficulty: BookOrderDifficulty
@@ -107,6 +110,8 @@ final class BookOrderQuickRound {
     /// The last Before or After? answer, shown while the next pair is up.
     private(set) var lastFeedback: (isCorrect: Bool, text: String)?
     @ObservationIgnored private var timerTask: Task<Void, Never>?
+    /// Whether this round has been added to Book Order's overall totals yet.
+    @ObservationIgnored private var didRecordRoundTotals = false
     @ObservationIgnored private var clock = GameActiveClock()
 
     init(
@@ -155,6 +160,9 @@ final class BookOrderQuickRound {
     // MARK: - Flow
 
     func start() {
+        // Starting over counts the round left behind, the same as leaving it.
+        recordRoundTotals()
+        didRecordRoundTotals = false
         session.beginGame(savedStreak: persistentStreak, isTimed: isTimed)
         isFinished = false
         currentIndex = 0
@@ -222,6 +230,7 @@ final class BookOrderQuickRound {
         if isTimed, !isReview {
             GameStats.shared.recordModeRound(.bookorder, mode: mode.rawValue, score: session.score)
         }
+        recordRoundTotals()
         isFinished = true
     }
 
@@ -229,6 +238,26 @@ final class BookOrderQuickRound {
     func stop() {
         timerTask?.cancel()
         clock.pause(at: now())
+        recordRoundTotals()
+    }
+
+    /// Adds the round to Book Order's overall totals as one attempt, like a puzzle, so a minute of
+    /// quick answers doesn't outweigh a whole puzzle. Each answer still counts in the mode's own
+    /// stats. A round left partway counts too, once something was answered.
+    private func recordRoundTotals() {
+        guard !didRecordRoundTotals, session.answered > 0 else { return }
+        didRecordRoundTotals = true
+        GameStats.shared.recordRound(
+            game: .bookorder,
+            difficulty: difficulty.statsDifficulty,
+            correct: Self.isWon(right: session.score, answered: session.answered) ? 1 : 0,
+            answered: 1,
+            currentBestStreak: session.savedBestStreak
+        )
+    }
+
+    static func isWon(right: Int, answered: Int) -> Bool {
+        answered > 0 && Double(right) / Double(answered) >= wonRoundAccuracy
     }
 
     private func record(_ question: BookOrderQuickQuestion, answer: String, isCorrect: Bool) {
@@ -243,13 +272,7 @@ final class BookOrderQuickRound {
             ),
             savedStreak: persistentStreak
         )
-        GameStats.shared.recordRound(
-            game: .bookorder,
-            difficulty: difficulty.statsDifficulty,
-            correct: isCorrect ? 1 : 0,
-            answered: 1,
-            currentBestStreak: session.savedBestStreak
-        )
+        // Only the mode's stats count each answer; the overall totals count the round once it ends.
         GameStats.shared.recordModeAnswer(.bookorder, mode: mode.rawValue, correct: isCorrect)
         // Misses are saved by book, the same as the puzzles, and a right answer clears one.
         if isCorrect {

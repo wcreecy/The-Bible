@@ -100,7 +100,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .iCloud:
             ["Sync", "CloudKit", "Stats Sync", "Devices", "Backup"]
         case .resetData:
-            ["Reset Data", "Reset Statistics", "Erase", "Delete All Data", "Notes", "Highlights", "Favorites", "Bookmarks", "Prayer List", "Reading Data", "Reading Plans", "Prayer Time", "Study Time", "Game Data", "Recent Searches", "Clear"]
+            ["Reset Data", "Reset Statistics", "Erase", "Delete All Data", "Notes", "Highlights", "Favorites", "Bookmarks", "Prayer List", "Reading Stats", "Reading Data", "Reading Plans", "Prayer Time", "Study Time", "Game Stats", "Game Data", "Delete All Stats", "Stats", "Recent Searches", "Clear"]
         case .feedback:
             ["Contact", "Report a Problem", "Bug", "Suggestion", "Email"]
         case .acknowledgements:

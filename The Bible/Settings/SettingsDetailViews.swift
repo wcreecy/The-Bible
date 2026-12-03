@@ -84,9 +84,7 @@ struct SettingsiCloudDetailView: View {
 
 struct SettingsDeleteDataDetailView: View {
     var body: some View {
-        SettingsDetailForm(title: "Delete Data") {
-            SettingsDeleteDataSection()
-        }
+        SettingsDeleteDataView()
     }
 }
 
