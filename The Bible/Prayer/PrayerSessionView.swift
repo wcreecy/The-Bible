@@ -26,6 +26,8 @@ struct PrayerSessionView: View {
     @State private var showsTimeUp = false
     @State var sheet: SessionSheet?
     @State var isConfirmingEnd = false
+    /// A verse opened in verse by verse, read in context without leaving the session.
+    @State var readingLocation: FocusVerseLocation?
     /// The screen's height; every page is at least this tall.
     @State var pageHeight: CGFloat = 0
     /// Each page's measured height by page ID, for snapping. Long pages are taller than the screen.
@@ -122,14 +124,31 @@ struct PrayerSessionView: View {
             .opacity(showsContent ? 1 : 0)
             .allowsHitTesting(showsContent)
         }
+        .accessibilityHidden(readingLocation != nil)
         .overlay(alignment: .top) {
             if phase == .praying {
                 topBar
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { maxY in
                         topBarBottom = maxY
                     }
+                    .accessibilityHidden(readingLocation != nil)
                     .opacity(showsContent ? 1 : 0)
                     .allowsHitTesting(showsContent)
+            }
+        }
+        // Over the session rather than a full-screen cover, which would make the session
+        // disappear and end. The session keeps the screen on and counts the time as prayer.
+        .overlay {
+            if let readingLocation {
+                FocusReadingView(
+                    initialLocation: readingLocation,
+                    // The reader's own place stays where it was.
+                    onLocationChange: { _ in },
+                    onVisibleVerseChange: { _ in noteActivity() },
+                    onExit: closeReading,
+                    managesScreenSleep: false
+                )
+                .transition(.opacity)
             }
         }
         .overlay(alignment: .bottom) {
@@ -238,6 +257,27 @@ struct PrayerSessionView: View {
         screenSleepTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
         modelContext.saveLoggingErrors()
+    }
+
+    /// Opens a verse in verse by verse over the session, or the passage preview when verse by
+    /// verse can't place it.
+    func readInContext(_ reference: PassageReference) {
+        let location = FocusVerseLocation(
+            bookName: reference.bookName,
+            chapterNumber: reference.startChapter,
+            verseNumber: reference.startVerse ?? 1
+        )
+        guard FocusPageMap.current().index(of: location) != nil else {
+            sheet = .passage(reference)
+            return
+        }
+        withAnimation(.easeInOut(duration: 0.35)) { readingLocation = location }
+        noteActivity()
+    }
+
+    private func closeReading() {
+        withAnimation(.easeInOut(duration: 0.35)) { readingLocation = nil }
+        noteActivity()
     }
 
     /// How long the screen stays on with no page change or tap: long enough to pray without

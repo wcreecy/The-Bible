@@ -11,6 +11,9 @@ struct FocusReadingView: View {
     let onExit: () -> Void
     /// Shows the whole chapter in the regular reader. Nil when exiting already does that.
     let onShowFullChapter: (() -> Void)?
+    /// False when the host keeps the screen awake itself (Guided Prayer), so leaving here
+    /// doesn't let the host's screen sleep.
+    let managesScreenSleep: Bool
 
     /// Index of the page on screen in `pageMap`.
     @State private var visiblePageIndex: Int?
@@ -95,13 +98,15 @@ struct FocusReadingView: View {
         onLocationChange: @escaping (FocusVerseLocation) -> Void,
         onVisibleVerseChange: @escaping (FocusVerseLocation?) -> Void,
         onExit: @escaping () -> Void,
-        onShowFullChapter: (() -> Void)? = nil
+        onShowFullChapter: (() -> Void)? = nil,
+        managesScreenSleep: Bool = true
     ) {
         self.initialLocation = initialLocation
         self.onLocationChange = onLocationChange
         self.onVisibleVerseChange = onVisibleVerseChange
         self.onExit = onExit
         self.onShowFullChapter = onShowFullChapter
+        self.managesScreenSleep = managesScreenSleep
         let pageMap = FocusPageMap.current()
         self.pageMap = pageMap
         let initialIndex = pageMap.index(of: initialLocation)
@@ -705,6 +710,7 @@ struct FocusReadingView: View {
 
     /// Keeps the screen on for `screenAwakeLimit` from now. Leaving lets it sleep right away.
     private func keepScreenAwake() {
+        guard managesScreenSleep else { return }
         UIApplication.shared.isIdleTimerDisabled = true
         screenSleepTask?.cancel()
         screenSleepTask = Task {
@@ -715,6 +721,7 @@ struct FocusReadingView: View {
     }
 
     private func allowScreenSleep() {
+        guard managesScreenSleep else { return }
         screenSleepTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
     }

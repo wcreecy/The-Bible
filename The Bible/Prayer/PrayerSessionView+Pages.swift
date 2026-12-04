@@ -222,7 +222,7 @@ extension PrayerSessionView {
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     if let parsed = PassageReferenceParser.parse(reference) {
-                        sheet = .passage(parsed)
+                        readInContext(parsed)
                     }
                 } label: {
                     Text("\(passage.reference) \(BibleRepository.shared.activeTranslation.abbreviation)")
@@ -230,7 +230,7 @@ extension PrayerSessionView {
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Opens the full passage")
+                .accessibilityHint("Opens the verse in verse by verse")
             }
             .accessibilityElement(children: .combine)
         }
