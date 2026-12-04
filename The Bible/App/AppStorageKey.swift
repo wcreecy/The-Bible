@@ -14,7 +14,8 @@ nonisolated enum AppStorageKey {
     static let contextualTipsResetGeneration = "contextualTipsResetGeneration"
     static let focusReadingEnabled = "focusReadingEnabled"
     static let keepScreenOn = "keepScreenOn"
-    static let hasSeenFocusModeControlsHint = "hasSeenFocusModeControlsHint"
+    /// A new name when the hint gained "Hold and drag to jump", so everyone sees it once more.
+    static let hasSeenVerseByVerseHintV2 = "hasSeenVerseByVerseHintV2"
     static let showsVerseMarkers = "showVerseMarkers"
     static let showsBookmarkMarkers = "showBookmarkMarkers"
     static let showsPinnedVerseMarker = "showPinnedVerseMarker"

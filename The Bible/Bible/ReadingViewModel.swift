@@ -412,15 +412,22 @@ final class ReadingViewModel {
         verseNumber <= 1 ? chapterTopID : rowID(for: verseNumber)
     }
 
+    /// The verse at the top of the reader, or the current verse when none is known.
+    /// `currentVerse` only changes on a tap or a jump, not while scrolling.
+    var visibleVerseNumber: Int {
+        // Scrolled to the chapter's heading, so the first verse is next.
+        if topVisibleVerseID == chapterTopID { return 1 }
+        return topVisibleVerseID.flatMap { visibleID in
+            currentChapter.verses.first { rowID(for: $0.number) == visibleID }?.number
+        } ?? currentVerse
+    }
+
     /// Records the verse at the top of the reader, or the current verse when none is known.
     func saveVisiblePosition() {
-        let visibleVerse = topVisibleVerseID.flatMap { visibleID in
-            currentChapter.verses.first { rowID(for: $0.number) == visibleID }?.number
-        }
         ReadingPositionStore.shared.record(
             bookName: currentBook.name,
             chapter: currentChapter.number,
-            verse: visibleVerse ?? currentVerse
+            verse: visibleVerseNumber
         )
     }
 }

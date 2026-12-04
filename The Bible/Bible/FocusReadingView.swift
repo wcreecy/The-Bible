@@ -22,10 +22,31 @@ struct FocusReadingView: View {
     @State private var controlsHeight: CGFloat = 56
     @State private var chapterInsightsDismissal = StudySheetDismissal()
     @State private var verseToast = VerseActionToastState()
-    @AppStorage(AppStorageKey.hasSeenFocusModeControlsHint) private var hasSeenControlsHint = false
+    @AppStorage(AppStorageKey.hasSeenVerseByVerseHintV2) private var hasSeenControlsHint = false
     @Environment(\.scenePhase) private var scenePhase
     /// Lets the screen sleep once the page has gone untouched for `screenAwakeLimit`.
     @State private var screenSleepTask: Task<Void, Never>?
+
+    /// A jump made in code (opening, Go to Verse, or a scrub) that hasn't landed yet.
+    /// False until the opening jump lands, so the first page isn't seen before the reader's verse.
+    @State private var isPlaced = false
+    /// Jumps scroll to a computed offset rather than a page's id. Every page is exactly one
+    /// screen tall, so `index × pageHeight` is exact, where id-based scrolling (the
+    /// `scrollPosition(id:)` binding or `ScrollViewProxy.scrollTo`) landed jumps off center.
+    @State private var position = ScrollPosition()
+    /// The page height and top inset, from the scroll view, for computing those offsets.
+    @State private var pageMetrics = FocusPageMetrics()
+    @State private var jumpRequest: FocusJump?
+    /// While holding and dragging to jump to another verse in the chapter.
+    @State private var scrub: FocusScrub?
+    /// True from the moment the hold is recognized until the finger lifts or the system
+    /// cancels the gesture; its reset is what ends a scrub, so one can't be left half-open.
+    @GestureState private var isHoldingToScrub = false
+    /// When the last scrub ended. Lifting after a hold can also count as a tap, which shouldn't
+    /// toggle the controls.
+    @State private var scrubEndedAt: Date?
+    /// The screen's height, which the whole chapter's scrub range is fitted to.
+    @State private var screenHeight: CGFloat = 800
 
     /// How long the screen stays on with no page turn or tap: long enough to stay with one
     /// verse, short enough that a phone set down doesn't stay lit.
@@ -92,10 +113,20 @@ struct FocusReadingView: View {
             ScrollView {
                 FocusPageList(pageMap: pageMap, readerFontSize: readerFontSize)
                     .equatable()
+                    // The verse steps back while scrubbing, so the chosen reference stands out.
+                    .opacity(isPlaced ? (scrub == nil ? 1 : 0.12) : 0)
             }
-            .scrollPosition(id: $visiblePageIndex, anchor: .center)
-            .scrollTargetBehavior(.paging)
+            .scrollPosition($position)
+            // Snaps to the pages themselves, one per swipe. `.paging` snapped to a grid a little
+            // larger than a page, and it also rounded jumps made in code onto that grid, so they
+            // landed off center (or on the verse before).
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
             .scrollIndicators(.hidden)
+            .scrollDisabled(scrub != nil)
+            .simultaneousGesture(scrubGesture)
+            .onChange(of: isHoldingToScrub) { _, isHolding in
+                if !isHolding { finishScrub() }
+            }
             .onScrollPhaseChange { _, newPhase in
                 scrollPhase = newPhase
                 if newPhase == .idle {
@@ -103,19 +134,61 @@ struct FocusReadingView: View {
                 }
             }
             .onChange(of: visiblePageIndex) { _, _ in
-                // Programmatic jumps (Go to Verse) land without a scroll phase change.
-                if scrollPhase == .idle {
+                // Programmatic jumps land without a scroll phase change. While one is still
+                // settling, the page under the center can briefly be a neighbor, so it reports
+                // once it lands instead.
+                if scrollPhase == .idle && jumpRequest == nil {
                     reportSettledPage()
                 }
             }
-            .onAppear(perform: reportSettledPage)
+            // The page on screen, worked out from the scroll offset. Every page is exactly one
+            // screen tall, so this is exact. (`scrollPosition(id:)` was tried first, but setting
+            // it placed jumps off center and then held them there.)
+            .onScrollGeometryChange(for: FocusPageMetrics.self) { geometry in
+                FocusPageMetrics(
+                    height: geometry.containerSize.height,
+                    topInset: geometry.contentInsets.top,
+                    offset: geometry.contentOffset.y
+                )
+            } action: { _, metrics in
+                pageMetrics = metrics
+            }
+            .onScrollGeometryChange(for: Int.self) { geometry in
+                let pageHeight = geometry.containerSize.height
+                guard pageHeight > 0 else { return 0 }
+                return Int(((geometry.contentOffset.y + geometry.contentInsets.top) / pageHeight).rounded())
+            } action: { _, index in
+                // Before the opening jump lands, the offset still points at the first page.
+                guard isPlaced else { return }
+                visiblePageIndex = min(max(index, 0), pageMap.pageCount - 1)
+            }
+            .task(id: jumpRequest) {
+                guard let jumpRequest else { return }
+                await settle(jumpRequest)
+            }
+            .onAppear {
+                // Opening lands on the reader's verse the same way a jump does, centered.
+                if let visiblePageIndex {
+                    jump(to: visiblePageIndex)
+                } else {
+                    reportSettledPage()
+                }
+            }
             // The controls stay up until the next tap on the page; there is no timer.
-            .onTapGesture(perform: toggleControls)
+            // Simultaneous, because the hold-to-jump gesture above would otherwise claim the touch.
+            .simultaneousGesture(TapGesture().onEnded { toggleControls() })
             .accessibilityAction(
                 named: showsControls ? "Hide Controls" : "Show Controls",
                 toggleControls
             )
             .accessibilityAction(named: "Exit Verse by Verse", onExit)
+
+            if let scrub, let page = pageMap.page(at: scrub.index) {
+                FocusScrubLabel(reference: page.location.reference, fraction: scrub.fraction)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
 
             if showsControls {
                 FocusControls(
@@ -138,6 +211,13 @@ struct FocusReadingView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 20)
             }
+        }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+            guard height != screenHeight else { return }
+            screenHeight = height
+            // Every page is one screen tall, so a new height (the cover settling as it opens, or
+            // rotating an iPad) moves every page; re-centering keeps the verse in place.
+            if scrub == nil, let visiblePageIndex { jump(to: visiblePageIndex) }
         }
         // The same background the reader uses, from Settings.
         .background(AppBackgroundView(tab: .bible))
@@ -177,17 +257,112 @@ struct FocusReadingView: View {
     /// Moving the scroll position reports the new location through onChange. A book alone
     /// (verse 0) opens on its first chapter's title page.
     private func go(to location: FocusVerseLocation) {
-        visiblePageIndex = pageMap.index(of: location)
+        if let index = pageMap.index(of: location) { jump(to: index) }
         locationSearchText = ""
         isLocationPickerPresented = false
     }
 
     private func toggleControls() {
+        if let scrubEndedAt, Date().timeIntervalSince(scrubEndedAt) < 0.5 { return }
         keepScreenAwake()
         withAnimation(.snappy) {
             showsControls.toggle()
         }
         hasSeenControlsHint = true
+    }
+
+    // MARK: Hold and drag to jump
+
+    /// Hold still on the page, then drag up or down to move through the chapter's verses;
+    /// lifting lands on the one shown. A quick swipe still turns one page, because the hold
+    /// must finish before the finger moves.
+    private var scrubGesture: some Gesture {
+        LongPressGesture(minimumDuration: 0.4)
+            .sequenced(before: DragGesture(minimumDistance: 0))
+            .updating($isHoldingToScrub) { value, isHolding, _ in
+                if case .second(true, _) = value { isHolding = true }
+            }
+            .onChanged { value in
+                guard case .second(true, let drag) = value else { return }
+                if scrub == nil { beginScrub() }
+                if let drag { moveScrub(by: drag.translation.height) }
+            }
+    }
+
+    private func beginScrub() {
+        guard let current = visiblePageIndex,
+              let verses = pageMap.versePages(inChapterContaining: current),
+              verses.count > 1 else { return }
+        // From a chapter's title page, the scrub starts at its first verse.
+        let start = min(max(current, verses.lowerBound), verses.upperBound)
+        withAnimation(.easeOut(duration: 0.2)) {
+            scrub = FocusScrub(verses: verses, startIndex: start, index: start)
+        }
+        Haptics.selection()
+        keepScreenAwake()
+    }
+
+    /// Dragging up moves to later verses, as swiping up turns to the next one. The whole
+    /// chapter fits in most of the screen's height, so even Psalm 119 is one drag away.
+    private func moveScrub(by verticalTranslation: CGFloat) {
+        guard var current = scrub else { return }
+        let pointsPerVerse = min(36, max(2, screenHeight * 0.8 / CGFloat(current.verses.count)))
+        let steps = Int((-verticalTranslation / pointsPerVerse).rounded())
+        let target = min(max(current.startIndex + steps, current.verses.lowerBound), current.verses.upperBound)
+        guard target != current.index else { return }
+        current.index = target
+        scrub = current
+        Haptics.selection()
+    }
+
+    /// Lands on the chosen verse in one step, rather than paging through every verse between.
+    private func finishScrub() {
+        guard let finished = scrub else { return }
+        scrubEndedAt = Date()
+        withAnimation(.easeOut(duration: 0.2)) {
+            scrub = nil
+        }
+        guard finished.index != visiblePageIndex else { return }
+        jump(to: finished.index)
+    }
+
+    // MARK: Jumps
+
+    /// Moves straight to a page, without animating through the ones between.
+    private func jump(to index: Int) {
+        // Marked first, so the page change below waits to be reported until the jump lands.
+        jumpRequest = FocusJump(index: index)
+        visiblePageIndex = index
+    }
+
+    /// Scrolls the page to fill the screen, at the offset paging itself would settle on.
+    ///
+    /// The scroll view doesn't always end up exactly where it's asked to after a long jump
+    /// (each jump was off by a different amount), so this reads back where it actually landed
+    /// and corrects by the measured difference until it lands on the page.
+    private func settle(_ jump: FocusJump) async {
+        // A jump can come before the scroll view's first layout, while its size is unknown.
+        for _ in 0..<20 where pageMetrics.height <= 0 {
+            try? await Task.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        let target = pageMetrics.offset(forPage: jump.index)
+        var request = target
+        for _ in 0..<6 {
+            withTransaction(transaction) {
+                position.scrollTo(y: request)
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            let error = target - pageMetrics.offset
+            if abs(error) < 1 { break }
+            request += error
+        }
+        isPlaced = true
+        jumpRequest = nil
+        reportSettledPage()
     }
 
     /// Keeps the screen on for `screenAwakeLimit` from now. Leaving lets it sleep right away.
@@ -207,9 +382,61 @@ struct FocusReadingView: View {
     }
 }
 
+/// The scroll view's page height and top inset, which together place every page exactly.
+private struct FocusPageMetrics: Equatable {
+    var height: CGFloat = 0
+    var topInset: CGFloat = 0
+    /// Where the scroll view actually is, to check a jump against.
+    var offset: CGFloat = 0
+
+    /// The offset that shows a page filling the screen, where paging itself would settle.
+    func offset(forPage index: Int) -> CGFloat {
+        CGFloat(index) * height - topInset
+    }
+}
+
+/// One jump made in code. Each has its own identity, so jumping to the same page again re-aims.
+private struct FocusJump: Equatable {
+    let id = UUID()
+    let index: Int
+}
+
+/// A scrub in progress: the chapter's verse pages, where it began, and the verse it's on now.
+private struct FocusScrub: Equatable {
+    let verses: ClosedRange<Int>
+    let startIndex: Int
+    var index: Int
+
+    /// How far through the chapter the chosen verse is.
+    var fraction: Double {
+        Double(index - verses.lowerBound + 1) / Double(verses.count)
+    }
+}
+
+/// The verse a scrub would land on, large in the middle of the screen.
+private struct FocusScrubLabel: View {
+    let reference: String
+    let fraction: Double
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(reference)
+                .font(.title2.weight(.semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            FocusChapterProgress(fraction: fraction, width: 120)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
 private struct FocusControlsHint: View {
     var body: some View {
-        Text("Tap for controls · Swipe to continue")
+        Text("Swipe to continue · Tap for controls\nHold and drag to jump")
+            .multilineTextAlignment(.center)
             .font(.footnote.weight(.medium))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 14)
@@ -459,21 +686,7 @@ struct FocusPageMap {
     }
 
     func page(at index: Int) -> FocusPage? {
-        guard index >= 0, index < pageCount else { return nil }
-
-        // Last chapter whose title page is at or before `index`.
-        var low = 0
-        var high = chapters.count - 1
-        while low < high {
-            let mid = (low + high + 1) / 2
-            if chapters[mid].firstPage <= index {
-                low = mid
-            } else {
-                high = mid - 1
-            }
-        }
-
-        let entry = chapters[low]
+        guard let entry = entry(containing: index) else { return nil }
         let book = books[entry.bookIndex]
         let chapter = book.chapters[entry.chapterIndex]
         let offset = index - entry.firstPage
@@ -488,6 +701,28 @@ struct FocusPageMap {
             suppliedWordRanges: verse.suppliedWordRanges,
             lastVerseNumber: chapter.verses.last?.number ?? verse.number
         ))
+    }
+
+    /// The verse pages (not the title page) of the chapter that `index` is in.
+    func versePages(inChapterContaining index: Int) -> ClosedRange<Int>? {
+        guard let entry = entry(containing: index), entry.verseCount > 0 else { return nil }
+        return (entry.firstPage + 1)...(entry.firstPage + entry.verseCount)
+    }
+
+    /// The chapter whose pages include `index`: the last one whose title page is at or before it.
+    private func entry(containing index: Int) -> ChapterEntry? {
+        guard index >= 0, index < pageCount, !chapters.isEmpty else { return nil }
+        var low = 0
+        var high = chapters.count - 1
+        while low < high {
+            let mid = (low + high + 1) / 2
+            if chapters[mid].firstPage <= index {
+                low = mid
+            } else {
+                high = mid - 1
+            }
+        }
+        return chapters[low]
     }
 
     /// The page showing a verse, or its chapter's title page if the verse does not exist.
@@ -544,17 +779,16 @@ private struct FocusPageView: View {
 /// A short hairline that fills as the reader moves through the chapter.
 private struct FocusChapterProgress: View {
     let fraction: Double
-
-    private static let width: CGFloat = 48
+    var width: CGFloat = 48
 
     var body: some View {
         Capsule()
             .fill(.secondary.opacity(0.25))
-            .frame(width: Self.width, height: 2)
+            .frame(width: width, height: 2)
             .overlay(alignment: .leading) {
                 Capsule()
                     .fill(.secondary)
-                    .frame(width: Self.width * min(max(fraction, 0), 1), height: 2)
+                    .frame(width: width * min(max(fraction, 0), 1), height: 2)
             }
     }
 }

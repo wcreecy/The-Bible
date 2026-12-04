@@ -206,7 +206,8 @@ extension ReadingView {
             initialLocation: FocusVerseLocation(
                 bookName: viewModel.currentBook.name,
                 chapterNumber: viewModel.currentChapter.number,
-                verseNumber: viewModel.currentVerse
+                // The verse on screen, not the last one tapped.
+                verseNumber: viewModel.visibleVerseNumber
             ),
             readerFontSize: readerFontSize,
             onLocationChange: { location in

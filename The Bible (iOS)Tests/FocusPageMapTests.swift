@@ -79,6 +79,20 @@ struct FocusPageMapTests {
         #expect(chapterNumber == 8)
     }
 
+    /// Hold and drag moves through one chapter's verses, from anywhere in it, title page included.
+    @Test func aScrubCoversExactlyItsChaptersVerses() async throws {
+        let (map, _) = try await kjvMap()
+        let first = try #require(map.index(of: FocusVerseLocation(bookName: "Psalms", chapterNumber: 119, verseNumber: 1)))
+        let last = try #require(map.index(of: FocusVerseLocation(bookName: "Psalms", chapterNumber: 119, verseNumber: 176)))
+
+        for index in [first - 1, first, first + 60, last] {
+            #expect(map.versePages(inChapterContaining: index) == first...last)
+        }
+        #expect(map.versePages(inChapterContaining: last + 1) != first...last)
+        #expect(map.versePages(inChapterContaining: -1) == nil)
+        #expect(map.versePages(inChapterContaining: map.pageCount) == nil)
+    }
+
     /// Choosing just a book in Go to Verse asks for verse 0, which opens the chapter's title page.
     @Test func aVerseThatDoesNotExistOpensItsChaptersTitlePage() async throws {
         let (map, _) = try await kjvMap()
