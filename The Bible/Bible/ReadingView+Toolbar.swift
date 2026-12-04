@@ -87,8 +87,8 @@ extension ReadingView {
         } label: {
             Image(systemName: "arrow.up.left.and.arrow.down.right")
         }
-        .accessibilityLabel("Enter Focus Mode")
-        .accessibilityHint("Hides the toolbar and shows only the text")
+        .accessibilityLabel("Read Verse by Verse")
+        .accessibilityHint("Shows one verse at a time, with nothing else on screen")
     }
 
     private var readerOptionsMenu: some View {
@@ -112,7 +112,7 @@ extension ReadingView {
             Button {
                 presentFocusMode()
             } label: {
-                Label("Enter Focus Mode", systemImage: "arrow.up.left.and.arrow.down.right")
+                Label("Read Verse by Verse", systemImage: "arrow.up.left.and.arrow.down.right")
             }
         } label: {
             Image(systemName: "ellipsis.circle")
@@ -121,7 +121,7 @@ extension ReadingView {
             displayOptions
         }
         .accessibilityLabel("Reader Options")
-        .accessibilityHint("Enter Focus Mode, change text size or translation, or open chapter insights")
+        .accessibilityHint("Read verse by verse, change text size or translation, or open chapter insights")
     }
 
     private var titleButton: some View {

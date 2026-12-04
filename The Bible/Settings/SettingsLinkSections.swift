@@ -150,7 +150,7 @@ struct SettingsBibleLinksSection: View {
 
     private var bibleReaderSummary: LocalizedStringResource {
         if focusReadingEnabled {
-            "Opens in Focus Mode"
+            "Opens verse by verse"
         } else if showsReadProgress {
             "Reading progress on"
         } else {
@@ -291,8 +291,8 @@ struct SettingsReadingProgressSection: View {
 
             Toggle(isOn: $focusReadingEnabled) {
                 SettingsNavigationRow(
-                    title: "Open in Focus Mode",
-                    subtitle: "Start the reader in Focus Mode, one verse at a time",
+                    title: "Open Verse by Verse",
+                    subtitle: "Start the reader one verse at a time",
                     systemImage: "arrow.up.left.and.arrow.down.right"
                 )
             }

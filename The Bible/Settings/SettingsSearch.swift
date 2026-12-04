@@ -80,7 +80,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .contextualTips:
             ["Hints", "Help", "Tips"]
         case .bibleReader:
-            ["Translation", "Verse Markers", "Bookmark", "Pinned Verse", "Favorites", "Notes", "Scripture Connections", "Cross-References", "Read Progress", "Focus Mode", "Supplied Words", "Italics", "KJV"]
+            ["Translation", "Verse Markers", "Bookmark", "Pinned Verse", "Favorites", "Notes", "Scripture Connections", "Cross-References", "Read Progress", "Verse by Verse", "Focus Mode", "Supplied Words", "Italics", "KJV"]
         case .dailyGoal:
             ["Reading Minutes", "Streak", "Streak Reminder", "Goal"]
         case .verseOfTheDay:

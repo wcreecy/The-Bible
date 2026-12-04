@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct FocusReadingView: View {
     let initialLocation: FocusVerseLocation
@@ -22,6 +23,13 @@ struct FocusReadingView: View {
     @State private var chapterInsightsDismissal = StudySheetDismissal()
     @State private var verseToast = VerseActionToastState()
     @AppStorage(AppStorageKey.hasSeenFocusModeControlsHint) private var hasSeenControlsHint = false
+    @Environment(\.scenePhase) private var scenePhase
+    /// Lets the screen sleep once the page has gone untouched for `screenAwakeLimit`.
+    @State private var screenSleepTask: Task<Void, Never>?
+
+    /// How long the screen stays on with no page turn or tap: long enough to stay with one
+    /// verse, short enough that a phone set down doesn't stay lit.
+    static let screenAwakeLimit: TimeInterval = 30 * 60
 
     // Maps page numbers to Bible locations; pages themselves are built only when shown.
     private let pageMap: FocusPageMap
@@ -58,6 +66,7 @@ struct FocusReadingView: View {
 
     /// Reports the page the reader has settled on, once per page.
     private func reportSettledPage() {
+        keepScreenAwake()
         guard visiblePageIndex != lastReportedPageIndex else { return }
         lastReportedPageIndex = visiblePageIndex
         guard let page = visiblePage else {
@@ -103,10 +112,10 @@ struct FocusReadingView: View {
             // The controls stay up until the next tap on the page; there is no timer.
             .onTapGesture(perform: toggleControls)
             .accessibilityAction(
-                named: showsControls ? "Hide Focus Mode Controls" : "Show Focus Mode Controls",
+                named: showsControls ? "Hide Controls" : "Show Controls",
                 toggleControls
             )
-            .accessibilityAction(named: "Exit Focus Mode", onExit)
+            .accessibilityAction(named: "Exit Verse by Verse", onExit)
 
             if showsControls {
                 FocusControls(
@@ -130,7 +139,13 @@ struct FocusReadingView: View {
                     .padding(.bottom, 20)
             }
         }
-        .background(Color(uiColor: .systemBackground))
+        // The same background the reader uses, from Settings.
+        .background(AppBackgroundView(tab: .bible))
+        .onDisappear(perform: allowScreenSleep)
+        .onChange(of: scenePhase) { _, phase in
+            // Back from another app or the Lock Screen: keep the screen on again.
+            if phase == .active { keepScreenAwake() }
+        }
         // Sits above the controls bar, which is where the verse menu lives.
         .verseActionToast($verseToast, bottomPadding: controlsHeight + 28)
         .sheet(isPresented: $isLocationPickerPresented) {
@@ -168,10 +183,27 @@ struct FocusReadingView: View {
     }
 
     private func toggleControls() {
+        keepScreenAwake()
         withAnimation(.snappy) {
             showsControls.toggle()
         }
         hasSeenControlsHint = true
+    }
+
+    /// Keeps the screen on for `screenAwakeLimit` from now. Leaving lets it sleep right away.
+    private func keepScreenAwake() {
+        UIApplication.shared.isIdleTimerDisabled = true
+        screenSleepTask?.cancel()
+        screenSleepTask = Task {
+            try? await Task.sleep(for: .seconds(Self.screenAwakeLimit))
+            guard !Task.isCancelled else { return }
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    private func allowScreenSleep() {
+        screenSleepTask?.cancel()
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 }
 
@@ -234,7 +266,7 @@ private struct FocusControls: View {
             Button(action: onExit) {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel("Exit Focus Mode")
+            .accessibilityLabel("Exit Verse by Verse")
         }
         .font(.headline)
         .buttonStyle(.plain)
@@ -283,8 +315,10 @@ private struct FocusVersePage: View {
                     .minimumScaleFactor(Self.minimumScale)
             }
 
-            Text(verse.location.reference)
+            // Where this verse falls in its chapter, so a long chapter's end is in sight.
+            Text(verse.lastVerseNumber > 1 ? "\(verse.location.reference) · \(verse.location.verseNumber) of \(verse.lastVerseNumber)" : verse.location.reference)
                 .font(.footnote.weight(.medium))
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
@@ -294,6 +328,7 @@ private struct FocusVersePage: View {
         .padding(32)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(verse.location.reference), \(verse.text.isEmpty ? Verse.omittedNote(in: BibleRepository.shared.activeTranslation) : verse.text)")
+        .accessibilityValue(verse.lastVerseNumber > 1 ? "Verse \(verse.location.verseNumber) of \(verse.lastVerseNumber)" : "")
     }
 }
 
@@ -443,7 +478,8 @@ struct FocusPageMap {
             location: FocusVerseLocation(bookName: book.name, chapterNumber: chapter.number, verseNumber: verse.number),
             text: verse.text,
             redLetterRanges: verse.redLetterRanges,
-            suppliedWordRanges: verse.suppliedWordRanges
+            suppliedWordRanges: verse.suppliedWordRanges,
+            lastVerseNumber: chapter.verses.last?.number ?? verse.number
         ))
     }
 
@@ -470,6 +506,8 @@ struct FocusVerse {
     let text: String
     let redLetterRanges: [Range<Int>]
     let suppliedWordRanges: [Range<Int>]
+    /// The chapter's last verse number, for "16 of 36"; 0 when unknown.
+    var lastVerseNumber = 0
 
     func attributedText(italicizingSuppliedWords: Bool) -> AttributedString {
         RedLetterText.attributedText(
@@ -517,7 +555,8 @@ private struct FocusChapterMarkerPage: View {
             location: FocusVerseLocation(bookName: "Esther", chapterNumber: 8, verseNumber: 9),
             text: "Then were the king’s scribes called at that time in the third month, that is, the month Sivan, on the three and twentieth day thereof; and it was written according to all that Mordecai commanded unto the Jews, and to the lieutenants, and the deputies and rulers of the provinces which are from India unto Ethiopia, an hundred twenty and seven provinces, unto every province according to the writing thereof, and unto every people after their language, and to the Jews according to their writing, and according to their language.",
             redLetterRanges: [],
-            suppliedWordRanges: []
+            suppliedWordRanges: [],
+            lastVerseNumber: 17
         ),
         readerFontSize: 17
     )
