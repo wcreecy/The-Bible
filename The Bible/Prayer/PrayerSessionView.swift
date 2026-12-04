@@ -288,7 +288,13 @@ struct PrayerSessionView: View {
                 Button {
                     withAnimation { proxy.scrollTo(pageIDs[index - 1], anchor: .top) }
                 } label: {
-                    Label("Previous", systemImage: "chevron.up")
+                    // Topic pages carry three buttons; on narrower phones drop
+                    // to the chevron alone rather than wrapping the title.
+                    ViewThatFits(in: .horizontal) {
+                        Label("Previous", systemImage: "chevron.up")
+                        Label("Previous", systemImage: "chevron.up")
+                            .labelStyle(.iconOnly)
+                    }
                 }
             }
             Spacer()
@@ -314,6 +320,7 @@ struct PrayerSessionView: View {
             }
         }
         .font(.footnote.weight(.medium))
+        .lineLimit(1)
         .buttonStyle(.glass)
         .controlSize(.regular)
         .frame(maxWidth: .infinity)

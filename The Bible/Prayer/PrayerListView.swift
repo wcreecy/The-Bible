@@ -148,25 +148,25 @@ struct PrayerListView: View {
                 .accessibilityIdentifier("prayerListToolbarPrayButton")
             }
         }
+        // Reminders are a setting, not something to add, so they have their own button.
+        ToolbarItem(placement: .primaryAction) {
+            Button("Prayer Reminders", systemImage: "bell") {
+                showsReminders = true
+            }
+            .accessibilityIdentifier("prayerListRemindersButton")
+        }
+        // Only ways to add. Reordering lists is in each list's menu.
         ToolbarItem(placement: .primaryAction) {
             Menu("Add", systemImage: "plus") {
                 Button("New Topic", systemImage: "hands.sparkles") {
                     editor = EditorTarget()
                 }
-                Button("Paste Multiple Requests", systemImage: "doc.on.clipboard") {
+                Button("Add Several Topics…", systemImage: "text.badge.plus") {
                     showsBulkEntry = true
                 }
                 Button("New List", systemImage: "list.bullet") {
                     listNameDraft = ""
                     isAddingList = true
-                }
-                Button("Prayer Reminders", systemImage: "bell") {
-                    showsReminders = true
-                }
-                if lists.count > 1 {
-                    Button("Reorder Lists", systemImage: "arrow.up.arrow.down") {
-                        showsReorderLists = true
-                    }
                 }
             }
             .accessibilityIdentifier("prayerListAddMenu")

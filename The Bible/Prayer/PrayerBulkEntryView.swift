@@ -58,9 +58,9 @@ struct PrayerBulkEntryView: View {
                         .frame(minHeight: 220)
                         .accessibilityLabel("Requests, one per line")
                 } header: {
-                    Text("Paste Multiple Requests")
+                    Text("One Topic per Line")
                 } footer: {
-                    Text("Put each request on its own line. Blank lines are ignored. Nothing is saved until you review the preview and tap Save.")
+                    Text("Type or paste your requests, each on its own line. Blank lines are ignored. Nothing is saved until you review the preview and tap Save.")
                 }
                 Button("Preview Requests") {
                     requests = PrayerBulkEntry.titles(from: text).map { PrayerImportRequest(title: $0) }
@@ -69,7 +69,7 @@ struct PrayerBulkEntryView: View {
                 .disabled(PrayerBulkEntry.titles(from: text).isEmpty)
             }
         }
-        .navigationTitle("Add Requests")
+        .navigationTitle("Add Several Topics")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
