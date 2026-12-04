@@ -18,6 +18,11 @@ release, skim it for anything no longer true.
 | `Scripts/` | Python pipeline that builds the bundled content. See `Scripts/README.md`. |
 | `PerformanceBudgets.md` | Launch, navigation, and search time targets. |
 
+Navigator organization: `App/` groups navigation, persistence, and developer tools; `Bible/`
+groups reader, search, and verse sharing; `Games/` groups shared UI, stats, and support;
+`Home/` groups layout and today's challenge. Unit tests are grouped by feature, with shared
+helpers in `Support/`. Test resources stay at their existing paths for the content scripts.
+
 Project conventions: Swift 5 language mode with main-actor default isolation; `@Observable`, no
 Combine. Folders are synchronized with the Xcode project, so new files join the target automatically.
 
