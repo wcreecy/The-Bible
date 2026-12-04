@@ -213,8 +213,8 @@ final class BibleTriviaGameModel {
     /// Starts a round from the chosen level and topic.
     func startRound() {
         let eligible = eligibleQuestions
-        let roundSize = Self.questionsPerRound
-        guard eligible.count >= roundSize else {
+        let roundSize = reviewQuestionIDs.isEmpty ? Self.questionsPerRound : min(Self.questionsPerRound, eligible.count)
+        guard roundSize > 0, eligible.count >= roundSize else {
             phase = .unavailable
             return
         }

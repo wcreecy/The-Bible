@@ -123,13 +123,13 @@ final class WhoAmIGameViewModel {
         entries.filter { $0.matchesDifficulty(difficulty) }
     }
 
-    /// A review needs a full game's worth of missed questions, like every game's Review Round.
+    /// A review can play even a single due question.
     /// It counts the misses it can replay, the way the Review Round does: a person missed both
     /// ways is two misses but one question.
     var isReady: Bool {
         guard !reviewQuestionIDs.isEmpty else { return eligibleEntries.count >= 4 }
         let replayable = Set(reviewEntries.flatMap(reviewIDs(for:))).intersection(reviewQuestionIDs)
-        return replayable.count >= MissedGameQuestionStore.reviewRoundSize
+        return !replayable.isEmpty
     }
 
     /// Every ID a miss of this person's question may be saved under: the question's own, the
@@ -407,6 +407,12 @@ final class WhoAmIGameViewModel {
                 missedQuestions.resolveReviewQuestion(game: .whoAmI, mode: Self.reviewModeName, questionID: id)
             }
         } else if !correct, let current {
+            // Legacy IDs may also stand for this person. Reschedule every selected
+            // alias so an incorrect answer cannot leave an old ID immediately due.
+            for id in reviewIDs(for: current) where reviewQuestionIDs.contains(id) && id != current.questionID {
+                missedQuestions.record(game: .whoAmI, mode: Self.reviewModeName,
+                    bookNames: current.books, topic: "Bible people", questionID: id)
+            }
             missedQuestions.record(
                 game: .whoAmI,
                 mode: Self.reviewModeName,

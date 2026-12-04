@@ -132,6 +132,8 @@ struct QuizLastBookStandingTests {
             #expect(missed.reviewCount(for: mode) == 1)
             #expect(missed.reviewCount(for: MissedGameQuestionStore.ReviewMode(game: .bibleQuiz)) == 0)
 
+            missed.record(game: .bibleQuiz, mode: QuizMode.lastBookStanding.rawValue, bookNames: [],
+                topic: "Test", questionID: current.reviewID, date: Date().addingTimeInterval(-2 * 86_400))
             let review = QuizGameViewModel(reviewQuestionIDs: [current.reviewID], mode: .lastBookStanding, missedQuestions: missed)
             await review.prepareFilter()
             review.startQuiz()
@@ -140,7 +142,8 @@ struct QuizLastBookStandingTests {
             #expect(question.options.count == review.difficulty.boardSize)
 
             review.selectOption(question.correctAnswer)
-            #expect(missed.reviewCount(for: mode) == 0)
+            #expect(missed.dueCount(for: mode) == 0)
+            #expect(missed.cloudPayload().entries.first?.successfulReviews == 1)
             review.resetToSetup()
         }
     }

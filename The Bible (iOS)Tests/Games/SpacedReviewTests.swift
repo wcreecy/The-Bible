@@ -38,6 +38,17 @@ struct SpacedReviewTests {
         #expect(store.cloudPayload().tombstones.count == 1)
     }
 
+    @Test func reviewingAnOlderQuestionKeepsItInTheBoundedCloudPayload() {
+        let store = MissedGameQuestionStore(entries: [])
+        record(store, id: "older", at: day(-3, after: start))
+        for index in 0..<310 {
+            record(store, id: "q\(index)", at: day(-2, after: start).addingTimeInterval(Double(index)))
+        }
+        #expect(!store.cloudPayload().entries.contains { $0.questionID == "older" })
+        store.resolveReviewQuestion(game: .bibleQuiz, questionID: "older", date: start)
+        #expect(store.cloudPayload().entries.contains { $0.questionID == "older" && $0.successfulReviews == 1 })
+    }
+
     @Test func anotherMissRestartsTheSequence() throws {
         let store = MissedGameQuestionStore(entries: [])
         record(store, at: start)

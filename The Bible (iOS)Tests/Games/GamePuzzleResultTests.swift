@@ -178,7 +178,7 @@ struct GamePuzzleResultTests {
     }
 
     @Test
-    func placingABookCorrectlyRetiresItsMiss() {
+    func placingABookCorrectlySchedulesItsNextReview() {
         let store = MissedGameQuestionStore(entries: [
             MissedGameQuestionStore.Entry(
                 id: UUID(),
@@ -193,6 +193,7 @@ struct GamePuzzleResultTests {
 
         store.resolveReviewQuestion(game: .bookOrder, questionID: "Nahum")
 
-        #expect(!store.containsMiss(game: .bookOrder, questionID: "Nahum"))
+        #expect(store.containsMiss(game: .bookOrder, questionID: "Nahum"))
+        #expect(store.dueCount(for: .init(game: .bookOrder)) == 0)
     }
 }

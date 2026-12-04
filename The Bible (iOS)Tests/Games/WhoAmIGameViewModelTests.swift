@@ -251,13 +251,13 @@ struct WhoAmIGameViewModelTests {
         #expect(asked == missedIDs)
     }
 
-    @Test func aReviewNeedsTenMissedQuestions() async throws {
+    @Test func aReviewCanStartWithOneMissedQuestion() async throws {
         let loader = WhoAmIGameViewModel(missedQuestions: MissedGameQuestionStore(entries: []))
         await loader.loadData()
-        let nineIDs = Set(loader.entries.prefix(9).map(\.questionID))
+        let nineIDs = Set(loader.entries.prefix(1).map(\.questionID))
 
         let review = await reviewGame(ids: nineIDs, missed: MissedGameQuestionStore(entries: []))
-        #expect(!review.isReady)
+        #expect(review.isReady)
     }
 
     @Test func anOlderMissSavedByPersonBringsBackTheirQuestionAndClearsIt() async throws {
@@ -267,7 +267,7 @@ struct WhoAmIGameViewModelTests {
 
         let missed = MissedGameQuestionStore(entries: [])
         for id in personIDs {
-            missed.record(game: .whoAmI, bookNames: [], topic: "Bible people", questionID: id)
+            missed.record(game: .whoAmI, bookNames: [], topic: "Bible people", questionID: id, date: Date().addingTimeInterval(-2 * 86_400))
         }
         let review = await reviewGame(ids: Set(personIDs), missed: missed)
         #expect(review.isReady)
@@ -275,7 +275,8 @@ struct WhoAmIGameViewModelTests {
         review.startGame()
         let first = try #require(review.current)
         review.select(review.correctChoice)
-        #expect(!missed.containsMiss(game: .whoAmI, questionID: String(first.id)))
+        #expect(missed.containsMiss(game: .whoAmI, questionID: String(first.id)))
+        #expect(missed.cloudPayload().entries.first { $0.questionID == String(first.id) }?.successfulReviews == 1)
     }
 
     /// Who? no longer asks Name → Clue. Those misses come back as the person's clue question,
@@ -291,7 +292,7 @@ struct WhoAmIGameViewModelTests {
 
         let missed = MissedGameQuestionStore(entries: [])
         for question in picks {
-            missed.record(game: .whoAmI, mode: "nameToClue", bookNames: [], topic: "Bible people", questionID: question.id)
+            missed.record(game: .whoAmI, mode: "nameToClue", bookNames: [], topic: "Bible people", questionID: question.id, date: Date().addingTimeInterval(-2 * 86_400))
         }
         // Saved under the old mode, they count toward Clue → Name's review.
         #expect(missed.reviewCount(for: .whoAmI, mode: WhoAmIGameViewModel.reviewModeName) == 10)
@@ -303,7 +304,7 @@ struct WhoAmIGameViewModelTests {
         #expect(first.questionMode == .factToPerson)
         let retiredID = try #require(picks.first { $0.sourcePersonID == first.id }?.id)
         review.select(review.correctChoice)
-        #expect(!missed.containsMiss(game: .whoAmI, mode: "nameToClue", questionID: retiredID))
-        #expect(missed.reviewCount(for: .whoAmI) == 9)
+        #expect(missed.containsMiss(game: .whoAmI, mode: "nameToClue", questionID: retiredID))
+        #expect(missed.dueCount(for: .init(game: .whoAmI)) == 9)
     }
 }

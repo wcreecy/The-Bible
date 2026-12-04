@@ -59,7 +59,7 @@ struct GameRoundSummaryView: View {
                 ReviewRoundResultCard(
                     cleared: summary.entries.count { $0.outcome == .correct },
                     stillToReview: summary.entries.count { $0.outcome != .correct },
-                    remaining: MissedGameQuestionStore.shared.reviewCount(for: reviewRound.mode.reviewMode),
+                    remaining: MissedGameQuestionStore.shared.dueCount(for: reviewRound.mode.reviewMode),
                     gameTitle: reviewRound.game.title
                 )
             }
@@ -127,7 +127,7 @@ struct GameRoundSummaryView: View {
             .padding(.top, 4)
     }
 
-    /// Another review needs a full round of missed questions left.
+    /// Another review needs at least one due question left.
     private var canReviewAgain: Bool {
         reviewRound?.canReviewAgain ?? false
     }
@@ -149,7 +149,7 @@ struct GameRoundSummaryView: View {
             }
 
             if reviewRound != nil, !canReviewAgain {
-                Text("Another review unlocks at \(MissedGameQuestionStore.reviewRoundSize) missed questions.")
+                Text("You’re up to date for this mode. Missed questions return the next day; correct answers are spaced further apart.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -746,9 +746,9 @@ private struct ReviewRoundResultCard: View {
                 .foregroundStyle(.purple)
 
             HStack(spacing: 12) {
-                stat(cleared, label: "Cleared", tint: GameFeedbackColor.correct(colorBlind: colorBlind))
-                stat(stillToReview, label: "Still to review", tint: .orange)
-                stat(remaining, label: "Left in \(String(localized: gameTitle))", tint: .purple)
+                stat(cleared, label: "Correct", tint: GameFeedbackColor.correct(colorBlind: colorBlind))
+                stat(stillToReview, label: "Revisit tomorrow", tint: .orange)
+                stat(remaining, label: "Ready now", tint: .purple)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -756,7 +756,7 @@ private struct ReviewRoundResultCard: View {
         .background(Color.purple.opacity(0.08), in: RoundedRectangle(cornerRadius: AppDesignMetrics.cardCornerRadius, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Review Round")
-        .accessibilityValue(Text("Cleared \(cleared) questions, \(stillToReview) still to review, \(remaining) left in \(String(localized: gameTitle))"))
+        .accessibilityValue(Text("\(cleared) correct answers, \(stillToReview) to revisit tomorrow, \(remaining) ready now in \(String(localized: gameTitle))"))
     }
 
     private func stat(_ value: Int, label: LocalizedStringKey, tint: Color) -> some View {

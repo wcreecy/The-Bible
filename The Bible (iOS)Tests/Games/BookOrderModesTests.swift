@@ -244,11 +244,15 @@ struct BookOrderModesTests {
             game.choose(wrong)
             #expect(missed.containsMiss(game: .bookOrder, questionID: question.book))
 
+            missed.record(game: .bookOrder, bookNames: [question.book], topic: "Book order", questionID: question.book,
+                date: Date().addingTimeInterval(-2 * 86_400))
             let review = round(.missingBook, missed: missed, reviewBooks: [question.book])
             #expect(review.questions.count == 1)
             #expect(review.current?.correctAnswer == question.book)
             review.choose(question.book)
-            #expect(!missed.containsMiss(game: .bookOrder, questionID: question.book))
+            #expect(missed.containsMiss(game: .bookOrder, questionID: question.book))
+            #expect(missed.dueCount(for: .init(game: .bookOrder)) == 0)
+            #expect(missed.cloudPayload().entries.first?.successfulReviews == 1)
         }
     }
 
@@ -281,11 +285,14 @@ struct BookOrderModesTests {
 
     @Test func aBeforeOrAfterReviewClearsAMissAnsweredRight() async {
         let missed = MissedGameQuestionStore(entries: [])
-        missed.record(game: .bookOrder, mode: "beforeAfter", bookNames: ["Ruth"], topic: "Book order", questionID: "Ruth")
+        missed.record(game: .bookOrder, mode: "beforeAfter", bookNames: ["Ruth"], topic: "Book order", questionID: "Ruth",
+            date: Date().addingTimeInterval(-2 * 86_400))
         await withRestoredDefaults {
             let review = round(.beforeAfter, missed: missed, reviewBooks: ["Ruth"])
             review.choose(review.current!.correctAnswer)
-            #expect(!missed.containsMiss(game: .bookOrder, mode: "beforeAfter", questionID: "Ruth"))
+            #expect(missed.containsMiss(game: .bookOrder, mode: "beforeAfter", questionID: "Ruth"))
+            #expect(missed.dueCount(for: .init(game: .bookOrder, mode: "beforeAfter")) == 0)
+            #expect(missed.cloudPayload().entries.first?.successfulReviews == 1)
         }
     }
 

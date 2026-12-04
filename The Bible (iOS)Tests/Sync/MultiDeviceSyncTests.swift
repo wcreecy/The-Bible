@@ -9,6 +9,25 @@ import Testing
 struct MultiDeviceSyncTests {
     private let today = Date()
 
+    @Test
+    func spacedReviewProgressSurvivesAnOfflineDeviceSync() throws {
+        let missedAt = Date().addingTimeInterval(-2 * 86_400)
+        let phone = MissedGameQuestionStore(entries: [])
+        phone.record(game: .bibleQuiz, bookNames: ["John"], topic: "Test", questionID: "q1", date: missedAt)
+        let tablet = MissedGameQuestionStore(entries: phone.cloudPayload().entries)
+        let stale = tablet.cloudPayload()
+        phone.resolveReviewQuestion(game: .bibleQuiz, questionID: "q1")
+        let downloaded = try JSONDecoder().decode(MissedGameQuestionStore.CloudPayload.self,
+            from: JSONEncoder().encode(phone.cloudPayload()))
+        tablet.merge(downloaded)
+        phone.merge(stale)
+        let mode = MissedGameQuestionStore.ReviewMode(game: .bibleQuiz)
+        #expect(phone.dueCount(for: mode) == 0)
+        #expect(tablet.dueCount(for: mode) == 0)
+        #expect(Set(phone.cloudPayload().entries) == Set(tablet.cloudPayload().entries))
+        #expect(tablet.cloudPayload().entries.first?.successfulReviews == 1)
+    }
+
     // MARK: - Helpers
 
     private func read(_ seconds: Int, of book: String = "John", on device: SimulatedDevice) {

@@ -38,6 +38,7 @@ struct GameNavigationTitle: View {
 struct GamesView: View {
     @Binding var path: NavigationPath
 
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \Favorite.createdAt, order: .reverse) private var favorites: [Favorite]
@@ -255,6 +256,9 @@ struct GamesView: View {
             refreshPromptCycleIfNeeded()
             refreshProgress()
             openPendingGameIfNeeded()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshProgress() }
         }
         .onChange(of: favorites.count) {
             cachedRecommendation = makeRecommendation()

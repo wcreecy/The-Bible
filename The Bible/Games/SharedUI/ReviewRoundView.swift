@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - The games and modes a review can replay
 
 /// A game on the review list. Its misses are counted, and replayed, in each of its modes;
-/// a game is ready to review once any one mode has a full round of misses.
+/// a game is ready whenever one of its modes has a question due.
 enum ReviewGame: String, CaseIterable, Identifiable {
     case quiz
     case trivia
@@ -87,7 +87,7 @@ enum ReviewGame: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The modes with a full round of misses, read fresh from the store.
+    /// The modes with due questions, read fresh from the store.
     var readyModes: [ReviewGameMode] {
         modes.filter { MissedGameQuestionStore.shared.isReviewReady($0.reviewMode) }
     }
@@ -123,6 +123,7 @@ struct ReviewGameMode: Identifiable, Hashable {
 // MARK: - Review list
 
 struct ReviewRoundView: View {
+    @Environment(\.scenePhase) private var scenePhase
     private let selectedGame: ReviewGame?
     @State private var progress: [ReviewRoundProgress] = []
     @State private var expandedGames: Set<ReviewGame> = []
@@ -177,6 +178,9 @@ struct ReviewRoundView: View {
                 }
                 // Counts change after a review, so they're read again on return.
                 .onAppear { progress = ReviewRoundProgress.all() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { progress = ReviewRoundProgress.all() }
+                }
             }
         }
     }
@@ -192,7 +196,7 @@ struct ReviewRoundView: View {
 }
 
 /// One game on a review list: its name and Play while collapsed, and each mode's missed
-/// questions toward a round once expanded. Play is on once any mode has a full round.
+/// due questions once expanded. Play is available whenever any mode has a due question.
 struct ReviewGameRow: View {
     let progress: ReviewRoundProgress
     @Binding var isExpanded: Bool
@@ -232,20 +236,19 @@ struct ReviewGameRow: View {
                     .accessibilityLabel(Text("Play \(progress.game.title) review"))
                     .accessibilityHint(progress.isReady
                         ? Text("Opens the start page.")
-                        : Text("Needs \(MissedGameQuestionStore.reviewRoundSize) missed questions in one mode."))
+                        : Text("Questions will be ready when their next review is due."))
             }
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(progress.modeCounts, id: \.mode) { item in
-                        let isReady = item.count >= MissedGameQuestionStore.reviewRoundSize
+                        let isReady = item.count > 0
                         HStack {
                             Text(item.mode.title)
                                 .font(usesExpandedLayout ? .subheadline : .caption)
                             Spacer()
-                            // Every missed question counts, so a mode can show 40 / 10; a round
-                            // plays 10 of them at a time.
-                            Text("\(item.count) / \(MissedGameQuestionStore.reviewRoundSize)")
+                            // A session asks up to 10 of these due questions.
+                            Text("\(item.count) ready to revisit")
                                 .font((usesExpandedLayout ? Font.subheadline : .caption).monospacedDigit().weight(isReady ? .semibold : .regular))
                                 .foregroundStyle(isReady ? progress.game.tint : .secondary)
                         }
@@ -266,14 +269,14 @@ struct ReviewRoundContext {
     let game: ReviewGame
     /// The mode being reviewed.
     let mode: ReviewGameMode
-    /// The modes the start page offers: those with a full round, and the one being reviewed.
+    /// The modes the start page offers: those with due questions, and the one being reviewed.
     let modes: [ReviewGameMode]
     /// Switches the review to another mode, with that mode's missed questions.
     let selectMode: (ReviewGameMode) -> Void
     /// Starts another review of this mode's missed questions.
     let reviewAgain: () -> Void
 
-    /// Whether another full round of this mode's misses is left.
+    /// Whether this mode has any due questions left.
     var canReviewAgain: Bool { MissedGameQuestionStore.shared.isReviewReady(mode.reviewMode) }
 }
 
@@ -378,7 +381,7 @@ private struct ReviewRoundHeader: View {
                 .foregroundStyle(.purple)
             Text("Review missed questions")
                 .font(.title2.weight(.bold))
-            Text("Each game mode unlocks a review once it has \(MissedGameQuestionStore.reviewRoundSize) missed questions.")
+            Text("Revisit up to 10 questions at a time. Reviews are spaced 1, 3, 7, and 21 days apart. Four successful reviews retire a question; a miss brings it back the next day.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

@@ -20,7 +20,7 @@ struct BibleTriviaGameView: View {
                 BibleTriviaSetupScreen(
                     difficulty: $model.difficulty,
                     topic: $model.topic,
-                    questionsPerRound: 10,
+                    questionsPerRound: isReviewRound ? min(10, model.eligibleQuestions.count) : 10,
                     eligibleQuestionCount: model.eligibleQuestions.count,
                     isReviewRound: isReviewRound,
                     bestPoints: model.bestPoints,

@@ -49,6 +49,26 @@ struct BibleTriviaGameModelTests {
         }
     }
 
+    @Test func aReviewCanPlayOneDueQuestion() async throws {
+        try await withRestoredDefaults {
+            let store = MissedGameQuestionStore(entries: [])
+            let loader = BibleTriviaGameModel(missedQuestions: store, progressStore: BibleTriviaProgressStore(inMemory: [:]))
+            await loader.load()
+            let question = try #require(loader.eligibleQuestions.first)
+            let id = String(question.id)
+            store.record(game: .bibleTrivia, bookNames: [], topic: "Test", questionID: id,
+                date: Date().addingTimeInterval(-2 * 86_400))
+            let review = BibleTriviaGameModel(reviewQuestionIDs: [id], missedQuestions: store,
+                progressStore: BibleTriviaProgressStore(inMemory: [:]))
+            await review.load()
+            review.startRound()
+            #expect(review.currentQuestion?.id == question.id)
+            review.choose(question.correctAnswer)
+            #expect(store.cloudPayload().entries.first?.successfulReviews == 1)
+            #expect(store.dueCount(for: .init(game: .bibleTrivia)) == 0)
+        }
+    }
+
     // MARK: - Playing a round
 
     private static let passage = GamePassage(

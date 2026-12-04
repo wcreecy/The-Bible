@@ -340,7 +340,7 @@ struct TwoDeviceSyncScenarioTests {
     }
 
     @Test
-    func aQuestionRetiredOnOneDeviceIsNotBroughtBackByTheOther() {
+    func aQuestionRescheduledOnOneDeviceIsNotImmediatelyDueOnTheOther() {
         let oldMiss = miss("q1", daysAgo: 3)
         let phone = MissedGameQuestionStore(entries: [oldMiss])
         let tablet = MissedGameQuestionStore(entries: [oldMiss])

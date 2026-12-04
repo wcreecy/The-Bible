@@ -167,8 +167,8 @@ struct ReviewRoundStatusRow: View {
     /// before any game had missed questions.
     private var statusText: LocalizedStringResource {
         hasEligibleGame
-            ? "Replay missed questions."
-            : "Unlocks once a game mode has \(MissedGameQuestionStore.reviewRoundSize) missed questions."
+            ? "Questions are ready to revisit."
+            : "Nothing due right now. Missed questions return for a short review."
     }
 
     var body: some View {
@@ -206,8 +206,8 @@ struct ReviewRoundStatusRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(hasEligibleGame ? "Review Round, ready" : "Review Round, locked")
-            .accessibilityHint("Requires \(MissedGameQuestionStore.reviewRoundSize) replayable missed questions in one game mode.")
+            .accessibilityLabel(hasEligibleGame ? "Review Round, ready" : "Review Round, nothing due")
+            .accessibilityHint("Review questions when they are due, in sessions of up to 10.")
             .accessibilityIdentifier(hasEligibleGame ? "reviewRoundReady" : "reviewRoundLocked")
         }
         .tint(.primary)

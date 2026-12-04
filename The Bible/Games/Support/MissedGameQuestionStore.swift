@@ -188,15 +188,15 @@ final class MissedGameQuestionStore {
             entries.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
         }
         var entry = Entry(
-                id: UUID(),
-                game: game,
-                mode: reviewMode.mode,
-                bookNames: canonicalBooks,
-                chapterNumber: chapterNumber,
-                topic: topic,
-                questionID: questionID,
-                date: date
-            )
+            id: UUID(),
+            game: game,
+            mode: reviewMode.mode,
+            bookNames: canonicalBooks,
+            chapterNumber: chapterNumber,
+            topic: topic,
+            questionID: questionID,
+            date: date
+        )
         entry.dueDate = Self.reviewDate(after: 1, from: date)
         entry.successfulReviews = 0
         entries.append(entry)
@@ -224,8 +224,8 @@ final class MissedGameQuestionStore {
     }
 
     /// Whether this mode has any questions ready to revisit.
-    func isReviewReady(_ reviewMode: ReviewMode) -> Bool {
-        dueCount(for: reviewMode) > 0
+    func isReviewReady(_ reviewMode: ReviewMode, now: Date = Date()) -> Bool {
+        dueCount(for: reviewMode, now: now) > 0
     }
 
     /// Maximum number of due questions in one short review.
@@ -236,10 +236,10 @@ final class MissedGameQuestionStore {
         Array(Set(entries.map(\.reviewMode))).filter { dueCount(for: $0) >= max(1, minimumQuestions) }
     }
 
-    func questionIDsForReview(_ reviewMode: ReviewMode, count: Int = reviewRoundSize) -> [String] {
+    func questionIDsForReview(_ reviewMode: ReviewMode, count: Int = reviewRoundSize, now: Date = Date()) -> [String] {
         var seen = Set<String>()
         return entries
-            .filter { $0.reviewMode == reviewMode && $0.nextReviewDate <= Date() }
+            .filter { $0.reviewMode == reviewMode && $0.nextReviewDate <= now }
             .sorted {
                 if $0.nextReviewDate != $1.nextReviewDate { return $0.nextReviewDate < $1.nextReviewDate }
                 return $0.id.uuidString < $1.id.uuidString
@@ -278,6 +278,9 @@ final class MissedGameQuestionStore {
             tombstones.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
             tombstones.append(Tombstone(game: game, questionID: questionID, date: date, mode: reviewMode.mode))
         }
+        // Keep recently reviewed questions in the bounded cloud payload, even if the
+        // original miss is older than the other entries.
+        prune(now: date)
         save()
     }
 
@@ -321,8 +324,8 @@ final class MissedGameQuestionStore {
 
     /// Folds another device's history into this one. Returns whether anything changed.
     ///
-    /// A miss survives unless the same question was answered correctly in review *after* it
-    /// was recorded, so a question missed again later still comes back for review.
+    /// The newest answer determines the question's schedule. A retirement suppresses
+    /// older answers, while a later miss starts a new review sequence.
     @discardableResult
     func merge(_ remote: CloudPayload, now: Date = Date()) -> Bool {
         let originalEntries = entries
@@ -360,6 +363,7 @@ final class MissedGameQuestionStore {
             if ($0.successfulReviews ?? 0) != ($1.successfulReviews ?? 0) {
                 return ($0.successfulReviews ?? 0) < ($1.successfulReviews ?? 0)
             }
+            if $0.nextReviewDate != $1.nextReviewDate { return $0.nextReviewDate < $1.nextReviewDate }
             return $0.id.uuidString < $1.id.uuidString
         }) {
             guard seenIDs.insert(entry.id).inserted else { continue }

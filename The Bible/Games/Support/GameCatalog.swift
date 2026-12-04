@@ -183,8 +183,8 @@ struct ReviewRoundProgress: Identifiable {
     let modeCounts: [(mode: ReviewGameMode, count: Int)]
 
     var id: String { game.rawValue }
-    /// Ready once any one mode has a full round.
-    var isReady: Bool { modeCounts.contains { $0.count >= MissedGameQuestionStore.reviewRoundSize } }
+    /// Ready whenever any mode has a due question.
+    var isReady: Bool { modeCounts.contains { $0.count > 0 } }
 
     @MainActor
     static func all(store: MissedGameQuestionStore? = nil) -> [ReviewRoundProgress] {
@@ -192,7 +192,7 @@ struct ReviewRoundProgress: Identifiable {
         return ReviewGame.allCases.map { game in
             ReviewRoundProgress(
                 game: game,
-                modeCounts: game.modes.map { ($0, store.reviewCount(for: $0.reviewMode)) }
+                modeCounts: game.modes.map { ($0, store.dueCount(for: $0.reviewMode)) }
             )
         }
     }
