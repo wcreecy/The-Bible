@@ -55,14 +55,14 @@ struct ReviewRoundModeTests {
         #expect(store.reviewCount(for: .bookOrder, mode: "missingBook") == 0)
     }
 
-    @Test func aRightAnswerRetiresTheQuestionOnlyInItsMode() {
+    @Test func aRightAnswerReschedulesTheQuestionOnlyInItsMode() {
         let store = MissedGameQuestionStore(entries: [
             entry(.beatTheClock, mode: "classic", "person-1"),
             entry(.beatTheClock, mode: "firstAppearance", "person-1")
         ])
         store.resolveReviewQuestion(game: .beatTheClock, mode: "firstAppearance", questionID: "person-1")
 
-        #expect(!store.containsMiss(game: .beatTheClock, mode: "firstAppearance", questionID: "person-1"))
+        #expect(store.dueCount(for: ReviewMode(game: .beatTheClock, mode: "firstAppearance")) == 0)
         #expect(store.containsMiss(game: .beatTheClock, mode: "classic", questionID: "person-1"))
     }
 
@@ -80,7 +80,7 @@ struct ReviewRoundModeTests {
         #expect(store.reviewCount(for: .bibleTrivia) == 1)
         // And a right answer in that mode retires them.
         store.resolveReviewQuestion(game: .beatTheClock, mode: "classic", questionID: "person-1")
-        #expect(store.reviewCount(for: .beatTheClock) == 0)
+        #expect(store.dueCount(for: ReviewMode(game: .beatTheClock)) == 0)
     }
 
     @Test func countdownSurvivalAndRapidFireMissesAreReviewedAsClassic() {
@@ -95,7 +95,7 @@ struct ReviewRoundModeTests {
         #expect(store.reviewCount(for: .beatTheClock, mode: "survival") == 3)
         #expect(store.containsMiss(game: .beatTheClock, mode: "classic", questionID: "person-2"))
         store.resolveReviewQuestion(game: .beatTheClock, mode: "classic", questionID: "person-1")
-        #expect(store.reviewCount(for: .beatTheClock, mode: "classic") == 2)
+        #expect(store.dueCount(for: ReviewMode(game: .beatTheClock, mode: "classic")) == 2)
     }
 
     @Test func eachModeUnlocksItsOwnReview() {
@@ -105,8 +105,8 @@ struct ReviewRoundModeTests {
         )
 
         #expect(store.isReviewReady(ReviewMode(game: .beatTheClock, mode: "firstAppearance")))
-        #expect(!store.isReviewReady(ReviewMode(game: .beatTheClock, mode: "classic")))
-        #expect(store.reviewableModes() == [ReviewMode(game: .beatTheClock, mode: "firstAppearance")])
+        #expect(store.isReviewReady(ReviewMode(game: .beatTheClock, mode: "classic")))
+        #expect(Set(store.reviewableModes()) == [ReviewMode(game: .beatTheClock, mode: "firstAppearance"), ReviewMode(game: .beatTheClock, mode: "classic")])
         #expect(Set(store.questionIDsForReview(ReviewMode(game: .beatTheClock, mode: "firstAppearance"))).allSatisfy { $0.hasPrefix("person-") })
     }
 
@@ -124,7 +124,7 @@ struct ReviewRoundModeTests {
 
         // The tablet's retirement in Before or After? leaves the phone's Tap in Order miss alone.
         #expect(phone.containsMiss(game: .bookOrder, mode: "tapInOrder", questionID: "Ruth"))
-        #expect(!phone.containsMiss(game: .bookOrder, mode: "beforeAfter", questionID: "Ruth"))
+        #expect(phone.dueCount(for: ReviewMode(game: .bookOrder, mode: "beforeAfter")) == 0)
         #expect(phone.containsMiss(game: .bookOrder, mode: "beforeAfter", questionID: "Jude"))
     }
 
@@ -143,7 +143,7 @@ struct ReviewRoundModeTests {
 
     // MARK: - Review cards
 
-    @Test func aGameIsReadyOnceAnyModeHasAFullRound() {
+    @Test func aGameIsReadyOnceAnyModeHasDueQuestions() {
         let store = MissedGameQuestionStore(entries:
             (0..<10).map { entry(.bookOrder, mode: "whichSection", "Book \($0)") }
                 + (0..<3).map { entry(.bookOrder, mode: "tapInOrder", "Book \($0)") }
@@ -164,7 +164,7 @@ struct ReviewRoundModeTests {
 
     // MARK: - Book Order puzzles
 
-    @Test func aTapInOrderReviewIsTheMissedBooksAndClearsThoseTappedRight() async {
+    @Test func aTapInOrderReviewReschedulesTheMissedBooks() async {
         let missed = ["Revelation", "Ruth", "Genesis", "Jude"]
         let store = MissedGameQuestionStore(entries: missed.map { entry(.bookOrder, mode: "tapInOrder", $0) })
         await withRestoredDefaults {
@@ -182,7 +182,8 @@ struct ReviewRoundModeTests {
             }
             #expect(game.showResult)
             #expect(store.containsMiss(game: .bookOrder, mode: "tapInOrder", questionID: "Ruth"))
-            #expect(store.reviewCount(for: .bookOrder, mode: "tapInOrder") == 1)
+            #expect(store.reviewCount(for: .bookOrder, mode: "tapInOrder") == 4)
+            #expect(store.dueCount(for: ReviewMode(game: .bookOrder, mode: "tapInOrder")) == 0)
             // A review puzzle never sets a best time.
             #expect(!game.isNewBestTime)
         }
@@ -190,7 +191,7 @@ struct ReviewRoundModeTests {
 
     // MARK: - WORD
 
-    @Test func aWordReviewPlaysEachMissedWordAndClearsTheSolvedOnes() async {
+    @Test func aWordReviewPlaysEachMissedWordAndReschedulesTheSolvedOnes() async {
         let store = MissedGameQuestionStore(entries: [
             entry(.word, "GRACE"),
             entry(.word, "FAITH")
@@ -203,7 +204,8 @@ struct ReviewRoundModeTests {
             #expect(!game.isDailyRound)
             #expect(game.reviewWordNumber == 1)
             game.endRound(win: true)
-            #expect(!store.containsMiss(game: .word, questionID: first))
+            #expect(store.containsMiss(game: .word, questionID: first))
+            #expect(store.dueCount(for: ReviewMode(game: .word)) == 1)
 
             #expect(game.hasNextReviewWord)
             game.startNewRound(practice: true)
@@ -237,7 +239,7 @@ struct ReviewRoundModeTests {
         #expect(store.reviewCount(for: .word) == 3)
         #expect(Set(store.questionIDsForReview(game: .word)) == ["GRACE", "FAITH", "MERCY"])
         store.resolveReviewQuestion(game: .word, questionID: "GRACE")
-        #expect(store.reviewCount(for: .word) == 2)
+        #expect(store.dueCount(for: ReviewMode(game: .word)) == 2)
         #expect(ReviewGame.word.modes.count == 1)
     }
 }

@@ -61,6 +61,14 @@ final class MissedGameQuestionStore {
         /// A stable identifier that allows the original game to rebuild this question for review.
         let questionID: String?
         let date: Date
+        // Optional fields let older histories decode without discarding their misses.
+        var dueDate: Date?
+        var successfulReviews: Int?
+        var reviewedAt: Date?
+
+        /// Existing unscheduled misses are available immediately after upgrading.
+        var nextReviewDate: Date { dueDate ?? date }
+        var modifiedAt: Date { reviewedAt ?? date }
 
         init(
             id: UUID,
@@ -179,8 +187,7 @@ final class MissedGameQuestionStore {
         if let questionID {
             entries.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
         }
-        entries.append(
-            Entry(
+        var entry = Entry(
                 id: UUID(),
                 game: game,
                 mode: reviewMode.mode,
@@ -190,8 +197,10 @@ final class MissedGameQuestionStore {
                 questionID: questionID,
                 date: date
             )
-        )
-        prune()
+        entry.dueDate = Self.reviewDate(after: 1, from: date)
+        entry.successfulReviews = 0
+        entries.append(entry)
+        prune(now: date)
         save()
     }
 
@@ -207,29 +216,38 @@ final class MissedGameQuestionStore {
         reviewCount(for: ReviewMode(game: game, mode: mode))
     }
 
-    /// Whether this mode has enough misses for a review round.
-    func isReviewReady(_ reviewMode: ReviewMode) -> Bool {
-        reviewCount(for: reviewMode) >= Self.reviewRoundSize
+    /// Counts only questions whose next practice is due.
+    func dueCount(for reviewMode: ReviewMode, now: Date = Date()) -> Int {
+        Set(entries.compactMap { entry in
+            entry.reviewMode == reviewMode && entry.nextReviewDate <= now ? entry.questionID : nil
+        }).count
     }
 
-    /// How many missed questions a game needs before it offers a review round, and how many
-    /// a round asks. The one place this number is set.
+    /// Whether this mode has any questions ready to revisit.
+    func isReviewReady(_ reviewMode: ReviewMode) -> Bool {
+        dueCount(for: reviewMode) > 0
+    }
+
+    /// Maximum number of due questions in one short review.
     nonisolated static let reviewRoundSize = 10
 
     /// The games and modes with at least `minimumQuestions` misses to replay.
-    func reviewableModes(minimumQuestions: Int = reviewRoundSize) -> [ReviewMode] {
-        Array(Set(entries.map(\.reviewMode))).filter { reviewCount(for: $0) >= minimumQuestions }
+    func reviewableModes(minimumQuestions: Int = 1) -> [ReviewMode] {
+        Array(Set(entries.map(\.reviewMode))).filter { dueCount(for: $0) >= max(1, minimumQuestions) }
     }
 
     func questionIDsForReview(_ reviewMode: ReviewMode, count: Int = reviewRoundSize) -> [String] {
-        Array(
-            Set(entries.compactMap { entry in
-                entry.reviewMode == reviewMode ? entry.questionID : nil
-            })
-        )
-        .shuffled()
-        .prefix(count)
-        .map(\.self)
+        var seen = Set<String>()
+        return entries
+            .filter { $0.reviewMode == reviewMode && $0.nextReviewDate <= Date() }
+            .sorted {
+                if $0.nextReviewDate != $1.nextReviewDate { return $0.nextReviewDate < $1.nextReviewDate }
+                return $0.id.uuidString < $1.id.uuidString
+            }
+            .compactMap { $0.questionID }
+            .filter { seen.insert($0).inserted }
+            .prefix(max(0, min(count, Self.reviewRoundSize)))
+            .map { $0 }
     }
 
     func questionIDsForReview(game: Entry.Game, mode: String? = nil, count: Int = reviewRoundSize) -> [String] {
@@ -242,13 +260,30 @@ final class MissedGameQuestionStore {
         return entries.contains { $0.reviewMode == reviewMode && $0.questionID == questionID }
     }
 
-    /// A correct answer in a review round retires that question from this mode's review rounds.
+    /// Only a due review advances the schedule. Repeated callbacks or early practice
+    /// cannot count as several successful reviews on the same day.
     func resolveReviewQuestion(game: Entry.Game, mode: String? = nil, questionID: String, date: Date = Date()) {
         let reviewMode = ReviewMode(game: game, mode: mode)
-        entries.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
-        tombstones.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
-        tombstones.append(Tombstone(game: game, questionID: questionID, date: date, mode: reviewMode.mode))
+        guard let index = entries.firstIndex(where: { $0.reviewMode == reviewMode && $0.questionID == questionID }),
+              entries[index].nextReviewDate <= date else { return }
+        var entry = entries[index]
+        let successes = min(4, max(0, entry.successfulReviews ?? 0) + 1)
+        if successes < 4 {
+            entry.successfulReviews = successes
+            entry.reviewedAt = date
+            entry.dueDate = Self.reviewDate(after: [1, 3, 7, 21][successes], from: date)
+            entries[index] = entry
+        } else {
+            entries.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
+            tombstones.removeAll { $0.reviewMode == reviewMode && $0.questionID == questionID }
+            tombstones.append(Tombstone(game: game, questionID: questionID, date: date, mode: reviewMode.mode))
+        }
         save()
+    }
+
+    private static func reviewDate(after days: Int, from date: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: days, to: date)
+            ?? date.addingTimeInterval(Double(days) * 86_400)
     }
 
     var isEmpty: Bool { entries.isEmpty && tombstones.isEmpty }
@@ -318,11 +353,19 @@ final class MissedGameQuestionStore {
         var seenIDs = Set<UUID>()
         var newestByQuestion: [QuestionKey: Entry] = [:]
         var merged: [Entry] = []
-        for entry in (entries + remoteEntries).sorted(by: { $0.date > $1.date }) {
+        // Most recent answer wins; ties prefer a miss (conservative restart), then
+        // a stable UUID so both devices converge regardless of merge direction.
+        for entry in (entries + remoteEntries).sorted(by: {
+            if $0.modifiedAt != $1.modifiedAt { return $0.modifiedAt > $1.modifiedAt }
+            if ($0.successfulReviews ?? 0) != ($1.successfulReviews ?? 0) {
+                return ($0.successfulReviews ?? 0) < ($1.successfulReviews ?? 0)
+            }
+            return $0.id.uuidString < $1.id.uuidString
+        }) {
             guard seenIDs.insert(entry.id).inserted else { continue }
             if let questionID = entry.questionID {
                 let key = QuestionKey(reviewMode: entry.reviewMode, questionID: questionID)
-                if let retired = latestRetirement[key], retired >= entry.date { continue }
+                if let retired = latestRetirement[key], retired >= entry.modifiedAt { continue }
                 guard newestByQuestion[key] == nil else { continue }
                 newestByQuestion[key] = entry
             }
@@ -377,8 +420,8 @@ final class MissedGameQuestionStore {
     private func prune(now: Date = Date()) {
         let cutoff = now.addingTimeInterval(-Self.retentionInterval)
         entries = entries
-            .filter { $0.date >= cutoff }
-            .sorted { $0.date > $1.date }
+            .filter { $0.modifiedAt >= cutoff }
+            .sorted { $0.modifiedAt > $1.modifiedAt }
         if entries.count > Self.maximumEntries {
             entries.removeLast(entries.count - Self.maximumEntries)
         }
