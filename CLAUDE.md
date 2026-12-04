@@ -4,6 +4,9 @@ An iOS/iPadOS Bible app (SwiftUI, SwiftData) with reading, study, notes, prayer,
 games, stats, and widgets. One developer; this page is for whoever works on it next, human or AI.
 It covers what is costly to get wrong. Read the code for everything else.
 
+**If a change makes anything here untrue, update this file in the same commit.** Before each
+release, skim it for anything no longer true.
+
 ## Layout
 
 | Path | What's there |
@@ -36,8 +39,8 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
    - **Size budget:** synced data must stay under 512 KB, half of the KVS 1 MB limit. Any new per-day
      synced record needs a retention cutoff and a place in `TimeHistoryRetentionTests`. That's why prayer
      and study history keep 6 months and reading keeps 24.
-   - Older app versions still read these keys, so keep the read-only merge of the shared stats keys until
-     no device runs release N (8.8) anymore.
+   - Devices on release N (8.8) still write the old shared stats keys and can never clear them, so newer
+     builds keep a read-only merge of them (`mergeLedgerIncoming`). Remove it only once no device runs N.
 
 ## CloudKit environments
 
