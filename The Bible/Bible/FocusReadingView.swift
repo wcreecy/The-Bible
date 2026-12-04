@@ -111,9 +111,20 @@ struct FocusReadingView: View {
         @Bindable var chapterInsightsDismissal = chapterInsightsDismissal
 
         ZStack(alignment: .bottom) {
+            // The background steps back behind the controls, so the glass buttons stand out
+            // against a busy background. The verse itself stays at full strength.
+            if showsControls {
+                Color.black.opacity(0.12)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+
             ScrollView {
                 FocusPageList(pageMap: pageMap, readerFontSize: readerFontSize)
                     .equatable()
+                    // Read through the environment, so only the pages on screen update.
+                    .environment(\.focusShowsControls, showsControls)
                     // The verse steps back while scrubbing, so the chosen reference stands out.
                     .opacity(isPlaced ? (scrub == nil ? 1 : 0.12) : 0)
             }
@@ -194,6 +205,7 @@ struct FocusReadingView: View {
             if showsControls {
                 FocusTopBar(
                     location: currentLocation,
+                    isOnVerse: currentVerse != nil,
                     onChooseLocation: {
                         isLocationPickerPresented = true
                     },
@@ -457,14 +469,13 @@ private struct FocusControlsHint: View {
 /// The reference, which opens Go to Verse, and the way out, along the top of the screen.
 private struct FocusTopBar: View {
     let location: FocusVerseLocation
+    /// False on a chapter's title page, which names the chapter alone.
+    let isOnVerse: Bool
     let onChooseLocation: () -> Void
     let onExit: () -> Void
 
-    /// A chapter's title page (verse 0) names the chapter alone.
     private var reference: String {
-        location.verseNumber > 0
-            ? "\(location.bookName) \(location.chapterNumber):\(location.verseNumber)"
-            : "\(location.bookName) \(location.chapterNumber)"
+        isOnVerse ? location.reference : "\(location.bookName) \(location.chapterNumber)"
     }
 
     var body: some View {
@@ -542,14 +553,58 @@ private struct FocusVersePage: View {
     let verse: FocusVerse
     let readerFontSize: Double
 
+    @Query private var favorites: [Favorite]
+    /// The chapter's notes; a note on several verses counts for each of them.
+    @Query private var chapterNotes: [VerseNote]
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// The top bar shows the reference while the controls are up, so the page hides its own.
+    @Environment(\.focusShowsControls) private var showsControls
     @ScaledMetric(relativeTo: .body) private var defaultReaderFontSize: CGFloat = 17
     @AppStorage(RedLetterText.suppliedWordsInItalicsKey) private var italicizesSuppliedWords = false
 
     private static let minimumScale: CGFloat = 0.35
 
+    init(verse: FocusVerse, readerFontSize: Double) {
+        self.verse = verse
+        self.readerFontSize = readerFontSize
+        let bookName = verse.location.bookName
+        let chapterNumber = verse.location.chapterNumber
+        let verseNumber = verse.location.verseNumber
+        _favorites = Query(filter: #Predicate<Favorite> {
+            $0.bookName == bookName && $0.chapterNumber == chapterNumber && $0.verseNumber == verseNumber
+        })
+        _chapterNotes = Query(filter: #Predicate<VerseNote> {
+            $0.bookName == bookName && $0.chapterNumber == chapterNumber
+        })
+    }
+
     private var focusFontAdjustment: CGFloat {
         horizontalSizeClass == .regular ? 4 : 0
+    }
+
+    private var isFavorite: Bool { !favorites.isEmpty }
+
+    /// The notes covering this verse, a note starting here before one that only spans it,
+    /// as the reader orders them.
+    private var notes: [VerseNote] {
+        let location = verse.location
+        return chapterNotes
+            .filter { $0.covers(bookName: location.bookName, chapterNumber: location.chapterNumber, verseNumber: location.verseNumber) }
+            .sorted { ($0.verseNumber == location.verseNumber ? 0 : 1) < ($1.verseNumber == location.verseNumber ? 0 : 1) }
+    }
+
+    private var highlightColor: VerseHighlightColor? {
+        notes.first { !$0.highlightColor.isEmpty }
+            .flatMap { VerseHighlightColor(rawValue: $0.highlightColor) }
+    }
+
+    /// A note with writing of its own, not just a highlight.
+    private var hasNote: Bool {
+        notes.contains {
+            let title = $0.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let content = $0.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !title.isEmpty || (!content.isEmpty && content != $0.reference)
+        }
     }
 
     var body: some View {
@@ -564,17 +619,42 @@ private struct FocusVersePage: View {
             } else {
                 // A page is one screen tall and doesn't scroll, so a verse too long for it
                 // (Esther 8:9 at a large text size) shrinks to fit instead of being cut off.
+                // A highlight washes behind the verse, at the strength the reader uses. Resting
+                // the Apple Pencil on a color in the menu previews it here.
                 Text(verse.attributedText(italicizingSuppliedWords: italicizesSuppliedWords))
                     .font(.system(size: defaultReaderFontSize + CGFloat(readerFontSize - 17) + focusFontAdjustment))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(Self.minimumScale)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background((highlightColor?.color.opacity(0.24) ?? .clear), in: .rect(cornerRadius: 14))
+                    .background {
+                        HighlightPreviewWash(
+                            bookName: verse.location.bookName,
+                            chapterNumber: verse.location.chapterNumber,
+                            verseNumber: verse.location.verseNumber
+                        )
+                        .clipShape(.rect(cornerRadius: 14))
+                    }
+                    .animation(.easeOut(duration: 0.2), value: highlightColor)
             }
 
             VStack(spacing: 10) {
-                Text(verse.location.reference)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Text(verse.location.reference)
+                        .opacity(showsControls ? 0 : 1)
+                    // Marks for what's saved, so a kept verse shows it without opening the menu.
+                    if isFavorite {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(.red)
+                    }
+                    if hasNote {
+                        Image(systemName: "note.text")
+                    }
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
                 // How far through the chapter this verse is, so a long chapter's end is in sight.
                 if verse.lastVerseNumber > 1 {
@@ -590,8 +670,24 @@ private struct FocusVersePage: View {
         .padding(32)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(verse.location.reference), \(verse.text.isEmpty ? Verse.omittedNote(in: BibleRepository.shared.activeTranslation) : verse.text)")
-        .accessibilityValue(verse.lastVerseNumber > 1 ? "Verse \(verse.location.verseNumber) of \(verse.lastVerseNumber)" : "")
+        .accessibilityValue(accessibilityStatus)
     }
+
+    private var accessibilityStatus: String {
+        var statuses: [String] = []
+        if verse.lastVerseNumber > 1 {
+            statuses.append("Verse \(verse.location.verseNumber) of \(verse.lastVerseNumber)")
+        }
+        if let highlightColor { statuses.append(String(localized: "Highlighted \(highlightColor.name)")) }
+        if isFavorite { statuses.append("Favorite") }
+        if hasNote { statuses.append("Has note") }
+        return statuses.joined(separator: ", ")
+    }
+}
+
+private extension EnvironmentValues {
+    /// Whether Verse by Verse is showing its controls.
+    @Entry var focusShowsControls = false
 }
 
 struct FocusVerseLocation: Equatable {
@@ -610,12 +706,12 @@ struct FocusVerseLocation: Equatable {
 }
 
 enum FocusPage: Identifiable {
-    case chapter(bookName: String, chapterNumber: Int)
+    case chapter(bookName: String, chapterNumber: Int, verseCount: Int)
     case verse(FocusVerse)
 
     var id: String {
         switch self {
-        case .chapter(let bookName, let chapterNumber):
+        case .chapter(let bookName, let chapterNumber, _):
             "chapter-\(bookName)-\(chapterNumber)"
         case .verse(let verse):
             verse.location.id
@@ -624,7 +720,7 @@ enum FocusPage: Identifiable {
 
     var location: FocusVerseLocation {
         switch self {
-        case .chapter(let bookName, let chapterNumber):
+        case .chapter(let bookName, let chapterNumber, _):
             FocusVerseLocation(
                 bookName: bookName,
                 chapterNumber: chapterNumber,
@@ -719,7 +815,7 @@ struct FocusPageMap {
         let chapter = book.chapters[entry.chapterIndex]
         let offset = index - entry.firstPage
         guard offset > 0 else {
-            return .chapter(bookName: book.name, chapterNumber: chapter.number)
+            return .chapter(bookName: book.name, chapterNumber: chapter.number, verseCount: chapter.verses.count)
         }
         let verse = chapter.verses[offset - 1]
         return .verse(FocusVerse(
@@ -796,8 +892,8 @@ private struct FocusPageView: View {
     @ViewBuilder
     var body: some View {
         switch page {
-        case .chapter(let bookName, let chapterNumber):
-            FocusChapterMarkerPage(bookName: bookName, chapterNumber: chapterNumber)
+        case .chapter(let bookName, let chapterNumber, let verseCount):
+            FocusChapterMarkerPage(bookName: bookName, chapterNumber: chapterNumber, verseCount: verseCount)
         case .verse(let verse):
             FocusVersePage(verse: verse, readerFontSize: readerFontSize)
         }
@@ -821,17 +917,69 @@ private struct FocusChapterProgress: View {
     }
 }
 
+/// A chapter's title page: the book's emblem, the chapter, what happens in it, and its length.
 private struct FocusChapterMarkerPage: View {
     let bookName: String
     let chapterNumber: Int
+    let verseCount: Int
+
+    @ScaledMetric(relativeTo: .largeTitle) private var emblemSize: CGFloat = 52
+    /// The first sentence of the chapter's summary, once loaded.
+    @State private var summary: String?
+
+    private var theme: BookChapterTheme? { BookChapterTheme.themes[bookName] }
 
     var body: some View {
-        Text("\(bookName) \(chapterNumber)")
-            .font(.title.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(32)
-            .accessibilityAddTraits(.isHeader)
+        VStack(spacing: 18) {
+            if let theme {
+                Image(systemName: theme.primarySymbol)
+                    .font(.system(size: emblemSize))
+                    .foregroundStyle(
+                        LinearGradient(colors: theme.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
+                    .accessibilityHidden(true)
+            }
+
+            Text("\(bookName) \(chapterNumber)")
+                .font(.largeTitle.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+
+            if let summary {
+                Text(summary)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+                    .frame(maxWidth: 480)
+            }
+
+            Text(verseCount == 1 ? "1 verse" : "\(verseCount) verses")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(32)
+        .accessibilityElement(children: .combine)
+        .task(id: "\(bookName):\(chapterNumber)") {
+            let full = await ChapterInsightsRepository.shared.summary(
+                forBookNamed: bookName,
+                chapterNumber: chapterNumber
+            )
+            // Not animated: the page is usually built before it scrolls into view, and fading
+            // the summary in would slide the title and verse count around it.
+            summary = full.flatMap(Self.firstSentence)
+        }
+    }
+
+    /// Summaries run a paragraph; the title page shows how the chapter opens.
+    private static func firstSentence(of text: String) -> String? {
+        var first: String?
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, stop in
+            first = sentence?.trimmingCharacters(in: .whitespacesAndNewlines)
+            stop = true
+        }
+        return first.flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 
@@ -847,6 +995,7 @@ private struct FocusChapterMarkerPage: View {
         ),
         readerFontSize: 17
     )
+    .modelContainer(for: [Favorite.self, VerseNote.self], inMemory: true)
 }
 
 #Preview("Controls") {
@@ -859,7 +1008,7 @@ private struct FocusChapterMarkerPage: View {
     )
     ZStack(alignment: .bottom) {
         FocusVersePage(verse: verse, readerFontSize: 17)
-        FocusTopBar(location: verse.location, onChooseLocation: {}, onExit: {})
+        FocusTopBar(location: verse.location, isOnVerse: true, onChooseLocation: {}, onExit: {})
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .frame(maxHeight: .infinity, alignment: .top)
@@ -868,4 +1017,29 @@ private struct FocusChapterMarkerPage: View {
             .padding(.bottom, 16)
     }
     .modelContainer(for: [Favorite.self, VerseNote.self, UserNote.self, Bookmark.self], inMemory: true)
+}
+
+#Preview("Highlighted Favorite") {
+    let container = try! ModelContainer(
+        for: Favorite.self, VerseNote.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let text = "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+    container.mainContext.insert(VerseNote(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: text, highlightColor: "yellow"))
+    container.mainContext.insert(Favorite(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: text))
+    return FocusVersePage(
+        verse: FocusVerse(
+            location: FocusVerseLocation(bookName: "John", chapterNumber: 3, verseNumber: 16),
+            text: text,
+            redLetterRanges: [],
+            suppliedWordRanges: [],
+            lastVerseNumber: 36
+        ),
+        readerFontSize: 17
+    )
+    .modelContainer(container)
+}
+
+#Preview("Title Page") {
+    FocusChapterMarkerPage(bookName: "John", chapterNumber: 3, verseCount: 36)
 }

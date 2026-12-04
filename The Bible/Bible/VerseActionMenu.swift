@@ -506,6 +506,10 @@ struct VerseActionMenuContent: View {
                 let isSelected = currentHighlight == color
                 Button {
                     setHighlight(isSelected ? nil : color)
+                    // Verse by Verse shows the color on the verse, so its strip closes once one is picked.
+                    if isShowingFocusHighlightColors {
+                        withAnimation(.snappy) { isShowingFocusHighlightColors = false }
+                    }
                 } label: {
                     Circle()
                         .fill(color.color.opacity(0.75))
