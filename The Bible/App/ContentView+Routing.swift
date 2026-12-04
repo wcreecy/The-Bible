@@ -65,12 +65,14 @@ extension ContentView {
     }
 
     private func openBibleStudy(destination: AppRouter.StudyDestination? = nil) {
-        selectedTab = .bible
         if usesWideLayout {
+            selectedTab = .bible
             bibleStudyDestination = destination
             bibleStudyRequestID += 1
         } else {
-            bibleCoordinator.path = [.study(destination)]
+            switchTab(.bible) {
+                bibleCoordinator.path = [.study(destination)]
+            }
         }
     }
 
