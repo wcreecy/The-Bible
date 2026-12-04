@@ -9,8 +9,8 @@ struct FocusTextSizeButton: View {
         Button {
             isPresented = true
         } label: {
-            Text("Text")
-                .frame(minHeight: 24)
+            Image(systemName: "textformat")
+                .frame(width: 24, height: 24)
         }
         .buttonBorderShape(.capsule)
         .accessibilityLabel("Verse by Verse Text Size")

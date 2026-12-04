@@ -209,7 +209,6 @@ extension ReadingView {
                 // The verse on screen, not the last one tapped.
                 verseNumber: viewModel.visibleVerseNumber
             ),
-            readerFontSize: readerFontSize,
             onLocationChange: { location in
                 viewModel.noteFocusLocation(location)
                 ReadingPositionStore.shared.record(

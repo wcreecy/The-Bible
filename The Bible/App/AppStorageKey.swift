@@ -9,6 +9,8 @@ nonisolated enum AppStorageKey {
     static let colorSchemePreference = "colorSchemePreference"
     static let fontFamilyPreference = "fontFamilyPreference"
     static let readerFontSize = "readerFontSize"
+    /// Text size used only by the Verse by Verse reader.
+    static let verseByVerseFontSize = "verseByVerseFontSize"
     static let readerShowsFullReferences = "readerShowsFullReferences"
     static let contextualTipsEnabled = "contextualTipsEnabled"
     static let contextualTipsResetGeneration = "contextualTipsResetGeneration"

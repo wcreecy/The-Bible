@@ -33,6 +33,7 @@ enum AppSettingsDefaults {
             AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces: false,
             AppStorageKey.contextualTipsEnabled: true,
             AppStorageKey.readerFontSize: 17.0,
+            AppStorageKey.verseByVerseFontSize: 17.0,
             AppStorageKey.readerShowsFullReferences: false,
             ReaderDisplaySettings.showsReadProgressKey: false,
             ReaderDisplaySettings.showsVerseMarkersKey: true,

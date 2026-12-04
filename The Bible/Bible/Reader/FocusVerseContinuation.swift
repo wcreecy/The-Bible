@@ -38,6 +38,12 @@ struct FocusVerseContinuation: View {
                     .disabled(partIndex == 0)
                     .accessibilityHidden(partIndex == 0)
                     .accessibilityLabel("Previous part of verse")
+                    .background {
+                        GeometryReader { geometry in
+                            Color.clear.preference(key: FocusContinuationButtonFrames.self,
+                                value: partIndex > 0 ? [geometry.frame(in: .named("focusReading"))] : [])
+                        }
+                    }
                 }
 
                 if parts.indices.contains(partIndex) {
@@ -60,6 +66,12 @@ struct FocusVerseContinuation: View {
                     .disabled(partIndex == parts.count - 1)
                     .accessibilityHidden(partIndex == parts.count - 1)
                     .accessibilityLabel("Continue verse")
+                    .background {
+                        GeometryReader { geometry in
+                            Color.clear.preference(key: FocusContinuationButtonFrames.self,
+                                value: partIndex < parts.count - 1 ? [geometry.frame(in: .named("focusReading"))] : [])
+                        }
+                    }
                 }
             }
             .buttonStyle(.plain)
@@ -89,6 +101,15 @@ struct FocusVerseContinuation: View {
             partIndex = 0
         }
         .onDisappear { partIndex = 0 }
+    }
+}
+
+/// Lets the reader's simultaneous tap gesture exclude the continuation buttons.
+struct FocusContinuationButtonFrames: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
     }
 }
 

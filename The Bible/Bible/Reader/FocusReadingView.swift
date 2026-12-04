@@ -4,7 +4,7 @@ import UIKit
 
 struct FocusReadingView: View {
     let initialLocation: FocusVerseLocation
-    let readerFontSize: Double
+    @AppStorage(AppStorageKey.verseByVerseFontSize) private var verseByVerseFontSize = 17.0
     let onLocationChange: (FocusVerseLocation) -> Void
     /// The verse on screen, or `nil` while a chapter title page is shown.
     let onVisibleVerseChange: (FocusVerseLocation?) -> Void
@@ -16,6 +16,7 @@ struct FocusReadingView: View {
     @State private var scrollPhase: ScrollPhase = .idle
     @State private var lastReportedPageIndex: Int?
     @State private var showsControls = false
+    @State private var continuationButtonFrames: [CGRect] = []
     @State private var isLocationPickerPresented = false
     /// Owned here so the picker's query survives dismissing it with Cancel.
     @State private var locationSearchText = ""
@@ -60,13 +61,11 @@ struct FocusReadingView: View {
 
     init(
         initialLocation: FocusVerseLocation,
-        readerFontSize: Double,
         onLocationChange: @escaping (FocusVerseLocation) -> Void,
         onVisibleVerseChange: @escaping (FocusVerseLocation?) -> Void,
         onExit: @escaping () -> Void
     ) {
         self.initialLocation = initialLocation
-        self.readerFontSize = readerFontSize
         self.onLocationChange = onLocationChange
         self.onVisibleVerseChange = onVisibleVerseChange
         self.onExit = onExit
@@ -123,7 +122,7 @@ struct FocusReadingView: View {
             }
 
             ScrollView {
-                FocusPageList(pageMap: pageMap, readerFontSize: readerFontSize)
+                FocusPageList(pageMap: pageMap, readerFontSize: verseByVerseFontSize)
                     .equatable()
                     // Read through the environment, so only the pages on screen update.
                     .environment(\.focusShowsControls, showsControls)
@@ -190,7 +189,13 @@ struct FocusReadingView: View {
             }
             // The controls stay up until the next tap on the page; there is no timer.
             // Simultaneous, because the hold-to-jump gesture above would otherwise claim the touch.
-            .simultaneousGesture(TapGesture().onEnded { toggleControls() })
+            .simultaneousGesture(SpatialTapGesture(coordinateSpace: .named("focusReading")).onEnded { value in
+                // Continuation buttons are inside the scroll view. Their taps turn the
+                // verse's text without also showing or hiding the reader controls.
+                keepScreenAwake()
+                guard !continuationButtonFrames.contains(where: { $0.contains(value.location) }) else { return }
+                toggleControls()
+            })
             // Up and down turn verses; left and right turn chapters.
             .simultaneousGesture(chapterSwipeGesture)
             .accessibilityAction(
@@ -214,6 +219,7 @@ struct FocusReadingView: View {
                     FocusTopBar(
                         location: currentLocation,
                         isOnVerse: currentVerse != nil,
+                        fontSize: $verseByVerseFontSize,
                         onChooseLocation: {
                             isLocationPickerPresented = true
                         },
@@ -257,6 +263,8 @@ struct FocusReadingView: View {
             // rotating an iPad) moves every page; re-centering keeps the verse in place.
             if scrub == nil, let visiblePageIndex { jump(to: visiblePageIndex) }
         }
+        .coordinateSpace(name: "focusReading")
+        .onPreferenceChange(FocusContinuationButtonFrames.self) { continuationButtonFrames = $0 }
         .background { keyboardShortcutControls }
         // The same background the reader uses, from Settings.
         .background(AppBackgroundView(tab: .bible))
@@ -605,6 +613,7 @@ private struct FocusTopBar: View {
     let location: FocusVerseLocation
     /// False on a chapter's title page, which names the chapter alone.
     let isOnVerse: Bool
+    @Binding var fontSize: Double
     let onChooseLocation: () -> Void
     let onExit: () -> Void
 
@@ -621,6 +630,8 @@ private struct FocusTopBar: View {
                 }
                 .buttonBorderShape(.circle)
                 .accessibilityLabel("Exit Verse by Verse")
+
+                FocusTextSizeButton(fontSize: $fontSize)
 
                 Spacer(minLength: 0)
 
@@ -696,7 +707,7 @@ private struct FocusVersePage: View {
     @ScaledMetric(relativeTo: .body) private var defaultReaderFontSize: CGFloat = 17
     @AppStorage(RedLetterText.suppliedWordsInItalicsKey) private var italicizesSuppliedWords = false
 
-    private static let minimumScale: CGFloat = 0.35
+    @State private var footerHeight: CGFloat = 48
 
     init(verse: FocusVerse, readerFontSize: Double) {
         self.verse = verse
@@ -742,70 +753,72 @@ private struct FocusVersePage: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
-            if verse.text.isEmpty {
-                Text(Verse.omittedNote(in: BibleRepository.shared.activeTranslation))
-                    .font(.body)
-                    .italic()
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(Self.minimumScale)
-            } else {
-                // A page is one screen tall and doesn't scroll, so a verse too long for it
-                // (Esther 8:9 at a large text size) shrinks to fit instead of being cut off.
-                // A highlight washes behind the verse, at the strength the reader uses. Resting
-                // the Apple Pencil on a color in the menu previews it here.
-                Text(verse.attributedText(italicizingSuppliedWords: italicizesSuppliedWords))
-                    .font(.system(size: defaultReaderFontSize + CGFloat(readerFontSize - 17) + focusFontAdjustment))
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(Self.minimumScale)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background((highlightColor?.color.opacity(0.24) ?? .clear), in: .rect(cornerRadius: 14))
-                    .background {
-                        HighlightPreviewWash(
-                            bookName: verse.location.bookName,
-                            chapterNumber: verse.location.chapterNumber,
-                            verseNumber: verse.location.verseNumber
-                        )
-                        .clipShape(.rect(cornerRadius: 14))
-                    }
-                    .animation(.easeOut(duration: 0.2), value: highlightColor)
-            }
-
-            VStack(spacing: 10) {
-                HStack(spacing: 6) {
-                    Text(verse.location.reference)
-                    // Marks for what's saved, so a kept verse shows it without opening the menu.
-                    if isFavorite {
-                        Image(systemName: "heart.fill")
-                            .foregroundStyle(.red)
-                    }
-                    if hasNote {
-                        Image(systemName: "note.text")
-                    }
-                }
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                // The controls show the reference and the verse's actions, so the whole line steps
-                // aside while they're up. Opacity keeps the verse from shifting.
-                .opacity(showsControls ? 0 : 1)
-
-                // How far through the chapter this verse is, so a long chapter's end is in sight.
-                if verse.lastVerseNumber > 1 {
-                    FocusChapterProgress(
-                        fraction: Double(verse.location.verseNumber) / Double(verse.lastVerseNumber)
+        GeometryReader { geometry in
+            VStack(spacing: 24) {
+                if verse.text.isEmpty {
+                    Text(Verse.omittedNote(in: BibleRepository.shared.activeTranslation))
+                        .font(.body)
+                        .italic()
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                } else {
+                    FocusVerseContinuation(
+                        verse: verse,
+                        fontSize: defaultReaderFontSize + CGFloat(readerFontSize - 17) + focusFontAdjustment,
+                        availableSize: CGSize(
+                            width: min(680, geometry.size.width) - 28,
+                            height: geometry.size.height - footerHeight - 24 - 20
+                        ),
+                        italicizesSuppliedWords: italicizesSuppliedWords
                     )
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .background((highlightColor?.color.opacity(0.24) ?? .clear), in: .rect(cornerRadius: 14))
+                        .background {
+                            HighlightPreviewWash(
+                                bookName: verse.location.bookName,
+                                chapterNumber: verse.location.chapterNumber,
+                                verseNumber: verse.location.verseNumber
+                            )
+                            .clipShape(.rect(cornerRadius: 14))
+                        }
+                        .animation(.easeOut(duration: 0.2), value: highlightColor)
                 }
+
+                VStack(spacing: 10) {
+                    HStack(spacing: 6) {
+                        Text(verse.location.reference)
+                        // Marks for what's saved, so a kept verse shows it without opening the menu.
+                        if isFavorite {
+                            Image(systemName: "heart.fill")
+                                .foregroundStyle(.red)
+                        }
+                        if hasNote {
+                            Image(systemName: "note.text")
+                        }
+                    }
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // The controls show the reference and the verse's actions, so the whole line steps
+                    // aside while they're up. Opacity keeps the verse from shifting.
+                    .opacity(showsControls ? 0 : 1)
+
+                    // How far through the chapter this verse is, so a long chapter's end is in sight.
+                    if verse.lastVerseNumber > 1 {
+                        FocusChapterProgress(
+                            fraction: Double(verse.location.verseNumber) / Double(verse.lastVerseNumber)
+                        )
+                    }
+                }
+                .accessibilityHidden(true)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
             }
-            .accessibilityHidden(true)
+            .frame(maxWidth: 680)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: 680)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(32)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(verse.location.reference), \(verse.text.isEmpty ? Verse.omittedNote(in: BibleRepository.shared.activeTranslation) : verse.text)")
+        .accessibilityElement(children: .contain)
         .accessibilityValue(accessibilityStatus)
     }
 
@@ -1214,7 +1227,7 @@ private struct FocusChapterMarkerPage: View {
 }
 
 #Preview("Long Verse") {
-    // Esther 8:9, the Bible's longest verse; at large text sizes it shrinks to fit its page.
+    // Esther 8:9, the Bible's longest verse; large text continues with the arrow buttons.
     FocusVersePage(
         verse: FocusVerse(
             location: FocusVerseLocation(bookName: "Esther", chapterNumber: 8, verseNumber: 9),
@@ -1239,7 +1252,7 @@ private struct FocusChapterMarkerPage: View {
     ZStack(alignment: .bottom) {
         FocusVersePage(verse: verse, readerFontSize: 17)
         VStack(alignment: .trailing, spacing: 8) {
-            FocusTopBar(location: verse.location, isOnVerse: true, onChooseLocation: {}, onExit: {})
+            FocusTopBar(location: verse.location, isOnVerse: true, fontSize: .constant(17), onChooseLocation: {}, onExit: {})
             FocusReturnChip(reference: "Romans 8:28") {}
         }
         .padding(.horizontal, 16)
