@@ -1,0 +1,1325 @@
+import SwiftData
+import SwiftUI
+import UIKit
+
+struct FocusReadingView: View {
+    let initialLocation: FocusVerseLocation
+    let readerFontSize: Double
+    let onLocationChange: (FocusVerseLocation) -> Void
+    /// The verse on screen, or `nil` while a chapter title page is shown.
+    let onVisibleVerseChange: (FocusVerseLocation?) -> Void
+    let onExit: () -> Void
+
+    /// Index of the page on screen in `pageMap`.
+    @State private var visiblePageIndex: Int?
+    // Position is reported only once scrolling settles, not for every page passed mid-swipe.
+    @State private var scrollPhase: ScrollPhase = .idle
+    @State private var lastReportedPageIndex: Int?
+    @State private var showsControls = false
+    @State private var isLocationPickerPresented = false
+    /// Owned here so the picker's query survives dismissing it with Cancel.
+    @State private var locationSearchText = ""
+    /// The action buttons' height, so the verse toast sits just above it at any text size.
+    @State private var controlsHeight: CGFloat = 56
+    @State private var chapterInsightsDismissal = StudySheetDismissal()
+    @State private var verseToast = VerseActionToastState()
+    @AppStorage(AppStorageKey.hasSeenVerseByVerseHintV2) private var hasSeenControlsHint = false
+    @Environment(\.scenePhase) private var scenePhase
+    /// Lets the screen sleep once the page has gone untouched for `screenAwakeLimit`.
+    @State private var screenSleepTask: Task<Void, Never>?
+
+    /// A jump made in code (opening, Go to Verse, or a scrub) that hasn't landed yet.
+    /// False until the opening jump lands, so the first page isn't seen before the reader's verse.
+    @State private var isPlaced = false
+    /// Jumps scroll to a computed offset rather than a page's id. Every page is exactly one
+    /// screen tall, so `index × pageHeight` is exact, where id-based scrolling (the
+    /// `scrollPosition(id:)` binding or `ScrollViewProxy.scrollTo`) landed jumps off center.
+    @State private var position = ScrollPosition()
+    /// The page height and top inset, from the scroll view, for computing those offsets.
+    @State private var pageMetrics = FocusPageMetrics()
+    @State private var jumpRequest: FocusJump?
+    /// While holding and dragging to jump to another verse in the chapter.
+    @State private var scrub: FocusScrub?
+    /// True from the moment the hold is recognized until the finger lifts or the system
+    /// cancels the gesture; its reset is what ends a scrub, so one can't be left half-open.
+    @GestureState private var isHoldingToScrub = false
+    /// When the last scrub ended. Lifting after a hold can also count as a tap, which shouldn't
+    /// toggle the controls.
+    @State private var scrubEndedAt: Date?
+    /// The screen's height, which the whole chapter's scrub range is fitted to.
+    @State private var screenHeight: CGFloat = 800
+    /// Where the reader was before choosing somewhere else, offered for a few seconds after.
+    @State private var returnPoint: FocusReturnPoint?
+
+    /// How long the screen stays on with no page turn or tap: long enough to stay with one
+    /// verse, short enough that a phone set down doesn't stay lit.
+    static let screenAwakeLimit: TimeInterval = 30 * 60
+
+    // Maps page numbers to Bible locations; pages themselves are built only when shown.
+    private let pageMap: FocusPageMap
+
+    init(
+        initialLocation: FocusVerseLocation,
+        readerFontSize: Double,
+        onLocationChange: @escaping (FocusVerseLocation) -> Void,
+        onVisibleVerseChange: @escaping (FocusVerseLocation?) -> Void,
+        onExit: @escaping () -> Void
+    ) {
+        self.initialLocation = initialLocation
+        self.readerFontSize = readerFontSize
+        self.onLocationChange = onLocationChange
+        self.onVisibleVerseChange = onVisibleVerseChange
+        self.onExit = onExit
+        let pageMap = FocusPageMap.current()
+        self.pageMap = pageMap
+        _visiblePageIndex = State(initialValue: pageMap.index(of: initialLocation))
+    }
+
+    private var visiblePage: FocusPage? {
+        visiblePageIndex.flatMap(pageMap.page(at:))
+    }
+
+    private var currentLocation: FocusVerseLocation {
+        visiblePage?.location ?? initialLocation
+    }
+
+    private var currentVerse: FocusVerse? {
+        guard case .verse(let verse) = visiblePage else { return nil }
+        return verse
+    }
+
+    /// Reports the page the reader has settled on, once per page.
+    private func reportSettledPage() {
+        keepScreenAwake()
+        guard visiblePageIndex != lastReportedPageIndex else { return }
+        lastReportedPageIndex = visiblePageIndex
+        guard let page = visiblePage else {
+            onVisibleVerseChange(nil)
+            return
+        }
+        onLocationChange(page.location)
+        reportVisibleVerse(page)
+    }
+
+    private func reportVisibleVerse(_ page: FocusPage) {
+        if case .verse(let verse) = page {
+            onVisibleVerseChange(verse.location)
+        } else {
+            onVisibleVerseChange(nil)
+        }
+    }
+
+    var body: some View {
+        @Bindable var chapterInsightsDismissal = chapterInsightsDismissal
+
+        ZStack(alignment: .bottom) {
+            // The background steps back behind the controls, so the glass buttons stand out
+            // against a busy background. The verse itself stays at full strength.
+            if showsControls {
+                Color.black.opacity(0.12)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+
+            ScrollView {
+                FocusPageList(pageMap: pageMap, readerFontSize: readerFontSize)
+                    .equatable()
+                    // Read through the environment, so only the pages on screen update.
+                    .environment(\.focusShowsControls, showsControls)
+                    // The verse steps back while scrubbing, so the chosen reference stands out.
+                    .opacity(isPlaced ? (scrub == nil ? 1 : 0.12) : 0)
+            }
+            .scrollPosition($position)
+            // Snaps to the pages themselves, one per swipe. `.paging` snapped to a grid a little
+            // larger than a page, and it also rounded jumps made in code onto that grid, so they
+            // landed off center (or on the verse before).
+            .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+            .scrollIndicators(.hidden)
+            .scrollDisabled(scrub != nil)
+            .simultaneousGesture(scrubGesture)
+            .onChange(of: isHoldingToScrub) { _, isHolding in
+                if !isHolding { finishScrub() }
+            }
+            .onScrollPhaseChange { _, newPhase in
+                scrollPhase = newPhase
+                if newPhase == .idle {
+                    reportSettledPage()
+                }
+            }
+            .onChange(of: visiblePageIndex) { _, _ in
+                // Programmatic jumps land without a scroll phase change. While one is still
+                // settling, the page under the center can briefly be a neighbor, so it reports
+                // once it lands instead.
+                if scrollPhase == .idle && jumpRequest == nil {
+                    reportSettledPage()
+                }
+            }
+            // The page on screen, worked out from the scroll offset. Every page is exactly one
+            // screen tall, so this is exact. (`scrollPosition(id:)` was tried first, but setting
+            // it placed jumps off center and then held them there.)
+            .onScrollGeometryChange(for: FocusPageMetrics.self) { geometry in
+                FocusPageMetrics(
+                    height: geometry.containerSize.height,
+                    topInset: geometry.contentInsets.top,
+                    offset: geometry.contentOffset.y
+                )
+            } action: { _, metrics in
+                pageMetrics = metrics
+            }
+            .onScrollGeometryChange(for: Int.self) { geometry in
+                let pageHeight = geometry.containerSize.height
+                guard pageHeight > 0 else { return 0 }
+                return Int(((geometry.contentOffset.y + geometry.contentInsets.top) / pageHeight).rounded())
+            } action: { _, index in
+                // Before the opening jump lands, the offset still points at the first page.
+                guard isPlaced else { return }
+                visiblePageIndex = min(max(index, 0), pageMap.pageCount - 1)
+            }
+            .task(id: jumpRequest) {
+                guard let jumpRequest else { return }
+                await settle(jumpRequest)
+            }
+            .onAppear {
+                // Opening lands on the reader's verse the same way a jump does, centered.
+                if let visiblePageIndex {
+                    jump(to: visiblePageIndex)
+                } else {
+                    reportSettledPage()
+                }
+            }
+            // The controls stay up until the next tap on the page; there is no timer.
+            // Simultaneous, because the hold-to-jump gesture above would otherwise claim the touch.
+            .simultaneousGesture(TapGesture().onEnded { toggleControls() })
+            // Up and down turn verses; left and right turn chapters.
+            .simultaneousGesture(chapterSwipeGesture)
+            .accessibilityAction(
+                named: showsControls ? "Hide Controls" : "Show Controls",
+                toggleControls
+            )
+            .accessibilityAction(named: "Next Chapter") { changeChapter(by: 1) }
+            .accessibilityAction(named: "Previous Chapter") { changeChapter(by: -1) }
+            .accessibilityAction(named: "Exit Verse by Verse", onExit)
+
+            if let scrub, let page = pageMap.page(at: scrub.index) {
+                FocusScrubLabel(reference: page.location.reference, fraction: scrub.fraction)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+
+            // The way back hangs under the reference pill that made the jump, right-aligned with it.
+            VStack(alignment: .trailing, spacing: 8) {
+                if showsControls {
+                    FocusTopBar(
+                        location: currentLocation,
+                        isOnVerse: currentVerse != nil,
+                        onChooseLocation: {
+                            isLocationPickerPresented = true
+                        },
+                        onExit: onExit
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+
+                if let returnPoint {
+                    FocusReturnChip(reference: returnPoint.reference) {
+                        returnToPreviousPlace(returnPoint)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            if showsControls {
+                FocusActionBar(
+                    verse: currentVerse,
+                    onShowChapterInsights: {
+                        chapterInsightsDismissal.isPresented = true
+                    }
+                )
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { controlsHeight = $0 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            } else if !hasSeenControlsHint {
+                FocusControlsHint()
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 20)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+            guard height != screenHeight else { return }
+            screenHeight = height
+            // Every page is one screen tall, so a new height (the cover settling as it opens, or
+            // rotating an iPad) moves every page; re-centering keeps the verse in place.
+            if scrub == nil, let visiblePageIndex { jump(to: visiblePageIndex) }
+        }
+        .background { keyboardShortcutControls }
+        // The same background the reader uses, from Settings.
+        .background(AppBackgroundView(tab: .bible))
+        .task(id: returnPoint?.id) {
+            // Offered long enough to look around the new place, then it steps aside.
+            guard returnPoint != nil else { return }
+            try? await Task.sleep(for: .seconds(8))
+            guard !Task.isCancelled else { return }
+            withAnimation(.snappy) { returnPoint = nil }
+        }
+        .onDisappear(perform: allowScreenSleep)
+        .onChange(of: scenePhase) { _, phase in
+            // Back from another app or the Lock Screen: keep the screen on again.
+            if phase == .active { keepScreenAwake() }
+        }
+        // Sits above the action buttons, which is where the verse menu lives.
+        .verseActionToast($verseToast, bottomPadding: controlsHeight + 28)
+        .sheet(isPresented: $isLocationPickerPresented) {
+            ReaderBookPickerSheet(
+                searchText: $locationSearchText,
+                currentBookName: currentLocation.bookName,
+                currentChapterNumber: currentLocation.chapterNumber,
+                onSelectBook: { book in
+                    go(to: FocusVerseLocation(bookName: book.name, chapterNumber: book.chapters.first?.number ?? 1, verseNumber: 0))
+                },
+                onSelectChapter: { book, chapter in
+                    // A chapter opens on its title page.
+                    go(to: FocusVerseLocation(bookName: book.name, chapterNumber: chapter.number, verseNumber: 0))
+                },
+                onSelectReference: { reference in
+                    go(to: FocusVerseLocation(
+                        bookName: reference.book.name,
+                        chapterNumber: reference.chapter.number,
+                        verseNumber: reference.reference.startVerse
+                    ))
+                },
+                onCancel: { isLocationPickerPresented = false }
+            )
+        }
+        .sheet(isPresented: $chapterInsightsDismissal.isPresented) {
+            ReaderChapterInsightsSheet(
+                bookName: currentLocation.bookName,
+                chapterNumber: currentLocation.chapterNumber,
+                dismissal: chapterInsightsDismissal
+            )
+        }
+    }
+
+    /// Moving the scroll position reports the new location through onChange. A book alone
+    /// (verse 0) opens on its first chapter's title page.
+    private func go(to location: FocusVerseLocation) {
+        if let index = pageMap.index(of: location) {
+            if let current = visiblePageIndex, current != index {
+                withAnimation(.snappy) {
+                    returnPoint = FocusReturnPoint(index: current, reference: reference(forPage: current))
+                }
+            }
+            jump(to: index)
+        }
+        locationSearchText = ""
+        isLocationPickerPresented = false
+    }
+
+    private func returnToPreviousPlace(_ point: FocusReturnPoint) {
+        withAnimation(.snappy) { returnPoint = nil }
+        jump(to: point.index)
+        Haptics.selection()
+    }
+
+    /// "John 3:16", or "John 3" for a chapter's title page.
+    private func reference(forPage index: Int) -> String {
+        switch pageMap.page(at: index) {
+        case .chapter(let bookName, let chapterNumber, _):
+            "\(bookName) \(chapterNumber)"
+        case .verse(let verse):
+            verse.location.reference
+        case nil:
+            currentLocation.reference
+        }
+    }
+
+    // MARK: Chapters and verses
+
+    /// A clearly sideways swipe turns the chapter. Mostly-vertical drags are left to the verse
+    /// paging, so a slightly slanted verse swipe never changes the chapter.
+    private var chapterSwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                let horizontal = value.translation.width
+                let vertical = value.translation.height
+                guard scrub == nil, abs(horizontal) > 70, abs(horizontal) > abs(vertical) * 2 else { return }
+                // Swiping left brings the next chapter in, as turning a page does.
+                changeChapter(by: horizontal < 0 ? 1 : -1)
+            }
+    }
+
+    /// Opens the title page of the chapter `offset` chapters away. At either end of the
+    /// Bible there is nowhere to go, so nothing happens.
+    private func changeChapter(by offset: Int) {
+        guard let current = visiblePageIndex,
+              let target = pageMap.chapterTitlePage(from: current, offset: offset) else { return }
+        jump(to: target)
+        Haptics.selection()
+        keepScreenAwake()
+    }
+
+    private func changeVerse(by offset: Int) {
+        guard let current = visiblePageIndex else { return }
+        let target = min(max(current + offset, 0), pageMap.pageCount - 1)
+        guard target != current else { return }
+        jump(to: target)
+        keepScreenAwake()
+    }
+
+    /// Arrow keys and Go to Verse for a hardware keyboard, listed when Command is held.
+    private var keyboardShortcutControls: some View {
+        Group {
+            Button("Previous Verse") { changeVerse(by: -1) }
+                .keyboardShortcut(.upArrow, modifiers: [])
+            Button("Next Verse") { changeVerse(by: 1) }
+                .keyboardShortcut(.downArrow, modifiers: [])
+            Button("Previous Chapter") { changeChapter(by: -1) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Next Chapter") { changeChapter(by: 1) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Go to Verse") { isLocationPickerPresented = true }
+                .keyboardShortcut("l", modifiers: .command)
+        }
+        .disabled(isLocationPickerPresented || chapterInsightsDismissal.isPresented || scrub != nil)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private func toggleControls() {
+        if let scrubEndedAt, Date().timeIntervalSince(scrubEndedAt) < 0.5 { return }
+        keepScreenAwake()
+        withAnimation(.snappy) {
+            showsControls.toggle()
+        }
+        hasSeenControlsHint = true
+    }
+
+    // MARK: Hold and drag to jump
+
+    /// Hold still on the page, then drag up or down to move through the chapter's verses;
+    /// lifting lands on the one shown. A quick swipe still turns one page, because the hold
+    /// must finish before the finger moves.
+    private var scrubGesture: some Gesture {
+        LongPressGesture(minimumDuration: 0.4)
+            .sequenced(before: DragGesture(minimumDistance: 0))
+            .updating($isHoldingToScrub) { value, isHolding, _ in
+                if case .second(true, _) = value { isHolding = true }
+            }
+            .onChanged { value in
+                guard case .second(true, let drag) = value else { return }
+                if scrub == nil { beginScrub() }
+                if let drag { moveScrub(by: drag.translation.height) }
+            }
+    }
+
+    private func beginScrub() {
+        guard let current = visiblePageIndex,
+              let verses = pageMap.versePages(inChapterContaining: current),
+              verses.count > 1 else { return }
+        // From a chapter's title page, the scrub starts at its first verse.
+        let start = min(max(current, verses.lowerBound), verses.upperBound)
+        withAnimation(.easeOut(duration: 0.2)) {
+            scrub = FocusScrub(verses: verses, startIndex: start, index: start)
+        }
+        Haptics.selection()
+        keepScreenAwake()
+    }
+
+    /// Dragging up moves to later verses, as swiping up turns to the next one. The whole
+    /// chapter fits in most of the screen's height, so even Psalm 119 is one drag away.
+    private func moveScrub(by verticalTranslation: CGFloat) {
+        guard var current = scrub else { return }
+        let pointsPerVerse = min(36, max(2, screenHeight * 0.8 / CGFloat(current.verses.count)))
+        let steps = Int((-verticalTranslation / pointsPerVerse).rounded())
+        let target = min(max(current.startIndex + steps, current.verses.lowerBound), current.verses.upperBound)
+        guard target != current.index else { return }
+        current.index = target
+        scrub = current
+        Haptics.selection()
+    }
+
+    /// Lands on the chosen verse in one step, rather than paging through every verse between.
+    private func finishScrub() {
+        guard let finished = scrub else { return }
+        scrubEndedAt = Date()
+        withAnimation(.easeOut(duration: 0.2)) {
+            scrub = nil
+        }
+        guard finished.index != visiblePageIndex else { return }
+        jump(to: finished.index)
+    }
+
+    // MARK: Jumps
+
+    /// Moves straight to a page, without animating through the ones between.
+    private func jump(to index: Int) {
+        // Marked first, so the page change below waits to be reported until the jump lands.
+        jumpRequest = FocusJump(index: index)
+        visiblePageIndex = index
+    }
+
+    /// Scrolls the page to fill the screen, at the offset paging itself would settle on.
+    ///
+    /// The scroll view doesn't always end up exactly where it's asked to after a long jump
+    /// (each jump was off by a different amount), so this reads back where it actually landed
+    /// and corrects by the measured difference until it lands on the page.
+    private func settle(_ jump: FocusJump) async {
+        // A jump can come before the scroll view's first layout, while its size is unknown.
+        for _ in 0..<20 where pageMetrics.height <= 0 {
+            try? await Task.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
+        }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        let target = pageMetrics.offset(forPage: jump.index)
+        var request = target
+        for _ in 0..<6 {
+            withTransaction(transaction) {
+                position.scrollTo(y: request)
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            let error = target - pageMetrics.offset
+            if abs(error) < 1 { break }
+            request += error
+        }
+        isPlaced = true
+        jumpRequest = nil
+        reportSettledPage()
+    }
+
+    /// Keeps the screen on for `screenAwakeLimit` from now. Leaving lets it sleep right away.
+    private func keepScreenAwake() {
+        UIApplication.shared.isIdleTimerDisabled = true
+        screenSleepTask?.cancel()
+        screenSleepTask = Task {
+            try? await Task.sleep(for: .seconds(Self.screenAwakeLimit))
+            guard !Task.isCancelled else { return }
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    private func allowScreenSleep() {
+        screenSleepTask?.cancel()
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+}
+
+/// The scroll view's page height and top inset, which together place every page exactly.
+private struct FocusPageMetrics: Equatable {
+    var height: CGFloat = 0
+    var topInset: CGFloat = 0
+    /// Where the scroll view actually is, to check a jump against.
+    var offset: CGFloat = 0
+
+    /// The offset that shows a page filling the screen, where paging itself would settle.
+    func offset(forPage index: Int) -> CGFloat {
+        CGFloat(index) * height - topInset
+    }
+}
+
+/// The page the reader left by choosing a new place, and its reference for the chip.
+private struct FocusReturnPoint: Equatable {
+    let id = UUID()
+    let index: Int
+    let reference: String
+}
+
+/// "Back to John 3:16", offered for a few seconds after choosing a new place.
+private struct FocusReturnChip: View {
+    let reference: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Back to \(reference)", systemImage: "arrow.uturn.backward")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(.primary)
+        .buttonStyle(.glass)
+        .controlSize(.small)
+        .accessibilityHint("Returns to where you were before choosing a new place")
+    }
+}
+
+/// One jump made in code. Each has its own identity, so jumping to the same page again re-aims.
+private struct FocusJump: Equatable {
+    let id = UUID()
+    let index: Int
+}
+
+/// A scrub in progress: the chapter's verse pages, where it began, and the verse it's on now.
+private struct FocusScrub: Equatable {
+    let verses: ClosedRange<Int>
+    let startIndex: Int
+    var index: Int
+
+    /// How far through the chapter the chosen verse is.
+    var fraction: Double {
+        Double(index - verses.lowerBound + 1) / Double(verses.count)
+    }
+}
+
+/// The verse a scrub would land on, large in the middle of the screen.
+private struct FocusScrubLabel: View {
+    let reference: String
+    let fraction: Double
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(reference)
+                .font(.title2.weight(.semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            FocusChapterProgress(fraction: fraction, width: 120)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+private struct FocusControlsHint: View {
+    var body: some View {
+        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump")
+            .multilineTextAlignment(.center)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(.thinMaterial, in: Capsule())
+            .accessibilityHidden(true)
+    }
+}
+
+/// The reference, which opens Go to Verse, and the way out, along the top of the screen.
+private struct FocusTopBar: View {
+    let location: FocusVerseLocation
+    /// False on a chapter's title page, which names the chapter alone.
+    let isOnVerse: Bool
+    let onChooseLocation: () -> Void
+    let onExit: () -> Void
+
+    private var reference: String {
+        isOnVerse ? location.reference : "\(location.bookName) \(location.chapterNumber)"
+    }
+
+    var body: some View {
+        GlassEffectContainer {
+            HStack(spacing: 12) {
+                Button(action: onExit) {
+                    Image(systemName: "xmark")
+                        .frame(width: 24, height: 24)
+                }
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("Exit Verse by Verse")
+
+                Spacer(minLength: 0)
+
+                Button(action: onChooseLocation) {
+                    HStack(spacing: 6) {
+                        Text(reference)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(height: 24)
+                }
+                .buttonBorderShape(.capsule)
+                .accessibilityLabel("Choose book, chapter, and verse")
+                .accessibilityHint("Currently \(reference)")
+            }
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .buttonStyle(.glass)
+            .controlSize(.large)
+        }
+    }
+}
+
+/// The verse's actions, floating under the verse.
+private struct FocusActionBar: View {
+    let verse: FocusVerse?
+    let onShowChapterInsights: () -> Void
+
+    var body: some View {
+        Group {
+            if let verse, !verse.text.isEmpty {
+                VerseActionMenu(
+                    verse: VerseActionReference(
+                        bookName: verse.location.bookName,
+                        chapterNumber: verse.location.chapterNumber,
+                        verseNumber: verse.location.verseNumber,
+                        verseText: verse.text
+                    ),
+                    presentation: .focus,
+                    onShowChapterInsights: onShowChapterInsights
+                )
+            } else {
+                // A title page or an omitted verse has nothing to save, but the chapter
+                // still has insights.
+                Button(action: onShowChapterInsights) {
+                    Image(systemName: "lightbulb")
+                        .frame(width: 24, height: 24)
+                }
+                .foregroundStyle(.primary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("Chapter Insights")
+            }
+        }
+        .font(.headline)
+    }
+}
+
+private struct FocusVersePage: View {
+    let verse: FocusVerse
+    let readerFontSize: Double
+
+    @Query private var favorites: [Favorite]
+    /// The chapter's notes; a note on several verses counts for each of them.
+    @Query private var chapterNotes: [VerseNote]
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// The top bar shows the reference while the controls are up, so the page hides its own.
+    @Environment(\.focusShowsControls) private var showsControls
+    @ScaledMetric(relativeTo: .body) private var defaultReaderFontSize: CGFloat = 17
+    @AppStorage(RedLetterText.suppliedWordsInItalicsKey) private var italicizesSuppliedWords = false
+
+    private static let minimumScale: CGFloat = 0.35
+
+    init(verse: FocusVerse, readerFontSize: Double) {
+        self.verse = verse
+        self.readerFontSize = readerFontSize
+        let bookName = verse.location.bookName
+        let chapterNumber = verse.location.chapterNumber
+        let verseNumber = verse.location.verseNumber
+        _favorites = Query(filter: #Predicate<Favorite> {
+            $0.bookName == bookName && $0.chapterNumber == chapterNumber && $0.verseNumber == verseNumber
+        })
+        _chapterNotes = Query(filter: #Predicate<VerseNote> {
+            $0.bookName == bookName && $0.chapterNumber == chapterNumber
+        })
+    }
+
+    private var focusFontAdjustment: CGFloat {
+        horizontalSizeClass == .regular ? 4 : 0
+    }
+
+    private var isFavorite: Bool { !favorites.isEmpty }
+
+    /// The notes covering this verse, a note starting here before one that only spans it,
+    /// as the reader orders them.
+    private var notes: [VerseNote] {
+        let location = verse.location
+        return chapterNotes
+            .filter { $0.covers(bookName: location.bookName, chapterNumber: location.chapterNumber, verseNumber: location.verseNumber) }
+            .sorted { ($0.verseNumber == location.verseNumber ? 0 : 1) < ($1.verseNumber == location.verseNumber ? 0 : 1) }
+    }
+
+    private var highlightColor: VerseHighlightColor? {
+        notes.first { !$0.highlightColor.isEmpty }
+            .flatMap { VerseHighlightColor(rawValue: $0.highlightColor) }
+    }
+
+    /// A note with writing of its own, not just a highlight.
+    private var hasNote: Bool {
+        notes.contains {
+            let title = $0.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let content = $0.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !title.isEmpty || (!content.isEmpty && content != $0.reference)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 24) {
+            if verse.text.isEmpty {
+                Text(Verse.omittedNote(in: BibleRepository.shared.activeTranslation))
+                    .font(.body)
+                    .italic()
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(Self.minimumScale)
+            } else {
+                // A page is one screen tall and doesn't scroll, so a verse too long for it
+                // (Esther 8:9 at a large text size) shrinks to fit instead of being cut off.
+                // A highlight washes behind the verse, at the strength the reader uses. Resting
+                // the Apple Pencil on a color in the menu previews it here.
+                Text(verse.attributedText(italicizingSuppliedWords: italicizesSuppliedWords))
+                    .font(.system(size: defaultReaderFontSize + CGFloat(readerFontSize - 17) + focusFontAdjustment))
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(Self.minimumScale)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background((highlightColor?.color.opacity(0.24) ?? .clear), in: .rect(cornerRadius: 14))
+                    .background {
+                        HighlightPreviewWash(
+                            bookName: verse.location.bookName,
+                            chapterNumber: verse.location.chapterNumber,
+                            verseNumber: verse.location.verseNumber
+                        )
+                        .clipShape(.rect(cornerRadius: 14))
+                    }
+                    .animation(.easeOut(duration: 0.2), value: highlightColor)
+            }
+
+            VStack(spacing: 10) {
+                HStack(spacing: 6) {
+                    Text(verse.location.reference)
+                    // Marks for what's saved, so a kept verse shows it without opening the menu.
+                    if isFavorite {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(.red)
+                    }
+                    if hasNote {
+                        Image(systemName: "note.text")
+                    }
+                }
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                // The controls show the reference and the verse's actions, so the whole line steps
+                // aside while they're up. Opacity keeps the verse from shifting.
+                .opacity(showsControls ? 0 : 1)
+
+                // How far through the chapter this verse is, so a long chapter's end is in sight.
+                if verse.lastVerseNumber > 1 {
+                    FocusChapterProgress(
+                        fraction: Double(verse.location.verseNumber) / Double(verse.lastVerseNumber)
+                    )
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .frame(maxWidth: 680)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(32)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(verse.location.reference), \(verse.text.isEmpty ? Verse.omittedNote(in: BibleRepository.shared.activeTranslation) : verse.text)")
+        .accessibilityValue(accessibilityStatus)
+    }
+
+    private var accessibilityStatus: String {
+        var statuses: [String] = []
+        if verse.lastVerseNumber > 1 {
+            statuses.append("Verse \(verse.location.verseNumber) of \(verse.lastVerseNumber)")
+        }
+        if let highlightColor { statuses.append(String(localized: "Highlighted \(highlightColor.name)")) }
+        if isFavorite { statuses.append("Favorite") }
+        if hasNote { statuses.append("Has note") }
+        return statuses.joined(separator: ", ")
+    }
+}
+
+private extension EnvironmentValues {
+    /// Whether Verse by Verse is showing its controls.
+    @Entry var focusShowsControls = false
+}
+
+struct FocusVerseLocation: Equatable {
+    let bookName: String
+    let chapterNumber: Int
+    let verseNumber: Int
+
+    var id: String {
+        "verse-\(bookName)-\(chapterNumber)-\(verseNumber)"
+    }
+
+    /// "John 3:16".
+    var reference: String {
+        "\(bookName) \(chapterNumber):\(verseNumber)"
+    }
+}
+
+enum FocusPage: Identifiable {
+    case chapter(bookName: String, chapterNumber: Int, verseCount: Int)
+    case verse(FocusVerse)
+
+    var id: String {
+        switch self {
+        case .chapter(let bookName, let chapterNumber, _):
+            "chapter-\(bookName)-\(chapterNumber)"
+        case .verse(let verse):
+            verse.location.id
+        }
+    }
+
+    var location: FocusVerseLocation {
+        switch self {
+        case .chapter(let bookName, let chapterNumber, _):
+            FocusVerseLocation(
+                bookName: bookName,
+                chapterNumber: chapterNumber,
+                verseNumber: 1
+            )
+        case .verse(let verse):
+            verse.location
+        }
+    }
+}
+
+/// The lazily built list of every Focus Mode page. It is equatable so changes elsewhere
+/// in Focus Mode (controls, scroll phase) skip re-evaluating all 32,000+ page identities.
+private struct FocusPageList: View, Equatable {
+    let pageMap: FocusPageMap
+    let readerFontSize: Double
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.pageMap.pageCount == rhs.pageMap.pageCount && lhs.readerFontSize == rhs.readerFontSize
+    }
+
+    var body: some View {
+        // SwiftUI creates only the pages near the screen; the list never changes while
+        // Focus Mode is open.
+        LazyVStack(spacing: 0) {
+            ForEach(0..<pageMap.pageCount, id: \.self) { index in
+                if let page = pageMap.page(at: index) {
+                    FocusPageView(page: page, readerFontSize: readerFontSize)
+                        .containerRelativeFrame(.vertical)
+                }
+            }
+        }
+        .scrollTargetLayout()
+    }
+}
+
+/// Numbers every Focus Mode page across the Bible (a title page per chapter followed by
+/// its verses) without building them. One entry per chapter locates any page number.
+struct FocusPageMap {
+    private struct ChapterEntry {
+        let bookIndex: Int
+        let chapterIndex: Int
+        /// Page number of this chapter's title page; its verses follow it.
+        let firstPage: Int
+        let verseCount: Int
+    }
+
+    private let books: [Book]
+    private let chapters: [ChapterEntry]
+    private let chapterLookup: [String: Int]
+    let pageCount: Int
+
+    private static var cached: (translation: BibleTranslation, map: FocusPageMap)?
+
+    /// The map for the active translation, built once rather than each time the reader
+    /// redraws Focus Mode.
+    static func current() -> FocusPageMap {
+        let translation = BibleRepository.shared.activeTranslation
+        if let cached, cached.translation == translation, cached.map.pageCount > 0 {
+            return cached.map
+        }
+        let map = FocusPageMap(books: BibleData.books)
+        cached = (translation, map)
+        return map
+    }
+
+    init(books: [Book]) {
+        self.books = books
+        var chapters: [ChapterEntry] = []
+        var lookup: [String: Int] = [:]
+        var nextPage = 0
+        for (bookIndex, book) in books.enumerated() {
+            for (chapterIndex, chapter) in book.chapters.enumerated() {
+                lookup[Self.key(book.name, chapter.number)] = chapters.count
+                chapters.append(ChapterEntry(
+                    bookIndex: bookIndex,
+                    chapterIndex: chapterIndex,
+                    firstPage: nextPage,
+                    verseCount: chapter.verses.count
+                ))
+                nextPage += 1 + chapter.verses.count
+            }
+        }
+        self.chapters = chapters
+        chapterLookup = lookup
+        pageCount = nextPage
+    }
+
+    func page(at index: Int) -> FocusPage? {
+        guard let entry = entry(containing: index) else { return nil }
+        let book = books[entry.bookIndex]
+        let chapter = book.chapters[entry.chapterIndex]
+        let offset = index - entry.firstPage
+        guard offset > 0 else {
+            return .chapter(bookName: book.name, chapterNumber: chapter.number, verseCount: chapter.verses.count)
+        }
+        let verse = chapter.verses[offset - 1]
+        return .verse(FocusVerse(
+            location: FocusVerseLocation(bookName: book.name, chapterNumber: chapter.number, verseNumber: verse.number),
+            text: verse.text,
+            redLetterRanges: verse.redLetterRanges,
+            suppliedWordRanges: verse.suppliedWordRanges,
+            lastVerseNumber: chapter.verses.last?.number ?? verse.number
+        ))
+    }
+
+    /// The verse pages (not the title page) of the chapter that `index` is in.
+    func versePages(inChapterContaining index: Int) -> ClosedRange<Int>? {
+        guard let entry = entry(containing: index), entry.verseCount > 0 else { return nil }
+        return (entry.firstPage + 1)...(entry.firstPage + entry.verseCount)
+    }
+
+    /// The title page of the chapter `offset` chapters from the one `index` is in, crossing
+    /// into the next or previous book; nil past either end of the Bible.
+    func chapterTitlePage(from index: Int, offset: Int) -> Int? {
+        guard let position = chapterPosition(containing: index) else { return nil }
+        let target = position + offset
+        guard chapters.indices.contains(target) else { return nil }
+        return chapters[target].firstPage
+    }
+
+    private func entry(containing index: Int) -> ChapterEntry? {
+        chapterPosition(containing: index).map { chapters[$0] }
+    }
+
+    /// The chapter whose pages include `index`: the last one whose title page is at or before it.
+    private func chapterPosition(containing index: Int) -> Int? {
+        guard index >= 0, index < pageCount, !chapters.isEmpty else { return nil }
+        var low = 0
+        var high = chapters.count - 1
+        while low < high {
+            let mid = (low + high + 1) / 2
+            if chapters[mid].firstPage <= index {
+                low = mid
+            } else {
+                high = mid - 1
+            }
+        }
+        return low
+    }
+
+    /// The page showing a verse, or its chapter's title page if the verse does not exist.
+    func index(of location: FocusVerseLocation) -> Int? {
+        guard let chapterPosition = chapterLookup[Self.key(location.bookName, location.chapterNumber)] else {
+            return nil
+        }
+        let entry = chapters[chapterPosition]
+        let verses = books[entry.bookIndex].chapters[entry.chapterIndex].verses
+        guard let verseOffset = verses.firstIndex(where: { $0.number == location.verseNumber }) else {
+            return entry.firstPage
+        }
+        return entry.firstPage + 1 + verseOffset
+    }
+
+    private static func key(_ bookName: String, _ chapterNumber: Int) -> String {
+        "\(bookName):\(chapterNumber)"
+    }
+}
+
+struct FocusVerse {
+    let location: FocusVerseLocation
+    let text: String
+    let redLetterRanges: [Range<Int>]
+    let suppliedWordRanges: [Range<Int>]
+    /// The chapter's last verse number, for "16 of 36"; 0 when unknown.
+    var lastVerseNumber = 0
+
+    func attributedText(italicizingSuppliedWords: Bool) -> AttributedString {
+        RedLetterText.attributedText(
+            text,
+            redLetterRanges: redLetterRanges,
+            suppliedWordRanges: suppliedWordRanges,
+            italicizesSuppliedWords: italicizingSuppliedWords
+        )
+    }
+}
+
+private struct FocusPageView: View {
+    let page: FocusPage
+    let readerFontSize: Double
+
+    @ViewBuilder
+    var body: some View {
+        switch page {
+        case .chapter(let bookName, let chapterNumber, let verseCount):
+            FocusChapterMarkerPage(bookName: bookName, chapterNumber: chapterNumber, verseCount: verseCount)
+        case .verse(let verse):
+            FocusVersePage(verse: verse, readerFontSize: readerFontSize)
+        }
+    }
+}
+
+/// A short hairline that fills as the reader moves through the chapter.
+private struct FocusChapterProgress: View {
+    let fraction: Double
+    var width: CGFloat = 48
+
+    var body: some View {
+        Capsule()
+            .fill(.secondary.opacity(0.25))
+            .frame(width: width, height: 2)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(.secondary)
+                    .frame(width: width * min(max(fraction, 0), 1), height: 2)
+            }
+    }
+}
+
+/// A chapter's title page: chapter artwork when available, its reference, summary, and length.
+private struct FocusChapterMarkerPage: View {
+    let bookName: String
+    let chapterNumber: Int
+    let verseCount: Int
+
+    @ScaledMetric(relativeTo: .largeTitle) private var emblemSize: CGFloat = 52
+    /// The first sentence of the chapter's summary, once loaded.
+    @State private var summary: String?
+
+    private var chapterTheme: BookChapterTheme? {
+        switch bookName {
+        case "Genesis": GenesisChapterThemes.theme(for: chapterNumber)
+        case "Exodus": ExodusChapterThemes.theme(for: chapterNumber)
+        case "Leviticus": LeviticusChapterThemes.theme(for: chapterNumber)
+        case "Numbers": NumbersChapterThemes.theme(for: chapterNumber)
+        case "Deuteronomy": DeuteronomyChapterThemes.theme(for: chapterNumber)
+        case "Joshua": JoshuaChapterThemes.theme(for: chapterNumber)
+        case "Judges": JudgesChapterThemes.theme(for: chapterNumber)
+        case "Ruth": RuthChapterThemes.theme(for: chapterNumber)
+        case "1 Samuel": FirstSamuelChapterThemes.theme(for: chapterNumber)
+        case "2 Samuel": SecondSamuelChapterThemes.theme(for: chapterNumber)
+        case "1 Kings": FirstKingsChapterThemes.theme(for: chapterNumber)
+        case "2 Kings": SecondKingsChapterThemes.theme(for: chapterNumber)
+        case "1 Chronicles": FirstChroniclesChapterThemes.theme(for: chapterNumber)
+        case "2 Chronicles": SecondChroniclesChapterThemes.theme(for: chapterNumber)
+        case "Ezra": EzraChapterThemes.theme(for: chapterNumber)
+        case "Nehemiah": NehemiahChapterThemes.theme(for: chapterNumber)
+        case "Esther": EstherChapterThemes.theme(for: chapterNumber)
+        case "Job": JobChapterThemes.theme(for: chapterNumber)
+        case "Psalms": PsalmsChapterThemes.theme(for: chapterNumber)
+        case "Proverbs": ProverbsChapterThemes.theme(for: chapterNumber)
+        case "Ecclesiastes": EcclesiastesChapterThemes.theme(for: chapterNumber)
+        case "Song of Solomon": SongOfSolomonChapterThemes.theme(for: chapterNumber)
+        case "Isaiah": IsaiahChapterThemes.theme(for: chapterNumber)
+        case "Jeremiah": JeremiahChapterThemes.theme(for: chapterNumber)
+        case "Lamentations": LamentationsChapterThemes.theme(for: chapterNumber)
+        case "Ezekiel": EzekielChapterThemes.theme(for: chapterNumber)
+        case "Daniel": DanielChapterThemes.theme(for: chapterNumber)
+        case "Hosea": HoseaChapterThemes.theme(for: chapterNumber)
+        case "Joel": JoelChapterThemes.theme(for: chapterNumber)
+        case "Amos": AmosChapterThemes.theme(for: chapterNumber)
+        case "Obadiah": ObadiahChapterThemes.theme(for: chapterNumber)
+        case "Jonah": JonahChapterThemes.theme(for: chapterNumber)
+        case "Micah": MicahChapterThemes.theme(for: chapterNumber)
+        case "Nahum": NahumChapterThemes.theme(for: chapterNumber)
+        case "Habakkuk": HabakkukChapterThemes.theme(for: chapterNumber)
+        case "Zephaniah": ZephaniahChapterThemes.theme(for: chapterNumber)
+        case "Haggai": HaggaiChapterThemes.theme(for: chapterNumber)
+        case "Zechariah": ZechariahChapterThemes.theme(for: chapterNumber)
+        case "Malachi": MalachiChapterThemes.theme(for: chapterNumber)
+        case "Matthew": MatthewChapterThemes.theme(for: chapterNumber)
+        case "Mark": MarkChapterThemes.theme(for: chapterNumber)
+        case "Luke": LukeChapterThemes.theme(for: chapterNumber)
+        case "John": JohnChapterThemes.theme(for: chapterNumber)
+        case "Acts": ActsChapterThemes.theme(for: chapterNumber)
+        case "Romans": RomansChapterThemes.theme(for: chapterNumber)
+        case "1 Corinthians": FirstCorinthiansChapterThemes.theme(for: chapterNumber)
+        case "2 Corinthians": SecondCorinthiansChapterThemes.theme(for: chapterNumber)
+        case "Galatians": GalatiansChapterThemes.theme(for: chapterNumber)
+        case "Ephesians": EphesiansChapterThemes.theme(for: chapterNumber)
+        case "Philippians": PhilippiansChapterThemes.theme(for: chapterNumber)
+        case "Colossians": ColossiansChapterThemes.theme(for: chapterNumber)
+        case "1 Thessalonians": FirstThessaloniansChapterThemes.theme(for: chapterNumber)
+        case "2 Thessalonians": SecondThessaloniansChapterThemes.theme(for: chapterNumber)
+        case "1 Timothy": FirstTimothyChapterThemes.theme(for: chapterNumber)
+        case "2 Timothy": SecondTimothyChapterThemes.theme(for: chapterNumber)
+        case "Titus": TitusChapterThemes.theme(for: chapterNumber)
+        case "Philemon": PhilemonChapterThemes.theme(for: chapterNumber)
+        case "Hebrews": HebrewsChapterThemes.theme(for: chapterNumber)
+        case "James": JamesChapterThemes.theme(for: chapterNumber)
+        case "1 Peter": FirstPeterChapterThemes.theme(for: chapterNumber)
+        case "2 Peter": SecondPeterChapterThemes.theme(for: chapterNumber)
+        case "1 John": FirstJohnChapterThemes.theme(for: chapterNumber)
+        case "2 John": SecondJohnChapterThemes.theme(for: chapterNumber)
+        case "3 John": ThirdJohnChapterThemes.theme(for: chapterNumber)
+        case "Jude": JudeChapterThemes.theme(for: chapterNumber)
+        case "Revelation": RevelationChapterThemes.theme(for: chapterNumber)
+        default: nil
+        }
+    }
+
+    private var theme: BookChapterTheme? { BookChapterTheme.themes[bookName] }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            if let chapterTheme {
+                BookChapterEmblem(theme: chapterTheme, size: min(emblemSize * 18 / 13, 112))
+            } else if let theme {
+                Image(systemName: theme.primarySymbol)
+                    .font(.system(size: emblemSize))
+                    .foregroundStyle(
+                        LinearGradient(colors: theme.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
+                    .accessibilityHidden(true)
+            }
+
+            Text("\(bookName) \(chapterNumber)")
+                .font(.largeTitle.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+
+            if let summary {
+                Text(summary)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+                    .frame(maxWidth: 480)
+            }
+
+            Text(verseCount == 1 ? "1 verse" : "\(verseCount) verses")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(32)
+        .accessibilityElement(children: .combine)
+        .task(id: "\(bookName):\(chapterNumber)") {
+            let full = await ChapterInsightsRepository.shared.summary(
+                forBookNamed: bookName,
+                chapterNumber: chapterNumber
+            )
+            // Not animated: the page is usually built before it scrolls into view, and fading
+            // the summary in would slide the title and verse count around it.
+            summary = full.flatMap(Self.firstSentence)
+        }
+    }
+
+    /// Summaries run a paragraph; the title page shows how the chapter opens.
+    /// Remove parenthetical Scripture citations only for this display, preserving
+    /// explanatory parentheses and the original summaries used elsewhere.
+    private static func firstSentence(of text: String) -> String? {
+        let displayText = text.replacingOccurrences(
+            of: #"\s*\((?:[1-3]\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*\s+\d+[\d\s:;,–—-]*\)"#,
+            with: "",
+            options: .regularExpression
+        )
+        var first: String?
+        displayText.enumerateSubstrings(in: displayText.startIndex..., options: .bySentences) { sentence, _, _, stop in
+            first = sentence?.trimmingCharacters(in: .whitespacesAndNewlines)
+            stop = true
+        }
+        return first.flatMap { $0.isEmpty ? nil : $0 }
+    }
+}
+
+#Preview("Long Verse") {
+    // Esther 8:9, the Bible's longest verse; at large text sizes it shrinks to fit its page.
+    FocusVersePage(
+        verse: FocusVerse(
+            location: FocusVerseLocation(bookName: "Esther", chapterNumber: 8, verseNumber: 9),
+            text: "Then were the king’s scribes called at that time in the third month, that is, the month Sivan, on the three and twentieth day thereof; and it was written according to all that Mordecai commanded unto the Jews, and to the lieutenants, and the deputies and rulers of the provinces which are from India unto Ethiopia, an hundred twenty and seven provinces, unto every province according to the writing thereof, and unto every people after their language, and to the Jews according to their writing, and according to their language.",
+            redLetterRanges: [],
+            suppliedWordRanges: [],
+            lastVerseNumber: 17
+        ),
+        readerFontSize: 17
+    )
+    .modelContainer(for: [Favorite.self, VerseNote.self], inMemory: true)
+}
+
+#Preview("Controls") {
+    let verse = FocusVerse(
+        location: FocusVerseLocation(bookName: "John", chapterNumber: 3, verseNumber: 16),
+        text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+        redLetterRanges: [],
+        suppliedWordRanges: [],
+        lastVerseNumber: 36
+    )
+    ZStack(alignment: .bottom) {
+        FocusVersePage(verse: verse, readerFontSize: 17)
+        VStack(alignment: .trailing, spacing: 8) {
+            FocusTopBar(location: verse.location, isOnVerse: true, onChooseLocation: {}, onExit: {})
+            FocusReturnChip(reference: "Romans 8:28") {}
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .frame(maxHeight: .infinity, alignment: .top)
+        FocusActionBar(verse: verse, onShowChapterInsights: {})
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+    }
+    .modelContainer(for: [Favorite.self, VerseNote.self, UserNote.self, Bookmark.self], inMemory: true)
+}
+
+#Preview("Highlighted Favorite") {
+    let container = try! ModelContainer(
+        for: Favorite.self, VerseNote.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let text = "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+    container.mainContext.insert(VerseNote(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: text, highlightColor: "yellow"))
+    container.mainContext.insert(Favorite(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: text))
+    return FocusVersePage(
+        verse: FocusVerse(
+            location: FocusVerseLocation(bookName: "John", chapterNumber: 3, verseNumber: 16),
+            text: text,
+            redLetterRanges: [],
+            suppliedWordRanges: [],
+            lastVerseNumber: 36
+        ),
+        readerFontSize: 17
+    )
+    .modelContainer(container)
+}
+
+#Preview("Title Page") {
+    FocusChapterMarkerPage(bookName: "John", chapterNumber: 3, verseCount: 36)
+}
+
+#Preview("Genesis Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Genesis", chapterNumber: 8, verseCount: 22)
+}
+
+#Preview("Exodus Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Exodus", chapterNumber: 3, verseCount: 22)
+}
+
+#Preview("Leviticus Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Leviticus", chapterNumber: 23, verseCount: 44)
+}
+
+#Preview("Numbers Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Numbers", chapterNumber: 17, verseCount: 13)
+}
+
+#Preview("Deuteronomy Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Deuteronomy", chapterNumber: 6, verseCount: 25)
+}
+#Preview("Joshua Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Joshua", chapterNumber: 6, verseCount: 27)
+}
+
+#Preview("Judges Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Judges", chapterNumber: 7, verseCount: 25)
+}
+
+#Preview("Ruth Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Ruth", chapterNumber: 2, verseCount: 23)
+}
+
+#Preview("1 Samuel Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "1 Samuel", chapterNumber: 3, verseCount: 21)
+}
+
+#Preview("2 Samuel Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "2 Samuel", chapterNumber: 7, verseCount: 29)
+}
+
+#Preview("1 Kings Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "1 Kings", chapterNumber: 18, verseCount: 46)
+}
+
+#Preview("2 Kings Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "2 Kings", chapterNumber: 2, verseCount: 25)
+}
