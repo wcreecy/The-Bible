@@ -10,7 +10,7 @@ enum IsaiahChapterThemes {
     private static let themes: [Int: BookChapterTheme] = [
         1: .init(primarySymbol: "drop.fill", accentSymbol: "sparkles", colors: [.blue, .red, .teal]), // Judah called to repentance and cleansing
         2: .init(primarySymbol: "mountain.2.fill", accentSymbol: "leaf.fill", colors: [.green, .blue, .brown]), // Nations learn peace on the LORD's mountain
-        3: .init(primarySymbol: "crown.fill", accentSymbol: "arrow.down", colors: [.gray, .purple, .red]), // Corrupt leaders and the proud brought low
+        3: .init(primarySymbol: "crown.fill", accentSymbol: "person.3.fill", colors: [.gray, .purple, .red]), // Corrupt leaders and the proud brought low
         4: .init(primarySymbol: "leaf.fill", accentSymbol: "cloud.fill", colors: [.green, .blue, .orange]), // The glorious branch and shelter over Zion
         5: .init(primarySymbol: "leaf.fill", accentSymbol: "exclamationmark", colors: [.green, .red, .brown]), // The vineyard yields bad grapes
         6: .init(primarySymbol: "flame.fill", accentSymbol: "bubble.left.fill", colors: [.orange, .purple, .yellow]), // Isaiah's lips cleansed by a burning coal
@@ -71,7 +71,7 @@ enum IsaiahChapterThemes {
         61: .init(primarySymbol: "lock.fill", accentSymbol: "arrow.right", colors: [.blue, .teal, .yellow]), // Good news and liberty for captives
         62: .init(primarySymbol: "eye.fill", accentSymbol: "star.fill", colors: [.blue, .purple, .yellow]), // Watchmen and a new name for Zion
         63: .init(primarySymbol: "tshirt.fill", accentSymbol: "drop.fill", colors: [.red, .gray, .purple]), // The warrior from Edom and remembrance of mercy
-        64: .init(primarySymbol: "hands.sparkles.fill", accentSymbol: "heart.fill", colors: [.brown, .blue, .gray]), // We are the clay and you are our potter
+        64: .init(primarySymbol: "bowl.fill", accentSymbol: "hand.raised.fill", colors: [.brown, .blue, .gray]), // We are the clay and you are our potter
         65: .init(primarySymbol: "globe.americas.fill", accentSymbol: "sparkles", colors: [.green, .blue, .yellow]), // The promise of new heavens and a new earth
         66: .init(primarySymbol: "crown.fill", accentSymbol: "cloud.fill", colors: [.blue, .purple, .yellow]) // Heaven is God's throne and Jerusalem receives comfort
     ]

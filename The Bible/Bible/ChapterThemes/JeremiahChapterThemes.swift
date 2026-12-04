@@ -53,7 +53,7 @@ enum JeremiahChapterThemes {
         43: .init(primarySymbol: "mountain.2.fill", accentSymbol: "crown.fill", colors: [.brown, .gray, .purple]), // Stones buried in Egypt mark Babylon's future throne
         44: .init(primarySymbol: "smoke.fill", accentSymbol: "xmark", colors: [.gray, .purple, .red]), // The Judeans in Egypt refuse to abandon idolatry
         45: .init(primarySymbol: "person.fill", accentSymbol: "heart.fill", colors: [.blue, .teal, .gray]), // Baruch told not to seek greatness and promised his life
-        46: .init(primarySymbol: "shield.fill", accentSymbol: "arrow.down", colors: [.red, .gray, .orange]), // Egypt's defeat and a promise of preservation for Israel
+        46: .init(primarySymbol: "shield.fill", accentSymbol: "flag.fill", colors: [.red, .gray, .orange]), // Egypt's defeat and a promise of preservation for Israel
         47: .init(primarySymbol: "water.waves", accentSymbol: "exclamationmark", colors: [.blue, .gray, .red]), // Judgment overwhelms Philistia like a flood
         48: .init(primarySymbol: "crown.fill", accentSymbol: "arrow.down", colors: [.gray, .purple, .brown]), // Moab's pride judged with a final promise of restoration
         49: .init(primarySymbol: "map.fill", accentSymbol: "scalemass.fill", colors: [.gray, .orange, .blue]), // Judgments on Ammon, Edom, Damascus, Kedar, and Elam

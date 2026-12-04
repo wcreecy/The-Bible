@@ -1066,7 +1066,7 @@ private struct FocusChapterProgress: View {
     }
 }
 
-/// A chapter's title page: the book's emblem, the chapter, what happens in it, and its length.
+/// A chapter's title page: chapter artwork when available, its reference, summary, and length.
 private struct FocusChapterMarkerPage: View {
     let bookName: String
     let chapterNumber: Int
@@ -1076,11 +1076,85 @@ private struct FocusChapterMarkerPage: View {
     /// The first sentence of the chapter's summary, once loaded.
     @State private var summary: String?
 
+    private var chapterTheme: BookChapterTheme? {
+        switch bookName {
+        case "Genesis": GenesisChapterThemes.theme(for: chapterNumber)
+        case "Exodus": ExodusChapterThemes.theme(for: chapterNumber)
+        case "Leviticus": LeviticusChapterThemes.theme(for: chapterNumber)
+        case "Numbers": NumbersChapterThemes.theme(for: chapterNumber)
+        case "Deuteronomy": DeuteronomyChapterThemes.theme(for: chapterNumber)
+        case "Joshua": JoshuaChapterThemes.theme(for: chapterNumber)
+        case "Judges": JudgesChapterThemes.theme(for: chapterNumber)
+        case "Ruth": RuthChapterThemes.theme(for: chapterNumber)
+        case "1 Samuel": FirstSamuelChapterThemes.theme(for: chapterNumber)
+        case "2 Samuel": SecondSamuelChapterThemes.theme(for: chapterNumber)
+        case "1 Kings": FirstKingsChapterThemes.theme(for: chapterNumber)
+        case "2 Kings": SecondKingsChapterThemes.theme(for: chapterNumber)
+        case "1 Chronicles": FirstChroniclesChapterThemes.theme(for: chapterNumber)
+        case "2 Chronicles": SecondChroniclesChapterThemes.theme(for: chapterNumber)
+        case "Ezra": EzraChapterThemes.theme(for: chapterNumber)
+        case "Nehemiah": NehemiahChapterThemes.theme(for: chapterNumber)
+        case "Esther": EstherChapterThemes.theme(for: chapterNumber)
+        case "Job": JobChapterThemes.theme(for: chapterNumber)
+        case "Psalms": PsalmsChapterThemes.theme(for: chapterNumber)
+        case "Proverbs": ProverbsChapterThemes.theme(for: chapterNumber)
+        case "Ecclesiastes": EcclesiastesChapterThemes.theme(for: chapterNumber)
+        case "Song of Solomon": SongOfSolomonChapterThemes.theme(for: chapterNumber)
+        case "Isaiah": IsaiahChapterThemes.theme(for: chapterNumber)
+        case "Jeremiah": JeremiahChapterThemes.theme(for: chapterNumber)
+        case "Lamentations": LamentationsChapterThemes.theme(for: chapterNumber)
+        case "Ezekiel": EzekielChapterThemes.theme(for: chapterNumber)
+        case "Daniel": DanielChapterThemes.theme(for: chapterNumber)
+        case "Hosea": HoseaChapterThemes.theme(for: chapterNumber)
+        case "Joel": JoelChapterThemes.theme(for: chapterNumber)
+        case "Amos": AmosChapterThemes.theme(for: chapterNumber)
+        case "Obadiah": ObadiahChapterThemes.theme(for: chapterNumber)
+        case "Jonah": JonahChapterThemes.theme(for: chapterNumber)
+        case "Micah": MicahChapterThemes.theme(for: chapterNumber)
+        case "Nahum": NahumChapterThemes.theme(for: chapterNumber)
+        case "Habakkuk": HabakkukChapterThemes.theme(for: chapterNumber)
+        case "Zephaniah": ZephaniahChapterThemes.theme(for: chapterNumber)
+        case "Haggai": HaggaiChapterThemes.theme(for: chapterNumber)
+        case "Zechariah": ZechariahChapterThemes.theme(for: chapterNumber)
+        case "Malachi": MalachiChapterThemes.theme(for: chapterNumber)
+        case "Matthew": MatthewChapterThemes.theme(for: chapterNumber)
+        case "Mark": MarkChapterThemes.theme(for: chapterNumber)
+        case "Luke": LukeChapterThemes.theme(for: chapterNumber)
+        case "John": JohnChapterThemes.theme(for: chapterNumber)
+        case "Acts": ActsChapterThemes.theme(for: chapterNumber)
+        case "Romans": RomansChapterThemes.theme(for: chapterNumber)
+        case "1 Corinthians": FirstCorinthiansChapterThemes.theme(for: chapterNumber)
+        case "2 Corinthians": SecondCorinthiansChapterThemes.theme(for: chapterNumber)
+        case "Galatians": GalatiansChapterThemes.theme(for: chapterNumber)
+        case "Ephesians": EphesiansChapterThemes.theme(for: chapterNumber)
+        case "Philippians": PhilippiansChapterThemes.theme(for: chapterNumber)
+        case "Colossians": ColossiansChapterThemes.theme(for: chapterNumber)
+        case "1 Thessalonians": FirstThessaloniansChapterThemes.theme(for: chapterNumber)
+        case "2 Thessalonians": SecondThessaloniansChapterThemes.theme(for: chapterNumber)
+        case "1 Timothy": FirstTimothyChapterThemes.theme(for: chapterNumber)
+        case "2 Timothy": SecondTimothyChapterThemes.theme(for: chapterNumber)
+        case "Titus": TitusChapterThemes.theme(for: chapterNumber)
+        case "Philemon": PhilemonChapterThemes.theme(for: chapterNumber)
+        case "Hebrews": HebrewsChapterThemes.theme(for: chapterNumber)
+        case "James": JamesChapterThemes.theme(for: chapterNumber)
+        case "1 Peter": FirstPeterChapterThemes.theme(for: chapterNumber)
+        case "2 Peter": SecondPeterChapterThemes.theme(for: chapterNumber)
+        case "1 John": FirstJohnChapterThemes.theme(for: chapterNumber)
+        case "2 John": SecondJohnChapterThemes.theme(for: chapterNumber)
+        case "3 John": ThirdJohnChapterThemes.theme(for: chapterNumber)
+        case "Jude": JudeChapterThemes.theme(for: chapterNumber)
+        case "Revelation": RevelationChapterThemes.theme(for: chapterNumber)
+        default: nil
+        }
+    }
+
     private var theme: BookChapterTheme? { BookChapterTheme.themes[bookName] }
 
     var body: some View {
         VStack(spacing: 18) {
-            if let theme {
+            if let chapterTheme {
+                BookChapterEmblem(theme: chapterTheme, size: min(emblemSize * 18 / 13, 112))
+            } else if let theme {
                 Image(systemName: theme.primarySymbol)
                     .font(.system(size: emblemSize))
                     .foregroundStyle(
@@ -1122,9 +1196,16 @@ private struct FocusChapterMarkerPage: View {
     }
 
     /// Summaries run a paragraph; the title page shows how the chapter opens.
+    /// Remove parenthetical Scripture citations only for this display, preserving
+    /// explanatory parentheses and the original summaries used elsewhere.
     private static func firstSentence(of text: String) -> String? {
+        let displayText = text.replacingOccurrences(
+            of: #"\s*\((?:[1-3]\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*\s+\d+[\d\s:;,–—-]*\)"#,
+            with: "",
+            options: .regularExpression
+        )
         var first: String?
-        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, stop in
+        displayText.enumerateSubstrings(in: displayText.startIndex..., options: .bySentences) { sentence, _, _, stop in
             first = sentence?.trimmingCharacters(in: .whitespacesAndNewlines)
             stop = true
         }
@@ -1194,4 +1275,51 @@ private struct FocusChapterMarkerPage: View {
 
 #Preview("Title Page") {
     FocusChapterMarkerPage(bookName: "John", chapterNumber: 3, verseCount: 36)
+}
+
+#Preview("Genesis Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Genesis", chapterNumber: 8, verseCount: 22)
+}
+
+#Preview("Exodus Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Exodus", chapterNumber: 3, verseCount: 22)
+}
+
+#Preview("Leviticus Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Leviticus", chapterNumber: 23, verseCount: 44)
+}
+
+#Preview("Numbers Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Numbers", chapterNumber: 17, verseCount: 13)
+}
+
+#Preview("Deuteronomy Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Deuteronomy", chapterNumber: 6, verseCount: 25)
+}
+#Preview("Joshua Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Joshua", chapterNumber: 6, verseCount: 27)
+}
+
+#Preview("Judges Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Judges", chapterNumber: 7, verseCount: 25)
+}
+
+#Preview("Ruth Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "Ruth", chapterNumber: 2, verseCount: 23)
+}
+
+#Preview("1 Samuel Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "1 Samuel", chapterNumber: 3, verseCount: 21)
+}
+
+#Preview("2 Samuel Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "2 Samuel", chapterNumber: 7, verseCount: 29)
+}
+
+#Preview("1 Kings Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "1 Kings", chapterNumber: 18, verseCount: 46)
+}
+
+#Preview("2 Kings Chapter Emblem") {
+    FocusChapterMarkerPage(bookName: "2 Kings", chapterNumber: 2, verseCount: 25)
 }

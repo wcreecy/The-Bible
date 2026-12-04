@@ -94,7 +94,7 @@ enum PsalmsChapterThemes {
         84: .init(primarySymbol: "house.fill", accentSymbol: "heart.fill", colors: [.blue, .teal, .yellow]), // Longing for God's courts
         85: .init(primarySymbol: "heart.fill", accentSymbol: "link", colors: [.green, .blue, .pink]), // Mercy and truth meet in restoration
         86: .init(primarySymbol: "ear.fill", accentSymbol: "heart.fill", colors: [.blue, .purple, .teal]), // A gracious God teaches the needy
-        87: .init(primarySymbol: "building.2.fill", accentSymbol: "music.note", colors: [.blue, .teal, .orange]), // Zion beloved by God and celebrated by singers
+        87: .init(primarySymbol: "building.2.fill", accentSymbol: "person.3.fill", colors: [.blue, .teal, .orange]), // Zion beloved by God and celebrated by singers
         88: .init(primarySymbol: "moon.fill", accentSymbol: "drop.fill", colors: [.indigo, .gray, .blue]), // A lament ending in darkness
         89: .init(primarySymbol: "crown.fill", accentSymbol: "seal.fill", colors: [.purple, .blue, .gray]), // David's covenant and a lament for the rejected king
         90: .init(primarySymbol: "hourglass", accentSymbol: "house.fill", colors: [.brown, .blue, .gray]), // Teach us to number our days
@@ -110,7 +110,7 @@ enum PsalmsChapterThemes {
         100: .init(primarySymbol: "door.left.hand.open", accentSymbol: "music.note", colors: [.yellow, .green, .blue]), // Enter his gates with thanksgiving
         101: .init(primarySymbol: "house.fill", accentSymbol: "checkmark", colors: [.blue, .teal, .brown]), // David vows to govern his household with integrity
         102: .init(primarySymbol: "building.2.fill", accentSymbol: "hourglass", colors: [.gray, .blue, .teal]), // An afflicted prayer and hope for Zion's restoration
-        103: .init(primarySymbol: "heart.fill", accentSymbol: "bandage.fill", colors: [.pink, .blue, .yellow]), // Bless the LORD who forgives, heals, and shows mercy
+        103: .init(primarySymbol: "heart.fill", accentSymbol: "plus", colors: [.pink, .blue, .yellow]), // Bless the LORD who forgives, heals, and shows mercy
         104: .init(primarySymbol: "globe.americas.fill", accentSymbol: "leaf.fill", colors: [.green, .blue, .yellow]), // The creator provides for every living thing
         105: .init(primarySymbol: "seal.fill", accentSymbol: "figure.walk", colors: [.brown, .blue, .orange]), // God keeps his covenant from Abraham to the exodus
         106: .init(primarySymbol: "person.3.fill", accentSymbol: "arrow.uturn.backward", colors: [.gray, .blue, .green]), // Confession of Israel's rebellion and God's repeated mercy
@@ -132,7 +132,7 @@ enum PsalmsChapterThemes {
         122: .init(primarySymbol: "building.2.fill", accentSymbol: "heart.fill", colors: [.blue, .teal, .orange]), // Pray for the peace of Jerusalem
         123: .init(primarySymbol: "eye.fill", accentSymbol: "heart.fill", colors: [.blue, .purple, .teal]), // Looking to the LORD for mercy
         124: .init(primarySymbol: "bird.fill", accentSymbol: "link", colors: [.blue, .teal, .gray]), // Escape like a bird from the fowler's snare
-        125: .init(primarySymbol: "mountain.2.fill", accentSymbol: "shield.fill", colors: [.green, .blue, .brown]), // The LORD surrounds his people like mountains
+        125: .init(primarySymbol: "mountain.2.fill", accentSymbol: "link", colors: [.green, .blue, .brown]), // The LORD surrounds his people like mountains
         126: .init(primarySymbol: "leaf.fill", accentSymbol: "drop.fill", colors: [.green, .blue, .yellow]), // Sowing in tears and reaping with joy
         127: .init(primarySymbol: "house.fill", accentSymbol: "figure.child", colors: [.brown, .orange, .blue]), // Unless the LORD builds the house
         128: .init(primarySymbol: "person.3.fill", accentSymbol: "leaf.fill", colors: [.green, .orange, .yellow]), // Blessings of work and family for those who fear God

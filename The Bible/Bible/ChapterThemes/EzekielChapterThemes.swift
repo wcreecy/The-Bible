@@ -15,7 +15,7 @@ enum EzekielChapterThemes {
         5: .init(primarySymbol: "scissors", accentSymbol: "arrow.triangle.branch", colors: [.gray, .red, .brown]), // Hair divided as a sign of judgment
         6: .init(primarySymbol: "mountain.2.fill", accentSymbol: "exclamationmark", colors: [.gray, .red, .brown]), // Judgment against idolatry on Israel's mountains
         7: .init(primarySymbol: "clock.fill", accentSymbol: "exclamationmark", colors: [.gray, .purple, .red]), // The end has come upon the land
-        8: .init(primarySymbol: "building.columns.fill", accentSymbol: "sun.max.fill", colors: [.gray, .orange, .purple]), // Idolatry seen in the temple
+        8: .init(primarySymbol: "building.columns.fill", accentSymbol: "exclamationmark", colors: [.gray, .orange, .purple]), // Idolatry seen in the temple
         9: .init(primarySymbol: "checkmark", accentSymbol: "hand.raised.fill", colors: [.gray, .blue, .teal]), // A protective mark for those mourning Jerusalem's sins
         10: .init(primarySymbol: "flame.fill", accentSymbol: "circle.fill", colors: [.orange, .purple, .gray]), // Coals among the cherubim and departing glory
         11: .init(primarySymbol: "heart.fill", accentSymbol: "arrow.right", colors: [.blue, .green, .purple]), // A new heart promised as glory leaves the city
@@ -32,7 +32,7 @@ enum EzekielChapterThemes {
         22: .init(primarySymbol: "building.2.fill", accentSymbol: "scalemass.fill", colors: [.gray, .red, .brown]), // Jerusalem's bloodshed and the search for one to stand in the gap
         23: .init(primarySymbol: "person.2.fill", accentSymbol: "exclamationmark", colors: [.gray, .purple, .red]), // Samaria and Jerusalem portrayed as unfaithful sisters
         24: .init(primarySymbol: "bowl.fill", accentSymbol: "flame.fill", colors: [.brown, .red, .gray]), // The rusty cooking pot and the sign of Ezekiel's bereavement
-        25: .init(primarySymbol: "map.fill", accentSymbol: "scalemass.fill", colors: [.gray, .blue, .red]), // Judgment on neighbors who scorned Judah
+        25: .init(primarySymbol: "map.fill", accentSymbol: "exclamationmark", colors: [.gray, .blue, .red]), // Judgment on neighbors who scorned Judah
         26: .init(primarySymbol: "building.2.fill", accentSymbol: "water.waves", colors: [.blue, .gray, .brown]), // The fall of Tyre foretold
         27: .init(primarySymbol: "sailboat.fill", accentSymbol: "arrow.down", colors: [.blue, .gray, .indigo]), // Tyre lamented as a splendid ship that sinks
         28: .init(primarySymbol: "crown.fill", accentSymbol: "arrow.down", colors: [.purple, .gray, .red]), // Tyre's proud ruler brought low
