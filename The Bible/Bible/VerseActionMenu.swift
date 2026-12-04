@@ -75,23 +75,58 @@ private struct VerseActionButtonStyle: ButtonStyle {
     }
 }
 
+/// Lays its subviews out in equal slots across the row, like an `HStack` of flexible frames.
+/// Its ideal width gives every slot room for the widest subview, so `ViewThatFits` picks it only
+/// when no subview would be squeezed (an `HStack`'s ideal width is just the sum, which lets the
+/// longest name truncate in its slot).
+private struct EqualWidthRow: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let widest = sizes.map(\.width).max() ?? 0
+        let height = sizes.map(\.height).max() ?? 0
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? widest * CGFloat(subviews.count)
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let slotWidth = bounds.width / CGFloat(subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(
+                at: CGPoint(x: bounds.minX + slotWidth * CGFloat(index), y: bounds.midY),
+                anchor: .leading,
+                proposal: ProposedViewSize(width: slotWidth, height: bounds.height)
+            )
+        }
+    }
+}
+
 /// An action row icon with its name underneath, so the row reads without guessing at icons.
+/// Without the name, it's the icon alone; the button's accessibility label still names it.
 private struct VerseActionLabel: View {
     let title: LocalizedStringKey
     let systemImage: String
+    let showsTitle: Bool
 
-    init(_ title: LocalizedStringKey, systemImage: String) {
+    init(_ title: LocalizedStringKey, systemImage: String, showsTitle: Bool) {
         self.title = title
         self.systemImage = systemImage
+        self.showsTitle = showsTitle
     }
 
     var body: some View {
-        VStack(spacing: 2) {
+        if showsTitle {
+            VStack(spacing: 2) {
+                Image(systemName: systemImage)
+                Text(title)
+                    .font(.caption2)
+                    .lineLimit(1)
+            }
+            // A little room between neighboring names, so the row only keeps them when they
+            // aren't touching.
+            .padding(.horizontal, 4)
+        } else {
             Image(systemName: systemImage)
-            Text(title)
-                .font(.caption2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
     }
 }
@@ -297,54 +332,11 @@ struct VerseActionMenuContent: View {
                     highlightColorStrip
                 }
 
-                HStack(spacing: 0) {
-                    // The same icon as the note marker beside the verse, so the two read as one.
-                    Button(action: { isShowingNoteEditor = true }) {
-                        VerseActionLabel("Note", systemImage: "note.text")
-                            .foregroundStyle(existingNote == nil ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.accentColor))
-                    }
-                    .accessibilityLabel(noteActionTitle)
-                    .frame(maxWidth: .infinity)
-
-                    Button(action: toggleFavorite) {
-                        VerseActionLabel("Favorite", systemImage: isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
-                    }
-                    .accessibilityLabel(favoriteActionTitle)
-                    .frame(maxWidth: .infinity)
-
-                    // The one bookmark: where the reader stopped, shown first by Continue Reading.
-                    Button(action: bookmark) {
-                        VerseActionLabel("Bookmark", systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
-                            .foregroundStyle(isBookmarked ? AnyShapeStyle(Color.bookmarkTint) : AnyShapeStyle(.primary))
-                    }
-                    .accessibilityLabel(bookmarkActionTitle)
-                    .frame(maxWidth: .infinity)
-
-                    // Scripture Connections has no icon here: verses that have them already
-                    // show one beside the verse number. It stays in the More menu.
-
-                    // Every icon in this row is primary until its action is on (a red heart, a
-                    // filled bookmark), so color always means "this verse has it".
-                    VerseShareMenu(verse: verse, onCopy: copy, onCreateImage: showImageComposer) {
-                        VerseActionLabel("Share", systemImage: "square.and.arrow.up")
-                            .frame(minWidth: 40, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .foregroundStyle(.primary)
-                    .accessibilityLabel("Share")
-                    .frame(maxWidth: .infinity)
-
-                    Menu {
-                        menuItems(omitting: [.note, .favorite, .bookmark, .copy, .share, .chapterInsights])
-                    } label: {
-                        VerseActionLabel("More", systemImage: "ellipsis.circle")
-                            .frame(minWidth: 40, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .foregroundStyle(.primary)
-                    .accessibilityLabel("More verse actions")
-                    .frame(maxWidth: .infinity)
+                // Names under the icons when all of them fit at full size. On a narrow screen or
+                // with large text, the whole row drops to icons, never just some of them.
+                ViewThatFits(in: .horizontal) {
+                    actionButtonsRow(showsTitles: true)
+                    actionButtonsRow(showsTitles: false)
                 }
                 .font(.title3)
                 .buttonStyle(VerseActionButtonStyle())
@@ -398,6 +390,59 @@ struct VerseActionMenuContent: View {
                     .font(.title3)
             }
             .accessibilityLabel("Verse actions")
+        }
+    }
+
+    /// Note, Favorite, Bookmark, Share, and More, with or without their names.
+    private func actionButtonsRow(showsTitles: Bool) -> some View {
+        EqualWidthRow {
+            // The same icon as the note marker beside the verse, so the two read as one.
+            Button(action: { isShowingNoteEditor = true }) {
+                VerseActionLabel("Note", systemImage: "note.text", showsTitle: showsTitles)
+                    .foregroundStyle(existingNote == nil ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.accentColor))
+            }
+            .accessibilityLabel(noteActionTitle)
+            .frame(maxWidth: .infinity)
+
+            Button(action: toggleFavorite) {
+                VerseActionLabel("Favorite", systemImage: isFavorite ? "heart.fill" : "heart", showsTitle: showsTitles)
+                    .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+            }
+            .accessibilityLabel(favoriteActionTitle)
+            .frame(maxWidth: .infinity)
+
+            // The one bookmark: where the reader stopped, shown first by Continue Reading.
+            Button(action: bookmark) {
+                VerseActionLabel("Bookmark", systemImage: isBookmarked ? "bookmark.fill" : "bookmark", showsTitle: showsTitles)
+                    .foregroundStyle(isBookmarked ? AnyShapeStyle(Color.bookmarkTint) : AnyShapeStyle(.primary))
+            }
+            .accessibilityLabel(bookmarkActionTitle)
+            .frame(maxWidth: .infinity)
+
+            // Scripture Connections has no icon here: verses that have them already
+            // show one beside the verse number. It stays in the More menu.
+
+            // Every icon in this row is primary until its action is on (a red heart, a
+            // filled bookmark), so color always means "this verse has it".
+            VerseShareMenu(verse: verse, onCopy: copy, onCreateImage: showImageComposer) {
+                VerseActionLabel("Share", systemImage: "square.and.arrow.up", showsTitle: showsTitles)
+                    .frame(minWidth: 40, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(.primary)
+            .accessibilityLabel("Share")
+            .frame(maxWidth: .infinity)
+
+            Menu {
+                menuItems(omitting: [.note, .favorite, .bookmark, .copy, .share, .chapterInsights])
+            } label: {
+                VerseActionLabel("More", systemImage: "ellipsis.circle", showsTitle: showsTitles)
+                    .frame(minWidth: 40, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(.primary)
+            .accessibilityLabel("More verse actions")
+            .frame(maxWidth: .infinity)
         }
     }
 
