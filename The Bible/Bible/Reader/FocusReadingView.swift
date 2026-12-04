@@ -26,6 +26,7 @@ struct FocusReadingView: View {
     @State private var verseToast = VerseActionToastState()
     @AppStorage(AppStorageKey.hasSeenVerseByVerseHintV2) private var hasSeenControlsHint = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Lets the screen sleep once the page has gone untouched for `screenAwakeLimit`.
     @State private var screenSleepTask: Task<Void, Never>?
 
@@ -39,8 +40,15 @@ struct FocusReadingView: View {
     /// The page height and top inset, from the scroll view, for computing those offsets.
     @State private var pageMetrics = FocusPageMetrics()
     @State private var jumpRequest: FocusJump?
-    /// While holding and dragging to jump to another verse in the chapter.
+    /// While holding and dragging to choose a verse, with edge holds to cross chapters.
     @State private var scrub: FocusScrub?
+    /// Holding at an edge advances one verse at a time; nil pauses automatic movement.
+    @State private var scrubEdgeDirection: Int?
+    /// True once an edge hold has waited long enough to start moving on its own.
+    @State private var isScrubEdgeAdvancing = false
+    /// The bottom of the scrub window. Dragging stops short of it, so the finger never covers
+    /// the reference it's choosing; the top edge hold starts just below it.
+    @State private var scrubLabelBottom: CGFloat = 0
     /// True from the moment the hold is recognized until the finger lifts or the system
     /// cancels the gesture; its reset is what ends a scrub, so one can't be left half-open.
     @GestureState private var isHoldingToScrub = false
@@ -207,10 +215,25 @@ struct FocusReadingView: View {
             .accessibilityAction(named: "Exit Verse by Verse", onExit)
 
             if let scrub, let page = pageMap.page(at: scrub.index) {
-                FocusScrubLabel(reference: page.location.reference, fraction: scrub.fraction)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                FocusScrubLabel(
+                    page: page,
+                    fraction: scrub.fraction,
+                    originFraction: scrub.originFraction,
+                    isAtOrigin: scrub.index == scrub.originIndex,
+                    edgeDirection: scrubEdgeDirection,
+                    isEdgeAdvancing: isScrubEdgeAdvancing
+                )
+                    .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("focusReading")).maxY }) {
+                        scrubLabelBottom = $0
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .allowsHitTesting(false)
-                    .transition(.opacity)
+                    .transition(.asymmetric(
+                        insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -8)),
+                        removal: .opacity
+                    ))
             }
 
             // The way back hangs under the reference pill that made the jump, right-aligned with it.
@@ -238,6 +261,9 @@ struct FocusReadingView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .frame(maxHeight: .infinity, alignment: .top)
+            .opacity(scrub == nil ? 1 : 0)
+            .allowsHitTesting(scrub == nil)
+            .accessibilityHidden(scrub != nil)
 
             if showsControls {
                 FocusActionBar(
@@ -275,10 +301,24 @@ struct FocusReadingView: View {
             guard !Task.isCancelled else { return }
             withAnimation(.snappy) { returnPoint = nil }
         }
+        .task(id: scrubEdgeDirection) {
+            isScrubEdgeAdvancing = false
+            guard let direction = scrubEdgeDirection else { return }
+            do {
+                // A deliberate edge hold, rather than merely passing through the edge.
+                try await Task.sleep(for: .milliseconds(650))
+                isScrubEdgeAdvancing = true
+                while !Task.isCancelled, scrubEdgeDirection == direction, scenePhase == .active {
+                    guard advanceScrub(by: direction) else { return }
+                    try await Task.sleep(for: .milliseconds(300))
+                }
+            } catch { /* Lifting or moving away cancels the edge hold. */ }
+        }
         .onDisappear(perform: allowScreenSleep)
         .onChange(of: scenePhase) { _, phase in
             // Back from another app or the Lock Screen: keep the screen on again.
             if phase == .active { keepScreenAwake() }
+            else { scrubEdgeDirection = nil }
         }
         // Sits above the action buttons, which is where the verse menu lives.
         .verseActionToast($verseToast, bottomPadding: controlsHeight + 28)
@@ -415,45 +455,78 @@ struct FocusReadingView: View {
     /// must finish before the finger moves.
     private var scrubGesture: some Gesture {
         LongPressGesture(minimumDuration: 0.4)
-            .sequenced(before: DragGesture(minimumDistance: 0))
+            // Measured in the same space as the screen height and the scrub window's bottom.
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("focusReading")))
             .updating($isHoldingToScrub) { value, isHolding, _ in
                 if case .second(true, _) = value { isHolding = true }
             }
             .onChanged { value in
                 guard case .second(true, let drag) = value else { return }
                 if scrub == nil { beginScrub() }
-                if let drag { moveScrub(by: drag.translation.height) }
+                if let drag {
+                    moveScrub(by: drag.translation.height)
+                    // The top edge starts below the scrub window; anything above it counts too.
+                    scrubEdgeDirection = drag.location.y < scrubLabelBottom + scrubEdgeSize ? 1
+                        : (drag.location.y > screenHeight - scrubEdgeSize ? -1 : nil)
+                }
             }
     }
 
+    /// How tall each edge-hold band is.
+    private var scrubEdgeSize: CGFloat { min(72, screenHeight * 0.15) }
+
     private func beginScrub() {
         guard let current = visiblePageIndex,
-              let verses = pageMap.versePages(inChapterContaining: current),
-              verses.count > 1 else { return }
+              let verses = pageMap.versePages(inChapterContaining: current) else { return }
         // From a chapter's title page, the scrub starts at its first verse.
         let start = min(max(current, verses.lowerBound), verses.upperBound)
         withAnimation(.easeOut(duration: 0.2)) {
-            scrub = FocusScrub(verses: verses, startIndex: start, index: start)
+            scrub = FocusScrub(verses: verses, originIndex: start, startIndex: start, index: start)
         }
         Haptics.selection()
         keepScreenAwake()
     }
 
     /// Dragging up moves to later verses, as swiping up turns to the next one. The whole
-    /// chapter fits in most of the screen's height, so even Psalm 119 is one drag away.
+    /// chapter fits between the scrub window and the bottom edge, so even Psalm 119 is one
+    /// drag away.
     private func moveScrub(by verticalTranslation: CGFloat) {
         guard var current = scrub else { return }
-        let pointsPerVerse = min(36, max(2, screenHeight * 0.8 / CGFloat(current.verses.count)))
-        let steps = Int((-verticalTranslation / pointsPerVerse).rounded())
+        let dragSpan = max(screenHeight * 0.4, screenHeight - scrubLabelBottom - scrubEdgeSize * 2)
+        let pointsPerVerse = min(36, max(2, dragSpan / CGFloat(current.verses.count)))
+        current.latestTranslation = verticalTranslation
+        let steps = Int((-(verticalTranslation - current.startTranslation) / pointsPerVerse).rounded())
         let target = min(max(current.startIndex + steps, current.verses.lowerBound), current.verses.upperBound)
-        guard target != current.index else { return }
+        let changed = target != current.index
         current.index = target
         scrub = current
-        Haptics.selection()
+        if changed { Haptics.selection() }
+    }
+
+    /// Keeps edge scrolling slow and predictable, including across chapter and book boundaries.
+    private func advanceScrub(by direction: Int) -> Bool {
+        guard var current = scrub,
+              let target = pageMap.adjacentVersePage(from: current.index, direction: direction),
+              let verses = pageMap.versePages(inChapterContaining: target) else { return false }
+        let crossedChapter = verses != current.verses
+        current.verses = verses
+        current.index = target
+        // Re-anchor direct dragging to the current finger position after each automatic step,
+        // so leaving the edge cannot snap back into the previous chapter.
+        current.startIndex = target
+        current.startTranslation = current.latestTranslation
+        scrub = current
+        if crossedChapter {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        } else {
+            Haptics.selection()
+        }
+        return true
     }
 
     /// Lands on the chosen verse in one step, rather than paging through every verse between.
     private func finishScrub() {
+        scrubEdgeDirection = nil
         guard let finished = scrub else { return }
         scrubEndedAt = Date()
         withAnimation(.easeOut(duration: 0.2)) {
@@ -565,39 +638,94 @@ private struct FocusJump: Equatable {
 
 /// A scrub in progress: the chapter's verse pages, where it began, and the verse it's on now.
 private struct FocusScrub: Equatable {
-    let verses: ClosedRange<Int>
-    let startIndex: Int
+    var verses: ClosedRange<Int>
+    /// The verse the scrub began on. Unlike `startIndex`, edge holds never move it.
+    let originIndex: Int
+    var startIndex: Int
     var index: Int
+    var startTranslation: CGFloat = 0
+    var latestTranslation: CGFloat = 0
 
     /// How far through the chapter the chosen verse is.
     var fraction: Double {
         Double(index - verses.lowerBound + 1) / Double(verses.count)
     }
+
+    /// Where the scrub began, while it's still in that chapter.
+    var originFraction: Double? {
+        guard verses.contains(originIndex) else { return nil }
+        return Double(originIndex - verses.lowerBound + 1) / Double(verses.count)
+    }
 }
 
-/// The verse a scrub would land on, large in the middle of the screen.
+/// The verse a scrub would land on, kept above the reader’s finger in the top safe area:
+/// its reference and opening words, where it sits in the chapter (with a tick where the scrub
+/// began), and whether an edge hold is about to move on its own. Every row keeps its space,
+/// so the window's bottom, which the drag stops at, stays put.
 private struct FocusScrubLabel: View {
-    let reference: String
+    let page: FocusPage
     let fraction: Double
+    let originFraction: Double?
+    /// On the verse the scrub began on, so lifting would stay put.
+    let isAtOrigin: Bool
+    let edgeDirection: Int?
+    let isEdgeAdvancing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var verseText: String {
+        if case .verse(let verse) = page { verse.text } else { "" }
+    }
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text(reference)
-                .font(.title2.weight(.semibold))
+        VStack(spacing: 10) {
+            Text(page.location.reference)
+                .font(.title.weight(.semibold))
+                .multilineTextAlignment(.center)
                 .monospacedDigit()
-                .contentTransition(.numericText())
-            FocusChapterProgress(fraction: fraction, width: 120)
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: page.location.reference)
+            Text(verseText)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2, reservesSpace: true)
+            FocusChapterProgress(
+                fraction: fraction,
+                width: 160,
+                markerFraction: originFraction,
+                isMarkerReached: isAtOrigin
+            )
+                .padding(.top, 4)
+            edgeHoldRow
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 18)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal, 28)
+        .padding(.vertical, 20)
+        .frame(maxWidth: 360)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
         .accessibilityHidden(true)
+    }
+
+    /// Appears while the finger rests at an edge: first asking for a longer hold, then pulsing
+    /// while verses advance on their own.
+    private var edgeHoldRow: some View {
+        let direction = edgeDirection ?? 1
+        return Label {
+            Text(isEdgeAdvancing ? (direction > 0 ? "Going on" : "Going back")
+                 : (direction > 0 ? "Keep holding to go on" : "Keep holding to go back"))
+        } icon: {
+            Image(systemName: direction > 0 ? "chevron.up" : "chevron.down")
+                .symbolEffect(.pulse, isActive: isEdgeAdvancing && !reduceMotion)
+        }
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(.secondary)
+        .opacity(edgeDirection == nil ? 0 : 1)
+        .animation(.easeOut(duration: 0.15), value: edgeDirection)
     }
 }
 
 private struct FocusControlsHint: View {
     var body: some View {
-        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump")
+        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump\nHold at the top or bottom to cross chapters")
             .multilineTextAlignment(.center)
             .font(.footnote.weight(.medium))
             .foregroundStyle(.secondary)
@@ -982,6 +1110,17 @@ struct FocusPageMap {
         return (entry.firstPage + 1)...(entry.firstPage + entry.verseCount)
     }
 
+    /// The next/previous verse, skipping chapter title pages and stopping at the Bible's ends.
+    func adjacentVersePage(from index: Int, direction: Int) -> Int? {
+        guard direction == 1 || direction == -1,
+              let verses = versePages(inChapterContaining: index) else { return nil }
+        let candidate = index + direction
+        if verses.contains(candidate) { return candidate }
+        guard let title = chapterTitlePage(from: index, offset: direction),
+              let nextVerses = versePages(inChapterContaining: title) else { return nil }
+        return direction > 0 ? nextVerses.lowerBound : nextVerses.upperBound
+    }
+
     /// The title page of the chapter `offset` chapters from the one `index` is in, crossing
     /// into the next or previous book; nil past either end of the Bible.
     func chapterTitlePage(from index: Int, offset: Int) -> Int? {
@@ -1066,6 +1205,10 @@ private struct FocusPageView: View {
 private struct FocusChapterProgress: View {
     let fraction: Double
     var width: CGFloat = 48
+    /// An optional tick, such as where a scrub began.
+    var markerFraction: Double?
+    /// Turns the tick green and a little taller, for being back on it.
+    var isMarkerReached = false
 
     var body: some View {
         Capsule()
@@ -1075,6 +1218,15 @@ private struct FocusChapterProgress: View {
                 Capsule()
                     .fill(.secondary)
                     .frame(width: width * min(max(fraction, 0), 1), height: 2)
+            }
+            .overlay(alignment: .leading) {
+                if let markerFraction {
+                    Capsule()
+                        .fill(isMarkerReached ? AnyShapeStyle(.green) : AnyShapeStyle(.primary))
+                        .frame(width: 2, height: isMarkerReached ? 12 : 8)
+                        .offset(x: width * min(max(markerFraction, 0), 1) - 1)
+                        .animation(.easeOut(duration: 0.15), value: isMarkerReached)
+                }
             }
     }
 }

@@ -11,6 +11,34 @@ struct FocusPageMapTests {
         return (FocusPageMap(books: books), books)
     }
 
+    @Test func edgeScrollingSkipsTitlesAcrossChapterAndBookBoundaries() async throws {
+        let (map, _) = try await kjvMap()
+        let pairs: [(FocusVerseLocation, FocusVerseLocation)] = [
+            (.init(bookName: "Genesis", chapterNumber: 1, verseNumber: 1),
+             .init(bookName: "Genesis", chapterNumber: 1, verseNumber: 2)),
+            (.init(bookName: "Genesis", chapterNumber: 1, verseNumber: 31),
+             .init(bookName: "Genesis", chapterNumber: 2, verseNumber: 1)),
+            (.init(bookName: "Genesis", chapterNumber: 50, verseNumber: 26),
+             .init(bookName: "Exodus", chapterNumber: 1, verseNumber: 1)),
+            (.init(bookName: "Jude", chapterNumber: 1, verseNumber: 25),
+             .init(bookName: "Revelation", chapterNumber: 1, verseNumber: 1))
+        ]
+        for (before, after) in pairs {
+            let previous = try #require(map.index(of: before))
+            let next = try #require(map.index(of: after))
+            #expect(map.adjacentVersePage(from: previous, direction: 1) == next)
+            #expect(map.adjacentVersePage(from: next, direction: -1) == previous)
+        }
+    }
+
+    @Test func edgeScrollingStopsAtTheBiblesEnds() async throws {
+        let (map, _) = try await kjvMap()
+        #expect(map.adjacentVersePage(from: 1, direction: -1) == nil)
+        #expect(map.adjacentVersePage(from: map.pageCount - 1, direction: 1) == nil)
+        #expect(map.adjacentVersePage(from: -1, direction: 1) == nil)
+        #expect(map.adjacentVersePage(from: 1, direction: 0) == nil)
+    }
+
     @Test func everyChapterHasATitlePageAndEveryVerseAPage() async throws {
         let (map, books) = try await kjvMap()
         let chapters = books.reduce(0) { $0 + $1.chapters.count }
