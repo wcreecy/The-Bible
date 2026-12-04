@@ -92,6 +92,11 @@ final class ReadingViewModel {
     func showInitialHighlight() {
         guard highlightOnAppear else { return }
         highlightOnAppear = false
+        highlightCurrentVerseBriefly()
+    }
+
+    /// Marks the current verse for a few seconds, so the eye finds it in the chapter.
+    func highlightCurrentVerseBriefly() {
         highlightedVerse = currentVerse
 
         Task { @MainActor in

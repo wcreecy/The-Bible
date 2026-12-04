@@ -83,9 +83,9 @@ struct BibleSplitView: View {
             }
         }
         // With Focus Reading on, the cover lifts once Focus Mode is over everything.
-        .environment(\.focusModeDidAppear) {
+        .environment(\.focusModeDidAppear, FocusModeDidAppearAction(id: initialReaderLocation) {
             installedReaderLocation = initialReaderLocation
-        }
+        })
         .onAppear {
             openStudyIfRequested()
             openPlanIfRequested()

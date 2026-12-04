@@ -248,6 +248,15 @@ struct ReadingView: View {
                 viewModel.setFocusModeActive(isPresented)
                 // Leaving Focus Mode reveals the reader under the cover as it slides away.
                 if !isPresented && !isLeavingFocusModeForChapters { hidesReaderForFocusMode = false }
+                if !isPresented && !isLeavingFocusModeForChapters {
+                    // Back in the reader, by × or Full Chapter: mark the verse Focus Mode was on
+                    // (`setFocusModeActive(false)` above has moved the reader there), once the
+                    // cover has slid away so the mark isn't spent behind it.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        viewModel.highlightCurrentVerseBriefly()
+                    }
+                }
             }
             .task(id: "\(viewModel.currentBook.name)-\(viewModel.currentChapter.number)") {
                 chapterRelatedVerses = []
@@ -375,8 +384,26 @@ struct ReadingView: View {
     }
 }
 
+/// Called when a reader's Focus Mode cover appears, so the iPad split view can keep its
+/// columns covered until then when a verse opens straight into Focus Mode.
+struct FocusModeDidAppearAction: Equatable {
+    /// Everything the handler captures that can change between updates. Two actions with the
+    /// same `id` do the same thing, so readers aren't invalidated when only the closure differs.
+    let id: AnyHashable?
+    fileprivate let handler: () -> Void
+
+    init(id: AnyHashable?, _ handler: @escaping () -> Void) {
+        self.id = id
+        self.handler = handler
+    }
+
+    func callAsFunction() {
+        handler()
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+}
+
 extension EnvironmentValues {
-    /// Called when a reader's Focus Mode cover appears, so the iPad split view can keep its
-    /// columns covered until then when a verse opens straight into Focus Mode.
-    @Entry var focusModeDidAppear: (() -> Void)? = nil
+    @Entry var focusModeDidAppear: FocusModeDidAppearAction? = nil
 }

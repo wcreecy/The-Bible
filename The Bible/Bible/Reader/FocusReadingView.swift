@@ -938,6 +938,10 @@ private struct FocusTopBar: View {
 
                 FocusTextSizeButton(fontSize: $fontSize)
 
+                Spacer(minLength: 0)
+
+                // With the reference, on the "where you are" side, rather than beside ×: both
+                // leave Verse by Verse, and side by side they were easy to mistake.
                 if let onShowFullChapter {
                     // The reverse of the reader's Verse by Verse button.
                     Button(action: onShowFullChapter) {
@@ -948,8 +952,6 @@ private struct FocusTopBar: View {
                     .accessibilityLabel("Full Chapter")
                     .accessibilityHint("Shows the whole chapter in the regular reader, at this verse")
                 }
-
-                Spacer(minLength: 0)
 
                 Button(action: onChooseLocation) {
                     HStack(spacing: 6) {
@@ -1024,6 +1026,8 @@ private struct FocusVersePage: View {
     @AppStorage(RedLetterText.suppliedWordsInItalicsKey) private var italicizesSuppliedWords = false
 
     @State private var footerHeight: CGFloat = 48
+    /// The reading plan panel under the verse where a plan reading ends; 0 elsewhere.
+    @State private var planPanelHeight: CGFloat = 0
 
     init(verse: FocusVerse, readerFontSize: Double) {
         self.verse = verse
@@ -1084,6 +1088,7 @@ private struct FocusVersePage: View {
                         availableSize: CGSize(
                             width: min(680, geometry.size.width) - 28,
                             height: geometry.size.height - footerHeight - 24 - 20
+                                - (planPanelHeight > 0 ? planPanelHeight + 24 : 0)
                         ),
                         italicizesSuppliedWords: italicizesSuppliedWords
                     )
@@ -1129,6 +1134,26 @@ private struct FocusVersePage: View {
                 }
                 .accessibilityHidden(true)
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
+
+                // Where a plan reading ends: the same panel the regular reader shows after it,
+                // with the next reading or finishing the day. It shows itself only on that verse
+                // (the chapter's last verse stands for "the end of the chapter").
+                ReadingPlanReaderPanel(
+                    bookName: verse.location.bookName,
+                    chapterNumber: verse.location.chapterNumber,
+                    afterVerse: verse.location.verseNumber == verse.lastVerseNumber ? nil : verse.location.verseNumber
+                )
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { planPanelHeight = $0 }
+                // Its buttons are taps on the page, which would otherwise also show or hide the
+                // controls.
+                .background {
+                    GeometryReader { geometry in
+                        Color.clear.preference(
+                            key: FocusContinuationButtonFrames.self,
+                            value: [geometry.frame(in: .named("focusReading"))]
+                        )
+                    }
+                }
             }
             .frame(maxWidth: 680)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
