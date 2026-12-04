@@ -48,6 +48,8 @@ struct FocusReadingView: View {
     @State private var scrubEndedAt: Date?
     /// The screen's height, which the whole chapter's scrub range is fitted to.
     @State private var screenHeight: CGFloat = 800
+    /// Where the reader was before choosing somewhere else, offered for a few seconds after.
+    @State private var returnPoint: FocusReturnPoint?
 
     /// How long the screen stays on with no page turn or tap: long enough to stay with one
     /// verse, short enough that a phone set down doesn't stay lit.
@@ -189,10 +191,14 @@ struct FocusReadingView: View {
             // The controls stay up until the next tap on the page; there is no timer.
             // Simultaneous, because the hold-to-jump gesture above would otherwise claim the touch.
             .simultaneousGesture(TapGesture().onEnded { toggleControls() })
+            // Up and down turn verses; left and right turn chapters.
+            .simultaneousGesture(chapterSwipeGesture)
             .accessibilityAction(
                 named: showsControls ? "Hide Controls" : "Show Controls",
                 toggleControls
             )
+            .accessibilityAction(named: "Next Chapter") { changeChapter(by: 1) }
+            .accessibilityAction(named: "Previous Chapter") { changeChapter(by: -1) }
             .accessibilityAction(named: "Exit Verse by Verse", onExit)
 
             if let scrub, let page = pageMap.page(at: scrub.index) {
@@ -202,20 +208,32 @@ struct FocusReadingView: View {
                     .transition(.opacity)
             }
 
-            if showsControls {
-                FocusTopBar(
-                    location: currentLocation,
-                    isOnVerse: currentVerse != nil,
-                    onChooseLocation: {
-                        isLocationPickerPresented = true
-                    },
-                    onExit: onExit
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+            // The way back hangs under the reference pill that made the jump, right-aligned with it.
+            VStack(alignment: .trailing, spacing: 8) {
+                if showsControls {
+                    FocusTopBar(
+                        location: currentLocation,
+                        isOnVerse: currentVerse != nil,
+                        onChooseLocation: {
+                            isLocationPickerPresented = true
+                        },
+                        onExit: onExit
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
 
+                if let returnPoint {
+                    FocusReturnChip(reference: returnPoint.reference) {
+                        returnToPreviousPlace(returnPoint)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            if showsControls {
                 FocusActionBar(
                     verse: currentVerse,
                     onShowChapterInsights: {
@@ -239,8 +257,16 @@ struct FocusReadingView: View {
             // rotating an iPad) moves every page; re-centering keeps the verse in place.
             if scrub == nil, let visiblePageIndex { jump(to: visiblePageIndex) }
         }
+        .background { keyboardShortcutControls }
         // The same background the reader uses, from Settings.
         .background(AppBackgroundView(tab: .bible))
+        .task(id: returnPoint?.id) {
+            // Offered long enough to look around the new place, then it steps aside.
+            guard returnPoint != nil else { return }
+            try? await Task.sleep(for: .seconds(8))
+            guard !Task.isCancelled else { return }
+            withAnimation(.snappy) { returnPoint = nil }
+        }
         .onDisappear(perform: allowScreenSleep)
         .onChange(of: scenePhase) { _, phase in
             // Back from another app or the Lock Screen: keep the screen on again.
@@ -252,8 +278,13 @@ struct FocusReadingView: View {
             ReaderBookPickerSheet(
                 searchText: $locationSearchText,
                 currentBookName: currentLocation.bookName,
+                currentChapterNumber: currentLocation.chapterNumber,
                 onSelectBook: { book in
                     go(to: FocusVerseLocation(bookName: book.name, chapterNumber: book.chapters.first?.number ?? 1, verseNumber: 0))
+                },
+                onSelectChapter: { book, chapter in
+                    // A chapter opens on its title page.
+                    go(to: FocusVerseLocation(bookName: book.name, chapterNumber: chapter.number, verseNumber: 0))
                 },
                 onSelectReference: { reference in
                     go(to: FocusVerseLocation(
@@ -277,9 +308,87 @@ struct FocusReadingView: View {
     /// Moving the scroll position reports the new location through onChange. A book alone
     /// (verse 0) opens on its first chapter's title page.
     private func go(to location: FocusVerseLocation) {
-        if let index = pageMap.index(of: location) { jump(to: index) }
+        if let index = pageMap.index(of: location) {
+            if let current = visiblePageIndex, current != index {
+                withAnimation(.snappy) {
+                    returnPoint = FocusReturnPoint(index: current, reference: reference(forPage: current))
+                }
+            }
+            jump(to: index)
+        }
         locationSearchText = ""
         isLocationPickerPresented = false
+    }
+
+    private func returnToPreviousPlace(_ point: FocusReturnPoint) {
+        withAnimation(.snappy) { returnPoint = nil }
+        jump(to: point.index)
+        Haptics.selection()
+    }
+
+    /// "John 3:16", or "John 3" for a chapter's title page.
+    private func reference(forPage index: Int) -> String {
+        switch pageMap.page(at: index) {
+        case .chapter(let bookName, let chapterNumber, _):
+            "\(bookName) \(chapterNumber)"
+        case .verse(let verse):
+            verse.location.reference
+        case nil:
+            currentLocation.reference
+        }
+    }
+
+    // MARK: Chapters and verses
+
+    /// A clearly sideways swipe turns the chapter. Mostly-vertical drags are left to the verse
+    /// paging, so a slightly slanted verse swipe never changes the chapter.
+    private var chapterSwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                let horizontal = value.translation.width
+                let vertical = value.translation.height
+                guard scrub == nil, abs(horizontal) > 70, abs(horizontal) > abs(vertical) * 2 else { return }
+                // Swiping left brings the next chapter in, as turning a page does.
+                changeChapter(by: horizontal < 0 ? 1 : -1)
+            }
+    }
+
+    /// Opens the title page of the chapter `offset` chapters away. At either end of the
+    /// Bible there is nowhere to go, so nothing happens.
+    private func changeChapter(by offset: Int) {
+        guard let current = visiblePageIndex,
+              let target = pageMap.chapterTitlePage(from: current, offset: offset) else { return }
+        jump(to: target)
+        Haptics.selection()
+        keepScreenAwake()
+    }
+
+    private func changeVerse(by offset: Int) {
+        guard let current = visiblePageIndex else { return }
+        let target = min(max(current + offset, 0), pageMap.pageCount - 1)
+        guard target != current else { return }
+        jump(to: target)
+        keepScreenAwake()
+    }
+
+    /// Arrow keys and Go to Verse for a hardware keyboard, listed when Command is held.
+    private var keyboardShortcutControls: some View {
+        Group {
+            Button("Previous Verse") { changeVerse(by: -1) }
+                .keyboardShortcut(.upArrow, modifiers: [])
+            Button("Next Verse") { changeVerse(by: 1) }
+                .keyboardShortcut(.downArrow, modifiers: [])
+            Button("Previous Chapter") { changeChapter(by: -1) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Next Chapter") { changeChapter(by: 1) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Go to Verse") { isLocationPickerPresented = true }
+                .keyboardShortcut("l", modifiers: .command)
+        }
+        .disabled(isLocationPickerPresented || chapterInsightsDismissal.isPresented || scrub != nil)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 
     private func toggleControls() {
@@ -415,6 +524,31 @@ private struct FocusPageMetrics: Equatable {
     }
 }
 
+/// The page the reader left by choosing a new place, and its reference for the chip.
+private struct FocusReturnPoint: Equatable {
+    let id = UUID()
+    let index: Int
+    let reference: String
+}
+
+/// "Back to John 3:16", offered for a few seconds after choosing a new place.
+private struct FocusReturnChip: View {
+    let reference: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Back to \(reference)", systemImage: "arrow.uturn.backward")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(.primary)
+        .buttonStyle(.glass)
+        .controlSize(.small)
+        .accessibilityHint("Returns to where you were before choosing a new place")
+    }
+}
+
 /// One jump made in code. Each has its own identity, so jumping to the same page again re-aims.
 private struct FocusJump: Equatable {
     let id = UUID()
@@ -455,7 +589,7 @@ private struct FocusScrubLabel: View {
 
 private struct FocusControlsHint: View {
     var body: some View {
-        Text("Swipe to continue · Tap for controls\nHold and drag to jump")
+        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump")
             .multilineTextAlignment(.center)
             .font(.footnote.weight(.medium))
             .foregroundStyle(.secondary)
@@ -642,7 +776,6 @@ private struct FocusVersePage: View {
             VStack(spacing: 10) {
                 HStack(spacing: 6) {
                     Text(verse.location.reference)
-                        .opacity(showsControls ? 0 : 1)
                     // Marks for what's saved, so a kept verse shows it without opening the menu.
                     if isFavorite {
                         Image(systemName: "heart.fill")
@@ -655,6 +788,9 @@ private struct FocusVersePage: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+                // The controls show the reference and the verse's actions, so the whole line steps
+                // aside while they're up. Opacity keeps the verse from shifting.
+                .opacity(showsControls ? 0 : 1)
 
                 // How far through the chapter this verse is, so a long chapter's end is in sight.
                 if verse.lastVerseNumber > 1 {
@@ -833,8 +969,21 @@ struct FocusPageMap {
         return (entry.firstPage + 1)...(entry.firstPage + entry.verseCount)
     }
 
-    /// The chapter whose pages include `index`: the last one whose title page is at or before it.
+    /// The title page of the chapter `offset` chapters from the one `index` is in, crossing
+    /// into the next or previous book; nil past either end of the Bible.
+    func chapterTitlePage(from index: Int, offset: Int) -> Int? {
+        guard let position = chapterPosition(containing: index) else { return nil }
+        let target = position + offset
+        guard chapters.indices.contains(target) else { return nil }
+        return chapters[target].firstPage
+    }
+
     private func entry(containing index: Int) -> ChapterEntry? {
+        chapterPosition(containing: index).map { chapters[$0] }
+    }
+
+    /// The chapter whose pages include `index`: the last one whose title page is at or before it.
+    private func chapterPosition(containing index: Int) -> Int? {
         guard index >= 0, index < pageCount, !chapters.isEmpty else { return nil }
         var low = 0
         var high = chapters.count - 1
@@ -846,7 +995,7 @@ struct FocusPageMap {
                 high = mid - 1
             }
         }
-        return chapters[low]
+        return low
     }
 
     /// The page showing a verse, or its chapter's title page if the verse does not exist.
@@ -1008,10 +1157,13 @@ private struct FocusChapterMarkerPage: View {
     )
     ZStack(alignment: .bottom) {
         FocusVersePage(verse: verse, readerFontSize: 17)
-        FocusTopBar(location: verse.location, isOnVerse: true, onChooseLocation: {}, onExit: {})
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .frame(maxHeight: .infinity, alignment: .top)
+        VStack(alignment: .trailing, spacing: 8) {
+            FocusTopBar(location: verse.location, isOnVerse: true, onChooseLocation: {}, onExit: {})
+            FocusReturnChip(reference: "Romans 8:28") {}
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .frame(maxHeight: .infinity, alignment: .top)
         FocusActionBar(verse: verse, onShowChapterInsights: {})
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
