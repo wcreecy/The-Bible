@@ -1,0 +1,60 @@
+# The Bible
+
+An iOS/iPadOS Bible app (SwiftUI, SwiftData) with reading, study, notes, prayer, reading plans,
+games, stats, and widgets. One developer; this page is for whoever works on it next, human or AI.
+It covers what is costly to get wrong. Read the code for everything else.
+
+## Layout
+
+| Path | What's there |
+|---|---|
+| `The Bible/` | Nearly all app code, by feature: `App`, `Bible`, `Study`, `WordStudy`, `Notes`, `Prayer`, `Plans`, `Games`, `Home`, `Stats`, `Sync`, `Settings`, `Widgets`, `Design`. Also the bundled JSON content (translations, game catalogs, reading plans). |
+| `The Bible (iOS)/` | The app target's entry point (`The_Bible__iOS_App.swift`), entitlements, and the two bundled SQLite databases. |
+| `The Bible Widgets/` | The widget extension. It also compiles a few files from `The Bible/` (listed in the target's membership exceptions in the project file). |
+| `The Bible (iOS)Tests/`, `…UITests/` | Swift Testing unit tests; XCUITest UI tests. |
+| `Scripts/` | Python pipeline that builds the bundled content. See `Scripts/README.md`. |
+| `PerformanceBudgets.md` | Launch, navigation, and search time targets. |
+
+Project conventions: Swift 5 language mode with main-actor default isolation; `@Observable`, no
+Combine. Folders are synchronized with the Xcode project, so new files join the target automatically.
+
+## Where things are defined once
+
+- **`AppSchema`**: every SwiftData model. A new model also needs a decision in `AppBackup` and `AppDataEraser`.
+- **`AppStorageKey`**: `UserDefaults` keys, shared with the widgets. Never change a released key's value without a migration; iCloud sync and the widgets read these names.
+- **`AppIdentifiers`**: the iCloud container and app group IDs; must match both entitlements files.
+- **Game stats keys** are the exception: built from patterns in `GameStats*` and registered for sync in `iCloudSyncCoordinator+GameKeys.swift`. Change them together.
+
+## Two kinds of sync
+
+1. **SwiftData + CloudKit** (private database): notes, highlights, favorites, bookmarks, saved
+   cross references, prayer lists and topics. If CloudKit can't open, the store falls back to
+   local-only, then in-memory, and a banner says so.
+2. **iCloud key-value store (KVS)**: settings and all stats (reading, prayer, study, games), hand-merged
+   in `Sync/`. Reading and time stats use per-device records (`DeviceLedger.swift`).
+   - Extend `MultiDeviceSyncTests` before changing sync behavior.
+   - **Size budget:** synced data must stay under 512 KB, half of the KVS 1 MB limit. Any new per-day
+     synced record needs a retention cutoff and a place in `TimeHistoryRetentionTests`. That's why prayer
+     and study history keep 6 months and reading keeps 24.
+   - Older app versions still read these keys, so keep the read-only merge of the shared stats keys until
+     no device runs release N (8.8) anymore.
+
+## CloudKit environments
+
+Xcode builds use CloudKit **Development**; TestFlight and App Store builds use **Production**.
+SwiftData records never cross between them (KVS stats do). "One device doesn't sync" is usually
+this, not a bug. **Before each release, deploy the CloudKit schema to Production** in the CloudKit
+console whenever a model gained fields, or App Store users' sync breaks.
+
+## Content databases: edit sources, not the database
+
+- **`BibleInsights.sqlite`** is a pure build output of `Scripts/build_insights.py`. Edit the files in
+  `Scripts/`, never the database. If someone edited it directly, run `export_book_content.py` and
+  `export_insight_edits.py` first, or the build erases the edits. A passing `--check` isn't enough:
+  read its per-table "+N −M rows" diff.
+- **`OriginalWords.sqlite`: don't run a full rebuild.** About 5,100 dictionary entries were edited
+  directly in the database and aren't in `Scripts/data/lexicon_edits.csv`. A full
+  `build_original_words.py` run silently reverts them. Use the in-place options (`--kjv-only`,
+  `import_lexicon_edits.py`), back up the database first, and diff the lexicon table afterward.
+  Export those edits to the CSV before any full rebuild.
+- STEPBible source data isn't in git (its licence); see `Scripts/data/README.md` for where to get it.
