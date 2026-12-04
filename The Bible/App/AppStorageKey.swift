@@ -152,7 +152,6 @@ nonisolated enum AppStorageKey {
     static let gameRecommendationPromptedRoutesV1 = "gameRecommendationPromptedRoutesV1"
     /// WORD's last mode, daily or practice.
     static let wordleMode = "wordleMode"
-    static let gamesReviewRoundExpanded = "gamesReviewRoundExpanded"
 
     // One-time migrations and maintenance
     static let didMigrateReadingPositionV1 = "didMigrateReadingPositionV1"

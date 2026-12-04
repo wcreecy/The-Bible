@@ -11,6 +11,7 @@ struct GameCollectionCard: View {
     let recommendation: GameRecommendation
     let onSelect: (GameRoute) -> Void
     let onSelectReviewGame: (ReviewRoundDestination) -> Void
+    @Binding var isReviewRoundExpanded: Bool
     let onSelectRecommendation: (GameRecommendationDestination) -> Void
     let pencilTracker: PencilHoverTracker<GameRoute>
 
@@ -72,6 +73,7 @@ struct GameCollectionCard: View {
                     ReviewRoundStatusRow(
                         progress: reviewProgress,
                         usesExpandedLayout: usesExpandedLayout,
+                        isExpanded: $isReviewRoundExpanded,
                         onSelectGame: onSelectReviewGame
                     )
                 }
@@ -150,9 +152,9 @@ struct GameRecommendationRow: View {
 struct ReviewRoundStatusRow: View {
     let progress: [ReviewRoundProgress]
     let usesExpandedLayout: Bool
+    @Binding var isExpanded: Bool
     let onSelectGame: (ReviewRoundDestination) -> Void
 
-    @AppStorage(AppStorageKey.gamesReviewRoundExpanded) private var isExpanded = false
     @State private var expandedGames: Set<ReviewGame> = []
 
     private var hasEligibleGame: Bool { progress.contains { $0.isReady } }

@@ -46,6 +46,9 @@ struct GamesView: View {
     /// stored values, so it must not run on every redraw.
     @State private var progressByRoute: [GameRoute: GameProgress] = [:]
     @State private var reviewProgress: [ReviewRoundProgress] = []
+    /// Kept here, not in the row, so it's reset only when the page appears: the row's own
+    /// `onAppear` also runs when it scrolls back into view.
+    @State private var isReviewRoundExpanded = false
     /// Recommendation inputs include decoded UserDefaults data, so cache the finished value
     /// instead of rebuilding it whenever SwiftUI reevaluates this screen.
     @State private var cachedRecommendation = GameRecommendation(
@@ -246,6 +249,8 @@ struct GamesView: View {
             ActivityShareSheet(items: [request.text])
         }
         .onAppear {
+            // Review Round starts collapsed each time the page is shown.
+            isReviewRoundExpanded = false
             todayChallengeStore.refresh()
             refreshPromptCycleIfNeeded()
             refreshProgress()
@@ -295,6 +300,7 @@ struct GamesView: View {
             recommendation: cachedRecommendation,
             onSelect: present,
             onSelectReviewGame: { destination in path.append(destination) },
+            isReviewRoundExpanded: $isReviewRoundExpanded,
             onSelectRecommendation: selectRecommendation,
             pencilTracker: pencilTracker
         )
