@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import UIKit
 
@@ -18,7 +19,7 @@ struct FocusReadingView: View {
     @State private var isLocationPickerPresented = false
     /// Owned here so the picker's query survives dismissing it with Cancel.
     @State private var locationSearchText = ""
-    /// The controls bar's height, so the verse toast sits just above it at any text size.
+    /// The action buttons' height, so the verse toast sits just above it at any text size.
     @State private var controlsHeight: CGFloat = 56
     @State private var chapterInsightsDismissal = StudySheetDismissal()
     @State private var verseToast = VerseActionToastState()
@@ -191,16 +192,23 @@ struct FocusReadingView: View {
             }
 
             if showsControls {
-                FocusControls(
-                    verse: currentVerse,
+                FocusTopBar(
                     location: currentLocation,
                     onChooseLocation: {
                         isLocationPickerPresented = true
                     },
+                    onExit: onExit
+                )
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+
+                FocusActionBar(
+                    verse: currentVerse,
                     onShowChapterInsights: {
                         chapterInsightsDismissal.isPresented = true
-                    },
-                    onExit: onExit
+                    }
                 )
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { controlsHeight = $0 }
                 .padding(.horizontal, 16)
@@ -226,7 +234,7 @@ struct FocusReadingView: View {
             // Back from another app or the Lock Screen: keep the screen on again.
             if phase == .active { keepScreenAwake() }
         }
-        // Sits above the controls bar, which is where the verse menu lives.
+        // Sits above the action buttons, which is where the verse menu lives.
         .verseActionToast($verseToast, bottomPadding: controlsHeight + 28)
         .sheet(isPresented: $isLocationPickerPresented) {
             ReaderBookPickerSheet(
@@ -446,28 +454,61 @@ private struct FocusControlsHint: View {
     }
 }
 
-private struct FocusControls: View {
-    let verse: FocusVerse?
+/// The reference, which opens Go to Verse, and the way out, along the top of the screen.
+private struct FocusTopBar: View {
     let location: FocusVerseLocation
     let onChooseLocation: () -> Void
-    let onShowChapterInsights: () -> Void
     let onExit: () -> Void
 
+    /// A chapter's title page (verse 0) names the chapter alone.
+    private var reference: String {
+        location.verseNumber > 0
+            ? "\(location.bookName) \(location.chapterNumber):\(location.verseNumber)"
+            : "\(location.bookName) \(location.chapterNumber)"
+    }
+
     var body: some View {
-        HStack(spacing: 18) {
-            Button(action: onChooseLocation) {
-                Label(
-                    "\(location.bookName) \(location.chapterNumber):\(location.verseNumber)",
-                    systemImage: "book.closed"
-                )
-                .lineLimit(1)
+        GlassEffectContainer {
+            HStack(spacing: 12) {
+                Button(action: onExit) {
+                    Image(systemName: "xmark")
+                        .frame(width: 24, height: 24)
+                }
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("Exit Verse by Verse")
+
+                Spacer(minLength: 0)
+
+                Button(action: onChooseLocation) {
+                    HStack(spacing: 6) {
+                        Text(reference)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(height: 24)
+                }
+                .buttonBorderShape(.capsule)
+                .accessibilityLabel("Choose book, chapter, and verse")
+                .accessibilityHint("Currently \(reference)")
             }
-            .accessibilityLabel("Choose book, chapter, and verse")
-            .accessibilityHint("Currently \(location.bookName) \(location.chapterNumber), verse \(location.verseNumber)")
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .buttonStyle(.glass)
+            .controlSize(.large)
+        }
+    }
+}
 
-            Spacer(minLength: 0)
+/// The verse's actions, floating under the verse.
+private struct FocusActionBar: View {
+    let verse: FocusVerse?
+    let onShowChapterInsights: () -> Void
 
-            // A Favorite button and one menu for the rest, so the bar stays small.
+    var body: some View {
+        Group {
             if let verse, !verse.text.isEmpty {
                 VerseActionMenu(
                     verse: VerseActionReference(
@@ -482,31 +523,18 @@ private struct FocusControls: View {
             } else {
                 // A title page or an omitted verse has nothing to save, but the chapter
                 // still has insights.
-                Menu {
-                    chapterInsightsButton
-                } label: {
-                    Image(systemName: "ellipsis.circle")
+                Button(action: onShowChapterInsights) {
+                    Image(systemName: "lightbulb")
+                        .frame(width: 24, height: 24)
                 }
-                .accessibilityLabel("More actions")
+                .foregroundStyle(.primary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityLabel("Chapter Insights")
             }
-
-            Button(action: onExit) {
-                Image(systemName: "xmark")
-            }
-            .accessibilityLabel("Exit Verse by Verse")
         }
         .font(.headline)
-        .buttonStyle(.plain)
-        .padding(.horizontal, 18)
-        .frame(minHeight: 56)
-        .background(.thinMaterial, in: Capsule())
-        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-    }
-
-    private var chapterInsightsButton: some View {
-        Button(action: onShowChapterInsights) {
-            Label("Chapter Insights", systemImage: "lightbulb")
-        }
     }
 }
 
@@ -819,4 +847,25 @@ private struct FocusChapterMarkerPage: View {
         ),
         readerFontSize: 17
     )
+}
+
+#Preview("Controls") {
+    let verse = FocusVerse(
+        location: FocusVerseLocation(bookName: "John", chapterNumber: 3, verseNumber: 16),
+        text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+        redLetterRanges: [],
+        suppliedWordRanges: [],
+        lastVerseNumber: 36
+    )
+    ZStack(alignment: .bottom) {
+        FocusVersePage(verse: verse, readerFontSize: 17)
+        FocusTopBar(location: verse.location, onChooseLocation: {}, onExit: {})
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .frame(maxHeight: .infinity, alignment: .top)
+        FocusActionBar(verse: verse, onShowChapterInsights: {})
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+    }
+    .modelContainer(for: [Favorite.self, VerseNote.self, UserNote.self, Bookmark.self], inMemory: true)
 }

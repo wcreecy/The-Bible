@@ -209,6 +209,8 @@ struct VerseActionMenuContent: View {
     @State private var isShowingCompare = false
     @State private var isShowingOriginalWords = false
     @State private var isShowingPrayThisVerse = false
+    /// Whether Verse by Verse shows the highlight colors above its buttons.
+    @State private var isShowingFocusHighlightColors = false
 
     let verse: VerseActionReference
     let saved: SavedVerseCollections
@@ -343,23 +345,58 @@ struct VerseActionMenuContent: View {
             }
 
         case .focus:
-            // Verse by Verse keeps its bar to a few controls: Favorite, the likeliest action while
-            // sitting with a verse, beside one menu whose study actions share a submenu.
-            HStack(spacing: 18) {
-                Button(action: toggleFavorite) {
-                    Image(systemName: isFavorite ? "heart.fill" : "heart")
-                        .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
-                }
-                .accessibilityLabel(favoriteActionTitle)
+            // Verse by Verse floats a few round glass buttons under the verse: Highlight,
+            // Favorite, and Share, the likeliest actions while sitting with a verse, beside one
+            // menu whose study actions share a submenu. Highlight opens the colors above them.
+            GlassEffectContainer(spacing: 12) {
+                VStack(spacing: 12) {
+                    if isShowingFocusHighlightColors {
+                        highlightColorStrip
+                            .fixedSize()
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .glassEffect()
+                            .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .bottom)))
+                    }
 
-                Menu {
-                    menuItems(omitting: [.favorite], groupsStudyActions: true)
-                } label: {
-                    Image(systemName: "ellipsis.circle")
+                    HStack(spacing: 12) {
+                        Button {
+                            withAnimation(.snappy) { isShowingFocusHighlightColors.toggle() }
+                        } label: {
+                            Image(systemName: "highlighter")
+                                .foregroundStyle(currentHighlight.map { AnyShapeStyle($0.color) } ?? AnyShapeStyle(.primary))
+                                .frame(width: 24, height: 24)
+                        }
+                        .accessibilityLabel("Highlight")
+                        .accessibilityValue(currentHighlight.map { Text($0.name) } ?? Text("None"))
+
+                        Button(action: toggleFavorite) {
+                            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                                .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                                .frame(width: 24, height: 24)
+                        }
+                        .accessibilityLabel(favoriteActionTitle)
+
+                        VerseShareMenu(verse: verse, onCopy: copy, onCreateImage: showImageComposer) {
+                            Image(systemName: "square.and.arrow.up")
+                                .frame(width: 24, height: 24)
+                        }
+                        .accessibilityLabel("Share")
+
+                        Menu {
+                            menuItems(omitting: [.favorite, .copy, .share], groupsStudyActions: true)
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .frame(width: 24, height: 24)
+                        }
+                        .accessibilityLabel("More verse actions")
+                    }
+                    .foregroundStyle(.primary)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
                 }
-                .accessibilityLabel("More verse actions")
             }
-            .buttonStyle(.plain)
 
         case .cardActions:
             HStack(spacing: 8) {
