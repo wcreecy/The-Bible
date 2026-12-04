@@ -240,7 +240,7 @@ private struct FocusControls: View {
 
             Spacer(minLength: 0)
 
-            // Favorite, Chapter Insights, and the rest live in one menu so the bar stays small.
+            // A Favorite button and one menu for the rest, so the bar stays small.
             if let verse, !verse.text.isEmpty {
                 VerseActionMenu(
                     verse: VerseActionReference(
@@ -315,13 +315,20 @@ private struct FocusVersePage: View {
                     .minimumScaleFactor(Self.minimumScale)
             }
 
-            // Where this verse falls in its chapter, so a long chapter's end is in sight.
-            Text(verse.lastVerseNumber > 1 ? "\(verse.location.reference) · \(verse.location.verseNumber) of \(verse.lastVerseNumber)" : verse.location.reference)
-                .font(.footnote.weight(.medium))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
+            VStack(spacing: 10) {
+                Text(verse.location.reference)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                // How far through the chapter this verse is, so a long chapter's end is in sight.
+                if verse.lastVerseNumber > 1 {
+                    FocusChapterProgress(
+                        fraction: Double(verse.location.verseNumber) / Double(verse.lastVerseNumber)
+                    )
+                }
+            }
+            .accessibilityHidden(true)
         }
         .frame(maxWidth: 680)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -531,6 +538,24 @@ private struct FocusPageView: View {
         case .verse(let verse):
             FocusVersePage(verse: verse, readerFontSize: readerFontSize)
         }
+    }
+}
+
+/// A short hairline that fills as the reader moves through the chapter.
+private struct FocusChapterProgress: View {
+    let fraction: Double
+
+    private static let width: CGFloat = 48
+
+    var body: some View {
+        Capsule()
+            .fill(.secondary.opacity(0.25))
+            .frame(width: Self.width, height: 2)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(.secondary)
+                    .frame(width: Self.width * min(max(fraction, 0), 1), height: 2)
+            }
     }
 }
 

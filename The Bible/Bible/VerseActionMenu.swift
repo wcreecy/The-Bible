@@ -343,13 +343,22 @@ struct VerseActionMenuContent: View {
             }
 
         case .focus:
-            // One menu keeps Focus Mode's bar to a few controls.
-            Menu {
-                menuItems()
-            } label: {
-                Image(systemName: "ellipsis.circle")
+            // Verse by Verse keeps its bar to a few controls: Favorite, the likeliest action while
+            // sitting with a verse, beside one menu whose study actions share a submenu.
+            HStack(spacing: 18) {
+                Button(action: toggleFavorite) {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        .foregroundStyle(isFavorite ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                }
+                .accessibilityLabel(favoriteActionTitle)
+
+                Menu {
+                    menuItems(omitting: [.favorite], groupsStudyActions: true)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel("More verse actions")
             }
-            .accessibilityLabel("More verse actions")
             .buttonStyle(.plain)
 
         case .cardActions:
@@ -557,8 +566,9 @@ struct VerseActionMenuContent: View {
 
     /// Every verse action, in the one order all verse menus share: keeping the verse, sharing
     /// it, studying it, then the widget. Actions already shown as buttons are left out.
+    /// `groupsStudyActions` puts the study actions in a "Study" submenu, for a shorter menu.
     @ViewBuilder
-    private func menuItems(omitting shown: Set<InlineAction> = []) -> some View {
+    private func menuItems(omitting shown: Set<InlineAction> = [], groupsStudyActions: Bool = false) -> some View {
         Section {
             if !shown.contains(.note) { noteMenuButton }
             if !shown.contains(.favorite) { favoriteMenuButton }
@@ -572,22 +582,35 @@ struct VerseActionMenuContent: View {
             if !shown.contains(.share) { shareMenuButton }
         }
         Section {
-            compareMenuButton
-            wordStudyMenuButton
-            mentionsButton
-            if let onShowChapterInsights, !shown.contains(.chapterInsights) {
-                Button(action: onShowChapterInsights) {
-                    Label("Chapter Insights", systemImage: "lightbulb")
+            if groupsStudyActions {
+                Menu {
+                    studyMenuItems(omitting: shown)
+                } label: {
+                    Label("Study", systemImage: "book")
                 }
-            }
-            if let onShowCrossReferences, !shown.contains(.crossReferences) {
-                Button(action: onShowCrossReferences) {
-                    Label("Scripture Connections", systemImage: "arrow.triangle.branch")
-                }
+            } else {
+                studyMenuItems(omitting: shown)
             }
         }
         Section {
             pinMenuButton
+        }
+    }
+
+    @ViewBuilder
+    private func studyMenuItems(omitting shown: Set<InlineAction>) -> some View {
+        compareMenuButton
+        wordStudyMenuButton
+        mentionsButton
+        if let onShowChapterInsights, !shown.contains(.chapterInsights) {
+            Button(action: onShowChapterInsights) {
+                Label("Chapter Insights", systemImage: "lightbulb")
+            }
+        }
+        if let onShowCrossReferences, !shown.contains(.crossReferences) {
+            Button(action: onShowCrossReferences) {
+                Label("Scripture Connections", systemImage: "arrow.triangle.branch")
+            }
         }
     }
 
