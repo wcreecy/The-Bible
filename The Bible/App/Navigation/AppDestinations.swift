@@ -10,16 +10,29 @@ extension View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .book(let book):
-                    ChaptersView(book: book) { chapter in
-                        coordinator.push(.reader(book: book, chapter: chapter, startVerse: 1, highlightsStartVerse: false))
-                    }
+                    ChaptersView(
+                        book: book,
+                        onSelectChapter: { chapter in
+                            coordinator.push(.reader(book: book, chapter: chapter, startVerse: 1, highlightsStartVerse: false))
+                        },
+                        onSelectChapterInMode: { chapter, verseByVerse in
+                            coordinator.push(.reader(
+                                book: book,
+                                chapter: chapter,
+                                startVerse: 1,
+                                highlightsStartVerse: false,
+                                opensVerseByVerse: verseByVerse
+                            ))
+                        }
+                    )
 
-                case .reader(let book, let chapter, let startVerse, let highlightsStartVerse, let requestID):
+                case .reader(let book, let chapter, let startVerse, let highlightsStartVerse, let requestID, let opensVerseByVerse):
                     ReadingView(
                         book: book,
                         chapter: chapter,
                         startVerse: startVerse,
                         highlightsStartVerse: highlightsStartVerse,
+                        opensVerseByVerse: opensVerseByVerse,
                         onNavigateBack: { currentBook in
                             coordinator.navigateBackFromReader(book: currentBook)
                         },

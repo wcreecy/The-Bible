@@ -8,12 +8,15 @@ enum Route: Hashable {
     /// `requestID` is the app-wide request that opened this reader (`BibleReaderLocation.id`).
     /// Each request is distinct, so asking again for the passage already open (such as the
     /// Verse of the Day, twice) opens it afresh: scrolled back to the verse and marked again.
+    /// `opensVerseByVerse` picks the mode for this opening only (from holding a chapter number);
+    /// nil follows the Verse by Verse setting.
     case reader(
         book: Book,
         chapter: Chapter,
         startVerse: Int,
         highlightsStartVerse: Bool = true,
-        requestID: UUID? = nil
+        requestID: UUID? = nil,
+        opensVerseByVerse: Bool? = nil
     )
     case search
     case study(AppRouter.StudyDestination?)

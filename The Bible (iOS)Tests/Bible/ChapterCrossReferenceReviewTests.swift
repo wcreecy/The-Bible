@@ -16,7 +16,7 @@ struct ChapterCrossReferenceReviewTests {
     }
 
     /// Update this when entries are intentionally added or removed.
-    private static let expectedEntryCount = 569
+    private static let expectedEntryCount = 1258
 
     private static func exclusions() throws -> [Exclusion] {
         let url = try #require(

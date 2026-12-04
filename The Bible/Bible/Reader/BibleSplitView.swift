@@ -44,6 +44,8 @@ struct BibleSplitView: View {
         var highlightsStartVerse = true
         /// The app-wide request that opened this reader, so a repeat request opens it afresh.
         var requestID: UUID? = nil
+        /// The mode for this opening only; nil follows the Verse by Verse setting.
+        var opensVerseByVerse: Bool? = nil
     }
 
     private struct SearchRoute: Hashable {}
@@ -353,6 +355,15 @@ struct BibleSplitView: View {
                         highlightsStartVerse: false
                     ))
                 },
+                onSelectChapterInMode: { chapter, verseByVerse in
+                    detailPath.append(ReadingRoute(
+                        bookName: book.name,
+                        chapterNumber: chapter.number,
+                        verseNumber: 1,
+                        highlightsStartVerse: false,
+                        opensVerseByVerse: verseByVerse
+                    ))
+                },
                 onSelectOverview: {
                     detailPath.append(OverviewRoute(bookName: book.name))
                 }
@@ -474,6 +485,7 @@ struct BibleSplitView: View {
                 chapter: chapter,
                 startVerse: route.verseNumber,
                 highlightsStartVerse: route.highlightsStartVerse,
+                opensVerseByVerse: route.opensVerseByVerse,
                 onSearch: {
                     detailPath.append(SearchRoute())
                 },

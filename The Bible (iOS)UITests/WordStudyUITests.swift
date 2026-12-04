@@ -208,10 +208,13 @@ final class WordStudyUITests: XCTestCase {
     private func searchHome(for text: String) {
         let field = app.textFields["Search words, topics, or a reference"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 8))
-        for _ in 0..<10 where !field.isHittable {
+        // The field reports unhittable even on screen (hit point {-1, -1}), so scrolling until
+        // it's hittable swipes ten times for nothing. Scroll only while it's below the screen,
+        // then tap its center directly.
+        for _ in 0..<10 where field.frame.minY > app.frame.maxY - 120 {
             app.swipeUp()
         }
-        field.tap()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         field.typeText(text)
     }
 

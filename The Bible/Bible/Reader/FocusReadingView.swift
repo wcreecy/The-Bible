@@ -9,6 +9,8 @@ struct FocusReadingView: View {
     /// The verse on screen, or `nil` while a chapter title page is shown.
     let onVisibleVerseChange: (FocusVerseLocation?) -> Void
     let onExit: () -> Void
+    /// Shows the whole chapter in the regular reader. Nil when exiting already does that.
+    let onShowFullChapter: (() -> Void)?
 
     /// Index of the page on screen in `pageMap`.
     @State private var visiblePageIndex: Int?
@@ -92,12 +94,14 @@ struct FocusReadingView: View {
         initialLocation: FocusVerseLocation,
         onLocationChange: @escaping (FocusVerseLocation) -> Void,
         onVisibleVerseChange: @escaping (FocusVerseLocation?) -> Void,
-        onExit: @escaping () -> Void
+        onExit: @escaping () -> Void,
+        onShowFullChapter: (() -> Void)? = nil
     ) {
         self.initialLocation = initialLocation
         self.onLocationChange = onLocationChange
         self.onVisibleVerseChange = onVisibleVerseChange
         self.onExit = onExit
+        self.onShowFullChapter = onShowFullChapter
         let pageMap = FocusPageMap.current()
         self.pageMap = pageMap
         let initialIndex = pageMap.index(of: initialLocation)
@@ -241,6 +245,7 @@ struct FocusReadingView: View {
             .accessibilityAction(named: "Next Chapter") { changeChapter(by: 1) }
             .accessibilityAction(named: "Previous Chapter") { changeChapter(by: -1) }
             .accessibilityAction(named: "Exit Verse by Verse", onExit)
+            .accessibilityAction(named: "Full Chapter") { onShowFullChapter?() }
 
             if let scrub, let page = pageMap.page(at: scrub.index) {
                 VStack(spacing: 10) {
@@ -282,7 +287,8 @@ struct FocusReadingView: View {
                         onChooseLocation: {
                             isLocationPickerPresented = true
                         },
-                        onExit: onExit
+                        onExit: onExit,
+                        onShowFullChapter: onShowFullChapter
                     )
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
@@ -914,6 +920,7 @@ private struct FocusTopBar: View {
     @Binding var fontSize: Double
     let onChooseLocation: () -> Void
     let onExit: () -> Void
+    var onShowFullChapter: (() -> Void)? = nil
 
     private var reference: String {
         isOnVerse ? location.reference : "\(location.bookName) \(location.chapterNumber)"
@@ -930,6 +937,17 @@ private struct FocusTopBar: View {
                 .accessibilityLabel("Exit Verse by Verse")
 
                 FocusTextSizeButton(fontSize: $fontSize)
+
+                if let onShowFullChapter {
+                    // The reverse of the reader's Verse by Verse button.
+                    Button(action: onShowFullChapter) {
+                        Image(systemName: "arrow.down.right.and.arrow.up.left")
+                            .frame(width: 24, height: 24)
+                    }
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel("Full Chapter")
+                    .accessibilityHint("Shows the whole chapter in the regular reader, at this verse")
+                }
 
                 Spacer(minLength: 0)
 

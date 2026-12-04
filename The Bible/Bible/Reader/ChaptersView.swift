@@ -5,6 +5,9 @@ struct ChaptersView: View {
     let book: Book
     /// Opens the chosen chapter; the host decides how (iPhone stack or iPad detail).
     let onSelectChapter: (Chapter) -> Void
+    /// Opens the chosen chapter in Verse by Verse (true) or the standard view (false) this once,
+    /// whatever the setting, from touching and holding its number.
+    let onSelectChapterInMode: ((Chapter, Bool) -> Void)?
     /// Lets an iPad host keep an overview open while the selected book changes.
     let onSelectOverview: (() -> Void)?
     @State private var completedChapters: Set<String> = []
@@ -25,14 +28,17 @@ struct ChaptersView: View {
     @State private var pencilAnchor: PopoverAttachmentAnchor = .point(.center)
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
 
     init(
         book: Book,
         onSelectChapter: @escaping (Chapter) -> Void,
+        onSelectChapterInMode: ((Chapter, Bool) -> Void)? = nil,
         onSelectOverview: (() -> Void)? = nil
     ) {
         self.book = book
         self.onSelectChapter = onSelectChapter
+        self.onSelectChapterInMode = onSelectChapterInMode
         self.onSelectOverview = onSelectOverview
     }
 
@@ -77,6 +83,9 @@ struct ChaptersView: View {
                                         hoveredChapter = nil
                                         lastHoveredChapter = (chapter.number, Date())
                                     }
+                                },
+                                onOpenInOtherMode: onSelectChapterInMode.map { open in
+                                    { open(chapter, !focusReadingEnabled) }
                                 }
                             ) {
                                 onSelectChapter(chapter)
@@ -253,15 +262,20 @@ private struct ChapterReadingModeCard: View {
     var body: some View {
         Toggle(isOn: $focusReadingEnabled) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Open Verse by Verse")
+                Text("Always Open Verse by Verse")
                     .font(.subheadline.weight(.semibold))
-                Text("Read one verse at a time")
+                // Names what holding a chapter number does now, which flips with the switch.
+                Text(focusReadingEnabled
+                     ? "Touch and hold a chapter to open it in Standard View once"
+                     : "Touch and hold a chapter to open it Verse by Verse once")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
         .toggleStyle(.switch)
-        .accessibilityHint("Your choice is remembered for chapters you open.")
+        .accessibilityHint(focusReadingEnabled
+            ? "Chapters open one verse at a time. To open one in Standard View, use the actions on its number."
+            : "Chapters open in Standard View. To open one verse by verse, use the actions on its number.")
         .accessibilityIdentifier("chapterVerseByVerseToggle")
         .padding(AppDesignMetrics.cardPadding)
         .heroCardSurface()
@@ -272,7 +286,10 @@ private struct ChapterNumberButton: View {
     let number: Int
     let isCompleted: Bool
     let onHoverChange: (Bool) -> Void
+    /// Opens the chapter in the mode the Verse by Verse setting doesn't choose, this once.
+    var onOpenInOtherMode: (() -> Void)? = nil
     let action: () -> Void
+    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
 
     var body: some View {
         Button(action: action) {
@@ -295,6 +312,17 @@ private struct ChapterNumberButton: View {
         .accessibilityValue(isCompleted ? "Read" : "")
         .accessibilityHint("Opens the chapter")
         .onHover(perform: onHoverChange)
+        .contextMenu {
+            if let onOpenInOtherMode {
+                Button(action: onOpenInOtherMode) {
+                    if focusReadingEnabled {
+                        Label("Read in Standard View", systemImage: "text.alignleft")
+                    } else {
+                        Label("Read Verse by Verse", systemImage: "arrow.up.left.and.arrow.down.right")
+                    }
+                }
+            }
+        }
     }
 }
 

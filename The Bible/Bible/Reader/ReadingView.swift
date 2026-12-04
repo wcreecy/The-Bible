@@ -31,13 +31,21 @@ struct ReadingView: View {
     /// The verse whose note is open from its note marker.
     @State var noteEditorVerse: Verse?
     @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
-    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
+    @AppStorage(AppStorageKey.focusReadingEnabled) var focusReadingEnabled = false
     @State var isFocusModePresented = false
     /// Tells whoever opened this reader that Focus Mode is now covering it.
     @Environment(\.focusModeDidAppear) var focusModeDidAppear
     // The Focus Reading setting opens Focus Mode once per visit, not every time the
     // reader reappears (for example after Focus Mode is dismissed).
     @State private var didAutoPresentFocusMode = false
+    /// The mode chosen for this opening from the chapter grid, overriding the setting once.
+    @State private var openingModeOverride: Bool?
+    /// True when Focus Mode opened by itself rather than from the reader's button, so its ×
+    /// leaves for the chapter grid (the regular reader was never chosen) and a Full Chapter
+    /// button offers the reader instead.
+    @State var focusModeExitsToChapters = false
+    /// Set by × in that case, so the cover's departure takes the reader with it.
+    @State var isLeavingFocusModeForChapters = false
     /// True while the Focus Reading setting is about to open Focus Mode over this reader, and
     /// until it's dismissed. The reader shows only its background meanwhile, the same one Focus
     /// Mode uses, so opening a verse straight into Focus Mode doesn't flash the reader first.
@@ -76,6 +84,7 @@ struct ReadingView: View {
         chapter: Chapter,
         startVerse: Int,
         highlightsStartVerse: Bool = true,
+        opensVerseByVerse: Bool? = nil,
         onSearch: (() -> Void)? = nil,
         onNavigateBack: ((Book) -> Void)? = nil,
         onBookSelected: ((Book) -> Void)? = nil,
@@ -93,7 +102,10 @@ struct ReadingView: View {
         let pinned = PinnedVerseStore.shared
         _pinnedStore = State(initialValue: pinned)
         _isInitialPositionReady = State(initialValue: startVerse <= 1)
-        _hidesReaderForFocusMode = State(initialValue: UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled))
+        _openingModeOverride = State(initialValue: opensVerseByVerse)
+        _hidesReaderForFocusMode = State(
+            initialValue: opensVerseByVerse ?? UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled)
+        )
         let viewModel = ReadingViewModel(
             book: book,
             chapter: chapter,
@@ -138,19 +150,12 @@ struct ReadingView: View {
     // type-checked on its own instead of as one long modifier chain.
     var body: some View {
         readerWithPresentations
-            // The reader's bars go too while Focus Mode opens over it, so nothing of the
-            // regular reader shows if the cover takes a moment to come up.
-            .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar, .tabBar)
+            // The reader's title bar goes too while Focus Mode opens over it. Not the tab bar:
+            // it's shared by every tab, so hiding it here hid it in whichever tab came next.
+            .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar)
             .onAppear {
                 viewModel.onAppear()
-                if focusReadingEnabled && !didAutoPresentFocusMode {
-                    didAutoPresentFocusMode = true
-                    // Without the cover's slide: the empty reader and Focus Mode share a
-                    // background, so the verse fading in is the only change seen.
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { presentFocusMode() }
-                } else {
+                if !autoPresentFocusModeIfNeeded() {
                     hidesReaderForFocusMode = false
                 }
                 saveReaderPosition(verseNumber: viewModel.currentVerse)
@@ -242,7 +247,7 @@ struct ReadingView: View {
             .onChange(of: isFocusModePresented) { _, isPresented in
                 viewModel.setFocusModeActive(isPresented)
                 // Leaving Focus Mode reveals the reader under the cover as it slides away.
-                if !isPresented { hidesReaderForFocusMode = false }
+                if !isPresented && !isLeavingFocusModeForChapters { hidesReaderForFocusMode = false }
             }
             .task(id: "\(viewModel.currentBook.name)-\(viewModel.currentChapter.number)") {
                 chapterRelatedVerses = []
@@ -286,8 +291,28 @@ struct ReadingView: View {
         chapterSlideTrigger += 1
     }
 
+    /// Opens Focus Mode once per visit when the Focus Reading setting is on. Returns whether it
+    /// opened.
+    @discardableResult
+    private func autoPresentFocusModeIfNeeded() -> Bool {
+        guard !didAutoPresentFocusMode, !isFocusModePresented else { return false }
+        // Decided once per reader, so one opened in the standard view, or left for it with Full
+        // Chapter, stays there, tab switches included. The chapter grid can choose it once.
+        let opensFocusMode = openingModeOverride ?? focusReadingEnabled
+        openingModeOverride = nil
+        didAutoPresentFocusMode = true
+        guard opensFocusMode else { return false }
+        // Without the cover's slide: the empty reader and Focus Mode share a background, so the
+        // verse fading in is the only change seen.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { presentFocusMode(exitsToChapters: true) }
+        return true
+    }
+
     /// Hands read tracking to Focus Mode before its cover hides the reader's rows.
-    func presentFocusMode() {
+    func presentFocusMode(exitsToChapters: Bool = false) {
+        focusModeExitsToChapters = exitsToChapters && onNavigateBack != nil
         viewModel.setFocusModeActive(true)
         isFocusModePresented = true
     }
