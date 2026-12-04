@@ -25,6 +25,7 @@ struct FocusReadingView: View {
     @State private var chapterInsightsDismissal = StudySheetDismissal()
     @State private var verseToast = VerseActionToastState()
     @AppStorage(AppStorageKey.hasSeenVerseByVerseHintV2) private var hasSeenControlsHint = false
+    @AppStorage(AppStorageKey.verseByVerseDragTipCount) private var dragTipCount = 0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Lets the screen sleep once the page has gone untouched for `screenAwakeLimit`.
@@ -63,6 +64,8 @@ struct FocusReadingView: View {
     /// How long the screen stays on with no page turn or tap: long enough to stay with one
     /// verse, short enough that a phone set down doesn't stay lit.
     static let screenAwakeLimit: TimeInterval = 30 * 60
+    /// How many jumps show the drag tips under the scrub window.
+    static let dragTipLimit = 3
 
     // Maps page numbers to Bible locations; pages themselves are built only when shown.
     private let pageMap: FocusPageMap
@@ -215,17 +218,25 @@ struct FocusReadingView: View {
             .accessibilityAction(named: "Exit Verse by Verse", onExit)
 
             if let scrub, let page = pageMap.page(at: scrub.index) {
-                FocusScrubLabel(
-                    page: page,
-                    fraction: scrub.fraction,
-                    originFraction: scrub.originFraction,
-                    isAtOrigin: scrub.index == scrub.originIndex,
-                    edgeDirection: scrubEdgeDirection,
-                    isEdgeAdvancing: isScrubEdgeAdvancing
-                )
+                VStack(spacing: 10) {
+                    FocusScrubLabel(
+                        page: page,
+                        fraction: scrub.fraction,
+                        originFraction: scrub.originFraction,
+                        isAtOrigin: scrub.index == scrub.originIndex,
+                        isFine: scrub.isFine,
+                        edgeDirection: scrubEdgeDirection,
+                        isEdgeAdvancing: isScrubEdgeAdvancing
+                    )
                     .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("focusReading")).maxY }) {
                         scrubLabelBottom = $0
                     }
+                    // The finer points, for the first few jumps. Below the window, so they don't
+                    // move the edge the drag stops at.
+                    if dragTipCount < Self.dragTipLimit {
+                        FocusDragTip()
+                    }
+                }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -308,9 +319,20 @@ struct FocusReadingView: View {
                 // A deliberate edge hold, rather than merely passing through the edge.
                 try await Task.sleep(for: .milliseconds(650))
                 isScrubEdgeAdvancing = true
+                var stepsInChapter = 0
                 while !Task.isCancelled, scrubEdgeDirection == direction, scenePhase == .active {
-                    guard advanceScrub(by: direction) else { return }
-                    try await Task.sleep(for: .milliseconds(300))
+                    guard let crossedChapter = advanceScrub(by: direction) else { return }
+                    if crossedChapter {
+                        // A beat on arriving in a new chapter, so lifting can land right there,
+                        // then slow again.
+                        stepsInChapter = 0
+                        try await Task.sleep(for: .milliseconds(700))
+                    } else {
+                        // Speeds up the longer the hold goes on within a chapter.
+                        stepsInChapter += 1
+                        let delay = stepsInChapter < 5 ? 300 : (stepsInChapter < 12 ? 180 : 100)
+                        try await Task.sleep(for: .milliseconds(delay))
+                    }
                 }
             } catch { /* Lifting or moving away cancels the edge hold. */ }
         }
@@ -357,15 +379,19 @@ struct FocusReadingView: View {
     /// (verse 0) opens on its first chapter's title page.
     private func go(to location: FocusVerseLocation) {
         if let index = pageMap.index(of: location) {
-            if let current = visiblePageIndex, current != index {
-                withAnimation(.snappy) {
-                    returnPoint = FocusReturnPoint(index: current, reference: reference(forPage: current))
-                }
-            }
+            if index != visiblePageIndex { offerReturn() }
             jump(to: index)
         }
         locationSearchText = ""
         isLocationPickerPresented = false
+    }
+
+    /// Offers the way back to the page showing now, before a jump somewhere else.
+    private func offerReturn() {
+        guard let current = visiblePageIndex else { return }
+        withAnimation(.snappy) {
+            returnPoint = FocusReturnPoint(index: current, reference: reference(forPage: current))
+        }
     }
 
     private func returnToPreviousPlace(_ point: FocusReturnPoint) {
@@ -451,8 +477,8 @@ struct FocusReadingView: View {
     // MARK: Hold and drag to jump
 
     /// Hold still on the page, then drag up or down to move through the chapter's verses;
-    /// lifting lands on the one shown. A quick swipe still turns one page, because the hold
-    /// must finish before the finger moves.
+    /// lifting lands on the one shown. Sliding sideways slows it to one verse at a time.
+    /// A quick swipe still turns one page, because the hold must finish before the finger moves.
     private var scrubGesture: some Gesture {
         LongPressGesture(minimumDuration: 0.4)
             // Measured in the same space as the screen height and the scrub window's bottom.
@@ -464,7 +490,7 @@ struct FocusReadingView: View {
                 guard case .second(true, let drag) = value else { return }
                 if scrub == nil { beginScrub() }
                 if let drag {
-                    moveScrub(by: drag.translation.height)
+                    moveScrub(by: drag.translation)
                     // The top edge starts below the scrub window; anything above it counts too.
                     scrubEdgeDirection = drag.location.y < scrubLabelBottom + scrubEdgeSize ? 1
                         : (drag.location.y > screenHeight - scrubEdgeSize ? -1 : nil)
@@ -489,26 +515,61 @@ struct FocusReadingView: View {
 
     /// Dragging up moves to later verses, as swiping up turns to the next one. The whole
     /// chapter fits between the scrub window and the bottom edge, so even Psalm 119 is one
-    /// drag away.
-    private func moveScrub(by verticalTranslation: CGFloat) {
+    /// drag away. With the finger slid sideways, as in the video scrubber, each verse gets a
+    /// comfortable distance instead, for landing on one exactly.
+    private func moveScrub(by translation: CGSize) {
         guard var current = scrub else { return }
-        let dragSpan = max(screenHeight * 0.4, screenHeight - scrubLabelBottom - scrubEdgeSize * 2)
-        let pointsPerVerse = min(36, max(2, dragSpan / CGFloat(current.verses.count)))
+        let verticalTranslation = translation.height
         current.latestTranslation = verticalTranslation
+        // A gap between turning fine on and off, so a finger near the line doesn't flicker.
+        let sideways = abs(translation.width)
+        let isFine = current.isFine ? sideways > 30 : sideways > 50
+        if isFine != current.isFine {
+            // Re-anchored, so changing speed keeps the verse shown.
+            current.isFine = isFine
+            current.startIndex = current.index
+            current.startTranslation = verticalTranslation
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        }
+        let dragSpan = max(screenHeight * 0.4, screenHeight - scrubLabelBottom - scrubEdgeSize * 2)
+        let wholeChapterPointsPerVerse = min(36, max(2, dragSpan / CGFloat(current.verses.count)))
+        let pointsPerVerse = isFine ? max(28, wholeChapterPointsPerVerse) : wholeChapterPointsPerVerse
         let steps = Int((-(verticalTranslation - current.startTranslation) / pointsPerVerse).rounded())
         let target = min(max(current.startIndex + steps, current.verses.lowerBound), current.verses.upperBound)
-        let changed = target != current.index
+        let previous = current.index
         current.index = target
         scrub = current
-        if changed { Haptics.selection() }
+        if target != previous {
+            playScrubHaptic(from: previous, to: target, in: current, isDense: pointsPerVerse < 10)
+        }
+    }
+
+    /// A firmer tap on the verse the scrub began on, so the way back can be felt. In long
+    /// chapters a tick for every verse blurs into a buzz, so only every fifth verse and the
+    /// chapter's first and last tick there.
+    private func playScrubHaptic(from previous: Int, to target: Int, in scrub: FocusScrub, isDense: Bool) {
+        if target == scrub.originIndex {
+            UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            return
+        }
+        if isDense {
+            let first = scrub.verses.lowerBound
+            let isChapterEnd = target == first || target == scrub.verses.upperBound
+            // Verse positions counted from 1, so this ticks on passing verse 5, 10, 15…
+            let passedFifth = (previous - first + 1) / 5 != (target - first + 1) / 5
+            guard isChapterEnd || passedFifth else { return }
+        }
+        Haptics.selection()
     }
 
     /// Keeps edge scrolling slow and predictable, including across chapter and book boundaries.
-    private func advanceScrub(by direction: Int) -> Bool {
+    /// Returns whether the step crossed into another chapter, or nil with nowhere left to go.
+    private func advanceScrub(by direction: Int) -> Bool? {
         guard var current = scrub,
               let target = pageMap.adjacentVersePage(from: current.index, direction: direction),
-              let verses = pageMap.versePages(inChapterContaining: target) else { return false }
+              let verses = pageMap.versePages(inChapterContaining: target) else { return nil }
         let crossedChapter = verses != current.verses
+        let previous = current.index
         current.verses = verses
         current.index = target
         // Re-anchor direct dragging to the current finger position after each automatic step,
@@ -519,9 +580,9 @@ struct FocusReadingView: View {
         if crossedChapter {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         } else {
-            Haptics.selection()
+            playScrubHaptic(from: previous, to: target, in: current, isDense: false)
         }
-        return true
+        return crossedChapter
     }
 
     /// Lands on the chosen verse in one step, rather than paging through every verse between.
@@ -532,7 +593,9 @@ struct FocusReadingView: View {
         withAnimation(.easeOut(duration: 0.2)) {
             scrub = nil
         }
+        dragTipCount = min(dragTipCount + 1, Self.dragTipLimit)
         guard finished.index != visiblePageIndex else { return }
+        offerReturn()
         jump(to: finished.index)
     }
 
@@ -645,6 +708,8 @@ private struct FocusScrub: Equatable {
     var index: Int
     var startTranslation: CGFloat = 0
     var latestTranslation: CGFloat = 0
+    /// Slid sideways for one verse at a time.
+    var isFine = false
 
     /// How far through the chapter the chosen verse is.
     var fraction: Double {
@@ -668,6 +733,7 @@ private struct FocusScrubLabel: View {
     let originFraction: Double?
     /// On the verse the scrub began on, so lifting would stay put.
     let isAtOrigin: Bool
+    let isFine: Bool
     let edgeDirection: Int?
     let isEdgeAdvancing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -678,12 +744,14 @@ private struct FocusScrubLabel: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Text(page.location.reference)
-                .font(.title.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .monospacedDigit()
-                .contentTransition(reduceMotion ? .identity : .numericText())
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: page.location.reference)
+            // The largest size the chapter's longest reference fits on one line, so the
+            // reference neither wraps nor changes size as the verse number grows.
+            ViewThatFits(in: .horizontal) {
+                referenceText(font: .title)
+                referenceText(font: .title2)
+                referenceText(font: .title3)
+                    .minimumScaleFactor(0.6)
+            }
             Text(verseText)
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -696,7 +764,7 @@ private struct FocusScrubLabel: View {
                 isMarkerReached: isAtOrigin
             )
                 .padding(.top, 4)
-            edgeHoldRow
+            statusRow
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 20)
@@ -705,27 +773,70 @@ private struct FocusScrubLabel: View {
         .accessibilityHidden(true)
     }
 
-    /// Appears while the finger rests at an edge: first asking for a longer hold, then pulsing
-    /// while verses advance on their own.
-    private var edgeHoldRow: some View {
-        let direction = edgeDirection ?? 1
-        return Label {
-            Text(isEdgeAdvancing ? (direction > 0 ? "Going on" : "Going back")
-                 : (direction > 0 ? "Keep holding to go on" : "Keep holding to go back"))
-        } icon: {
-            Image(systemName: direction > 0 ? "chevron.up" : "chevron.down")
-                .symbolEffect(.pulse, isActive: isEdgeAdvancing && !reduceMotion)
+    /// The chapter's last verse reference, as wide as any in the chapter with even-width digits.
+    private var widestReference: String {
+        guard case .verse(let verse) = page, verse.lastVerseNumber > 0 else { return page.location.reference }
+        return "\(verse.location.bookName) \(verse.location.chapterNumber):\(verse.lastVerseNumber)"
+    }
+
+    /// The reference, laid out over a hidden copy of the widest one so every verse in the
+    /// chapter takes the same space.
+    private func referenceText(font: Font) -> some View {
+        ZStack {
+            Text(widestReference)
+                .hidden()
+            Text(page.location.reference)
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: page.location.reference)
+        }
+        .font(font.weight(.semibold))
+        .monospacedDigit()
+        .lineLimit(1)
+    }
+
+    /// While the finger rests at an edge: first asking for a longer hold, then pulsing while
+    /// verses advance on their own. Otherwise, whether it's moving one verse at a time.
+    @ViewBuilder
+    private var statusRow: some View {
+        Group {
+            if let edgeDirection {
+                Label {
+                    Text(isEdgeAdvancing ? (edgeDirection > 0 ? "Going on" : "Going back")
+                         : (edgeDirection > 0 ? "Keep holding to go on" : "Keep holding to go back"))
+                } icon: {
+                    Image(systemName: edgeDirection > 0 ? "chevron.up" : "chevron.down")
+                        .symbolEffect(.pulse, isActive: isEdgeAdvancing && !reduceMotion)
+                }
+            } else {
+                Label("One verse at a time", systemImage: "arrow.left.and.right")
+                    .opacity(isFine ? 1 : 0)
+            }
         }
         .font(.footnote.weight(.medium))
         .foregroundStyle(.secondary)
-        .opacity(edgeDirection == nil ? 0 : 1)
+        .lineLimit(1)
         .animation(.easeOut(duration: 0.15), value: edgeDirection)
+        .animation(.easeOut(duration: 0.15), value: isFine)
     }
 }
 
 private struct FocusControlsHint: View {
     var body: some View {
-        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump\nHold at the top or bottom to cross chapters")
+        Text("Swipe up for the next verse, sideways for chapters\nTap for controls · Hold and drag to jump")
+            .multilineTextAlignment(.center)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(.thinMaterial, in: Capsule())
+            .accessibilityHidden(true)
+    }
+}
+
+/// The finer points of hold and drag, shown under the scrub window for the first few jumps.
+private struct FocusDragTip: View {
+    var body: some View {
+        Text("Slide sideways for one verse at a time\nHold at the top or bottom to cross chapters")
             .multilineTextAlignment(.center)
             .font(.footnote.weight(.medium))
             .foregroundStyle(.secondary)

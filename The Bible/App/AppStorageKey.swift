@@ -18,6 +18,8 @@ nonisolated enum AppStorageKey {
     static let keepScreenOn = "keepScreenOn"
     /// A new name when the hint gained "Hold and drag to jump", so everyone sees it once more.
     static let hasSeenVerseByVerseHintV2 = "hasSeenVerseByVerseHintV2"
+    /// How many hold-and-drag jumps have shown their tips; they stop after a few.
+    static let verseByVerseDragTipCount = "verseByVerseDragTipCount"
     static let showsVerseMarkers = "showVerseMarkers"
     static let showsBookmarkMarkers = "showBookmarkMarkers"
     static let showsPinnedVerseMarker = "showPinnedVerseMarker"
