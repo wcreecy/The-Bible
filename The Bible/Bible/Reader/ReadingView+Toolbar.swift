@@ -174,6 +174,9 @@ extension ReadingView {
             .persistenceFailureAlert(failure: $persistenceFailure)
             .fullScreenCover(isPresented: $isFocusModePresented) {
                 focusReadingCover
+                    .onAppear {
+                        focusModeDidAppear?()
+                    }
             }
             .sheet(item: $noteEditorVerse) { verse in
                 // Opened from a verse's note marker; same editor as the verse menu.

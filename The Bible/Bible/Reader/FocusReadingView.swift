@@ -40,6 +40,11 @@ struct FocusReadingView: View {
     @State private var position = ScrollPosition()
     /// The page height and top inset, from the scroll view, for computing those offsets.
     @State private var pageMetrics = FocusPageMetrics()
+    /// The first page in the scroll view. It holds a stretch of pages around the reader rather
+    /// than the whole Bible: jumping tens of millions of points down one lazy stack (Revelation
+    /// is page 32,000) stalled the screen for about a second and still landed hundreds of pages
+    /// off. A far jump moves the stretch instead, so no scroll is ever longer than `windowRadius`.
+    @State private var windowStart: Int
     @State private var jumpRequest: FocusJump?
     /// While holding and dragging to choose a verse, with edge holds to cross chapters.
     @State private var scrub: FocusScrub?
@@ -66,6 +71,19 @@ struct FocusReadingView: View {
     static let screenAwakeLimit: TimeInterval = 30 * 60
     /// How many jumps show the drag tips under the scrub window.
     static let dragTipLimit = 3
+    /// Pages kept on each side of the reader in the scroll view.
+    static let windowRadius = 150
+    /// How close to either end of the stretch the reader can get before it's re-centered.
+    static let windowMargin = 40
+
+    static func windowStart(centeredOn index: Int, pageCount: Int) -> Int {
+        max(0, min(index - windowRadius, pageCount - (windowRadius * 2 + 1)))
+    }
+
+    /// The pages in the scroll view, by their number across the whole Bible.
+    private var windowPages: Range<Int> {
+        windowStart..<min(windowStart + Self.windowRadius * 2 + 1, pageMap.pageCount)
+    }
 
     // Maps page numbers to Bible locations; pages themselves are built only when shown.
     private let pageMap: FocusPageMap
@@ -82,7 +100,9 @@ struct FocusReadingView: View {
         self.onExit = onExit
         let pageMap = FocusPageMap.current()
         self.pageMap = pageMap
-        _visiblePageIndex = State(initialValue: pageMap.index(of: initialLocation))
+        let initialIndex = pageMap.index(of: initialLocation)
+        _visiblePageIndex = State(initialValue: initialIndex)
+        _windowStart = State(initialValue: Self.windowStart(centeredOn: initialIndex ?? 0, pageCount: pageMap.pageCount))
     }
 
     private var visiblePage: FocusPage? {
@@ -133,7 +153,7 @@ struct FocusReadingView: View {
             }
 
             ScrollView {
-                FocusPageList(pageMap: pageMap, readerFontSize: verseByVerseFontSize)
+                FocusPageList(pageMap: pageMap, pages: windowPages, readerFontSize: verseByVerseFontSize)
                     .equatable()
                     // Read through the environment, so only the pages on screen update.
                     .environment(\.focusShowsControls, showsControls)
@@ -155,6 +175,10 @@ struct FocusReadingView: View {
                 scrollPhase = newPhase
                 if newPhase == .idle {
                     reportSettledPage()
+                    // Between swipes, so moving the stretch of pages can't interrupt one.
+                    if jumpRequest == nil, let visiblePageIndex, !isComfortablyInWindow(visiblePageIndex) {
+                        jump(to: visiblePageIndex)
+                    }
                 }
             }
             .onChange(of: visiblePageIndex) { _, _ in
@@ -184,7 +208,8 @@ struct FocusReadingView: View {
             } action: { _, index in
                 // Before the opening jump lands, the offset still points at the first page.
                 guard isPlaced else { return }
-                visiblePageIndex = min(max(index, 0), pageMap.pageCount - 1)
+                let pages = windowPages
+                visiblePageIndex = min(max(windowStart + index, pages.lowerBound), pages.upperBound - 1)
             }
             .task(id: jumpRequest) {
                 guard let jumpRequest else { return }
@@ -606,6 +631,28 @@ struct FocusReadingView: View {
         // Marked first, so the page change below waits to be reported until the jump lands.
         jumpRequest = FocusJump(index: index)
         visiblePageIndex = index
+        guard !isComfortablyInWindow(index) else { return }
+        // Moves the stretch of pages to center on the destination, scrolling in the same update
+        // so the old offset never shows the new pages. `settle` then makes it exact.
+        let newStart = Self.windowStart(centeredOn: index, pageCount: pageMap.pageCount)
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            windowStart = newStart
+            if pageMetrics.height > 0 {
+                position.scrollTo(y: pageMetrics.offset(forPage: index - newStart))
+            }
+        }
+    }
+
+    /// Whether a page is in the scroll view and not near either end of it. The Bible's own
+    /// first and last pages count as comfortable, since there's nothing beyond them.
+    private func isComfortablyInWindow(_ index: Int) -> Bool {
+        let pages = windowPages
+        guard pages.contains(index) else { return false }
+        let nearStart = pages.lowerBound > 0 && index < pages.lowerBound + Self.windowMargin
+        let nearEnd = pages.upperBound < pageMap.pageCount && index >= pages.upperBound - Self.windowMargin
+        return !nearStart && !nearEnd
     }
 
     /// Scrolls the page to fill the screen, at the offset paging itself would settle on.
@@ -621,19 +668,31 @@ struct FocusReadingView: View {
         }
         var transaction = Transaction()
         transaction.disablesAnimations = true
-        let target = pageMetrics.offset(forPage: jump.index)
+        let localIndex = jump.index - windowStart
+        let target = pageMetrics.offset(forPage: localIndex)
         var request = target
+        var previousLanding: CGFloat?
         for _ in 0..<6 {
             withTransaction(transaction) {
                 position.scrollTo(y: request)
             }
             try? await Task.sleep(for: .milliseconds(50))
             guard !Task.isCancelled else { return }
-            let error = target - pageMetrics.offset
+            let landing = pageMetrics.offset
+            let error = target - landing
             if abs(error) < 1 { break }
+            // Paging snaps to the page itself, which can sit a few points from the computed
+            // offset (the top inset). Once the page is on screen and asking again doesn't move
+            // it, it has landed; retrying only spent the remaining attempts.
+            let landedPage = Int(((landing + pageMetrics.topInset) / pageMetrics.height).rounded())
+            if landedPage == localIndex, let previousLanding, abs(landing - previousLanding) < 1 { break }
+            previousLanding = landing
             request += error
         }
-        isPlaced = true
+        // The first landing fades the verse in, which is all that's seen of opening.
+        if !isPlaced {
+            withAnimation(.easeOut(duration: 0.25)) { isPlaced = true }
+        }
         jumpRequest = nil
         reportSettledPage()
     }
@@ -1120,21 +1179,24 @@ enum FocusPage: Identifiable {
     }
 }
 
-/// The lazily built list of every Focus Mode page. It is equatable so changes elsewhere
-/// in Focus Mode (controls, scroll phase) skip re-evaluating all 32,000+ page identities.
+/// The lazily built list of the Focus Mode pages around the reader. It is equatable so
+/// changes elsewhere in Focus Mode (controls, scroll phase) skip re-evaluating the pages.
 private struct FocusPageList: View, Equatable {
     let pageMap: FocusPageMap
+    /// Page numbers across the whole Bible, which are also the pages' identities, so pages
+    /// kept when the stretch moves stay the same views.
+    let pages: Range<Int>
     let readerFontSize: Double
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.pageMap.pageCount == rhs.pageMap.pageCount && lhs.readerFontSize == rhs.readerFontSize
+        lhs.pageMap.pageCount == rhs.pageMap.pageCount && lhs.pages == rhs.pages
+            && lhs.readerFontSize == rhs.readerFontSize
     }
 
     var body: some View {
-        // SwiftUI creates only the pages near the screen; the list never changes while
-        // Focus Mode is open.
+        // SwiftUI creates only the pages near the screen.
         LazyVStack(spacing: 0) {
-            ForEach(0..<pageMap.pageCount, id: \.self) { index in
+            ForEach(pages, id: \.self) { index in
                 if let page = pageMap.page(at: index) {
                     FocusPageView(page: page, readerFontSize: readerFontSize)
                         .containerRelativeFrame(.vertical)

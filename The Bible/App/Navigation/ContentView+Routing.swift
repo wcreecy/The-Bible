@@ -250,7 +250,7 @@ extension ContentView {
             }
 
             // Reset the stack to avoid stacking multiple readers.
-            switchTab(.bible) {
+            let installReader = {
                 // Replace the stack in one unanimated step (also prevents duplicate stacked
                 // readers). Animating a pop and push while the tab switch is still settling
                 // briefly lays the reader out at a transitional width, shifting the card left.
@@ -268,6 +268,15 @@ extension ContentView {
                 ReadingTimeTracker.shared.start(bookName: book.name, chapter: chapter.number)
                 ReadingTimeTracker.shared.setCurrentLocation(bookName: book.name, chapter: chapter.number)
                 ReadingTimeTracker.shared.resume()
+            }
+            if UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled) {
+                // Focus Mode opens over the reader at once, so the reader goes in before the tab
+                // shows: otherwise the tab's first frames are its book list, seen until the
+                // reader and Focus Mode arrive.
+                installReader()
+                selectedTab = .bible
+            } else {
+                switchTab(.bible, thenNavigate: installReader)
             }
         }
     }

@@ -119,8 +119,9 @@ extension ReadingView {
                     CubicKeyframe(1, duration: 0.25)
                 }
             }
-            // Hidden only while a verse deep in the chapter is being scrolled to.
-            .opacity(isInitialPositionReady ? 1 : 0)
+            // Hidden while a verse deep in the chapter is being scrolled to, and while Focus
+            // Mode opens over the reader.
+            .opacity(isInitialPositionReady && !hidesReaderForFocusMode ? 1 : 0)
             .animation(.easeOut(duration: 0.15), value: isInitialPositionReady)
 
             // Bottom corner navigation arrows overlay

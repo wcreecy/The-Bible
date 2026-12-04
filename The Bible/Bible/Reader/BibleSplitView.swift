@@ -18,6 +18,11 @@ struct BibleSplitView: View {
     @State private var handledSearchRequestID: Int = 0
     @State private var handledStudyRequestID: Int = 0
     @State private var handledInitialReaderLocation: BibleReaderLocation?
+    /// The app-wide request whose reader is now showing. Until it matches
+    /// `initialReaderLocation`, the split view shows only its background, so opening a verse
+    /// from elsewhere doesn't flash the previous screen, the book list, or the chapter grid.
+    @State private var installedReaderLocation: BibleReaderLocation?
+    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @State private var handledPlanRequestID: UUID?
     @State private var selectedBook: Book?
     @State private var sidebarSearch: String = ""
@@ -68,6 +73,16 @@ struct BibleSplitView: View {
             sidebarView
         } detail: {
             detailView
+        }
+        .overlay {
+            if let initialReaderLocation, initialReaderLocation != installedReaderLocation {
+                AppBackgroundView(tab: .bible)
+                    .ignoresSafeArea()
+            }
+        }
+        // With Focus Reading on, the cover lifts once Focus Mode is over everything.
+        .environment(\.focusModeDidAppear) {
+            installedReaderLocation = initialReaderLocation
         }
         .onAppear {
             openStudyIfRequested()
@@ -417,20 +432,34 @@ struct BibleSplitView: View {
             detailPath.append(SearchRoute())
         }
         .task(id: initialReaderLocation) {
-            guard let location = initialReaderLocation,
-                  location != handledInitialReaderLocation else { return }
+            guard let location = initialReaderLocation else { return }
+            guard location != handledInitialReaderLocation else {
+                installedReaderLocation = location
+                return
+            }
             handledInitialReaderLocation = location
             // Changing the selected book replaces the detail stack's identity.
             // Yield before installing the reader route into the new stack.
             selectBookForReader(named: location.bookName)
             await Task.yield()
-            detailPath = bookPath(for: location.bookName)
-            detailPath.append(ReadingRoute(
-                bookName: location.bookName,
-                chapterNumber: location.chapterNumber,
-                verseNumber: location.verseNumber,
-                requestID: location.id
-            ))
+            // In one unanimated step, as on iPhone: the reader appears in place rather than
+            // sliding in over the chapter grid.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                var path = bookPath(for: location.bookName)
+                path.append(ReadingRoute(
+                    bookName: location.bookName,
+                    chapterNumber: location.chapterNumber,
+                    verseNumber: location.verseNumber,
+                    requestID: location.id
+                ))
+                detailPath = path
+            }
+            // A moment for the stack to show the reader before uncovering it. With Focus
+            // Reading on, Focus Mode appearing uncovers it sooner; this is only a fallback.
+            try? await Task.sleep(for: focusReadingEnabled ? .seconds(2) : .milliseconds(50))
+            installedReaderLocation = location
         }
         // App-wide requests to open a verse arrive through `initialReaderLocation`,
         // which ContentView sets when it handles `AppRouter` requests.

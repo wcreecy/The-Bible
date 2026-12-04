@@ -33,9 +33,15 @@ struct ReadingView: View {
     @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
     @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @State var isFocusModePresented = false
+    /// Tells whoever opened this reader that Focus Mode is now covering it.
+    @Environment(\.focusModeDidAppear) var focusModeDidAppear
     // The Focus Reading setting opens Focus Mode once per visit, not every time the
     // reader reappears (for example after Focus Mode is dismissed).
     @State private var didAutoPresentFocusMode = false
+    /// True while the Focus Reading setting is about to open Focus Mode over this reader, and
+    /// until it's dismissed. The reader shows only its background meanwhile, the same one Focus
+    /// Mode uses, so opening a verse straight into Focus Mode doesn't flash the reader first.
+    @State var hidesReaderForFocusMode: Bool
     @State var chapterInsightsDismissal = StudySheetDismissal()
     @State var chapterRelatedVerses: [ChapterRelatedVerse] = []
     @State var crossReferenceVerse: Verse?
@@ -87,6 +93,7 @@ struct ReadingView: View {
         let pinned = PinnedVerseStore.shared
         _pinnedStore = State(initialValue: pinned)
         _isInitialPositionReady = State(initialValue: startVerse <= 1)
+        _hidesReaderForFocusMode = State(initialValue: UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled))
         let viewModel = ReadingViewModel(
             book: book,
             chapter: chapter,
@@ -131,11 +138,20 @@ struct ReadingView: View {
     // type-checked on its own instead of as one long modifier chain.
     var body: some View {
         readerWithPresentations
+            // The reader's bars go too while Focus Mode opens over it, so nothing of the
+            // regular reader shows if the cover takes a moment to come up.
+            .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar, .tabBar)
             .onAppear {
                 viewModel.onAppear()
                 if focusReadingEnabled && !didAutoPresentFocusMode {
                     didAutoPresentFocusMode = true
-                    presentFocusMode()
+                    // Without the cover's slide: the empty reader and Focus Mode share a
+                    // background, so the verse fading in is the only change seen.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { presentFocusMode() }
+                } else {
+                    hidesReaderForFocusMode = false
                 }
                 saveReaderPosition(verseNumber: viewModel.currentVerse)
                 refreshSeenVerses()
@@ -225,6 +241,8 @@ struct ReadingView: View {
             }
             .onChange(of: isFocusModePresented) { _, isPresented in
                 viewModel.setFocusModeActive(isPresented)
+                // Leaving Focus Mode reveals the reader under the cover as it slides away.
+                if !isPresented { hidesReaderForFocusMode = false }
             }
             .task(id: "\(viewModel.currentBook.name)-\(viewModel.currentChapter.number)") {
                 chapterRelatedVerses = []
@@ -330,4 +348,10 @@ struct ReadingView: View {
         }
         viewModel.markActivity()
     }
+}
+
+extension EnvironmentValues {
+    /// Called when a reader's Focus Mode cover appears, so the iPad split view can keep its
+    /// columns covered until then when a verse opens straight into Focus Mode.
+    @Entry var focusModeDidAppear: (() -> Void)? = nil
 }
