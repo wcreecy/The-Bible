@@ -123,18 +123,18 @@ enum ContinueReadingWidgetMirror {
     /// What the widget reads. `kind` is "bookmark" or "reading"; the `bookmark…` keys are the
     /// bookmark row shown beside a reading position.
     enum Key {
-        static let kind = "continueReadingKind"
-        static let book = "continueReadingBook"
-        static let chapter = "continueReadingChapter"
-        static let verse = "continueReadingVerse"
-        static let text = "continueReadingText"
-        static let translation = "continueReadingTranslation"
-        static let bookmarkReference = "continueReadingBookmarkReference"
-        static let bookmarkText = "continueReadingBookmarkText"
+        static let kind = AppStorageKey.continueReadingKind
+        static let book = AppStorageKey.continueReadingBook
+        static let chapter = AppStorageKey.continueReadingChapter
+        static let verse = AppStorageKey.continueReadingVerse
+        static let text = AppStorageKey.continueReadingText
+        static let translation = AppStorageKey.continueReadingTranslation
+        static let bookmarkReference = AppStorageKey.continueReadingBookmarkReference
+        static let bookmarkText = AppStorageKey.continueReadingBookmarkText
         static let all = [kind, book, chapter, verse, text, translation, bookmarkReference, bookmarkText]
     }
 
-    private static let shared = UserDefaults(suiteName: "group.bible.app")
+    private static let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
 
     static func update() {
         guard let shared else { return }
@@ -166,7 +166,7 @@ enum ContinueReadingWidgetMirror {
             shared.set(point.approximateVerse ?? 1, forKey: Key.verse)
             // The reading position's verse text, copied by `ReadingPositionStore` in the active translation.
             shared.set(shared.string(forKey: AppStorageKey.lastReadText) ?? "", forKey: Key.text)
-            shared.set(shared.string(forKey: "bibleTranslation") ?? "kjv", forKey: Key.translation)
+            shared.set(shared.string(forKey: AppStorageKey.bibleTranslation) ?? "kjv", forKey: Key.translation)
         }
 
         if let bookmark = target.otherBookmark {

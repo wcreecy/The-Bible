@@ -24,7 +24,7 @@ final class ReadingPositionStore {
     /// Scrolling moves the position many times a second; storage and sync are updated
     /// once it has been stable for this long.
     private static let commitDelay: Duration = .seconds(2)
-    private static let widgetDefaults = UserDefaults(suiteName: "group.bible.app")
+    private static let widgetDefaults = UserDefaults(suiteName: AppIdentifiers.appGroup)
     private static let migrationKey = AppStorageKey.didMigrateReadingPositionV1
 
     private init() {

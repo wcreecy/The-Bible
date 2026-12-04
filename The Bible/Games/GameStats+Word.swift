@@ -137,8 +137,8 @@ extension GameStats {
 
     private func playedDailyWithoutWinning(on dayKey: String) -> Bool {
         struct DailyResult: Decodable { let won: Bool }
-        guard let data = UserDefaults.standard.data(forKey: "wordleDailyResultMap"),
-              let results = PersistedDecoding.decode([String: DailyResult].self, from: data, key: "wordleDailyResultMap", keepingUnreadableIn: .standard),
+        guard let data = UserDefaults.standard.data(forKey: AppStorageKey.wordleDailyResultMap),
+              let results = PersistedDecoding.decode([String: DailyResult].self, from: data, key: AppStorageKey.wordleDailyResultMap, keepingUnreadableIn: .standard),
               let result = results[dayKey] else {
             return false
         }

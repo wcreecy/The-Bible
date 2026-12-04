@@ -149,7 +149,7 @@ enum AppSettingsDefaults {
         guard let data = try? JSONEncoder().encode(hidden.map(\.rawValue)),
               let raw = String(data: data, encoding: .utf8) else { return }
         defaults.set(raw, forKey: AppStorageKey.homeCardHidden)
-        defaults.set(true, forKey: "homeTodayVisibilityMigratedV1")
+        defaults.set(true, forKey: AppStorageKey.homeTodayVisibilityMigratedV1)
     }
 
     /// Once, on an install that has opened the app before, saves the Home layout that was the
@@ -179,7 +179,7 @@ enum AppSettingsDefaults {
         }
         if stored[AppStorageKey.homeCardHidden] == nil, let raw = encoded(previousHidden) {
             defaults.set(raw, forKey: AppStorageKey.homeCardHidden)
-            defaults.set(true, forKey: "homeTodayVisibilityMigratedV1")
+            defaults.set(true, forKey: AppStorageKey.homeTodayVisibilityMigratedV1)
         }
         if isPad, !hadSavedOrder, stored[HomeLayoutStore.keyColumns] == nil {
             let previousColumns = HomeColumnLayout(

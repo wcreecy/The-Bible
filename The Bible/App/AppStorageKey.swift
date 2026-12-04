@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Keep these values unchanged once released. Renaming a Swift property is safe; changing its
 /// value requires an explicit migration so existing devices and iCloud sync retain their data.
-enum AppStorageKey {
+nonisolated enum AppStorageKey {
     // Appearance and reading
     static let colorSchemePreference = "colorSchemePreference"
     static let fontFamilyPreference = "fontFamilyPreference"
@@ -39,6 +39,8 @@ enum AppStorageKey {
     static let chapterListLayout = "chapterListLayout"
     static let noteEditorTextSizeStep = "noteEditorTextSizeStep"
     static let verseOfDayWidth = "verseOfDayWidth"
+    /// Whether a finger (not only Apple Pencil) draws on a verse image.
+    static let verseImageInkWithFinger = "verseImageInkWithFinger"
 
     // Reading and saved verses
     static let readerPositionBook = "readerPositionBook"
@@ -63,10 +65,28 @@ enum AppStorageKey {
     static let verseOfDayNumber = "verseOfDayNumber"
     static let verseOfDayText = "verseOfDayText"
     static let pendingVerseOfDayNotification = "pendingVerseOfDayNotification"
+    /// When the Verse of the Day last changed, so the widget can feature a new verse for a few hours.
+    static let verseOfDayChangedAt = "verseOfDayChangedAt"
+
+    // Widget mirrors, written by the app to the shared app-group defaults
+    /// What the Continue Reading widget shows: "bookmark" or "reading".
+    static let continueReadingKind = "continueReadingKind"
+    static let continueReadingBook = "continueReadingBook"
+    static let continueReadingChapter = "continueReadingChapter"
+    static let continueReadingVerse = "continueReadingVerse"
+    static let continueReadingText = "continueReadingText"
+    static let continueReadingTranslation = "continueReadingTranslation"
+    static let continueReadingBookmarkReference = "continueReadingBookmarkReference"
+    static let continueReadingBookmarkText = "continueReadingBookmarkText"
+    /// The Reading Plan widget's JSON snapshot.
+    static let readingPlanWidget = "readingPlanWidget"
+    /// The Guided Prayer widget's JSON snapshot.
+    static let guidedPrayerWidget = "guidedPrayerWidget"
 
     // Focus and activity
     static let focusTitle = "focusTitle"
     static let focusBody = "focusBody"
+    static let focusSavedAt = "focusSavedAt"
     static let appActiveStart = "appActiveStart"
     static let appTotalActiveSeconds = "appTotalActiveSeconds"
     static let lastBackgroundedAt = "lastBackgroundedAt"
@@ -130,6 +150,9 @@ enum AppStorageKey {
     static let quizVersePool = "versematchPool"
     static let gameRecommendationPromptDayV1 = "gameRecommendationPromptDayV1"
     static let gameRecommendationPromptedRoutesV1 = "gameRecommendationPromptedRoutesV1"
+    /// WORD's last mode, daily or practice.
+    static let wordleMode = "wordleMode"
+    static let gamesReviewRoundExpanded = "gamesReviewRoundExpanded"
 
     // One-time migrations and maintenance
     static let didMigrateReadingPositionV1 = "didMigrateReadingPositionV1"
@@ -138,6 +161,7 @@ enum AppStorageKey {
     static let didKeepPreviousReaderMarkerDefaultsV2 = "didKeepPreviousReaderMarkerDefaultsV2"
     static let didKeepPreviousHomeVisibilityV1 = "didKeepPreviousHomeVisibilityV1"
     static let didKeepPreviousHomeLayoutV2 = "didKeepPreviousHomeLayoutV2"
+    static let homeTodayVisibilityMigratedV1 = "homeTodayVisibilityMigratedV1"
 
     // Reading statistics
     static let bookReadingTimes = "bookReadingTimes"
@@ -219,4 +243,6 @@ enum AppStorageKey {
 
     // Debug
     static let debugForcedStoreMode = "debugForcedStoreMode"
+    /// Logs how scripture references in notes are detected and linked.
+    static let linkifyDebugEnabled = "linkifyDebugEnabled"
 }

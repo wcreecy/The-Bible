@@ -6,9 +6,9 @@ import Foundation
 /// bookmark and the pinned verse. Widget data from before translations existed is KJV.
 enum WidgetTranslationTag {
     /// Text that follows the active translation: Verse of the Day.
-    static var active: String { tag(forKey: "bibleTranslation") }
+    static var active: String { tag(forKey: AppStorageKey.bibleTranslation) }
     /// The pinned verse widget keeps the text the verse was pinned with.
-    static var pinned: String { tag(forKey: "pinnedVerseTranslation") }
+    static var pinned: String { tag(forKey: AppStorageKey.pinnedVerseTranslation) }
 
     /// The tag for a stored translation value, such as "kjv". The Continue Reading widget's text
     /// is in the bookmark's translation or the active one, so it passes the value it was given.
@@ -18,6 +18,6 @@ enum WidgetTranslationTag {
 
     /// Same abbreviations as `BibleTranslation.abbreviation`.
     private static func tag(forKey key: String) -> String {
-        tag(for: UserDefaults(suiteName: "group.bible.app")?.string(forKey: key) ?? "kjv")
+        tag(for: UserDefaults(suiteName: AppIdentifiers.appGroup)?.string(forKey: key) ?? "kjv")
     }
 }

@@ -16,7 +16,7 @@ final class FocusViewModel {
     }
 
     // App Group storage (match existing behavior)
-    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: "group.bible.app") }
+    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
     // Initialize from storage on demand
     func loadFromStorage() {
@@ -26,9 +26,9 @@ final class FocusViewModel {
             savedAt = nil
             return
         }
-        title = (shared.string(forKey: "focusTitle") ?? "")
-        body = (shared.string(forKey: "focusBody") ?? "")
-        let ts = shared.double(forKey: "focusSavedAt")
+        title = (shared.string(forKey: AppStorageKey.focusTitle) ?? "")
+        body = (shared.string(forKey: AppStorageKey.focusBody) ?? "")
+        let ts = shared.double(forKey: AppStorageKey.focusSavedAt)
         savedAt = ts > 0 ? Date(timeIntervalSince1970: ts) : nil
     }
 
@@ -41,9 +41,9 @@ final class FocusViewModel {
         savedAt = now
 
         if let shared = sharedDefaults {
-            shared.set(cleanTitle, forKey: "focusTitle")
-            shared.set(cleanBody, forKey: "focusBody")
-            shared.set(now.timeIntervalSince1970, forKey: "focusSavedAt")
+            shared.set(cleanTitle, forKey: AppStorageKey.focusTitle)
+            shared.set(cleanBody, forKey: AppStorageKey.focusBody)
+            shared.set(now.timeIntervalSince1970, forKey: AppStorageKey.focusSavedAt)
         }
 
         // Keep the saved focus visible in the prayer Live Activity.
@@ -59,9 +59,9 @@ final class FocusViewModel {
         savedAt = nil
 
         if let shared = sharedDefaults {
-            shared.set("", forKey: "focusTitle")
-            shared.set("", forKey: "focusBody")
-            shared.removeObject(forKey: "focusSavedAt")
+            shared.set("", forKey: AppStorageKey.focusTitle)
+            shared.set("", forKey: AppStorageKey.focusBody)
+            shared.removeObject(forKey: AppStorageKey.focusSavedAt)
         }
 
         PrayerTimerActivityController.shared.clearFocus()
@@ -78,7 +78,7 @@ extension PrayerTimerActivityController {
     /// returns after the system ends it. The widget extension shares this controller but not
     /// the app's storage keys, so this lives in the app.
     func ensureSavedFocusIfNeeded() {
-        guard let shared = UserDefaults(suiteName: "group.bible.app") else { return }
+        guard let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) else { return }
         let title = shared.string(forKey: AppStorageKey.focusTitle)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = shared.string(forKey: AppStorageKey.focusBody)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasContent = (!(title?.isEmpty ?? true) || !(body?.isEmpty ?? true))

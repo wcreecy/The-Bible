@@ -80,7 +80,7 @@ nonisolated enum VerseOfDaySelector {
         private static let storageKey = "verseOfDayRecentVerses"
 
         static var defaults: UserDefaults {
-            UserDefaults(suiteName: "group.bible.app") ?? .standard
+            UserDefaults(suiteName: AppIdentifiers.appGroup) ?? .standard
         }
 
         static func recent(in defaults: UserDefaults = History.defaults) -> [String] {

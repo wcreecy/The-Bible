@@ -92,9 +92,9 @@ nonisolated enum BibleTranslation: String, CaseIterable, Identifiable, Sendable 
     // MARK: - Saved choice
 
     /// The app group the widgets read, so they show the same translation as the app.
-    static let sharedDefaults = UserDefaults(suiteName: "group.bible.app")
+    static let sharedDefaults = UserDefaults(suiteName: AppIdentifiers.appGroup)
     /// Same value as `AppStorageKey.bibleTranslation`, readable off the main actor.
-    private static let storageKey = "bibleTranslation"
+    private static let storageKey = AppStorageKey.bibleTranslation
 
     /// The translation the person chose, or the default when none is saved or its text
     /// isn't in this build.

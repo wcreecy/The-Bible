@@ -168,7 +168,7 @@ enum StoredVerseTextCleaner {
         guard !standard.bool(forKey: defaultsCleanedKey) else { return }
 
         clean(key: AppStorageKey.verseOfDayText, in: standard)
-        if let shared = UserDefaults(suiteName: "group.bible.app") {
+        if let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) {
             for key in ["verseOfDayText", "pinnedVerseText", "lastReadText"] {
                 clean(key: key, in: shared)
             }

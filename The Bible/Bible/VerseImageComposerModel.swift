@@ -82,8 +82,8 @@ final class VerseImageComposerModel {
     var inkColor = Color.yellow
     var inkWidth: CGFloat = 0.01
     /// Apple Pencil always draws; this lets a finger draw too.
-    var drawsWithFinger = UserDefaults.standard.object(forKey: "verseImageInkWithFinger") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(drawsWithFinger, forKey: "verseImageInkWithFinger") }
+    var drawsWithFinger = UserDefaults.standard.object(forKey: AppStorageKey.verseImageInkWithFinger) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(drawsWithFinger, forKey: AppStorageKey.verseImageInkWithFinger) }
     }
 
     private var undoHistory: [Snapshot] = []

@@ -154,7 +154,7 @@ struct RegressionCoverageTests {
             "votdRefresh2Minute"
         ]
         let standardDefaults = UserDefaults.standard
-        let sharedDefaults = try #require(UserDefaults(suiteName: "group.bible.app"))
+        let sharedDefaults = try #require(UserDefaults(suiteName: AppIdentifiers.appGroup))
         let originalStandardValues = Dictionary(uniqueKeysWithValues: keys.map { ($0, standardDefaults.object(forKey: $0)) })
         let originalSharedValues = Dictionary(uniqueKeysWithValues: keys.map { ($0, sharedDefaults.object(forKey: $0)) })
         defer {

@@ -3,9 +3,9 @@ import SQLite3
 import Testing
 @testable import Bible
 
-/// The cross references removed after review live in `Scripts/cross_reference_exclusions.json`,
-/// and the insights build deletes them from BibleInsights.sqlite. These check the list and
-/// that none of its pairs reached the bundled database.
+/// The cross references removed after review live in `cross_reference_exclusions.json` (copied
+/// into this test bundle only), and the insights build deletes them from BibleInsights.sqlite.
+/// These check the list and that none of its pairs reached the bundled database.
 struct ChapterCrossReferenceReviewTests {
     private struct Exclusion: Decodable {
         let bookName: String
@@ -19,10 +19,11 @@ struct ChapterCrossReferenceReviewTests {
     private static let expectedEntryCount = 569
 
     private static func exclusions() throws -> [Exclusion] {
-        let url = URL(filePath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appending(path: "Scripts/cross_reference_exclusions.json")
+        let url = try #require(
+            Bundle(for: ChapterCrossReferenceReviewToken.self)
+                .url(forResource: "cross_reference_exclusions", withExtension: "json"),
+            "cross_reference_exclusions.json should be in the test bundle."
+        )
         return try JSONDecoder().decode([Exclusion].self, from: Data(contentsOf: url))
     }
 
@@ -71,3 +72,6 @@ struct ChapterCrossReferenceReviewTests {
         #expect(present.isEmpty, "Excluded pairs still in the database: \(present)")
     }
 }
+
+/// Locates this test bundle.
+private final class ChapterCrossReferenceReviewToken {}

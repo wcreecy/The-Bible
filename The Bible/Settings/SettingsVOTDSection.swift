@@ -306,7 +306,7 @@ enum VOTDNotificationScheduler {
     static func applySavedSettings() async {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: AppStorageKey.verseOfDayRefreshNotificationsEnabled),
-              !defaults.bool(forKey: "verseOfDayPaused") else {
+              !defaults.bool(forKey: AppStorageKey.verseOfDayPaused) else {
             cancel()
             return
         }
@@ -314,7 +314,7 @@ enum VOTDNotificationScheduler {
         func storedInt(_ key: String, default fallback: Int) -> Int {
             defaults.object(forKey: key) == nil ? fallback : defaults.integer(forKey: key)
         }
-        let frequency = VOTDRefreshFrequency(rawValue: defaults.string(forKey: "votdRefreshFrequency") ?? "") ?? .custom
+        let frequency = VOTDRefreshFrequency(rawValue: defaults.string(forKey: AppStorageKey.verseOfDayRefreshFrequency) ?? "") ?? .custom
         await schedule(
             frequency: frequency,
             first: (storedInt("votdRefresh1Hour", default: 6), storedInt("votdRefresh1Minute", default: 0)),

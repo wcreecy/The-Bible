@@ -6,23 +6,23 @@ import Foundation
 // Card arrangement state lives in HomeLayoutModel.swift; the Edit Home hint, reader edit
 // controls, and minimal-home actions live in HomeDashboardChrome.swift.
 struct HomeView: View {
-    @State private var showPrayerStudySheet: Bool = false
-    @State private var prayerSetupMinutes: Int?
+    @State var showPrayerStudySheet: Bool = false
+    @State var prayerSetupMinutes: Int?
 
-    private var timerController = PrayerTimerController.shared
+    var timerController = PrayerTimerController.shared
     @Environment(\.modelContext) private var modelContext
 
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
+    @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
 
-    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: "group.bible.app") }
+    var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
-    @Environment(NavigationCoordinator.self) private var coordinator
+    @Environment(NavigationCoordinator.self) var coordinator
 
     @State private var showCopyToast: Bool = false
     @State private var verseActionToastSymbol: String = "doc.on.doc"
     @State private var verseActionToastText: String = "Copied to Clipboard"
     @State private var verseActionToastTint: Color = .accentColor
-    @State private var isLandscape = false
+    @State var isLandscape = false
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -33,12 +33,12 @@ struct HomeView: View {
         return hour >= 18 || hour < 5
     }
 
-    private var verseCardTitle: String { isEvening ? "Word of the Night" : "Verse of the Day" }
-    private var verseCardIcon: String { isEvening ? "moon.stars" : "sun.max.fill" }
+    var verseCardTitle: String { isEvening ? "Word of the Night" : "Verse of the Day" }
+    var verseCardIcon: String { isEvening ? "moon.stars" : "sun.max.fill" }
 
     /// A landscape iPhone can report a regular horizontal size class, but the customizable
     /// three-column dashboard is designed for iPad's wider canvas.
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     /// Synced devices can briefly hold more than one bookmark; Home shows only the newest,
     /// so it fetches just that one.
     private static var newestBookmarkDescriptor: FetchDescriptor<Bookmark> {
@@ -54,7 +54,7 @@ struct HomeView: View {
     #endif
 
     /// The verse the reader bookmarked.
-    private var bookmark: Bookmark? {
+    var bookmark: Bookmark? {
         bookmarks.first
     }
 
@@ -63,7 +63,7 @@ struct HomeView: View {
 
     /// Where Continue Reading goes: the bookmark, or the chapter last read once the reader has
     /// moved on from it. The Bible tab opens by the same rule.
-    @MainActor private var continueReadingTarget: ContinueReadingTarget? {
+    @MainActor var continueReadingTarget: ContinueReadingTarget? {
         #if DEBUG
         if let preview = DeveloperTools.ResumeReadingPreview(rawValue: resumeReadingPreview),
            let previewDate = preview.date {
@@ -93,27 +93,27 @@ struct HomeView: View {
     @AppStorage(AppStorageKey.verseOfDayRefresh2Minute) private var votdRefresh2Minute: Int = 0
 
     // Bible store for async/on-demand loading
-    private var bibleStore = BibleStore.shared
+    var bibleStore = BibleStore.shared
 
-    @State private var votdVM = VerseOfDayViewModel()
-    @State private var focusVM = FocusViewModel()
+    @State var votdVM = VerseOfDayViewModel()
+    @State var focusVM = FocusViewModel()
 
     // Bind Live Activities setting directly so Home tracks Settings in real time.
-    @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled: Bool = true
+    @AppStorage(AppStorageKey.liveActivitiesEnabled) var liveActivitiesEnabled: Bool = true
 
-    @State private var layout = HomeLayoutModel()
+    @State var layout = HomeLayoutModel()
     /// Edit Home mode on the iPad dashboard: cards are arranged in place.
-    @State private var isEditingLayout = false
+    @State var isEditingLayout = false
     /// Whether the two-column dashboard (rather than the single column) is on screen.
-    @State private var isShowingDashboard = false
+    @State var isShowingDashboard = false
     /// Set by the Welcome card's Make Home Yours step.
-    @State private var showsSetupLayoutEditor = false
-    @State private var showsEditHomeOnboardingCue = false
-    @State private var isEditHomeCueDismissalEnabled = false
-    @State private var editHomeCueCircleProgress: CGFloat = 0
-    @State private var editHomeCueArrowProgress: CGFloat = 0
-    @AppStorage(AppStorageKey.homeCustomizeButtonVisible) private var customizeButtonVisible = true
-    @AppStorage(AppStorageKey.homeQuickSearchVisible) private var quickSearchVisible = true
+    @State var showsSetupLayoutEditor = false
+    @State var showsEditHomeOnboardingCue = false
+    @State var isEditHomeCueDismissalEnabled = false
+    @State var editHomeCueCircleProgress: CGFloat = 0
+    @State var editHomeCueArrowProgress: CGFloat = 0
+    @AppStorage(AppStorageKey.homeCustomizeButtonVisible) var customizeButtonVisible = true
+    @AppStorage(AppStorageKey.homeQuickSearchVisible) var quickSearchVisible = true
 
     // MARK: - Body
     // Built in stages (layout and toolbar, presentations, lifecycle) so each stage is
@@ -263,389 +263,10 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Content
-
-    @ViewBuilder
-    private var compactHomeContent: some View {
-        homeHeader()
-            .frame(maxWidth: .infinity)
-        if quickSearchVisible {
-            quickSearchCard
-        }
-        contextualHomeTip
-            .frame(maxWidth: .infinity)
-        ReadingPlansNewTip(onBrowse: { coordinator.push(.readingPlans) })
-
-        ForEach(layout.visibleOrder) { cardID in
-            card(for: cardID)
-                .frame(maxWidth: .infinity)
-        }
-
-        if customizeButtonVisible {
-            customizeHomeLink
-        }
-    }
-
-    @ViewBuilder
-    private func dashboardContent(width: CGFloat, availableHeight: CGFloat) -> some View {
-        // While editing, the columns stay up even if every card is hidden, so cards can be shown again.
-        if showsMinimalHome && !isEditingLayout {
-            HomeMinimalQuickActions(
-                target: continueReadingTarget,
-                onOpenBooks: { switchTo(.bible) },
-                onContinueReading: openContinueReading,
-                onSearch: { coordinator.push(.search) }
-            )
-            .frame(minHeight: max(0, availableHeight - 96), alignment: .center)
-        } else {
-            homeHeader()
-
-            if !isEditingLayout && quickSearchVisible {
-                quickSearchCard
-            }
-
-            if isEditingLayout {
-                HomeEditHint()
-            } else {
-                contextualHomeTip
-                ReadingPlansNewTip(onBrowse: { coordinator.push(.readingPlans) })
-            }
-
-            dashboardColumns(width: width)
-        }
-    }
-
-    private func dashboardColumns(width: CGFloat) -> some View {
-        HomeCardColumnsView(
-            columns: layout.columns,
-            hiddenCards: layout.hidden,
-            isEditing: isEditingLayout,
-            width: width,
-            columnSpacing: 16,
-            cardSpacing: 10,
-            onMoveAcross: { id, offset in
-                updateColumns { $0.moveAcross(id, by: offset) }
-            },
-            onMoveWithinColumn: { id, offset in
-                updateColumns { $0.move(id, by: offset) }
-            },
-            onToggleHidden: toggleCardHidden,
-            onSetVerseOfDayColumnCount: { count in
-                updateColumns {
-                    $0.setVerseOfDayColumnCount(count)
-                }
-            }
-        ) { cardID in
-            card(for: cardID)
-        }
-    }
-
-    @ViewBuilder
-    private func card(for id: HomeCardID) -> some View {
-        switch id {
-        case .verseOfDay:
-            verseOfDayCard
-        case .dailyFocus:
-            DailyFocusCard(
-                focus: focusVM,
-                liveActivitiesEnabled: liveActivitiesEnabled,
-                onEnableLiveActivities: {
-                    AppRouter.shared.open(.settings)
-                }
-            )
-        case .timer:
-            HomePrayerTimerCard(
-                timerController: timerController,
-                verseOfDay: votdVM.verse,
-                onOpenSetup: {
-                    Haptics.selection()
-                    prayerSetupMinutes = nil
-                    showPrayerStudySheet = true
-                },
-                onOpenPrayerList: {
-                    Haptics.selection()
-                    coordinator.push(.prayerList)
-                }
-            )
-        case .resumeReading:
-            ResumeReadingCard(
-                target: continueReadingTarget,
-                usesCompactLayout: !isPad,
-                onOpen: { book, chapter, verse in
-                    openBibleReference(book: book, chapter: chapter, verse: verse)
-                },
-                onStartReading: {
-                    openBibleReference(book: "Genesis", chapter: 1, verse: 1)
-                },
-                onChoosePassage: { bookName, chapterNumber, verseNumber in
-                    openBibleReference(book: bookName, chapter: chapterNumber, verse: verseNumber)
-                }
-            )
-        case .readingPlan:
-            ReadingPlanHomeCard(
-                usesCompactLayout: !isPad,
-                onOpenLibrary: { coordinator.push(.readingPlans) },
-                onOpenPlan: { id in coordinator.push(.readingPlan(id: id)) },
-                onCreatePlan: { coordinator.push(.customReadingPlanBuilder(book: nil)) }
-            )
-        case .savedVerses:
-            SavedVersesHomeCardContainer(
-                onOpenSavedVerses: { AppRouter.shared.open(.favorites) },
-                onOpenVerse: { preview in
-                    openBibleReference(
-                        book: preview.bookName,
-                        chapter: preview.chapterNumber,
-                        verse: preview.verseNumber
-                    )
-                }
-            )
-        case .study:
-            studyCard
-        case .today:
-            HomeTodayCard(onStartPrayerTimer: startPrayerChallengeTimer)
-        case .streaks:
-            StreaksCard(
-                onOpenStats: openReadingStats,
-                onReadNow: openContinueReading
-            )
-        case .setup:
-            SetupChecklistCard(
-                onEditHome: {
-                    if isPad && isShowingDashboard {
-                        showEditHomeOnboardingCue()
-                    } else {
-                        showsSetupLayoutEditor = true
-                    }
-                },
-                onDismiss: { hideCard(.setup) }
-            )
-        }
-    }
-
-    private var verseOfDayCard: some View {
-        VerseOfDayCard(
-            verseOfDay: $votdVM.verse,
-            verseOfDayPaused: $votdVM.paused,
-            isBibleStoreReady: bibleStore.isReady,
-            nextRefreshDescription: votdVM.nextRefreshDescription,
-            canUndoRefresh: votdVM.canUndoManualRefresh,
-            onRefresh: refreshVerseOfDay,
-            onUndoRefresh: { withAnimation(.easeInOut(duration: 0.25)) { votdVM.undoManualRefresh() } },
-            onVerseActionFeedback: handleVerseActionFeedback,
-            onOpenReader: { verse in
-                openInBibleTab(verse)
-            },
-            onTogglePaused: {
-                votdVM.togglePaused()
-            },
-            title: verseCardTitle,
-            icon: verseCardIcon,
-            columnCount: isShowingDashboard ? layout.columns.verseOfDayWidth.columnCount : 1
-        )
-        .contentShape(Rectangle())
-        .onTapGesture {
-            Haptics.selection()
-            guard let verse = votdVM.verse else { return }
-            openInBibleTab(verse)
-        }
-    }
-
-    private var studyCard: some View {
-        let target = studyTarget
-        return StudyHomeCard(
-            bookName: target.bookName,
-            chapterNumber: target.chapterNumber,
-            startVerseNumber: target.verseNumber,
-            verseText: target.verseText,
-            source: target.source
-        ) {
-            openBibleReference(book: target.bookName, chapter: target.chapterNumber, verse: target.verseNumber)
-        }
-    }
-
-    /// The inline search field above the cards, in both the compact and dashboard layouts.
-    private var quickSearchCard: some View {
-        SearchHomeCard(
-            onOpenSearch: { coordinator.push(.search) },
-            onSelectResult: { result in
-                openBibleReference(
-                    book: result.bookName,
-                    chapter: result.chapterNumber,
-                    verse: result.verseNumber
-                )
-            }
-        )
-    }
-
-    /// The chapter the Study card prepares for; see `StudyHomeCard.Target`.
-    private var studyTarget: StudyHomeCard.Target {
-        StudyHomeCard.Target(
-            bookmark: bookmark.map {
-                HomeVerseRef(
-                    bookName: $0.bookName,
-                    chapterNumber: $0.chapterNumber,
-                    verseNumber: $0.verseNumber,
-                    verseText: $0.verseText
-                )
-            },
-            verseOfDay: votdVM.verse,
-            verseOfDayTitle: verseCardTitle
-        )
-    }
-
-    private var showsMinimalHome: Bool {
-        isPad && layout.hidesEveryCard
-    }
-
-    @ViewBuilder
-    private func homeHeader() -> some View {
-        TitleCardView(isPad: isPad, isLandscape: isLandscape)
-    }
-
-    @ViewBuilder
-    private var contextualHomeTip: some View {
-        if contextualTipsEnabled {
-            ContextualTipView(
-                id: "home.customization",
-                title: "Make Home your own",
-                message: isPad
-                    ? "Tap Edit Home to arrange cards in any of the three columns, or choose them from Customize Home."
-                    : "Choose which cards appear here and reorder them from Customize Home.",
-                systemImage: "sparkles",
-                actionTitle: "Customize Home",
-                action: { showsSetupLayoutEditor = true }
-            )
-        }
-    }
-
-    private func layoutEditor(usesDashboard: Bool) -> some View {
-        @Bindable var layout = layout
-
-        return HomeLayoutEditorView(
-            order: $layout.order,
-            hiddenSet: $layout.hidden,
-            columns: $layout.columns,
-            usesDashboard: usesDashboard,
-            onDone: { layout.save() },
-            onSaveFavorite: { layout.saveFavorite() },
-            onResetToFavorite: { layout.applyFavorite() }
-        )
-    }
-
-    private var customizeHomeLink: some View {
-        NavigationLink {
-            layoutEditor(usesDashboard: isPad)
-        } label: {
-            Label("Customize Home", systemImage: "slider.horizontal.3")
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(GameProminentButtonStyle(tint: .accentColor))
-    }
-
-    // MARK: - Edit Home
-
-    private func showEditHomeOnboardingCue() {
-        editHomeCueCircleProgress = 0
-        editHomeCueArrowProgress = 0
-        isEditHomeCueDismissalEnabled = false
-        showsEditHomeOnboardingCue = true
-
-        Task { @MainActor in
-            await Task.yield()
-            withAnimation(.easeOut(duration: 0.8)) {
-                editHomeCueCircleProgress = 1
-            }
-
-            try? await Task.sleep(for: .milliseconds(850))
-            guard showsEditHomeOnboardingCue else { return }
-            isEditHomeCueDismissalEnabled = true
-            withAnimation(.easeOut(duration: 0.65)) {
-                editHomeCueArrowProgress = 1
-            }
-        }
-    }
-
-    private func dismissEditHomeOnboardingCue(force: Bool = false) {
-        guard showsEditHomeOnboardingCue, force || isEditHomeCueDismissalEnabled else { return }
-        withAnimation(.easeOut(duration: 0.15)) {
-            showsEditHomeOnboardingCue = false
-        }
-    }
-
-    private func beginEditingHomeLayout() {
-        withAnimation(.snappy) {
-            isEditingLayout = true
-        }
-        dismissEditHomeOnboardingCue(force: true)
-    }
-
-    /// Applies a column change from Edit Home and keeps the narrow-width order in step.
-    private func updateColumns(_ change: (inout HomeColumnLayout) -> Void) {
-        withAnimation(.snappy) {
-            layout.updateColumns(change)
-        }
-        Haptics.selection()
-    }
-
-    private func toggleCardHidden(_ id: HomeCardID) {
-        withAnimation(.snappy) {
-            layout.toggleHidden(id)
-        }
-        Haptics.selection()
-    }
-
-    /// Hides a card from its own controls (such as the Welcome card's Hide); Customize Home can show it again.
-    private func hideCard(_ id: HomeCardID) {
-        guard !layout.hidden.contains(id) else { return }
-        toggleCardHidden(id)
-    }
-
-    // MARK: - Navigation
-
-    private func handleOpenPendingVerse() {
-        guard let shared = sharedDefaults else { return }
-        guard let book = shared.string(forKey: "pendingOpenBook"),
-              let chapter = shared.value(forKey: "pendingOpenChapter") as? Int,
-              let verse = shared.value(forKey: "pendingOpenVerse") as? Int else { return }
-        shared.removeObject(forKey: "pendingOpenBook")
-        shared.removeObject(forKey: "pendingOpenChapter")
-        shared.removeObject(forKey: "pendingOpenVerse")
-
-        let books = bibleStore.isReady ? bibleStore.books : []
-        guard let b = books.first(where: { $0.name == book }),
-              let c = b.chapters.first(where: { $0.number == chapter }) else { return }
-        coordinator.push(.reader(book: b, chapter: c, startVerse: verse))
-    }
-
-    private func openInBibleTab(_ verse: HomeVerseRef) {
-        openBibleReference(book: verse.bookName, chapter: verse.chapterNumber, verse: verse.verseNumber)
-    }
-
-    private func openBibleReference(book: String, chapter: Int, verse: Int) {
-        AppRouter.shared.openBibleReference(book: book, chapter: chapter, verse: verse)
-    }
-
-    private func openReadingStats() {
-        AppRouter.shared.open(.stats(.reading))
-    }
-
-    private func switchTo(_ tab: AppTab) {
-        AppRouter.shared.open(.tab(tab))
-    }
-
-    private func openContinueReading() {
-        if let destination = continueReadingTarget?.destination {
-            openBibleReference(book: destination.bookName, chapter: destination.chapterNumber, verse: destination.verseNumber)
-        } else {
-            openBibleReference(book: "Genesis", chapter: 1, verse: 1)
-        }
-    }
-
     // MARK: - Actions
 
     /// Starts the prayer timer from a Today challenge and confirms it with a toast.
-    private func startPrayerChallengeTimer(minutes: Int) {
+    func startPrayerChallengeTimer(minutes: Int) {
         if timerController.isRunning {
             verseActionToastSymbol = "timer"
             verseActionToastText = "A prayer timer is already running"
@@ -670,7 +291,7 @@ struct HomeView: View {
     }
 
     /// Refreshes the Verse of the Day. A kept verse doesn't refresh, so say why.
-    private func refreshVerseOfDay() {
+    func refreshVerseOfDay() {
         guard !votdVM.paused else {
             Haptics.warning()
             verseActionToastSymbol = "lock.fill"
@@ -687,7 +308,7 @@ struct HomeView: View {
         }
     }
 
-    private func handleVerseActionFeedback(_ feedback: VerseActionFeedback) {
+    func handleVerseActionFeedback(_ feedback: VerseActionFeedback) {
         verseActionToastSymbol = feedback.toastSymbol
         verseActionToastText = feedback.toastText
         verseActionToastTint = feedback.toastTint

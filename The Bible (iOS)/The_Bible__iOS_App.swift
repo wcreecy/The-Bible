@@ -135,7 +135,7 @@ struct The_Bible__iOS_App: App {
 
     // MARK: - SwiftData (CloudKit-backed with local fallback) + diagnostics
     private static func makeModelContainer() -> (container: ModelContainer, mode: PersistenceStoreMode) {
-        let containerID = "iCloud.creecy.bible"
+        let containerID = AppIdentifiers.iCloudContainer
 
         func debugLog(_ message: @autoclosure () -> String) {
             #if DEBUG
@@ -145,12 +145,8 @@ struct The_Bible__iOS_App: App {
 
         #if DEBUG
         let bundleID = Bundle.main.bundleIdentifier ?? "<unknown bundle id>"
-        let teamID = Bundle.main.object(forInfoDictionaryKey: "AppIdentifierPrefix") as? String ?? "<unknown team id>"
-        let buildCfg = ProcessInfo.processInfo.environment["CONFIGURATION"] ?? "<unknown config>"
         debugLog("🔎 SwiftData+CloudKit diagnostics:")
         debugLog("   • Bundle ID: \(bundleID)")
-        debugLog("   • Team/AppIdentifierPrefix: \(teamID)")
-        debugLog("   • Build configuration: \(buildCfg)")
         debugLog("   • Target container: \(containerID)")
         #endif
 
@@ -188,7 +184,7 @@ struct The_Bible__iOS_App: App {
             }
 
             // App Group container (used elsewhere in the app for widgets, etc.)
-            if let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.bible.app") {
+            if let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppIdentifiers.appGroup) {
                 let support = groupURL.appendingPathComponent("Library").appendingPathComponent("Application Support")
                 debugLog("   • App Group path: \(support.path)")
                 let defaultStore = support.appendingPathComponent("default.store")
@@ -200,7 +196,7 @@ struct The_Bible__iOS_App: App {
                 if fm.fileExists(atPath: wal.path) { debugLog("     ↳ Found group default.store-wal at: \(wal.path)") }
                 if fm.fileExists(atPath: shm.path) { debugLog("     ↳ Found group default.store-shm at: \(shm.path)") }
             } else {
-                debugLog("   • App Group path: <nil> (group.bible.app not available for this run/build?)")
+                debugLog("   • App Group path: <nil> (\(AppIdentifiers.appGroup) not available for this run/build?)")
             }
         }
 
@@ -214,14 +210,7 @@ struct The_Bible__iOS_App: App {
             do {
                 let testConfig = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
                 let container = try ModelContainer(
-                    for: ReadingProgress.self,
-                        Favorite.self,
-                        Bookmark.self,
-                        SavedCrossReference.self,
-                        VerseNote.self,
-                        UserNote.self,
-                        PrayerList.self,
-                        PrayerTopic.self,
+                    for: AppSchema.schema,
                     configurations: testConfig
                 )
                 return (container, .inMemory)
@@ -238,14 +227,7 @@ struct The_Bible__iOS_App: App {
                 cloudKitDatabase: .private(containerID)
             )
             let container = try ModelContainer(
-                for: ReadingProgress.self,
-                    Favorite.self,
-                    Bookmark.self,
-                    SavedCrossReference.self,
-                    VerseNote.self,
-                    UserNote.self,
-                    PrayerList.self,
-                    PrayerTopic.self,
+                for: AppSchema.schema,
                 configurations: cloudKitConfig
             )
             #if DEBUG
@@ -263,16 +245,7 @@ struct The_Bible__iOS_App: App {
         // Fallback: default local store (on-disk)
         do {
             debugLog("➡️ Creating local on-disk ModelContainer (default location)…")
-            let localContainer = try ModelContainer(
-                for: ReadingProgress.self,
-                    Favorite.self,
-                    Bookmark.self,
-                    SavedCrossReference.self,
-                    VerseNote.self,
-                    UserNote.self,
-                    PrayerList.self,
-                    PrayerTopic.self
-            )
+            let localContainer = try ModelContainer(for: AppSchema.schema)
             Self.persistenceLogger.notice("Using the local-only SwiftData fallback; iCloud sync is unavailable.")
 
             #if DEBUG
@@ -292,14 +265,7 @@ struct The_Bible__iOS_App: App {
             debugLog("➡️ Creating in-memory ModelContainer…")
             let memoryConfig = ModelConfiguration(isStoredInMemoryOnly: true)
             let container = try ModelContainer(
-                for: ReadingProgress.self,
-                    Favorite.self,
-                    Bookmark.self,
-                    SavedCrossReference.self,
-                    VerseNote.self,
-                    UserNote.self,
-                    PrayerList.self,
-                    PrayerTopic.self,
+                for: AppSchema.schema,
                 configurations: memoryConfig
             )
             Self.persistenceLogger.fault("Using the in-memory SwiftData fallback; changes will not persist.")
@@ -311,7 +277,7 @@ struct The_Bible__iOS_App: App {
     }
 
     // MARK: - CloudKit
-    @State private var cloudKitManager = CloudKitManager(containerIdentifier: "iCloud.creecy.bible")
+    @State private var cloudKitManager = CloudKitManager(containerIdentifier: AppIdentifiers.iCloudContainer)
 
     var body: some Scene {
         WindowGroup {
@@ -352,9 +318,6 @@ struct The_Bible__iOS_App: App {
                     default:
                         break
                     }
-                }
-                .onAppear {
-                    CloudKitManager.logEntitlementHints(containerIdentifier: "iCloud.creecy.bible")
                 }
                 // Handle widget deep links here too, and broadcast a tab switch.
                 .onOpenURL { url in

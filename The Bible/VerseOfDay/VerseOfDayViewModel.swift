@@ -48,7 +48,7 @@ final class VerseOfDayViewModel {
     @ObservationIgnored nonisolated(unsafe) private var nextRefreshTimer: Timer?
 
     // App group mirror
-    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: "group.bible.app") }
+    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
     // External readiness hint for UI
     var isBibleStoreReady: Bool { true }
@@ -216,20 +216,20 @@ final class VerseOfDayViewModel {
 
     private func mirrorVerseToAppGroup(book: String, chapter: Int, verse: Int, text: String) {
         guard let shared = sharedDefaults else { return }
-        shared.set(book, forKey: "verseOfDayBook")
-        shared.set(chapter, forKey: "verseOfDayChapter")
-        shared.set(verse, forKey: "verseOfDayNumber")
-        shared.set(text, forKey: "verseOfDayText")
+        shared.set(book, forKey: AppStorageKey.verseOfDayBook)
+        shared.set(chapter, forKey: AppStorageKey.verseOfDayChapter)
+        shared.set(verse, forKey: AppStorageKey.verseOfDayNumber)
+        shared.set(text, forKey: AppStorageKey.verseOfDayText)
         DebouncedWidgetReloader.shared.reload(kind: "VerseWidget")
     }
 
     private func mirrorScheduleToAppGroup() {
         guard let shared = sharedDefaults else { return }
-        shared.set(refreshFrequencyRaw, forKey: "votdRefreshFrequency")
-        shared.set(votdRefresh1Hour, forKey: "votdRefresh1Hour")
-        shared.set(votdRefresh1Minute, forKey: "votdRefresh1Minute")
-        shared.set(votdRefresh2Hour, forKey: "votdRefresh2Hour")
-        shared.set(votdRefresh2Minute, forKey: "votdRefresh2Minute")
+        shared.set(refreshFrequencyRaw, forKey: AppStorageKey.verseOfDayRefreshFrequency)
+        shared.set(votdRefresh1Hour, forKey: AppStorageKey.verseOfDayRefresh1Hour)
+        shared.set(votdRefresh1Minute, forKey: AppStorageKey.verseOfDayRefresh1Minute)
+        shared.set(votdRefresh2Hour, forKey: AppStorageKey.verseOfDayRefresh2Hour)
+        shared.set(votdRefresh2Minute, forKey: AppStorageKey.verseOfDayRefresh2Minute)
     }
 
     @discardableResult
@@ -294,7 +294,7 @@ final class VerseOfDayViewModel {
         storedVerseNumber = ref.verseNumber
         storedVerseText = ref.verseText
         // The widget favors itself in Smart Stacks for a while after a new verse.
-        sharedDefaults?.set(Date(), forKey: "verseOfDayChangedAt")
+        sharedDefaults?.set(Date(), forKey: AppStorageKey.verseOfDayChangedAt)
         mirrorVerseToAppGroup(book: ref.bookName, chapter: ref.chapterNumber, verse: ref.verseNumber, text: ref.verseText)
     }
 

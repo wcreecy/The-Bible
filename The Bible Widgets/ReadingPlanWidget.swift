@@ -45,8 +45,8 @@ struct ReadingPlanProvider: AppIntentTimelineProvider {
     }
 
     private func loadEntry(configuration: Intent) -> Entry {
-        let shared = UserDefaults(suiteName: "group.bible.app")
-        let snapshot = shared?.data(forKey: "readingPlanWidget")
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        let snapshot = shared?.data(forKey: AppStorageKey.readingPlanWidget)
             .flatMap { try? JSONDecoder().decode(ReadingPlanWidgetSnapshot.self, from: $0) }
         return Entry(date: Date(), snapshot: snapshot, backgroundStyleRaw: configuration.background.resolvedRawValue)
     }

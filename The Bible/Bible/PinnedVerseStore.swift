@@ -12,7 +12,7 @@ final class PinnedVerseStore {
     var pinnedChapterNumber: Int = 0
     var pinnedVerseNumber: Int = 0
 
-    private let suite = "group.bible.app"
+    private let suite = AppIdentifiers.appGroup
 
     func load() async {
         guard let shared = UserDefaults(suiteName: suite) else {

@@ -7,7 +7,7 @@ import WidgetKit
 /// the prayer list is locked. Everything else is counts, minutes, and dates.
 @MainActor
 enum GuidedPrayerWidgetMirror {
-    static let key = "guidedPrayerWidget"
+    static let key = AppStorageKey.guidedPrayerWidget
     static let widgetKind = "GuidedPrayerWidget"
 
     /// A session is shown as under way for at most this long, so a session the app never got to
@@ -93,7 +93,7 @@ enum GuidedPrayerWidgetMirror {
         isInSession: Bool,
         now: Date = Date()
     ) {
-        guard let shared = UserDefaults(suiteName: "group.bible.app") else { return }
+        guard let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) else { return }
         let previous = shared.data(forKey: key).flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)

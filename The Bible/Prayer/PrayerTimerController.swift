@@ -77,7 +77,7 @@ final class PrayerTimerController {
 
     // MARK: - External collaborators
 
-    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: "group.bible.app") }
+    private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
     // MARK: - Internal ticking
 

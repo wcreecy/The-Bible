@@ -77,7 +77,7 @@ enum ReadingTimeHistory {
     /// Fewer days than this isn't enough to call it a habit.
     private static let minimumDays = 3
 
-    private static var shared: UserDefaults? { UserDefaults(suiteName: "group.bible.app") }
+    private static var shared: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
     /// Records the first reading of `date`'s day as minutes after midnight.
     static func recordReading(at date: Date, calendar: Calendar = .current) {
@@ -188,29 +188,29 @@ struct LastReadProvider: AppIntentTimelineProvider {
         let backgroundStyleRaw = configuration.background.resolvedRawValue
         // The app works out Continue Reading, by the same rule as its Home card, and writes the
         // result here: the bookmark, or the chapter last read with the bookmark beside it.
-        let shared = UserDefaults(suiteName: "group.bible.app")
-        guard let kind = shared?.string(forKey: "continueReadingKind") else {
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        guard let kind = shared?.string(forKey: AppStorageKey.continueReadingKind) else {
             // Before the app has written a result (just after updating), show the reading position.
             return Entry(
                 date: date,
-                text: shared?.string(forKey: "lastReadText") ?? "",
-                book: shared?.string(forKey: "lastReadBook") ?? "",
-                chapter: shared?.integer(forKey: "lastReadChapter") ?? 0,
-                verse: shared?.integer(forKey: "lastReadVerse") ?? 0,
-                translation: shared?.string(forKey: "bibleTranslation") ?? "kjv",
+                text: shared?.string(forKey: AppStorageKey.lastReadText) ?? "",
+                book: shared?.string(forKey: AppStorageKey.lastReadBook) ?? "",
+                chapter: shared?.integer(forKey: AppStorageKey.lastReadChapter) ?? 0,
+                verse: shared?.integer(forKey: AppStorageKey.lastReadVerse) ?? 0,
+                translation: shared?.string(forKey: AppStorageKey.bibleTranslation) ?? "kjv",
                 backgroundStyleRaw: backgroundStyleRaw
             )
         }
         return Entry(
             date: date,
             isBookmark: kind == "bookmark",
-            text: shared?.string(forKey: "continueReadingText") ?? "",
-            book: shared?.string(forKey: "continueReadingBook") ?? "",
-            chapter: shared?.integer(forKey: "continueReadingChapter") ?? 0,
-            verse: shared?.integer(forKey: "continueReadingVerse") ?? 0,
-            translation: shared?.string(forKey: "continueReadingTranslation") ?? "kjv",
-            bookmarkReference: shared?.string(forKey: "continueReadingBookmarkReference"),
-            bookmarkText: shared?.string(forKey: "continueReadingBookmarkText"),
+            text: shared?.string(forKey: AppStorageKey.continueReadingText) ?? "",
+            book: shared?.string(forKey: AppStorageKey.continueReadingBook) ?? "",
+            chapter: shared?.integer(forKey: AppStorageKey.continueReadingChapter) ?? 0,
+            verse: shared?.integer(forKey: AppStorageKey.continueReadingVerse) ?? 0,
+            translation: shared?.string(forKey: AppStorageKey.continueReadingTranslation) ?? "kjv",
+            bookmarkReference: shared?.string(forKey: AppStorageKey.continueReadingBookmarkReference),
+            bookmarkText: shared?.string(forKey: AppStorageKey.continueReadingBookmarkText),
             backgroundStyleRaw: backgroundStyleRaw
         )
     }

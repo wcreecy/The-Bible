@@ -12,7 +12,7 @@ struct HomeLayoutStore {
     private static let keyFavOrder = "homeCardFavoriteOrder"
     private static let keyFavHidden = "homeCardFavoriteHidden"
     private static let keyFavSavedAt = "homeCardFavoriteSavedAt"
-    private static let keyTodayVisibilityMigrated = "homeTodayVisibilityMigratedV1"
+    private static let keyTodayVisibilityMigrated = AppStorageKey.homeTodayVisibilityMigratedV1
     private static let keyFavoriteTodayVisibilityMigrated = "homeFavoriteTodayVisibilityMigratedV1"
     static let keyColumns = "homeDashboardColumns"
     static let keyFavColumns = "homeCardFavoriteDashboardColumns"

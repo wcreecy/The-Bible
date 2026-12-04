@@ -89,7 +89,7 @@ enum ReadingPlanReminderScheduler {
 /// can't read the app's data. The widget only draws what's written here.
 @MainActor
 enum ReadingPlanWidgetMirror {
-    static let key = "readingPlanWidget"
+    static let key = AppStorageKey.readingPlanWidget
     static let widgetKind = "ReadingPlanWidget"
 
     /// What the widget reads. Keep in step with `ReadingPlanWidgetSnapshot` in the widget.
@@ -110,7 +110,7 @@ enum ReadingPlanWidgetMirror {
     }
 
     static func update(from store: ReadingPlanStore) {
-        guard let shared = UserDefaults(suiteName: "group.bible.app") else { return }
+        guard let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) else { return }
         let snapshot = makeSnapshot(from: store)
         let data = snapshot.flatMap { try? JSONEncoder().encode($0) }
         guard data != shared.data(forKey: key) else { return }

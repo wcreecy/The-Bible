@@ -54,7 +54,7 @@ enum UITestSupport {
     // launch puts them back before anything reads them, so nothing a test changed lingers or
     // later syncs to the person's other devices.
 
-    private static let appGroupID = "group.bible.app"
+    private static let appGroupID = AppIdentifiers.appGroup
     private static let standardDomainKey = "standard"
     private static let appGroupDomainKey = "appGroup"
 

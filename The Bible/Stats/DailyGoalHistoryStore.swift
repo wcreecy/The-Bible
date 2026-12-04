@@ -17,7 +17,7 @@ final class DailyGoalHistoryStore {
     private var defaults: UserDefaults { .standard }
 
     private var currentGoalMinutes: Int {
-        let storedMinutes = (defaults.object(forKey: "dailyGoalMinutes") as? NSNumber)?.intValue
+        let storedMinutes = (defaults.object(forKey: AppStorageKey.dailyGoalMinutes) as? NSNumber)?.intValue
         return max(1, storedMinutes ?? 30)
     }
 

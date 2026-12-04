@@ -104,7 +104,7 @@ struct VerseProvider: AppIntentTimelineProvider {
         verseWidgetLogger.debug("Built Verse widget timeline; next refresh interval=\(refresh.timeIntervalSince(now), privacy: .public)s.")
 
         // A new verse is worth surfacing for a few hours, then the widget settles back.
-        let changedAt = UserDefaults(suiteName: "group.bible.app")?.object(forKey: "verseOfDayChangedAt") as? Date
+        let changedAt = UserDefaults(suiteName: AppIdentifiers.appGroup)?.object(forKey: AppStorageKey.verseOfDayChangedAt) as? Date
         let boostEnd = changedAt?.addingTimeInterval(Self.newVerseBoost)
 
         // The verse only changes at `refresh`, but the heading switches between Verse of the Day
@@ -150,11 +150,11 @@ struct VerseProvider: AppIntentTimelineProvider {
     private static let newVerseBoost: TimeInterval = 3 * 60 * 60
 
     private func loadCurrentEntry(configuration: Intent, date: Date = Date()) -> Entry {
-        let shared = UserDefaults(suiteName: "group.bible.app")
-        let book = shared?.string(forKey: "verseOfDayBook") ?? "John"
-        let chapter = shared?.integer(forKey: "verseOfDayChapter") ?? 1
-        let verse = shared?.integer(forKey: "verseOfDayNumber") ?? 1
-        let text = shared?.string(forKey: "verseOfDayText") ?? "For God so loved the world..."
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        let book = shared?.string(forKey: AppStorageKey.verseOfDayBook) ?? "John"
+        let chapter = shared?.integer(forKey: AppStorageKey.verseOfDayChapter) ?? 1
+        let verse = shared?.integer(forKey: AppStorageKey.verseOfDayNumber) ?? 1
+        let text = shared?.string(forKey: AppStorageKey.verseOfDayText) ?? "For God so loved the world..."
 
         return Entry(
             date: date,
@@ -168,12 +168,12 @@ struct VerseProvider: AppIntentTimelineProvider {
     }
 
     private func nextAutoRefreshDate(from now: Date = Date()) -> Date {
-        let defaults = UserDefaults(suiteName: "group.bible.app")
-        let frequency = defaults?.string(forKey: "votdRefreshFrequency") ?? "custom"
-        let h1 = defaults?.object(forKey: "votdRefresh1Hour") as? Int ?? 6
-        let m1 = defaults?.object(forKey: "votdRefresh1Minute") as? Int ?? 0
-        let h2 = defaults?.object(forKey: "votdRefresh2Hour") as? Int ?? 18
-        let m2 = defaults?.object(forKey: "votdRefresh2Minute") as? Int ?? 0
+        let defaults = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        let frequency = defaults?.string(forKey: AppStorageKey.verseOfDayRefreshFrequency) ?? "custom"
+        let h1 = defaults?.object(forKey: AppStorageKey.verseOfDayRefresh1Hour) as? Int ?? 6
+        let m1 = defaults?.object(forKey: AppStorageKey.verseOfDayRefresh1Minute) as? Int ?? 0
+        let h2 = defaults?.object(forKey: AppStorageKey.verseOfDayRefresh2Hour) as? Int ?? 18
+        let m2 = defaults?.object(forKey: AppStorageKey.verseOfDayRefresh2Minute) as? Int ?? 0
         verseWidgetLogger.debug("Read Verse widget schedule; frequency=\(frequency, privacy: .public), first=\(h1, privacy: .public):\(m1, privacy: .public), second=\(h2, privacy: .public):\(m2, privacy: .public).")
 
         func dateForToday(hour: Int, minute: Int, from date: Date) -> Date? {

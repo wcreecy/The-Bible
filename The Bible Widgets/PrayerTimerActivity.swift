@@ -11,15 +11,15 @@ import SwiftUI
 import AppIntents
 
 private func sharedFocusTitle() -> String? {
-    let shared = UserDefaults(suiteName: "group.bible.app")
-    let title = shared?.string(forKey: "focusTitle")?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+    let title = shared?.string(forKey: AppStorageKey.focusTitle)?.trimmingCharacters(in: .whitespacesAndNewlines)
     if let t = title, !t.isEmpty { return t }
     return nil
 }
 
 private func sharedFocusBody() -> String? {
-    let shared = UserDefaults(suiteName: "group.bible.app")
-    let body = shared?.string(forKey: "focusBody")?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+    let body = shared?.string(forKey: AppStorageKey.focusBody)?.trimmingCharacters(in: .whitespacesAndNewlines)
     if let b = body, !b.isEmpty { return b }
     return nil
 }

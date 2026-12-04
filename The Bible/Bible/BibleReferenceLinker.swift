@@ -29,8 +29,8 @@ struct ScriptureRef: Equatable, Identifiable {
 
 enum BibleReferenceLinker {
     static var debugEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: "linkifyDebugEnabled") }
-        set { UserDefaults.standard.set(newValue, forKey: "linkifyDebugEnabled") }
+        get { UserDefaults.standard.bool(forKey: AppStorageKey.linkifyDebugEnabled) }
+        set { UserDefaults.standard.set(newValue, forKey: AppStorageKey.linkifyDebugEnabled) }
     }
     private static func debugLog(_ msg: @autoclosure () -> String) {
         if debugEnabled { print("[Linkify] \(msg())") }

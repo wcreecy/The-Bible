@@ -152,7 +152,7 @@ struct ReviewRoundStatusRow: View {
     let usesExpandedLayout: Bool
     let onSelectGame: (ReviewRoundDestination) -> Void
 
-    @AppStorage("gamesReviewRoundExpanded") private var isExpanded = false
+    @AppStorage(AppStorageKey.gamesReviewRoundExpanded) private var isExpanded = false
     @State private var expandedGames: Set<ReviewGame> = []
 
     private var hasEligibleGame: Bool { progress.contains { $0.isReady } }

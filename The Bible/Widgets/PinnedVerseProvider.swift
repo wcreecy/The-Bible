@@ -114,16 +114,16 @@ struct PinnedVerseProvider: AppIntentTimelineProvider {
     }
 
     private func loadPinnedFromShared() -> (String, Int, Int, String)? {
-        guard let shared = UserDefaults(suiteName: "group.bible.app") else {
+        guard let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) else {
             return nil
         }
 
-        let book = (shared.string(forKey: "pinnedVerseBook") ?? "")
+        let book = (shared.string(forKey: AppStorageKey.pinnedVerseBook) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let chapter = shared.integer(forKey: "pinnedVerseChapter")
-        let verse = shared.integer(forKey: "pinnedVerseNumber")
+        let chapter = shared.integer(forKey: AppStorageKey.pinnedVerseChapter)
+        let verse = shared.integer(forKey: AppStorageKey.pinnedVerseNumber)
         // Pinning always saves the verse text, so the widget never needs the full Bible.
-        let text = (shared.string(forKey: "pinnedVerseText") ?? "")
+        let text = (shared.string(forKey: AppStorageKey.pinnedVerseText) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !book.isEmpty, chapter > 0, verse > 0 else {

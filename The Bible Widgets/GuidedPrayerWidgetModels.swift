@@ -221,7 +221,7 @@ struct GuidedPrayerProvider: AppIntentTimelineProvider {
     }
 
     private func loadSnapshot() -> GuidedPrayerWidgetSnapshot? {
-        UserDefaults(suiteName: "group.bible.app")?.data(forKey: "guidedPrayerWidget")
+        UserDefaults(suiteName: AppIdentifiers.appGroup)?.data(forKey: AppStorageKey.guidedPrayerWidget)
             .flatMap { try? JSONDecoder().decode(GuidedPrayerWidgetSnapshot.self, from: $0) }
     }
 

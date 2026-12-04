@@ -13,7 +13,7 @@ enum SyncStorage {
     static var defaults: UserDefaults = .standard
     static var cloud: NSUbiquitousKeyValueStore = CloudKeyValueStore.shared
     /// The widgets' shared settings, where Last Read is mirrored.
-    static var appGroupDefaults: UserDefaults? = UserDefaults(suiteName: "group.bible.app")
+    static var appGroupDefaults: UserDefaults? = UserDefaults(suiteName: AppIdentifiers.appGroup)
     /// Clears this device's reading sessions. Sessions persist through their own store, so a
     /// test replaces this to clear just the simulated device's copy.
     static var clearLocalReadingSessions: () -> Void = { ReadingSessionsStore.shared.clearAll() }

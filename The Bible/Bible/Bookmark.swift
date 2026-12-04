@@ -79,7 +79,7 @@ extension Bookmark {
 
     @MainActor
     static func clearWidget() {
-        let shared = UserDefaults(suiteName: "group.bible.app") ?? .standard
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) ?? .standard
         [
             AppStorageKey.bookmarkBook, AppStorageKey.bookmarkChapter, AppStorageKey.bookmarkVerse,
             AppStorageKey.bookmarkText, AppStorageKey.bookmarkTranslation, ContinueReadingWidgetMirror.bookmarkSavedAtKey
@@ -96,7 +96,7 @@ extension Bookmark {
         translation: String,
         savedAt: Date
     ) {
-        let shared = UserDefaults(suiteName: "group.bible.app") ?? .standard
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) ?? .standard
         shared.set(bookName, forKey: AppStorageKey.bookmarkBook)
         shared.set(chapter, forKey: AppStorageKey.bookmarkChapter)
         shared.set(verse, forKey: AppStorageKey.bookmarkVerse)

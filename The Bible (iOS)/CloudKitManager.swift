@@ -62,13 +62,12 @@ public final class CloudKitManager {
         self.container = CKContainer(identifier: containerIdentifier)
 
         let bundleID = Bundle.main.bundleIdentifier ?? "<unknown bundle id>"
-        // Deprecated receipt URL removed; we log a coarse hint here and the precise one asynchronously.
-        let isDebug = (ProcessInfo.processInfo.environment["CONFIGURATION"] ?? "").lowercased().contains("debug")
-        let envHint = isDebug ? "Development (Debug/AdHoc)" : "Production (TestFlight/App Store)"
-        print("🔎 CloudKit diagnostics:")
-        print("   • Container: \(containerIdentifier)")
-        print("   • Bundle ID: \(bundleID)")
-        print("   • Environment hint: \(envHint)")
+        #if DEBUG
+        let buildConfiguration = "Debug"
+        #else
+        let buildConfiguration = "Release"
+        #endif
+        logger.debug("CloudKit container \(containerIdentifier, privacy: .public); bundle \(bundleID, privacy: .public); \(buildConfiguration, privacy: .public) build.")
 
         // Refresh reactively when the account changes (sign in/out, switch accounts)
         accountChangedObserver = NotificationCenter.default.addObserver(
@@ -163,18 +162,5 @@ public final class CloudKitManager {
             let nsError = error as NSError
             logger.error("CloudKit user record lookup failed; domain=\(nsError.domain, privacy: .public), code=\(nsError.code, privacy: .public).")
         }
-    }
-
-    public static func logEntitlementHints(containerIdentifier: String) {
-        // We no longer use appStoreReceiptURL here. Provide general build hints.
-        let bundleID = Bundle.main.bundleIdentifier ?? "<unknown>"
-        let appIDPrefix = Bundle.main.object(forInfoDictionaryKey: "AppIdentifierPrefix") as? String ?? "<unknown>"
-        let cfg = ProcessInfo.processInfo.environment["CONFIGURATION"] ?? "<unknown>"
-        print("🔎 Entitlement hints:")
-        print("   • Bundle ID: \(bundleID)")
-        print("   • AppIdentifierPrefix (TeamID.): \(appIDPrefix)")
-        print("   • Build configuration: \(cfg)")
-        print("   • Expect CloudKit container entitlement for: \(containerIdentifier)")
-        print("   • Ensure iCloud capability with CloudKit is ON and container is checked for this target/configuration.")
     }
 }

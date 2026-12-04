@@ -5,7 +5,7 @@ final class HealthKitManager {
     static let shared = HealthKitManager()
     private let healthStore: HKHealthStore? = HKHealthStore.isHealthDataAvailable() ? HKHealthStore() : nil
 
-    private static let mindfulMinutesEnabledKey = "healthKitMindfulMinutesEnabled"
+    private static let mindfulMinutesEnabledKey = AppStorageKey.healthKitMindfulMinutesEnabled
 
     private init() {}
 

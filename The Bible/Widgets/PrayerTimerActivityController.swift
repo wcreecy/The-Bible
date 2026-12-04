@@ -14,7 +14,7 @@ final class PrayerTimerActivityController {
     private init() {}
 
     private var activity: Activity<PrayerTimerAttributes>?
-    @AppStorage("liveActivitiesEnabled") private var liveActivitiesEnabled: Bool = true
+    @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled: Bool = true
 
     // MARK: - Public API
 
@@ -27,9 +27,9 @@ final class PrayerTimerActivityController {
 
         let attributes = PrayerTimerAttributes(sessionName: sessionName)
         let status = isPaused ? "Paused" : "In progress"
-        let shared = UserDefaults(suiteName: "group.bible.app")
-        let focus = shared?.string(forKey: "focusTitle")
-        let body = shared?.string(forKey: "focusBody")
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        let focus = shared?.string(forKey: AppStorageKey.focusTitle)
+        let body = shared?.string(forKey: AppStorageKey.focusBody)
         let state = PrayerTimerAttributes.ContentState(status: status, remaining: remainingSeconds, total: totalSeconds, focusTitle: focus, focusBody: body)
         do {
             if #available(iOS 17.0, *) {
@@ -46,9 +46,9 @@ final class PrayerTimerActivityController {
     func update(remainingSeconds: Int, totalSeconds: Int, isPaused: Bool) {
         guard #available(iOS 16.1, *), let activity else { return }
         let status = isPaused ? "Paused" : "In progress"
-        let shared = UserDefaults(suiteName: "group.bible.app")
-        let focus = shared?.string(forKey: "focusTitle")
-        let body = shared?.string(forKey: "focusBody")
+        let shared = UserDefaults(suiteName: AppIdentifiers.appGroup)
+        let focus = shared?.string(forKey: AppStorageKey.focusTitle)
+        let body = shared?.string(forKey: AppStorageKey.focusBody)
         let state = PrayerTimerAttributes.ContentState(status: status, remaining: remainingSeconds, total: totalSeconds, focusTitle: focus, focusBody: body)
         Task {
             if #available(iOS 17.0, *) {

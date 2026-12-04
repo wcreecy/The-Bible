@@ -18,8 +18,8 @@ final class WordleGameViewModel {
     typealias KeyState = WordleKeyState
 
     /// Saved under the keys the game has always used, so existing choices carry over.
-    var mode: Mode = Mode(rawValue: UserDefaults.standard.string(forKey: "wordleMode") ?? "") ?? .practice {
-        didSet { UserDefaults.standard.set(mode.rawValue, forKey: "wordleMode") }
+    var mode: Mode = Mode(rawValue: UserDefaults.standard.string(forKey: AppStorageKey.wordleMode) ?? "") ?? .practice {
+        didSet { UserDefaults.standard.set(mode.rawValue, forKey: AppStorageKey.wordleMode) }
     }
 
     // MARK: - Review round

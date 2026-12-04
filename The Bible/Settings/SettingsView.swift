@@ -44,6 +44,6 @@ struct SettingsView: View {
 #Preview {
     NavigationStack { SettingsView() }
         .environment(
-            CloudKitManager(containerIdentifier: "iCloud.creecy.bible")
+            CloudKitManager(containerIdentifier: AppIdentifiers.iCloudContainer)
         )
 }

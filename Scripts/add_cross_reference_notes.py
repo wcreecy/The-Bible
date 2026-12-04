@@ -9,7 +9,8 @@ Sources (both edited by hand as each book is reviewed):
   Connections rows. Loaded into chapter_cross_reference_notes in file order; where a pair has
   more than one note, the app uses the first.
 - cross_reference_exclusions.json: cross references removed after review, each with its
-  reason. Their rows are deleted from chapter_related_verses and
+  reason. It lives in `The Bible (iOS)Tests/` so ChapterCrossReferenceReviewTests can read it
+  from the test bundle. Their rows are deleted from chapter_related_verses and
   chapter_scripture_connections. The file keeps the reference and the reason, so a removal
   can be reviewed again later; the database never needs to.
 - cross_reference_additions.json: cross references kept after review that the OpenBible
@@ -30,7 +31,7 @@ from insights_common import DATABASE
 
 SCRIPTS = Path(__file__).resolve().parent
 NOTES = SCRIPTS / "cross_reference_notes.json"
-EXCLUSIONS = SCRIPTS / "cross_reference_exclusions.json"
+EXCLUSIONS = SCRIPTS.parent / "The Bible (iOS)Tests" / "cross_reference_exclusions.json"
 ADDITIONS = SCRIPTS / "cross_reference_additions.json"
 
 

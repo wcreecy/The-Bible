@@ -25,7 +25,7 @@ Rebuild the app afterwards to include the new database.
 | `data/openbible_cross_references.zip` | OpenBible.info cross-reference dataset (CC-BY; see `data/README.md`) | `add_strict_cross_references.py` |
 | `curated_cross_references.json` | Hand-picked cross references the dataset misses | `add_strict_cross_references.py` |
 | `cross_reference_notes.json` | A sentence on how each reviewed pair of verses relates, shown on Scripture Connections | `add_cross_reference_notes.py` |
-| `cross_reference_exclusions.json` | Cross references removed after review, with the reason; the build deletes them | `add_cross_reference_notes.py` |
+| `../The Bible (iOS)Tests/cross_reference_exclusions.json` | Cross references removed after review, with the reason; the build deletes them (kept with the tests so they can check it) | `add_cross_reference_notes.py` |
 | `cross_reference_additions.json` | Cross references kept after review that the OpenBible rebuild doesn't produce as written (hand-edited ranges); the build adds them | `add_cross_reference_notes.py` |
 
 After loading, the build collapses repeated parallel-passage cards
