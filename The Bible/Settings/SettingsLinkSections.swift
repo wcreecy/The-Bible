@@ -107,7 +107,6 @@ struct ContextualTipsToggle: View {
 
 struct SettingsBibleLinksSection: View {
     @AppStorage(ReaderDisplaySettings.showsReadProgressKey) private var showsReadProgress = false
-    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes = 30
     @AppStorage(AppStorageKey.verseOfDayScope) private var verseScopeRaw = "whole"
 
@@ -149,9 +148,7 @@ struct SettingsBibleLinksSection: View {
     }
 
     private var bibleReaderSummary: LocalizedStringResource {
-        if focusReadingEnabled {
-            "Opens verse by verse"
-        } else if showsReadProgress {
+        if showsReadProgress {
             "Reading progress on"
         } else {
             "Standard reading view"
@@ -264,7 +261,6 @@ struct SettingsReadingProgressSection: View {
     @AppStorage(ReaderDisplaySettings.showsNoteMarkersKey) private var showsNoteMarkers = true
     @AppStorage(ReaderDisplaySettings.showsCrossReferenceMarkersKey) private var showsCrossReferenceMarkers = true
     @AppStorage(ReaderDisplaySettings.showsReadProgressKey) private var showsReadProgress = false
-    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @AppStorage(RedLetterText.suppliedWordsInItalicsKey) private var italicizesSuppliedWords = false
 
     var body: some View {
@@ -288,15 +284,6 @@ struct SettingsReadingProgressSection: View {
                 )
             }
             .accessibilityIdentifier("readVerseCheckmarksToggle")
-
-            Toggle(isOn: $focusReadingEnabled) {
-                SettingsNavigationRow(
-                    title: "Open Verse by Verse",
-                    subtitle: "Start the reader one verse at a time",
-                    systemImage: "arrow.up.left.and.arrow.down.right"
-                )
-            }
-            .accessibilityIdentifier("focusReadingToggle")
 
             Toggle(isOn: $italicizesSuppliedWords) {
                 SettingsNavigationRow(

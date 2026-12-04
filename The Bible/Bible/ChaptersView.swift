@@ -7,7 +7,6 @@ struct ChaptersView: View {
     let onSelectChapter: (Chapter) -> Void
     /// Lets an iPad host keep an overview open while the selected book changes.
     let onSelectOverview: (() -> Void)?
-    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
     @State private var completedChapters: Set<String> = []
     @State private var isShowingOverview = false
     @State private var headerHeight: CGFloat = 0
@@ -58,18 +57,9 @@ struct ChaptersView: View {
                 }
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
 
+                ChapterReadingModeCard()
+
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Reading mode")
-                        .font(.subheadline.weight(.semibold))
-
-                    Picker("Reading mode", selection: $focusReadingEnabled) {
-                        Text("Full Chapter").tag(false)
-                        Text("Verse by Verse").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityHint("Choose how chapters open. Your choice is remembered.")
-                    .accessibilityIdentifier("chapterReadingModePicker")
-
                     Text("\(book.chapters.count) chapters")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -257,6 +247,27 @@ struct ChaptersView: View {
 }
 
 /// A chapter cell in the chapter grid; the number turns green once the chapter is read.
+private struct ChapterReadingModeCard: View {
+    @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
+
+    var body: some View {
+        Toggle(isOn: $focusReadingEnabled) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Open Verse by Verse")
+                    .font(.subheadline.weight(.semibold))
+                Text("Read one verse at a time")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .toggleStyle(.switch)
+        .accessibilityHint("Your choice is remembered for chapters you open.")
+        .accessibilityIdentifier("chapterVerseByVerseToggle")
+        .padding(AppDesignMetrics.cardPadding)
+        .heroCardSurface()
+    }
+}
+
 private struct ChapterNumberButton: View {
     let number: Int
     let isCompleted: Bool
