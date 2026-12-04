@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The reader's "Choose a Book" sheet. Typing a reference such as "John 3:16" offers to open it
 /// directly; otherwise the list narrows to matching book names. With nothing typed, books are
-/// grouped by kind, and the list opens at the book being read, marked.
+/// grouped by testament, and the list opens at the book being read, marked.
 ///
 /// Given `onSelectChapter`, choosing a book shows its chapters instead of opening the book.
 struct ReaderBookPickerSheet: View {
@@ -144,15 +144,9 @@ struct ReaderBookPickerSheet: View {
     }
 
     private func groupHeader(_ group: PickerGroup) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let testament = group.testamentLabel {
-                Text(testament)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.accentColor)
-                    .padding(.top, 6)
-            }
-            Text("\(group.group.title) (\(group.books.count))")
-        }
+        Text(group.title)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Color.accentColor)
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -164,20 +158,24 @@ struct ReaderBookPickerSheet: View {
     }
 
     private var groups: [PickerGroup] {
-        var seenTestaments: Set<Testament> = []
-        return BibleBookGroup.grouping(BibleData.books).map { entry in
-            // The first group of each testament carries the testament's name.
-            let isFirstInTestament = seenTestaments.insert(entry.group.testament).inserted
-            let label = isFirstInTestament ? (entry.group.testament == .old ? "OLD TESTAMENT" : "NEW TESTAMENT") : nil
-            return PickerGroup(group: entry.group, books: entry.books, testamentLabel: label)
-        }
+        let books = BibleData.books
+        return [
+            PickerGroup(testament: .old, books: books.filter { Canon.testament(for: $0.name) == .old }),
+            PickerGroup(testament: .new, books: books.filter { Canon.testament(for: $0.name) == .new })
+        ]
     }
 
     private struct PickerGroup: Identifiable {
-        let group: BibleBookGroup
+        let testament: Testament
         let books: [Book]
-        let testamentLabel: String?
-        var id: BibleBookGroup { group }
+        var id: Testament { testament }
+
+        var title: LocalizedStringResource {
+            switch testament {
+            case .old: "Old Testament"
+            case .new: "New Testament"
+            }
+        }
     }
 
     private var reference: ResolvedReference? {
