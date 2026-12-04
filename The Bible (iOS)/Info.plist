@@ -15,6 +15,44 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Prayer Requests</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.creecy.bible.prayer-requests</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Prayer Requests</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.creecy.bible.prayer-requests</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>prayers</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>The Bible uses alarms to clearly alert you when your prayer or study timer finishes.</string>
 	<key>NSFaceIDUsageDescription</key>

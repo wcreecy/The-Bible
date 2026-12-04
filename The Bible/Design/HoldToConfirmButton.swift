@@ -225,6 +225,8 @@ struct HoldToConfirmSheet: View {
     /// The destructive choice in the confirmation shown with assistive technology.
     let confirmTitle: String
     var holdDuration: TimeInterval = 3
+    /// Shown above the hold button, such as a way to save a backup first.
+    var accessory: AnyView? = nil
     let onConfirm: () -> Void
 
     @State private var showsAssistiveConfirmation = false
@@ -244,6 +246,9 @@ struct HoldToConfirmSheet: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Spacer(minLength: 8)
+            if let accessory {
+                accessory
+            }
             HoldToConfirmButton(
                 title: buttonTitle,
                 holdDuration: holdDuration,
@@ -257,7 +262,8 @@ struct HoldToConfirmSheet: View {
                 .padding(.top, 4)
         }
         .padding(24)
-        .presentationDetents([.medium])
+        // Room for the accessory without crowding the hold button.
+        .presentationDetents(accessory == nil ? [.medium] : [.large])
         .presentationDragIndicator(.visible)
         .confirmationDialog(title, isPresented: $showsAssistiveConfirmation, titleVisibility: .visible) {
             Button(confirmTitle, role: .destructive, action: confirm)

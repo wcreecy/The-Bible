@@ -26,6 +26,9 @@ struct ContentView: View {
     /// A WORD puzzle opened from a friend's link. It plays over the app, apart from the Games
     /// tab, so it counts toward no game stats, not even game time.
     @State private var wordChallenge: WordChallenge?
+    /// Prayer requests someone sent, waiting to be added.
+    @State private var receivedPrayerRequests: ReceivedPrayerRequests?
+    @State private var prayerRequestsReadError: String?
     @State private var morePath: [MoreDestination] = []
     @State private var prayerSessions = PrayerSessionPresenter.shared
     @State private var prayerPrivacyLock = PrayerPrivacyLock.shared
@@ -211,6 +214,20 @@ struct ContentView: View {
                 PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
             }
             .presentationDetents([.large])
+        }
+        // Prayer requests someone sent: choose which to add, and to which list.
+        .sheet(item: $receivedPrayerRequests) { received in
+            NavigationStack {
+                PrayerImportView(shared: received.shared)
+            }
+        }
+        .alert(
+            "Can’t Open Prayer Requests",
+            isPresented: Binding(get: { prayerRequestsReadError != nil }, set: { if !$0 { prayerRequestsReadError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(prayerRequestsReadError ?? "")
         }
         // CloudKit imports can deliver a favorite or note for a verse that already has
         // one from this device; resolve those duplicates after each import settles.
@@ -408,6 +425,18 @@ struct ContentView: View {
     }
 
     private func handleOpenURL(_ url: URL) {
+        // Prayer requests someone sent, opened from Messages, Mail, AirDrop, or Files.
+        if url.isFileURL {
+            if url.pathExtension.lowercased() == SharedPrayerRequests.fileExtension {
+                do {
+                    receivedPrayerRequests = ReceivedPrayerRequests(shared: try SharedPrayerRequests.read(from: url))
+                } catch {
+                    prayerRequestsReadError = (error as? LocalizedError)?.errorDescription
+                        ?? SharedPrayerRequests.ReadError.unreadable.errorDescription
+                }
+            }
+            return
+        }
         // Handle taps from widgets and other custom links.
         switch AppDeepLink(url: url) {
         case .home:
@@ -787,4 +816,10 @@ private struct HomeTabView: View {
 
 #Preview {
     ContentView()
+}
+
+/// Prayer requests opened from a file, for the sheet that adds them.
+private struct ReceivedPrayerRequests: Identifiable {
+    let id = UUID()
+    let shared: SharedPrayerRequests
 }

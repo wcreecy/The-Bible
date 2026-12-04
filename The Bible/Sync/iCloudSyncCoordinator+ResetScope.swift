@@ -78,6 +78,20 @@ extension iCloudSyncCoordinator {
         return nil
     }
 
+    /// Records a new reset in iCloud and on this device, and returns its epoch. See
+    /// `KVSSyncLifecyclePolicy.nextResetEpoch` for why it isn't simply the current time.
+    @discardableResult
+    func beginReset(epochKVSKey: String, lastSeenEpochKey: String) -> Double {
+        let epoch = KVSSyncLifecyclePolicy.nextResetEpoch(
+            now: Date().timeIntervalSince1970,
+            lastSeenEpoch: defaults.double(forKey: lastSeenEpochKey),
+            remoteEpoch: kvs.double(forKey: epochKVSKey)
+        )
+        kvs.set(epoch, forKey: epochKVSKey)
+        defaults.set(epoch, forKey: lastSeenEpochKey)
+        return epoch
+    }
+
     /// The most recent reset this device has applied.
     func currentResetEpoch(_ scope: StatsResetScope) -> Double {
         defaults.double(forKey: lastSeenEpochKey(for: scope))

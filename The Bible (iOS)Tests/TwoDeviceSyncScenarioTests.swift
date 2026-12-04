@@ -295,6 +295,18 @@ struct TwoDeviceSyncScenarioTests {
         #expect(!KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: 0, lastSeenEpoch: -1))
     }
 
+    @Test
+    func newResetEpochIsLaterThanAnySeenEvenWithAClockBehind() {
+        // A correct clock uses the current time.
+        #expect(KVSSyncLifecyclePolicy.nextResetEpoch(now: 500, lastSeenEpoch: 100, remoteEpoch: 200) == 500)
+        // A clock behind a reset made on another device still produces a later epoch, which
+        // every device then applies.
+        let afterRemote = KVSSyncLifecyclePolicy.nextResetEpoch(now: 500, lastSeenEpoch: 100, remoteEpoch: 900)
+        #expect(KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: afterRemote, lastSeenEpoch: 900))
+        let afterLocal = KVSSyncLifecyclePolicy.nextResetEpoch(now: 500, lastSeenEpoch: 900, remoteEpoch: 0)
+        #expect(KVSSyncLifecyclePolicy.shouldApplyReset(remoteEpoch: afterLocal, lastSeenEpoch: 900))
+    }
+
     // MARK: - Review Round history
 
     private func miss(

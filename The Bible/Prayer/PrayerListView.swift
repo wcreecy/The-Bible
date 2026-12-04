@@ -49,6 +49,8 @@ struct PrayerListView: View {
     @State private var showsReorderLists = false
     @State private var reorderingList: PrayerList?
     @State private var persistenceFailure: PersistenceFailure?
+    /// Requests being sent to someone, from a list's or a topic's Share.
+    @State private var sharing: SharedPrayerRequests?
 
     /// The topic editor to show: a new topic (optionally in a list) or an existing one.
     private struct EditorTarget: Identifiable {
@@ -173,6 +175,7 @@ struct PrayerListView: View {
 
     private func withSheets(_ content: some View) -> some View {
         content
+            .prayerShareSheet($sharing)
             .sheet(isPresented: $showsBulkEntry) {
                 NavigationStack { PrayerBulkEntryView() }
             }
@@ -405,6 +408,10 @@ struct PrayerListView: View {
                             showsReorderLists = true
                         }
                     }
+                    Button("Share List…", systemImage: "square.and.arrow.up") {
+                        sharing = SharedPrayerRequests(list: list)
+                    }
+                    .disabled(list.activeTopics.isEmpty)
                     Button("Rename", systemImage: "pencil") {
                         listNameDraft = list.name
                         renamingList = list
@@ -491,6 +498,9 @@ struct PrayerListView: View {
                 Button("Include Today", systemImage: "arrow.uturn.backward") {
                     update { topic.skippedUntil = nil }
                 }
+            }
+            Button("Share…", systemImage: "square.and.arrow.up") {
+                sharing = SharedPrayerRequests(topic: topic)
             }
             Divider()
             Button("Delete", systemImage: "trash", role: .destructive) {

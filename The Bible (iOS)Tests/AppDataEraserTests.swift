@@ -66,4 +66,23 @@ struct AppDataEraserTests {
         #expect(keys.contains(AppStorageKey.wordlePracticeProgress))
         #expect(keys.contains(AppStorageKey.gameQuestionRecency))
     }
+
+    /// Every game stat the ledger syncs, play time included, is cleared by Delete Game Stats, so
+    /// a key added to one list and not the other can't survive a reset.
+    @Test func gameResetClearsEveryLedgerManagedStat() {
+        let resetKeys = Set(
+            iCloudSyncCoordinator.allGameCounterKeys
+                + iCloudSyncCoordinator.resettableSyncedGameDataKeys
+                + iCloudSyncCoordinator.resettableLocalGameDataKeys
+        )
+        let ledgerKeys = GameStatsLedger.counterKeys
+            .union(GameStatsLedger.sumMapKeys)
+            .union(GameStatsLedger.maxMapKeys)
+            .union(GameStatsLedger.nestedMapKeys)
+
+        #expect(ledgerKeys.subtracting(resetKeys).isEmpty, "Not reset: \(ledgerKeys.subtracting(resetKeys).sorted())")
+        #expect(resetKeys.contains("gamesDailyAnswered_trivia"))
+        #expect(resetKeys.contains(GameStats.allTimePlaySecondsKey))
+        #expect(resetKeys.contains(GameStats.dailyPlaySecondsKey))
+    }
 }

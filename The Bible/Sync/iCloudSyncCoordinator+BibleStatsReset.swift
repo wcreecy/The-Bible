@@ -6,9 +6,7 @@ extension iCloudSyncCoordinator {
     func resetAllBibleStatsAndSessions() {
         // 1) Set the new epoch in KVS and locally first. Everything published from here on is
         // stamped with it, and other devices clear their copies when they see it.
-        let now = Date().timeIntervalSince1970
-        kvs.set(now, forKey: bibleStatsResetEpochKVSKey)
-        defaults.set(now, forKey: bibleStatsLastSeenEpochLocalKey)
+        beginReset(epochKVSKey: bibleStatsResetEpochKVSKey, lastSeenEpochKey: bibleStatsLastSeenEpochLocalKey)
 
         // 2) Clear local stores (sessions via API so caches/listeners update)
         SyncStorage.clearLocalReadingSessions()

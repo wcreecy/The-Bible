@@ -63,7 +63,8 @@ struct SettingsDeleteDataView: View {
                 message: deletion.confirmationMessage(storeMode: storeMode),
                 buttonTitle: "Hold to Delete",
                 confirmTitle: deletion.confirmTitle,
-                holdDuration: 5
+                holdDuration: 5,
+                accessory: deletion == .everything ? AnyView(DeleteAllBackupOffer()) : nil
             ) {
                 perform(deletion)
             }
@@ -183,6 +184,20 @@ struct SettingsDeleteDataView: View {
             counts[category] = AppDataEraser.count(of: category, in: modelContext)
         }
         self.counts = counts
+    }
+}
+
+/// The last chance to keep a copy before everything is deleted.
+private struct DeleteAllBackupOffer: View {
+    var body: some View {
+        VStack(spacing: 4) {
+            AppBackupSaveButton(title: "Save a Backup First")
+                .buttonStyle(.bordered)
+            Text("Keeps your notes, prayer list, and more in a file you can restore from in Settings › Back Up & Restore.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
     }
 }
 

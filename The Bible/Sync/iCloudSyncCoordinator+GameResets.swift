@@ -6,49 +6,22 @@ import Foundation
 extension iCloudSyncCoordinator {
     // Centralized reset for all game counters (all scoreboard keys).
     func resetAllGameCountersToZero() {
-        let gameKeys = Array(
-            Self.hangmanKeys
-            + Self.beatClockKeys
-            + Self.refMatchKeys
-            + Self.verseMatchKeys
-            + Self.quizKeys
-            + Self.bibleTriviaKeys
-            + Self.bookOrderKeys
-            + Self.whoAmIKeys
-            + Self.wordleKeys
-            + Self.wordSearchKeys
-            + Self.scrambleKeys
-            + Self.crosswordKeys
-        )
-        for key in gameKeys {
+        for key in Self.allGameCounterKeys {
             defaults.set(0, forKey: key)
             writeLocalTimestampNow(for: key)
             kvs.set(Int(0), forKey: key)
             writeRemoteTimestampNow(for: key)
         }
-        enqueueKeysForSync(Set(gameKeys))
+        enqueueKeysForSync(Set(Self.allGameCounterKeys))
 
         AppDataChanges.shared.gameStatsChanged()
     }
 
     // Local-only purge of all game-related data (used when a newer remote reset epoch is observed).
+    // Clears the same keys as `resetAllGameDataToZero`, from the same lists, so the two can't drift.
     func clearAllGameDataLocalOnly() {
         // 1) Remove numeric counters locally (let remote zeros/timestamps win)
-        let gameKeys = Array(
-            Self.hangmanKeys
-            + Self.beatClockKeys
-            + Self.refMatchKeys
-            + Self.verseMatchKeys
-            + Self.quizKeys
-            + Self.bibleTriviaKeys
-            + Self.bookOrderKeys
-            + Self.whoAmIKeys
-            + Self.wordleKeys
-            + Self.wordSearchKeys
-            + Self.scrambleKeys
-            + Self.crosswordKeys
-        )
-        for key in gameKeys {
+        for key in Self.allGameCounterKeys {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: tsKey(for: key))
         }
@@ -58,40 +31,12 @@ extension iCloudSyncCoordinator {
             defaults.removeObject(forKey: key)
         }
 
-        // 2) Clear overall daily maps and last played locally
-        for key in ["gamesDailyAnswered", "gamesDailyCorrect", "gamesLastPlayedAt", "gamesLastPlayedGameName"] {
+        // 2) Clear daily maps, last played, and per-game analytics locally
+        for key in Self.resettableSyncedGameDataKeys + Self.resettableLocalGameDataKeys {
             defaults.removeObject(forKey: key)
         }
 
-        // 2b) Clear per-WORD mode daily maps locally
-        for modeKey in ["word_normal", "word_hard"] {
-            defaults.removeObject(forKey: "gamesDailyAnswered_\(modeKey)")
-            defaults.removeObject(forKey: "gamesDailyCorrect_\(modeKey)")
-        }
-
-        // 2c) Clear analytics maps locally
-        for key in ["quizPerBookAnsweredMap", "quizPerBookCorrectMap",
-                    "triviaPerBookAnsweredMap", "triviaPerBookCorrectMap",
-                    "hangmanPerCategoryAnsweredMap", "hangmanPerCategoryCorrectMap",
-                    "beatclockPerTypeAnsweredMap", "beatclockPerTypeCorrectMap",
-                    "versematchPerBookAnsweredMap", "versematchPerBookCorrectMap",
-                    "wordleDailySolvedDays", "wordleDailyResultMap",
-                    "wordleDailyCompletedDay", "wordleDailyTarget",
-                    "quizPerBookDailyAnswered", "quizPerBookDailyCorrect",
-                    "triviaPerBookDailyAnswered", "triviaPerBookDailyCorrect",
-                    "versematchPerBookDailyAnswered", "versematchPerBookDailyCorrect"]
-                    + Self.gameModeMapKeys {
-            defaults.removeObject(forKey: key)
-        }
-
-        // 3) Clear per-game daily maps locally
-        let perGameKeys = ["quiz","hangman","beatclock","versematch","bookorder","whoami","wordsearch","scramble","crossword","word"]
-        for g in perGameKeys {
-            defaults.removeObject(forKey: "gamesDailyAnswered_\(g)")
-            defaults.removeObject(forKey: "gamesDailyCorrect_\(g)")
-        }
-
-        // 3b) Clear the Review Round history
+        // 3) Clear the Review Round history
         MissedGameQuestionStore.shared.clearAll()
 
         // 4) Notify UI to recompute derived metrics to zero
@@ -112,107 +57,27 @@ extension iCloudSyncCoordinator {
             kvs.removeObject(forKey: tsKey(for: key))
         }
 
-        // 2) Clear overall daily maps (JSON [String:Int]) and last played metadata
-        let overallMapKeys = ["gamesDailyAnswered", "gamesDailyCorrect"]
-        for key in overallMapKeys {
-            defaults.removeObject(forKey: key)
-            // Mirror removal to KVS
-            kvs.removeObject(forKey: key)
-        }
-        defaults.removeObject(forKey: "gamesLastPlayedAt")
-        defaults.removeObject(forKey: "gamesLastPlayedGameName")
-        kvs.removeObject(forKey: "gamesLastPlayedAt")
-        kvs.removeObject(forKey: "gamesLastPlayedGameName")
-
-        // Clear WORD daily solved flags
-        defaults.removeObject(forKey: "wordleDailySolvedDays")
-        kvs.removeObject(forKey: "wordleDailySolvedDays")
-
-        // Clear WORD daily result summaries
-        defaults.removeObject(forKey: "wordleDailyResultMap")
-        kvs.removeObject(forKey: "wordleDailyResultMap")
-
-        // Enqueue these for sync (they are in allKnownKeys)
-        enqueueKeysForSync(overallMapKeys + ["gamesLastPlayedAt", "gamesLastPlayedGameName", "wordleDailySolvedDays", "wordleDailyResultMap"])
-
-        // 2b) Clear per-WORD mode daily maps (now mirrored via KVS too)
-        for modeKey in ["word_normal", "word_hard"] {
-            let aKey = "gamesDailyAnswered_\(modeKey)"
-            let cKey = "gamesDailyCorrect_\(modeKey)"
-            defaults.removeObject(forKey: aKey)
-            defaults.removeObject(forKey: cKey)
-            kvs.removeObject(forKey: aKey)
-            kvs.removeObject(forKey: cKey)
-        }
-
-        // 2c) Clear Bible Quiz per-book analytics (all-time maps mirrored, daily nested local-only)
-        for key in ["quizPerBookAnsweredMap", "quizPerBookCorrectMap",
-                    "triviaPerBookAnsweredMap", "triviaPerBookCorrectMap"] {
+        // 2) Clear daily maps, last played, WORD results, and per-game analytics here and in iCloud
+        for key in Self.resettableSyncedGameDataKeys {
             defaults.removeObject(forKey: key)
             kvs.removeObject(forKey: key)
         }
-        defaults.removeObject(forKey: "quizPerBookDailyAnswered")
-        defaults.removeObject(forKey: "quizPerBookDailyCorrect")
-        defaults.removeObject(forKey: "triviaPerBookDailyAnswered")
-        defaults.removeObject(forKey: "triviaPerBookDailyCorrect")
-        defaults.removeObject(forKey: "versematchPerBookDailyAnswered")
-        defaults.removeObject(forKey: "versematchPerBookDailyCorrect")
-        enqueueKeysForSync(["quizPerBookAnsweredMap", "quizPerBookCorrectMap",
-                            "triviaPerBookAnsweredMap", "triviaPerBookCorrectMap"])
+        enqueueKeysForSync(Self.resettableSyncedGameDataKeys)
 
-        // 2c.1) Clear Hangman per-category analytics (all-time maps mirrored)
-        for key in ["hangmanPerCategoryAnsweredMap", "hangmanPerCategoryCorrectMap"] {
+        // 2b) Clear per-book daily analytics and WORD's daily completion flags, so Daily isn't
+        // "completed" after the reset
+        for key in Self.resettableLocalGameDataKeys {
             defaults.removeObject(forKey: key)
-            kvs.removeObject(forKey: key)
-        }
-        enqueueKeysForSync(["hangmanPerCategoryAnsweredMap", "hangmanPerCategoryCorrectMap"])
-
-        // 2c.2) Clear Beat the Clock per-type analytics (all-time maps mirrored)
-        for key in ["beatclockPerTypeAnsweredMap", "beatclockPerTypeCorrectMap"] {
-            defaults.removeObject(forKey: key)
-            kvs.removeObject(forKey: key)
-        }
-        enqueueKeysForSync(["beatclockPerTypeAnsweredMap", "beatclockPerTypeCorrectMap"])
-
-        // 2c.2b) Clear per-mode results (all-time maps mirrored)
-        for key in Self.gameModeMapKeys {
-            defaults.removeObject(forKey: key)
-            kvs.removeObject(forKey: key)
-        }
-        enqueueKeysForSync(Self.gameModeMapKeys)
-
-        // 2c.3) Clear Verses per-book analytics (all-time maps mirrored)
-        for key in ["versematchPerBookAnsweredMap", "versematchPerBookCorrectMap"] {
-            defaults.removeObject(forKey: key)
-            kvs.removeObject(forKey: key)
-        }
-        enqueueKeysForSync(["versematchPerBookAnsweredMap", "versematchPerBookCorrectMap"])
-
-        // 2d) Optional: clear WORD daily completion flags so Daily isn’t “completed” after reset
-        defaults.removeObject(forKey: "wordleDailyCompletedDay")
-        defaults.removeObject(forKey: "wordleDailyTarget")
-
-        // 3) Clear per-game daily maps (now mirrored — clear both local and remote)
-        let perGameKeys = ["quiz","hangman","beatclock","versematch","bookorder","whoami","wordsearch","scramble","crossword","word"]
-        for g in perGameKeys {
-            let aKey = "gamesDailyAnswered_\(g)"
-            let cKey = "gamesDailyCorrect_\(g)"
-            defaults.removeObject(forKey: aKey)
-            defaults.removeObject(forKey: cKey)
-            kvs.removeObject(forKey: aKey)
-            kvs.removeObject(forKey: cKey)
         }
 
-        // 3b) Clear the Review Round history here and in iCloud so no device can restore it
+        // 3) Clear the Review Round history here and in iCloud so no device can restore it
         MissedGameQuestionStore.shared.clearAll()
         for key in Self.missedQuestionKeys {
             kvs.removeObject(forKey: key)
         }
 
         // 4) Set/reset the Game Stats reset epoch in both KVS and local so older devices won’t re-populate
-        let now = Date().timeIntervalSince1970
-        kvs.set(now, forKey: "gameStatsResetEpoch")
-        defaults.set(now, forKey: "gameStatsLastSeenResetEpoch")
+        beginReset(epochKVSKey: gameStatsResetEpochKVSKey, lastSeenEpochKey: gameStatsLastSeenEpochLocalKey)
 
         // 4b) Start an empty per-device ledger for the new epoch so older ledgers,
         // including those from other devices, no longer count toward totals.

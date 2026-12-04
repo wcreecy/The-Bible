@@ -293,6 +293,29 @@ extension iCloudSyncCoordinator {
             + GameBestTime.allKeys
     }
 
+    // MARK: - What a game stats reset clears
+    // Both reset paths in iCloudSyncCoordinator+GameResets read these lists, so a key added
+    // here is cleared everywhere a reset runs.
+
+    /// All-time game counters, including total play time, which a reset sets to zero.
+    static let allGameCounterKeys: [String] =
+        hangmanKeys + beatClockKeys + refMatchKeys + verseMatchKeys + quizKeys + bibleTriviaKeys
+            + bookOrderKeys + whoAmIKeys + wordleKeys + wordSearchKeys + scrambleKeys + crosswordKeys
+            + gamePlayTimeCounterKeys
+
+    /// Game history a reset deletes on this device and in iCloud.
+    static let resettableSyncedGameDataKeys: [String] =
+        gameDailyAndLastPlayedKeys + perGameDailyMapKeys + gamePlayTimeMapKeys
+            + wordleSolvedMapKeys + wordleDailyResultKeys
+            + quizPerBookMapKeys + triviaPerBookMapKeys + verseMatchPerBookMapKeys
+            + hangmanPerCategoryMapKeys + beatClockPerTypeMapKeys + gameModeMapKeys
+
+    /// Game history a reset deletes on this device only: per-book daily analytics, rebuilt by
+    /// the game stats ledger, and WORD's daily completion flags.
+    static let resettableLocalGameDataKeys: [String] =
+        quizPerBookDailyMapKeys + triviaPerBookDailyMapKeys + verseMatchPerBookDailyMapKeys
+            + wordleDailyFlagKeys
+
     var allKnownGameDataKeys: Set<String> { Self.allKnownGameDataKeySet }
 
     // Built once; also read by the timestamped-key set in iCloudSyncCoordinator+Games.

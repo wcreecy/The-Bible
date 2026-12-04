@@ -76,6 +76,20 @@ final class PrayerPrivacyLock {
         return await authenticate(reason: "Authenticate to delete your prayer list.")
     }
 
+    /// Asks for Face ID before a backup file is made, since the file holds the prayer list and
+    /// isn't protected by the lock. Returns true right away when the lock is off.
+    func authenticateToBackUp() async -> Bool {
+        guard isLockEnabled else { return true }
+        return await authenticate(reason: "Authenticate to back up your prayer list.")
+    }
+
+    /// Asks for Face ID before prayer requests are sent to someone. Returns true right away when
+    /// the lock is off.
+    func authenticateToShare() async -> Bool {
+        guard isLockEnabled else { return true }
+        return await authenticate(reason: "Authenticate to share prayer requests.")
+    }
+
     private func authenticate(reason: String) async -> Bool {
         guard !isAuthenticating else { return false }
         isAuthenticating = true

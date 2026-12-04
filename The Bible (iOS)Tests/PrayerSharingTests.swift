@@ -65,7 +65,8 @@ struct PrayerSharingTests {
     }
 
     @Test func receivedRequestsGoIntoANewListWithTheSendersName() throws {
-        let shared = SharedPrayerRequests(list: try makeFamilyList(), sharedAt: now)
+        let original = try makeFamilyList()
+        let shared = SharedPrayerRequests(list: original, sharedAt: now)
         let received = try SharedPrayerRequests.decode(shared.encoded())
 
         let result = try PrayerRequestImporter.add(received.requests, to: .newList(received.listName), in: context)
@@ -73,7 +74,7 @@ struct PrayerSharingTests {
 
         let lists = try context.fetch(FetchDescriptor<PrayerList>())
         #expect(lists.count == 2)
-        let newList = try #require(lists.first { $0.identifier != lists.first { ($0.topics ?? []).count == 3 }?.identifier })
+        let newList = try #require(lists.first { $0.identifier != original.identifier })
         #expect(newList.name == "Family")
         let surgery = try #require(newList.activeTopics.first)
         #expect(surgery.title == "Mom's surgery")

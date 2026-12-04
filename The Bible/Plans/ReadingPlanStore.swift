@@ -561,6 +561,65 @@ final class ReadingPlanStore {
         return calendar.isDate(completedAt, inSameDayAs: date)
     }
 
+    // MARK: - Restoring a backup
+
+    /// What restoring plans from a backup did.
+    struct RestoreResult: Equatable {
+        var restored = 0
+        /// Already here and still in progress, finished, or kept, so left as they are.
+        var alreadyHere = 0
+        /// Left out because the plan limits were reached.
+        var overLimit = 0
+    }
+
+    /// Brings back plans from a backup that aren't here or were stopped or deleted. A restored
+    /// plan is stamped `now`, so it wins over the stopped or deleted copy on other devices
+    /// instead of being merged away. Plans here that are still going are never changed, and
+    /// the limits on active and custom plans still apply.
+    @discardableResult
+    func restore(_ backup: ReadingPlansDocument, now: Date = Date()) -> RestoreResult {
+        var result = RestoreResult()
+
+        // Custom plans first, so an enrollment in one has its plan.
+        for (id, record) in backup.customPlans.sorted(by: { $0.value.createdAt < $1.value.createdAt }) where !record.isDeleted {
+            if let current = document.customPlans[id], !current.isDeleted {
+                result.alreadyHere += 1
+                continue
+            }
+            guard customPlans.count < Self.maximumCustomPlans else {
+                result.overLimit += 1
+                continue
+            }
+            var restored = record
+            restored.updatedAt = now
+            document.customPlans[id] = restored
+            result.restored += 1
+        }
+
+        for (id, enrollment) in backup.enrollments.sorted(by: { $0.value.lastActivityAt > $1.value.lastActivityAt }) where !enrollment.isStopped {
+            if let current = document.enrollments[id], !current.isStopped {
+                result.alreadyHere += 1
+                continue
+            }
+            // A custom plan that couldn't come back (over its limit) leaves nothing to follow.
+            guard plan(id: id) != nil else {
+                result.overLimit += 1
+                continue
+            }
+            if enrollment.isActive && !canStartAnotherPlan {
+                result.overLimit += 1
+                continue
+            }
+            var restored = enrollment
+            restored.updatedAt = now
+            document.enrollments[id] = restored
+            result.restored += 1
+        }
+
+        if result.restored > 0 { save() }
+        return result
+    }
+
     // MARK: - Sync
 
     /// Combines a copy from iCloud with this device's. Returns the merged copy.

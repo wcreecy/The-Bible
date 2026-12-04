@@ -54,4 +54,11 @@ enum KVSSyncLifecyclePolicy {
     static func shouldApplyReset(remoteEpoch: Double, lastSeenEpoch: Double) -> Bool {
         remoteEpoch > 0 && remoteEpoch > lastSeenEpoch
     }
+
+    /// The epoch for a new reset: now, but always later than any reset already seen here or in
+    /// iCloud. Devices apply only a later epoch, so a reset stamped from a clock running
+    /// behind another device's would otherwise be ignored and the data it deleted come back.
+    static func nextResetEpoch(now: Double, lastSeenEpoch: Double, remoteEpoch: Double) -> Double {
+        max(now, lastSeenEpoch + 1, remoteEpoch + 1)
+    }
 }

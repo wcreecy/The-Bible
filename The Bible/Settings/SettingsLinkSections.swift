@@ -492,6 +492,17 @@ struct SettingsDataManagementLinksSection: View {
                 }
             }
 
+            NavigationLink {
+                SettingsBackupView()
+            } label: {
+                SettingsNavigationRow(
+                    title: "Back Up & Restore",
+                    subtitle: "Save your notes, prayer list, and more to a file",
+                    systemImage: "externaldrive"
+                )
+            }
+            .accessibilityIdentifier("backupSettingsLink")
+
             // Last, and neutral: the destructive buttons (and their hold to confirm) are on the detail page.
             NavigationLink {
                 SettingsDeleteDataDetailView()

@@ -237,9 +237,11 @@ nonisolated struct AppBackupDocument: FileDocument {
 enum AppBackupMaker {
     static func make(
         in context: ModelContext,
-        plans: ReadingPlanStore = .shared,
+        plans: ReadingPlanStore? = nil,
         now: Date = Date()
     ) throws -> AppBackup {
+        // A default argument can't name the main-actor store, so it's resolved here.
+        let plans = plans ?? .shared
         var backup = AppBackup(createdAt: now)
 
         backup.verseNotes = try context.fetch(FetchDescriptor<VerseNote>()).map { note in
@@ -392,8 +394,9 @@ enum AppBackupRestorer {
     static func restore(
         _ backup: AppBackup,
         in context: ModelContext,
-        plans: ReadingPlanStore = .shared
+        plans: ReadingPlanStore? = nil
     ) throws -> AppBackupRestoreResult {
+        let plans = plans ?? .shared
         var result = AppBackupRestoreResult()
         do {
             try restoreVerseNotes(backup.verseNotes, in: context, into: &result)

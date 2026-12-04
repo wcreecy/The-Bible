@@ -64,7 +64,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .readingData: "Reading time, sessions, chapters read, and last read"
         case .readingPlans: "Plans in progress, finished plans, and your own plans"
         case .prayerAndStudyTime: "Prayer timer, study timer, and Study Bible time"
-        case .games: "Scores, streaks, daily activity, and review questions"
+        case .games: "Scores, streaks, play time, daily activity, and review questions"
         case .recentSearches: "Recent Bible searches"
         }
     }
@@ -109,7 +109,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .prayerAndStudyTime:
             "Prayer timer, study timer, and Study Bible time will be deleted on all your devices. Time saved to Apple Health stays there."
         case .games:
-            "All game stats will be deleted on all your devices: all-time counters, daily activity, streaks, best scores, per-game charts, and review questions."
+            "All game stats will be deleted on all your devices: all-time counters, play time, daily activity, streaks, best scores, per-game charts, and review questions."
         case .recentSearches:
             "Your recent Bible searches will be cleared on this device."
         }
@@ -305,11 +305,8 @@ enum AppDataEraser {
     }
 
     /// Whether a note has writing of its own, beyond the highlight and the verse reference.
-    /// Matches the rule the verse menu uses when a highlight is removed.
     private static func hasWrittenText(_ note: VerseNote) -> Bool {
-        let title = note.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let content = note.content.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !title.isEmpty || (!content.isEmpty && content != note.reference)
+        note.hasWriting
     }
 }
 

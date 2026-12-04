@@ -141,9 +141,7 @@ extension iCloudSyncCoordinator {
     /// other devices to clear their copies, so none of them can restore the deleted time.
     func resetAllPrayerAndStudyTime() {
         // The new epoch comes first, so anything published from here on is stamped with it.
-        let now = Date().timeIntervalSince1970
-        kvs.set(now, forKey: prayerStatsResetEpochKVSKey)
-        defaults.set(now, forKey: prayerStatsLastSeenEpochLocalKey)
+        beginReset(epochKVSKey: prayerStatsResetEpochKVSKey, lastSeenEpochKey: prayerStatsLastSeenEpochLocalKey)
 
         clearPrayerStatsLocally()
         // Nothing can have been recorded since this reset yet, so the cloud copies are all
