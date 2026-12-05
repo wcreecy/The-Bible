@@ -28,6 +28,13 @@ struct PrayThroughPicker: View {
 
             if activeTopics.isEmpty {
                 emptyContent
+                // Where a timer is offered, such as a reminder, the choice is still needed.
+                if allowsTimerOnly {
+                    option(.suggested, title: "Up Next", systemImage: "sparkles",
+                           description: "Topics you add take turns here. Until then, you can pray without a list")
+                    option(.timerOnly, title: "Just Timer", systemImage: "timer",
+                           description: "Pray on your own, without the prayer screen")
+                }
             } else {
                 option(.suggested, title: "Up Next", systemImage: "sparkles",
                        description: "A few topics, picked so every one gets its turn")

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Everything Settings search can find: each settings page, described by the settings it holds,
-/// plus the Contextual Tips switch, which lives directly on the Settings page.
+/// plus the Tips switch, which lives directly on the Settings page.
 enum SettingsSearchItem: CaseIterable, Identifiable {
     case appearance
     case homeLayout
@@ -28,7 +28,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .appearance: "Appearance"
         case .homeLayout: "Home Layout"
         case .launchPage: "Launch Page"
-        case .contextualTips: "Contextual Tips"
+        case .contextualTips: "Tips"
         case .bibleReader: "Bible Reader"
         case .dailyGoal: "Daily Goal"
         case .verseOfTheDay: "Verse of the Day"
@@ -78,7 +78,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .launchPage:
             ["Start Page", "Opening Tab", "Home", "Bible", "Prayer", "Prayer List", "Games"]
         case .contextualTips:
-            ["Hints", "Help", "Tips"]
+            ["Hints", "Help", "Contextual Tips", "Reset Tips"]
         case .bibleReader:
             ["Translation", "Verse Markers", "Bookmark", "Pinned Verse", "Favorites", "Notes", "Scripture Connections", "Cross-References", "Read Progress", "Verse by Verse", "Focus Mode", "Supplied Words", "Italics", "KJV"]
         case .dailyGoal:

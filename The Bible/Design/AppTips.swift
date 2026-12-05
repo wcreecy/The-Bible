@@ -4,7 +4,7 @@ import TipKit
 
 // Every contextual tip in the app, defined in one place so they can be reset and migrated
 // together. A tip retires when it's dismissed or when the person uses the feature it
-// describes (`invalidate(reason: .actionPerformed)`). Settings › Contextual Tips turns them
+// describes (`invalidate(reason: .actionPerformed)`). Settings › Tips turns them
 // all off through the shared `AppTipsSettings.isEnabled` rule.
 
 /// State every tip's display rule reads.
@@ -13,7 +13,7 @@ nonisolated enum AppTipsSettings {
     @Parameter static var isEnabled: Bool = true
 }
 
-/// A tip that follows the Contextual Tips setting.
+/// A tip that follows the Tips setting.
 protocol AppTip: Tip {
     /// The identifier this tip had before TipKit, used once to carry its dismissal over;
     /// nil for tips added since.
@@ -59,7 +59,8 @@ enum AppTips {
         WordleReuseLetterTip(),
         StatsGenreTip(),
         VerseByVerseTip(),
-        GuidedPrayerTip()
+        GuidedPrayerTip(),
+        ExploreFeaturesTip()
     ]
 
     /// Loads TipKit's store. Call once at launch, after the settings defaults are registered.
@@ -314,6 +315,15 @@ struct VerseByVerseTip: AppTip {
             #Rule(Self.chapterOpened) { $0.donations.count >= 3 }
         ]
     }
+}
+
+/// At the top of More › Explore the App. Retired once a feature's page or Try It is opened.
+struct ExploreFeaturesTip: AppTip {
+    var title: Text { Text("Learn about a feature") }
+    var message: Text? {
+        Text("Tap a feature to see how to find it, its Home card, and its widget. Tap Try It to go straight there.")
+    }
+    var image: Image? { Image(systemName: "safari") }
 }
 
 /// Shown on the Prayer List once there's something to pray through.

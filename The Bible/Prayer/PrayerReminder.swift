@@ -32,21 +32,15 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    /// What tapping the reminder starts.
+    /// What tapping the reminder starts. The editor shows this as the "Just Timer" choice
+    /// among what to pray for, rather than as a separate setting.
     enum Kind: String, Codable, CaseIterable, Identifiable, Sendable {
-        /// The prayer screen, praying through the saved "Pray Through" choice.
+        /// The prayer screen, praying through `prayerFocus` and `addedTopicIDs`.
         case guided
         /// A plain prayer timer.
         case prayer
 
         var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .guided: String(localized: "Guided Prayer")
-            case .prayer: String(localized: "Prayer Timer")
-            }
-        }
     }
 
     static let defaultMinutes = 10
@@ -63,8 +57,14 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
     var monthlyOrdinal: Int?
     /// `Calendar` weekday number for a monthly reminder, 1 is Sunday.
     var monthlyWeekday: Int?
-    /// A private guided-prayer choice for this schedule. Nil means use the person's saved choice.
+    /// What a guided reminder prays through. Never `.timerOnly`; `kind` says that. Nil only
+    /// for reminders from before each had its own (they used the last Prepare to Pray choice),
+    /// which are given that choice once (`PrayerReminderStore.givingOwnFocus`).
     var prayerFocus: PrayThroughSelection?
+    /// Topics added from their own When to Pray page, prayed for along with `prayerFocus`, so
+    /// adding one never changes what else the reminder prays for. In `.topics` mode they go
+    /// in the focus's own topics instead.
+    var addedTopicIDs: [String]?
     /// `Calendar` weekday numbers, 1 is Sunday.
     var weekdays: Set<Int> = Set(1...7)
     var kind: Kind = .guided
@@ -96,16 +96,62 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    /// "Weekdays · Guided Prayer · 10 min", under the time in the list.
-    var summary: String {
-        var parts = [scheduleSummary, kind.title]
-        if let minutes {
-            parts.append(String(localized: "\(minutes) min"))
+    /// "Family and Church + 2 topics · 10 min · Alarm": what the reminder prays for, then its
+    /// timer and alarm, under its schedule in the list. Shown only in the app, never in the
+    /// notification. Chosen lists and topics missing from the lookups (deleted, answered, or
+    /// archived) are left out.
+    func contentSummary(listNames: [String: String], topicTitles: [String: String]) -> String {
+        var parts: [String] = []
+        if kind == .prayer {
+            parts.append(String(localized: "Just Timer"))
+        } else {
+            let focus = prayerFocus ?? PrayThroughSelection()
+            let chosenTopics = focus.mode == .topics ? focus.topicIDs.filter { topicTitles[$0] != nil } : []
+            let added = (addedTopicIDs ?? []).filter { topicTitles[$0] != nil && !chosenTopics.contains($0) }
+            var what: String
+            switch focus.mode {
+            case .all:
+                what = String(localized: "All Topics")
+            case .lists:
+                let names = focus.listIDs.compactMap { listNames[$0] }
+                what = names.isEmpty ? String(localized: "Up Next") : names.formatted(.list(type: .and))
+            case .topics where !chosenTopics.isEmpty:
+                what = chosenTopics.count == 1
+                    ? (topicTitles[chosenTopics[0]] ?? "")
+                    : String(localized: "\(chosenTopics.count) topics")
+            case .topics, .suggested, .timerOnly:
+                what = String(localized: "Up Next")
+            }
+            if !added.isEmpty {
+                what += added.count == 1 ? String(localized: " + 1 topic") : String(localized: " + \(added.count) topics")
+            }
+            parts.append(what)
+        }
+        if kind == .prayer || minutes != nil {
+            parts.append(String(localized: "\(timerMinutes) min"))
         }
         if ringsAsAlarm {
             parts.append(String(localized: "Alarm"))
         }
         return parts.joined(separator: " · ")
+    }
+
+    /// Whether every active topic in `listID` comes up whenever this reminder goes off,
+    /// because it prays through all topics or through that list.
+    func includesEveryTopic(inList listID: String?) -> Bool {
+        guard kind == .guided, let focus = prayerFocus else { return false }
+        switch focus.mode {
+        case .all: return true
+        case .lists: return listID.map(focus.listIDs.contains) ?? false
+        case .suggested, .topics, .timerOnly: return false
+        }
+    }
+
+    /// Whether this topic was chosen for this reminder by itself, from either side.
+    func hasChosen(topicID: String) -> Bool {
+        guard kind == .guided else { return false }
+        let inFocus = prayerFocus?.mode == .topics && prayerFocus?.topicIDs.contains(topicID) == true
+        return inFocus || addedTopicIDs?.contains(topicID) == true
     }
 
     var scheduleSummary: String {
@@ -216,6 +262,7 @@ private extension PrayerReminder {
             monthlyOrdinal.map(String.init) ?? "",
             monthlyWeekday.map(String.init) ?? "",
             focus,
+            addedTopicIDs?.joined(separator: ",") ?? "",
             weekdays.sorted().map(String.init).joined(separator: ","),
             kind.rawValue,
             minutes.map(String.init) ?? "",
@@ -276,6 +323,38 @@ final class PrayerReminderStore {
             reminders = Self.migratedLegacyReminders(from: defaults)
             persist()
         }
+        // Not pushed here: the next merge finds this copy newer and publishes it.
+        if let owned = Self.givingOwnFocus(reminders, saved: Self.savedPrayThrough(in: defaults), now: .now) {
+            reminders = owned
+            persist()
+        }
+    }
+
+    /// Guided reminders from before each had its own prayer focus prayed through the last
+    /// Prepare to Pray choice, which changed whenever another was made there. Each keeps
+    /// today's choice as its own from now on. Nil when none needed one.
+    static func givingOwnFocus(
+        _ reminders: [PrayerReminder],
+        saved: PrayThroughSelection,
+        now: Date
+    ) -> [PrayerReminder]? {
+        guard reminders.contains(where: { $0.kind == .guided && $0.prayerFocus == nil }) else { return nil }
+        var focus = saved
+        if focus.mode == .timerOnly { focus.mode = .suggested }
+        return reminders.map { reminder in
+            guard reminder.kind == .guided, reminder.prayerFocus == nil else { return reminder }
+            var owned = reminder
+            owned.prayerFocus = focus
+            owned.updatedAt = now
+            return owned
+        }
+    }
+
+    /// The Prepare to Pray choice saved in `defaults`, as `PrayThroughSelection.saved` reads it.
+    private static func savedPrayThrough(in defaults: UserDefaults) -> PrayThroughSelection {
+        defaults.data(forKey: AppStorageKey.prayThroughSelection)
+            .flatMap { try? JSONDecoder().decode(PrayThroughSelection.self, from: $0) }
+            ?? PrayThroughSelection()
     }
 
     /// What this device publishes to iCloud.
@@ -303,7 +382,7 @@ final class PrayerReminderStore {
     /// Anyone with the old daily reminder on keeps it, as a guided reminder at the same time.
     static func migratedLegacyReminders(from defaults: UserDefaults) -> [PrayerReminder] {
         guard defaults.bool(forKey: legacyEnabledKey) else { return [] }
-        var reminder = PrayerReminder()
+        var reminder = PrayerReminder(prayerFocus: savedPrayThrough(in: defaults))
         reminder.hour = defaults.object(forKey: legacyHourKey) as? Int ?? 7
         reminder.minute = defaults.object(forKey: legacyMinuteKey) as? Int ?? 0
         return [reminder]
@@ -343,44 +422,39 @@ final class PrayerReminderStore {
         changed()
     }
 
-    /// Keeps a topic's reminder assignments in the reminder's private selected-topic focus.
-    func assign(topicID: String, to reminderIDs: Set<UUID>) {
+    /// Saves which reminders a topic was chosen for on its own page. Adding a topic never
+    /// changes what else a reminder prays for: it joins the chosen topics of a reminder that
+    /// prays through chosen topics, and is added alongside any other. Reminders that already
+    /// include its whole list (`includesEveryTopic`) and timer-only reminders are left alone.
+    func assign(topicID: String, listID: String?, to reminderIDs: Set<UUID>) {
         var changedReminder = false
         for index in reminders.indices {
             var reminder = reminders[index]
-            var focus = reminder.prayerFocus
-            let isAssigned = reminderIDs.contains(reminder.id)
-            let currentlyAssigned = focus?.mode == .topics && focus?.topicIDs.contains(topicID) == true
+            guard reminder.kind == .guided, !reminder.includesEveryTopic(inList: listID) else { continue }
+            let wanted = reminderIDs.contains(reminder.id)
+            guard wanted != reminder.hasChosen(topicID: topicID) else { continue }
 
-            if isAssigned && !currentlyAssigned {
-                var updated = focus ?? PrayThroughSelection()
-                updated.mode = .topics
-                if !updated.topicIDs.contains(topicID) {
-                    updated.topicIDs.append(topicID)
+            if wanted {
+                if reminder.prayerFocus?.mode == .topics {
+                    reminder.prayerFocus?.topicIDs.append(topicID)
+                } else {
+                    reminder.addedTopicIDs = (reminder.addedTopicIDs ?? []) + [topicID]
                 }
-                reminder.prayerFocus = updated
-                reminder.updatedAt = .now
-                reminders[index] = reminder
-                changedReminder = true
-            } else if !isAssigned && currentlyAssigned {
-                focus?.topicIDs.removeAll { $0 == topicID }
-                if focus?.topicIDs.isEmpty == true {
-                    focus = nil
-                }
-                reminder.prayerFocus = focus
-                reminder.updatedAt = .now
-                reminders[index] = reminder
-                changedReminder = true
+            } else {
+                reminder.prayerFocus?.topicIDs.removeAll { $0 == topicID }
+                reminder.addedTopicIDs?.removeAll { $0 == topicID }
+                if reminder.addedTopicIDs?.isEmpty == true { reminder.addedTopicIDs = nil }
             }
+            reminder.updatedAt = .now
+            reminders[index] = reminder
+            changedReminder = true
         }
         if changedReminder { changed() }
     }
 
+    /// The reminders a topic was chosen for by itself, which its page can turn off.
     func assignedReminderIDs(for topicID: String) -> Set<UUID> {
-        Set(reminders.compactMap { reminder in
-            reminder.prayerFocus?.mode == .topics && reminder.prayerFocus?.topicIDs.contains(topicID) == true
-                ? reminder.id : nil
-        })
+        Set(reminders.filter { $0.hasChosen(topicID: topicID) }.map(\.id))
     }
 
     private func changed() {
@@ -734,9 +808,7 @@ enum PrayerReminderLauncher {
         switch kind ?? reminder.kind {
         case .guided:
             let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
-            let selection = reminder.prayerFocus.map(PrayerSessionLauncher.guidedSelection(from:))
-                ?? PrayerSessionLauncher.guidedSelection()
-            let topics = PrayerSessionBuilder.topics(for: selection, from: all)
+            let topics = Self.topics(for: reminder, from: all)
             guard !topics.isEmpty else {
                 // Nothing to pray through today: setup, with Pray Without a List offered.
                 sessions.requestSetup(minutes: reminder.minutes)
@@ -752,6 +824,20 @@ enum PrayerReminderLauncher {
             timer.start(minutes: timerMinutes(for: reminder), kind: .prayer)
             PrayerTimerBannerState.shared.showsTimer = true
         }
+    }
+
+    /// What a guided reminder prays through: its focus, plus the topics added from their own
+    /// pages that can be prayed for today, in the Prayer List's order.
+    static func topics(for reminder: PrayerReminder, from all: [PrayerTopic], now: Date = .now) -> [PrayerTopic] {
+        let selection = reminder.prayerFocus.map(PrayerSessionLauncher.guidedSelection(from:))
+            ?? PrayerSessionLauncher.guidedSelection()
+        let chosen = PrayerSessionBuilder.topics(for: selection, from: all, now: now)
+        let chosenIDs = Set(chosen.map(\.identifier))
+        let addedIDs = Set(reminder.addedTopicIDs ?? [])
+        let added = all.filter {
+            addedIDs.contains($0.identifier) && !chosenIDs.contains($0.identifier) && $0.isActive && !$0.isSkipped(at: now)
+        }
+        return added.isEmpty ? chosen : PrayerSessionBuilder.inListOrder(chosen + added)
     }
 
     /// A guided reminder started as a timer from its long-press button has no length of its

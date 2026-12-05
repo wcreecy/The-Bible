@@ -13,6 +13,10 @@ struct PrayerTopicPrayerPlanView: View {
     @Binding var archivesAfterDate: Bool
     @Binding var assignedReminderIDs: Set<UUID>
     @Binding var pendingNewReminders: [PrayerReminder]
+    /// The topic's title and list as edited so far, for its reminder drafts and for which
+    /// reminders already pray for its whole list.
+    let topicTitle: String
+    let listID: String?
     let fillsSuggestions: Bool
     let listSuggestion: PrayerListSuggestion?
     let isInTodaysSuggestions: Bool
@@ -26,7 +30,9 @@ struct PrayerTopicPrayerPlanView: View {
     @State private var showsDays = false
 
     private var next: PrayerTopicSchedule.Next {
-        let reminders = (reminderStore.reminders + pendingNewReminders).filter { assignedReminderIDs.contains($0.id) }
+        let reminders = (reminderStore.reminders + pendingNewReminders).filter {
+            assignedReminderIDs.contains($0.id) || $0.includesEveryTopic(inList: listID)
+        }
         return PrayerTopicSchedule(
             frequency: frequency,
             weekdays: weekdays,
@@ -169,6 +175,7 @@ struct PrayerTopicPrayerPlanView: View {
                         Text(monthlyHint(monthly))
                     }
                     Text(dateFooter)
+                    Text("These change when it comes up as you pray, without a notification. For one, add a reminder below.")
                 }
             }
 
@@ -176,16 +183,17 @@ struct PrayerTopicPrayerPlanView: View {
             // section of their own rather than sitting among the switches above.
             Section {
                 if hasReminders {
-                    PrayerTopicReminderAssignments(selectedIDs: $assignedReminderIDs)
+                    PrayerTopicReminderAssignments(listID: listID, selectedIDs: $assignedReminderIDs)
                     PrayerTopicDraftReminderAssignments(
                         reminders: pendingNewReminders,
+                        listID: listID,
                         selectedIDs: $assignedReminderIDs
                     ) { reminder in
                         editingDraftReminder = reminder
                     }
 
                     Button("New Reminder for This Topic…", systemImage: "plus") {
-                        editingDraftReminder = PrayerReminder()
+                        editingDraftReminder = PrayerReminder(prayerFocus: PrayThroughSelection())
                     }
                     .disabled(!canCreateReminder)
 
@@ -196,7 +204,7 @@ struct PrayerTopicPrayerPlanView: View {
                     }
                 } else {
                     Button("Remind Me to Pray for This…", systemImage: "bell.badge") {
-                        editingDraftReminder = PrayerReminder()
+                        editingDraftReminder = PrayerReminder(prayerFocus: PrayThroughSelection())
                     }
                     .accessibilityIdentifier("prayerPlanFirstReminderButton")
                 }
@@ -205,9 +213,9 @@ struct PrayerTopicPrayerPlanView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if hasReminders {
-                        Text("When a reminder you turn on goes off, this topic is part of that prayer. Reminders are shared, so changing one’s time changes it for every topic it covers.")
+                        Text("When a reminder you turn on goes off, this topic is part of that prayer, along with whatever else the reminder prays for. Reminders are shared, so changing one’s time changes it for every topic it includes.")
                     } else {
-                        Text("Get a notification at a time you choose, and this topic is part of that prayer.")
+                        Text("Get a notification at a time you choose, and this topic is part of that prayer. Days and dates above don’t send one.")
                     }
                     if !canCreateReminder {
                         Text("You can have up to \(PrayerReminderStore.maxCount) reminders.")
@@ -223,13 +231,22 @@ struct PrayerTopicPrayerPlanView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingDraftReminder) { reminder in
             NavigationStack {
-                PrayerReminderEditorView(reminder: reminder, isNew: true) { saved in
+                PrayerReminderEditorView(
+                    reminder: reminder,
+                    isNew: true,
+                    pendingTopicTitle: topicTitle.isEmpty ? String(localized: "This topic") : topicTitle
+                ) { saved in
                     if let index = pendingNewReminders.firstIndex(where: { $0.id == saved.id }) {
                         pendingNewReminders[index] = saved
                     } else {
                         pendingNewReminders.append(saved)
                     }
-                    assignedReminderIDs.insert(saved.id)
+                    // A timer-only reminder has no prayer screen to show the topic on.
+                    if saved.kind == .guided {
+                        assignedReminderIDs.insert(saved.id)
+                    } else {
+                        assignedReminderIDs.remove(saved.id)
+                    }
                     ensureNotificationAccess(for: saved)
                 } onDelete: {}
             }

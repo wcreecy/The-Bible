@@ -1,5 +1,6 @@
 import AppIntents
 import SwiftUI
+import TipKit
 
 /// More › Explore the App: every main feature in a sentence, with Try It to go straight there.
 /// Tapping a feature opens its page: how to find it, its Home card, and its widget and Siri
@@ -11,9 +12,8 @@ struct ExploreView: View {
         let tried = ExploreProgress.triedIDs(from: triedRaw)
 
         List {
-            Text("Tap a feature to learn more, or Try It to go straight there.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            TipView(ExploreFeaturesTip())
+                .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
             ForEach(ExploreSection.allCases) { section in
@@ -708,6 +708,7 @@ struct ExploreTryItButton<Content: View>: View {
     }
 
     private func tryIt() {
+        ExploreFeaturesTip().complete()
         if item.asksToAddHomeCard,
            let card = item.homeCard,
            !ExploreProgress.hasAskedToAddHomeCard(for: feature),
@@ -797,7 +798,10 @@ struct ExploreDetailView: View {
         .background(AppBackgroundView(tab: .more))
         .navigationTitle(Text(item.title))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { homeLayout.load() }
+        .onAppear {
+            homeLayout.load()
+            ExploreFeaturesTip().complete()
+        }
         .onNotification(.homeLayoutChanged) { homeLayout.load() }
         .sheet(isPresented: $showsWidgetHelp) {
             WidgetHelpSheet()

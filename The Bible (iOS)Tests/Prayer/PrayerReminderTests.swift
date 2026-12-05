@@ -16,8 +16,9 @@ struct PrayerReminderTests {
         calendar.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: hour, minute: minute))!
     }
 
+    /// A reminder as the app makes one now, praying through Up Next.
     private func reminder(hour: Int = 7, weekdays: Set<Int> = Set(1...7)) -> PrayerReminder {
-        var reminder = PrayerReminder()
+        var reminder = PrayerReminder(prayerFocus: PrayThroughSelection())
         reminder.hour = hour
         reminder.weekdays = weekdays
         return reminder
@@ -121,16 +122,31 @@ struct PrayerReminderTests {
 
     // MARK: Wording
 
-    @Test func theSummaryNamesTheDaysWhatItStartsAndHowLong() {
-        var weekday = reminder(weekdays: [2, 3, 4, 5, 6])
-        weekday.minutes = 10
-        #expect(weekday.summary == "Weekdays · Guided Prayer · 10 min")
+    @Test func theContentSummarySaysWhatItPraysForAndHowLong() {
+        let lists = ["family": "Family", "church": "Church"]
+        let topics = ["mom": "Mom", "job": "New job", "trip": "Trip"]
+
+        var upNext = reminder()
+        upNext.prayerFocus = PrayThroughSelection()
+        upNext.minutes = 10
+        #expect(upNext.contentSummary(listNames: lists, topicTitles: topics) == "Up Next · 10 min")
+
+        var byList = reminder()
+        byList.prayerFocus = PrayThroughSelection(mode: .lists, listIDs: ["family", "church"])
+        byList.addedTopicIDs = ["mom", "job"]
+        #expect(byList.contentSummary(listNames: lists, topicTitles: topics) == "Family and Church + 2 topics")
+
+        // A chosen topic is named; an answered one (missing from the lookup) is left out.
+        var chosen = reminder()
+        chosen.prayerFocus = PrayThroughSelection(mode: .topics, topicIDs: ["trip", "gone"])
+        #expect(chosen.contentSummary(listNames: lists, topicTitles: topics) == "Trip")
 
         var evening = reminder()
         evening.kind = .prayer
         evening.minutes = 5
         evening.ringsAsAlarm = true
-        #expect(evening.summary == "Every day · Prayer Timer · 5 min · Alarm")
+        evening.addedTopicIDs = ["mom"]
+        #expect(evening.contentSummary(listNames: lists, topicTitles: topics) == "Just Timer · 5 min · Alarm")
     }
 
     @Test func namedMonthlyReminderHasANaturalSummary() {
@@ -141,7 +157,7 @@ struct PrayerReminderTests {
         monthly.monthlyWeekday = 6
 
         #expect(monthly.displayName == "Lunch Prayer")
-        #expect(monthly.summary.hasPrefix("Every Third Friday"))
+        #expect(monthly.scheduleSummary.hasPrefix("Every Third Friday"))
     }
 
     @Test func prayerFocusIsSavedWithItsReminder() {
@@ -155,15 +171,76 @@ struct PrayerReminderTests {
         #expect(PrayerReminderStore(defaults: defaults).reminder(withID: focused.id)?.prayerFocus == focused.prayerFocus)
     }
 
-    @Test func topicAssignmentUsesTheReminderSpecificFocus() {
+    @Test func addingATopicFromItsPageKeepsWhatTheReminderPraysFor() {
         let store = PrayerReminderStore(defaults: makeDefaults())
-        let morning = reminder()
+        var morning = reminder()
+        morning.prayerFocus = PrayThroughSelection(mode: .lists, listIDs: ["church"])
         store.save(morning)
 
-        store.assign(topicID: "family", to: [morning.id])
+        store.assign(topicID: "mom", listID: "family", to: [morning.id])
 
-        #expect(store.assignedReminderIDs(for: "family") == [morning.id])
-        #expect(store.reminder(withID: morning.id)?.prayerFocus?.topicIDs == ["family"])
+        let saved = store.reminder(withID: morning.id)
+        #expect(saved?.prayerFocus == PrayThroughSelection(mode: .lists, listIDs: ["church"]))
+        #expect(saved?.addedTopicIDs == ["mom"])
+        #expect(store.assignedReminderIDs(for: "mom") == [morning.id])
+
+        // Turning it off again removes only the added topic.
+        store.assign(topicID: "mom", listID: "family", to: [])
+        #expect(store.reminder(withID: morning.id)?.addedTopicIDs == nil)
+        #expect(store.reminder(withID: morning.id)?.prayerFocus?.mode == .lists)
+        #expect(store.assignedReminderIDs(for: "mom").isEmpty)
+    }
+
+    @Test func aTopicJoinsTheChosenTopicsOfAReminderThatChoosesTopics() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        var morning = reminder()
+        morning.prayerFocus = PrayThroughSelection(mode: .topics, topicIDs: ["trip"])
+        store.save(morning)
+
+        store.assign(topicID: "mom", listID: nil, to: [morning.id])
+
+        #expect(store.reminder(withID: morning.id)?.prayerFocus?.topicIDs == ["trip", "mom"])
+        #expect(store.reminder(withID: morning.id)?.addedTopicIDs == nil)
+    }
+
+    @Test func remindersThatCantChangeForATopicAreLeftAlone() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        var everything = reminder(hour: 6)
+        everything.prayerFocus = PrayThroughSelection(mode: .all)
+        var family = reminder(hour: 7)
+        family.prayerFocus = PrayThroughSelection(mode: .lists, listIDs: ["family"])
+        var timer = reminder(hour: 8)
+        timer.kind = .prayer
+        for item in [everything, family, timer] { store.save(item) }
+        let before = store.reminders
+
+        store.assign(topicID: "mom", listID: "family", to: [everything.id, family.id, timer.id])
+
+        #expect(store.reminders == before)
+        #expect(everything.includesEveryTopic(inList: "family"))
+        #expect(family.includesEveryTopic(inList: "family"))
+        #expect(!family.includesEveryTopic(inList: "church"))
+        #expect(!timer.includesEveryTopic(inList: "family"))
+    }
+
+    @Test func remindersWithoutAFocusOfTheirOwnKeepTodaysChoice() {
+        let saved = PrayThroughSelection(mode: .lists, listIDs: ["family"])
+        var old = reminder()
+        old.prayerFocus = nil
+        old.updatedAt = monday(hour: 6)
+        var timer = reminder(hour: 8)
+        timer.kind = .prayer
+
+        let owned = PrayerReminderStore.givingOwnFocus([old, timer], saved: saved, now: monday(hour: 9))
+
+        #expect(owned?[0].prayerFocus == saved)
+        // Stamped, so this copy wins when devices' copies merge.
+        #expect(owned?[0].updatedAt == monday(hour: 9))
+        #expect(owned?[1] == timer)
+        // Just Timer in Prepare to Pray reads as Up Next, since a guided reminder prays.
+        let fromTimer = PrayerReminderStore.givingOwnFocus([old], saved: PrayThroughSelection(mode: .timerOnly), now: monday(hour: 9))
+        #expect(fromTimer?[0].prayerFocus?.mode == .suggested)
+        #expect(PrayerReminderStore.givingOwnFocus(owned ?? [], saved: saved, now: monday(hour: 9)) == nil)
     }
 
     @Test func theNotificationNeverNamesATopic() {
@@ -203,6 +280,28 @@ struct PrayerReminderTests {
             PrayerRemindersDocument(reminders: [original]),
             now: monday(hour: 9)
         ))
+    }
+
+    @Test func addedTopicsSyncAndOlderCopiesWithoutThemStillDecode() throws {
+        let original = edited(reminder(hour: 7), at: monday(hour: 6))
+        var added = original
+        added.addedTopicIDs = ["mom"]
+        added.updatedAt = monday(hour: 8)
+
+        let merged = PrayerRemindersDocument.merged(
+            PrayerRemindersDocument(reminders: [original]),
+            PrayerRemindersDocument(reminders: [added]),
+            now: monday(hour: 9)
+        )
+        #expect(merged.reminders == [added])
+
+        // A copy written by a version without added topics.
+        let encoded = try JSONEncoder().encode(original)
+        var object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object["addedTopicIDs"] = nil
+        let older = try JSONDecoder().decode(PrayerReminder.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(older.addedTopicIDs == nil)
+        #expect(older.id == original.id)
     }
 
     @Test func remindersFromBothDevicesAreKept() {

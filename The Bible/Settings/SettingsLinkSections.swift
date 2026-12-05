@@ -82,7 +82,7 @@ struct SettingsAppLinksSection: View {
     }
 }
 
-/// Turns contextual tips on or off. Shown in the App section and in Settings search results.
+/// Turns tips on or off; turning them back on brings back every dismissed tip. Shown in the App section and in Settings search results.
 struct ContextualTipsToggle: View {
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
@@ -90,8 +90,8 @@ struct ContextualTipsToggle: View {
         Toggle(isOn: $contextualTipsEnabled) {
             // Laid out like the navigation rows; a toggle doesn't pick up the list's label style.
             SettingsNavigationRow(
-                title: "Contextual Tips",
-                subtitle: "Show helpful hints while exploring features",
+                title: "Tips",
+                subtitle: "Helpful hints as you explore. Turn off and back on to see every tip again.",
                 systemImage: "lightbulb"
             )
         }

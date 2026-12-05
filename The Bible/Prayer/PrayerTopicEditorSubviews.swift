@@ -23,61 +23,94 @@ struct PrayerTopicEditorNavigationRow: View {
     }
 }
 
-/// Holds the optional category and verses that enrich a topic's prayer session.
-struct PrayerTopicDetailsView: View {
+/// The topic's category, with the one its words suggest when it's still General.
+struct PrayerTopicCategorySection: View {
     @Binding var category: PrayerCategory
-    @Binding var verseReferences: [String]
     let suggestedCategory: PrayerCategory?
+
+    var body: some View {
+        Section {
+            Picker(selection: $category) {
+                ForEach(PrayerCategory.allCases) { category in
+                    Label(category.title, systemImage: category.systemImage).tag(category)
+                }
+            } label: {
+                Label("Category", systemImage: category.systemImage)
+            }
+            if let suggestedCategory {
+                suggestion(suggestedCategory)
+                    .listRowBackground(Color.accentColor.opacity(0.1))
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        // Appears, changes, and goes as the title is typed, so it's noticed.
+        .animation(.snappy, value: suggestedCategory)
+    }
+
+    /// A tinted card under the picker: the suggested category, and a button to use it.
+    private func suggestion(_ suggested: PrayerCategory) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: suggested.systemImage)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Suggested", systemImage: "sparkles")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                Text(suggested.title)
+                    .font(.body.weight(.semibold))
+                    .contentTransition(.opacity)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            Button("Use") {
+                Haptics.selection()
+                withAnimation(.snappy) { category = suggested }
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .accessibilityLabel("Use \(suggested.title)")
+            .accessibilityIdentifier("prayerTopicUseSuggestedCategoryButton")
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// The topic's own verses, shown on the prayer screen in turn.
+struct PrayerTopicVersesSection: View {
+    @Binding var verseReferences: [String]
     @State private var showsVersePicker = false
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Category", selection: $category) {
-                    ForEach(PrayerCategory.allCases) { category in
-                        Label(category.title, systemImage: category.systemImage).tag(category)
+        Section {
+            ForEach(verseReferences, id: \.self) { reference in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(reference)
+                        .font(.subheadline.weight(.semibold))
+                    if let passage = PrayerPassageText.passage(for: reference, in: BibleData.books) {
+                        Text(passage.text)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(3)
                     }
                 }
-                if let suggestedCategory {
-                    Button {
-                        category = suggestedCategory
-                    } label: {
-                        Label("Use \(suggestedCategory.title)", systemImage: "sparkles")
-                    }
-                }
-            } footer: {
-                Text("The category chooses the verses shown with this topic when you haven't added any.")
             }
+            .onDelete { verseReferences.remove(atOffsets: $0) }
 
-            Section {
-                ForEach(verseReferences, id: \.self) { reference in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(reference)
-                            .font(.subheadline.weight(.semibold))
-                        if let passage = PrayerPassageText.passage(for: reference, in: BibleData.books) {
-                            Text(passage.text)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(3)
-                        }
-                    }
-                }
-                .onDelete { verseReferences.remove(atOffsets: $0) }
-
-                Button("Find a Verse…", systemImage: "magnifyingglass") {
-                    showsVersePicker = true
-                }
-                .accessibilityIdentifier("prayerTopicFindVerseButton")
-            } header: {
-                Text("Verses")
-            } footer: {
-                Text(verseReferences.isEmpty
-                     ? "Without verses of your own, the prayer screen shows a verse for the category."
-                     : "The prayer screen shows one of these each time, in turn.")
+            Button("Find a Verse…", systemImage: "magnifyingglass") {
+                showsVersePicker = true
             }
+            .accessibilityIdentifier("prayerTopicFindVerseButton")
+        } header: {
+            Text("Verses")
+        } footer: {
+            Text(verseReferences.isEmpty
+                 ? "Without verses of your own, the prayer screen shows a verse for the category."
+                 : "The prayer screen shows one of these each time, in turn.")
         }
-        .navigationTitle("Prayer Details")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsVersePicker) {
             NavigationStack {
                 PrayerVersePickerView(references: $verseReferences)
@@ -127,24 +160,14 @@ struct PrayerTopicHistoryCard: View {
 /// Shows newly created reminder drafts before their topic is saved to the shared reminder store.
 struct PrayerTopicDraftReminderAssignments: View {
     let reminders: [PrayerReminder]
+    let listID: String?
     @Binding var selectedIDs: Set<UUID>
     let onEdit: (PrayerReminder) -> Void
 
     var body: some View {
         ForEach(reminders) { reminder in
             HStack {
-                Toggle(isOn: Binding(
-                    get: { selectedIDs.contains(reminder.id) },
-                    set: { isSelected in
-                        if isSelected {
-                            selectedIDs.insert(reminder.id)
-                        } else {
-                            selectedIDs.remove(reminder.id)
-                        }
-                    }
-                )) {
-                    PrayerTopicReminderRowLabel(reminder: reminder)
-                }
+                PrayerTopicReminderToggle(reminder: reminder, listID: listID, selectedIDs: $selectedIDs)
 
                 Button("Edit", systemImage: "pencil") {
                     onEdit(reminder)
@@ -158,23 +181,48 @@ struct PrayerTopicDraftReminderAssignments: View {
 /// Selects the reminder schedules that should include this one prayer topic.
 struct PrayerTopicReminderAssignments: View {
     @State private var store = PrayerReminderStore.shared
+    let listID: String?
     @Binding var selectedIDs: Set<UUID>
 
     var body: some View {
         ForEach(store.reminders) { reminder in
-            Toggle(isOn: Binding(
-                get: { selectedIDs.contains(reminder.id) },
-                set: { isSelected in
-                    if isSelected {
-                        selectedIDs.insert(reminder.id)
-                    } else {
-                        selectedIDs.remove(reminder.id)
-                    }
-                }
-            )) {
-                PrayerTopicReminderRowLabel(reminder: reminder)
-            }
+            PrayerTopicReminderToggle(reminder: reminder, listID: listID, selectedIDs: $selectedIDs)
         }
+    }
+}
+
+/// One reminder's switch for this topic. A reminder that already prays for the topic's
+/// whole list shows on, and one that starts just a timer shows off; neither can change here,
+/// so the switch never says something the reminder won't do.
+private struct PrayerTopicReminderToggle: View {
+    let reminder: PrayerReminder
+    let listID: String?
+    @Binding var selectedIDs: Set<UUID>
+
+    private var fixedNote: String? {
+        if reminder.kind == .prayer {
+            return String(localized: "Starts just a timer")
+        }
+        guard reminder.includesEveryTopic(inList: listID) else { return nil }
+        return reminder.prayerFocus?.mode == .all
+            ? String(localized: "Already prays for all topics")
+            : String(localized: "Already prays for this list")
+    }
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { fixedNote == nil ? selectedIDs.contains(reminder.id) : reminder.kind == .guided },
+            set: { isSelected in
+                if isSelected {
+                    selectedIDs.insert(reminder.id)
+                } else {
+                    selectedIDs.remove(reminder.id)
+                }
+            }
+        )) {
+            PrayerTopicReminderRowLabel(reminder: reminder, note: fixedNote)
+        }
+        .disabled(fixedNote != nil)
     }
 }
 
@@ -182,15 +230,17 @@ struct PrayerTopicReminderAssignments: View {
 /// turned off everywhere says so, since assigning a topic to it does nothing until it's on.
 struct PrayerTopicReminderRowLabel: View {
     let reminder: PrayerReminder
+    /// Why its switch can't change, in place of when it goes off.
+    var note: String?
 
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(reminder.displayName)
                     .foregroundStyle(reminder.isEnabled ? .primary : .secondary)
-                Text(reminder.isEnabled
+                Text(note ?? (reminder.isEnabled
                      ? reminderTriggerSummary(reminder)
-                     : String(localized: "Off · \(reminderTriggerSummary(reminder))"))
+                     : String(localized: "Off · \(reminderTriggerSummary(reminder))")))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

@@ -41,7 +41,7 @@ enum AppSettingsReset {
         for (key, value) in defaultValues {
             defaults.set(value, forKey: key)
         }
-        // TipKit keeps its own copy of the Contextual Tips setting; turning it on also brings
+        // TipKit keeps its own copy of the Tips setting; turning it on also brings
         // back dismissed tips, as on a fresh install.
         AppTips.setEnabled(defaults.bool(forKey: AppStorageKey.contextualTipsEnabled))
 

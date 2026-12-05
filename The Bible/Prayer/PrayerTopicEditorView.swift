@@ -143,17 +143,6 @@ struct PrayerTopicEditorView: View {
         return PrayerSessionBuilder.suggested(from: activeTopics).contains { $0.identifier == topic.identifier }
     }
 
-    private var prayerDetailsSummary: String {
-        var parts: [String] = []
-        if category != .general {
-            parts.append(category.title)
-        }
-        if !verseReferences.isEmpty {
-            parts.append(verseReferences.count == 1 ? "1 verse" : "\(verseReferences.count) verses")
-        }
-        return parts.isEmpty ? "Category and verses" : parts.formatted(.list(type: .and, width: .short))
-    }
-
     var body: some View {
         Form {
             if showsPrayNow, let topic, topic.isActive {
@@ -203,6 +192,8 @@ struct PrayerTopicEditorView: View {
                 }
             }
 
+            PrayerTopicCategorySection(category: $category, suggestedCategory: suggestedCategory)
+
             Section {
                 NavigationLink {
                     PrayerTopicPrayerPlanView(
@@ -214,6 +205,8 @@ struct PrayerTopicEditorView: View {
                         archivesAfterDate: $archivesAfterDate,
                         assignedReminderIDs: $assignedReminderIDs,
                         pendingNewReminders: $pendingNewReminders,
+                        topicTitle: trimmedTitle,
+                        listID: listID,
                         fillsSuggestions: fillsSuggestions,
                         listSuggestion: chosenListSuggestion,
                         isInTodaysSuggestions: isInTodaysSuggestions,
@@ -226,21 +219,9 @@ struct PrayerTopicEditorView: View {
                         systemImage: "calendar"
                     )
                 }
-
-                NavigationLink {
-                    PrayerTopicDetailsView(
-                        category: $category,
-                        verseReferences: $verseReferences,
-                        suggestedCategory: suggestedCategory
-                    )
-                } label: {
-                    PrayerTopicEditorNavigationRow(
-                        title: "Prayer Details",
-                        subtitle: prayerDetailsSummary,
-                        systemImage: "text.book.closed"
-                    )
-                }
             }
+
+            PrayerTopicVersesSection(verseReferences: $verseReferences)
 
             if let topic {
                 Section {
@@ -361,7 +342,7 @@ struct PrayerTopicEditorView: View {
                 try modelContext.save()
                 let reminderStore = PrayerReminderStore.shared
                 pendingNewReminders.forEach(reminderStore.save)
-                reminderStore.assign(topicID: target.identifier, to: assignedReminderIDs)
+                reminderStore.assign(topicID: target.identifier, listID: target.list?.identifier, to: assignedReminderIDs)
             },
             onSuccess: {
                 Haptics.success()

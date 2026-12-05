@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import UIKit
 
@@ -5,6 +6,9 @@ import UIKit
 /// navigation stack, or present it with `PrayerRemindersSheet`.
 struct PrayerRemindersView: View {
     private var store: PrayerReminderStore { .shared }
+    @Query private var lists: [PrayerList]
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil })
+    private var activeTopics: [PrayerTopic]
 
     @State private var editing: EditorTarget?
     @State private var showsNotificationPermissionAlert = false
@@ -53,7 +57,7 @@ struct PrayerRemindersView: View {
 
             Section {
                 Button("Add Reminder", systemImage: "plus") {
-                    editing = EditorTarget(reminder: PrayerReminder(), isNew: true)
+                    editing = EditorTarget(reminder: PrayerReminder(prayerFocus: PrayThroughSelection()), isNew: true)
                 }
                 .disabled(!store.canAddMore)
                 .accessibilityIdentifier("prayerRemindersAddButton")
@@ -87,9 +91,13 @@ struct PrayerRemindersView: View {
                     Text(reminder.displayName)
                         .font(.headline)
                         .foregroundStyle(reminder.isEnabled ? .primary : .secondary)
-                    Text("\(timeText(reminder)) · \(reminder.summary)")
+                    Text("\(timeText(reminder)) · \(reminder.scheduleSummary)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    Text(reminder.contentSummary(listNames: listNames, topicTitles: topicTitles))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -117,6 +125,14 @@ struct PrayerRemindersView: View {
     private func timeText(_ reminder: PrayerReminder) -> String {
         let date = Calendar.current.date(bySettingHour: reminder.hour, minute: reminder.minute, second: 0, of: .now) ?? .now
         return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private var listNames: [String: String] {
+        Dictionary(lists.map { ($0.identifier, $0.name) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private var topicTitles: [String: String] {
+        Dictionary(activeTopics.map { ($0.identifier, $0.title) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Asks for notifications the first time a reminder is turned on. Alarms don't need them,
@@ -168,11 +184,16 @@ struct PrayerRemindersLinkRow: View {
     }
 }
 
-/// Adds or edits one reminder: its time, days, what it starts, and whether it rings.
+/// Adds or edits one reminder: when it goes off, what it prays for, and its timer and alarm.
 struct PrayerReminderEditorView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil })
+    private var activeTopics: [PrayerTopic]
 
     let isNew: Bool
+    /// A topic not yet saved that this reminder is being made for, shown among its added
+    /// topics. Its page adds it on save.
+    let pendingTopicTitle: String?
     let onSave: (PrayerReminder) -> Void
     let onDelete: () -> Void
 
@@ -183,12 +204,19 @@ struct PrayerReminderEditorView: View {
     init(
         reminder: PrayerReminder,
         isNew: Bool,
+        pendingTopicTitle: String? = nil,
         onSave: @escaping (PrayerReminder) -> Void,
         onDelete: @escaping () -> Void
     ) {
         self.isNew = isNew
+        self.pendingTopicTitle = pendingTopicTitle
         self.onSave = onSave
         self.onDelete = onDelete
+        var reminder = reminder
+        // A reminder from before each had its own focus shows, and keeps, today's choice.
+        if reminder.prayerFocus == nil {
+            reminder.prayerFocus = PrayerSessionLauncher.guidedSelection()
+        }
         _draft = State(initialValue: reminder)
     }
 
@@ -203,7 +231,7 @@ struct PrayerReminderEditorView: View {
         )
     }
 
-    /// A guided reminder may pray without a timer; a prayer timer reminder always has one.
+    /// A guided reminder may pray without a timer; a timer-only reminder always has one.
     private var usesTimer: Binding<Bool> {
         Binding(
             get: { draft.minutes != nil },
@@ -232,20 +260,40 @@ struct PrayerReminderEditorView: View {
         )
     }
 
-    private var usesSavedPrayerFocus: Binding<Bool> {
+    /// What to pray for, with "Just Timer" standing for a timer-only reminder. The focus
+    /// itself never holds Just Timer, so choosing something else again keeps its lists and
+    /// topics, and older versions still read it.
+    private var prayForBinding: Binding<PrayThroughSelection> {
         Binding(
-            get: { draft.prayerFocus == nil },
-            set: { usesSavedFocus in
-                draft.prayerFocus = usesSavedFocus ? nil : PrayThroughSelection()
+            get: {
+                var selection = draft.prayerFocus ?? PrayThroughSelection()
+                if draft.kind == .prayer { selection.mode = .timerOnly }
+                return selection
+            },
+            set: { newValue in
+                if newValue.mode == .timerOnly {
+                    draft.kind = .prayer
+                    draft.minutes = draft.minutes ?? PrayerReminder.defaultMinutes
+                } else {
+                    draft.kind = .guided
+                    draft.prayerFocus = newValue
+                }
             }
         )
     }
 
-    private var prayerFocusBinding: Binding<PrayThroughSelection> {
-        Binding(
-            get: { draft.prayerFocus ?? PrayThroughSelection() },
-            set: { draft.prayerFocus = $0 }
-        )
+    /// Topics added from their own pages that are still on the prayer list, beside those
+    /// already chosen above.
+    private var addedTopics: [PrayerTopic] {
+        let ids = Set(draft.addedTopicIDs ?? [])
+        let chosen = draft.prayerFocus?.mode == .topics ? Set(draft.prayerFocus?.topicIDs ?? []) : []
+        return activeTopics
+            .filter { ids.contains($0.identifier) && !chosen.contains($0.identifier) }
+            .sorted(by: PrayerTopic.listOrder)
+    }
+
+    private var showsAddedTopics: Bool {
+        !addedTopics.isEmpty || pendingTopicTitle != nil
     }
 
     /// "Every Fifth Sunday. In months without one, this reminder doesn't go off."
@@ -257,80 +305,21 @@ struct PrayerReminderEditorView: View {
 
     var body: some View {
         Form {
+            whenSection
+
             Section {
-                TextField("Name", text: nameBinding, prompt: Text(draft.suggestedName))
-                DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
-            } header: {
-                Text("Schedule")
+                PrayThroughPicker(selection: prayForBinding.animation(), allowsTimerOnly: true)
             } footer: {
-                Text("Give it a name so schedules such as Morning Prayer and Lunch Prayer are easy to recognize.")
+                Text(draft.kind == .guided
+                     ? "Tapping the reminder opens the prayer screen with these. If there’s nothing to pray for that day, you can pray without a list."
+                     : "Tapping the reminder starts a prayer timer straight away.")
             }
 
-            if draft.kind == .guided {
-                Section {
-                    Toggle("Use Saved Prayer Focus", isOn: usesSavedPrayerFocus)
-
-                    if draft.prayerFocus != nil {
-                        PrayThroughPicker(selection: prayerFocusBinding, allowsTimerOnly: false)
-                    }
-                } header: {
-                    Text("Prayer Focus")
-                } footer: {
-                    Text(draft.prayerFocus == nil
-                         ? "Uses what you chose to pray for. Turn this off to choose topics for this reminder only."
-                         : "This reminder's private prayer focus is used only after the app is opened and unlocked.")
-                }
+            if showsAddedTopics {
+                addedTopicsSection
             }
 
             Section {
-                Picker("Repeats", selection: frequencyBinding) {
-                    ForEach(PrayerReminder.Frequency.allCases) { frequency in
-                        Text(frequency.title).tag(frequency)
-                    }
-                }
-
-                if draft.resolvedFrequency == .weekly {
-                    PrayerWeekdayPicker(
-                        weekdays: $draft.weekdays,
-                        title: "On these days",
-                        noDaysHint: "Choose at least one day.",
-                        daysHint: nil
-                    )
-                }
-
-                if draft.resolvedFrequency == .monthly {
-                    Picker("Which", selection: Binding(
-                        get: { draft.monthlyOrdinal ?? 3 },
-                        set: { draft.monthlyOrdinal = $0 }
-                    )) {
-                        ForEach(MonthlyWeekday.ordinals, id: \.self) { ordinal in
-                            Text(MonthlyWeekday.ordinalName(ordinal)).tag(ordinal)
-                        }
-                    }
-                    Picker("Day", selection: Binding(
-                        get: { draft.monthlyWeekday ?? 6 },
-                        set: { draft.monthlyWeekday = $0 }
-                    )) {
-                        ForEach(1...7, id: \.self) { weekday in
-                            Text(Calendar.current.weekdaySymbols[weekday - 1]).tag(weekday)
-                        }
-                    }
-                }
-            } footer: {
-                Text(draft.resolvedFrequency == .monthly
-                     ? monthlyFooter
-                     : "Choose how often this reminder repeats.")
-            }
-
-            Section {
-                Picker("Starts", selection: $draft.kind.animation()) {
-                    ForEach(PrayerReminder.Kind.allCases) { kind in
-                        Text(kind.title).tag(kind)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .listRowSeparator(.hidden)
-
                 if draft.kind == .guided {
                     Toggle("Use a Timer", isOn: usesTimer.animation())
                 }
@@ -342,22 +331,17 @@ struct PrayerReminderEditorView: View {
                     }
                     .pickerStyle(.menu)
                 }
-            } header: {
-                Text("When You Tap the Reminder")
-            } footer: {
-                Text(draft.kind == .guided
-                     ? "Opens straight into your guided prayer, using what you chose to pray for. If there’s nothing to pray for that day, you can pray without a list."
-                     : "Starts a prayer timer straight away.")
-            }
-
-            if #available(iOS 26.1, *) {
-                Section {
+                if #available(iOS 26.1, *) {
                     Toggle(isOn: alarmBinding) {
                         Label("Ring as an Alarm", systemImage: "alarm")
                     }
                     .accessibilityIdentifier("prayerReminderAlarmToggle")
-                } footer: {
-                    Text("Rings like an alarm clock, even in silent mode or a Focus, with a Pray button that starts it. Off, it's a notification.")
+                }
+            } header: {
+                Text("Timer and Alarm")
+            } footer: {
+                if #available(iOS 26.1, *) {
+                    Text("Ring as an Alarm rings like an alarm clock, even in silent mode or a Focus, with a Pray button that starts it. Off, it’s a notification.")
                 }
             }
 
@@ -404,6 +388,79 @@ struct PrayerReminderEditorView: View {
         } message: {
             Text("Allow alarms for this app in Settings to have prayer reminders ring.")
         }
+    }
+
+    /// Name, time, and how often it repeats.
+    private var whenSection: some View {
+        Section {
+            TextField("Name", text: nameBinding, prompt: Text(draft.suggestedName))
+            DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
+
+            Picker("Repeats", selection: frequencyBinding) {
+                ForEach(PrayerReminder.Frequency.allCases) { frequency in
+                    Text(frequency.title).tag(frequency)
+                }
+            }
+
+            if draft.resolvedFrequency == .weekly {
+                PrayerWeekdayPicker(
+                    weekdays: $draft.weekdays,
+                    title: "On these days",
+                    noDaysHint: "Choose at least one day.",
+                    daysHint: nil
+                )
+            }
+
+            if draft.resolvedFrequency == .monthly {
+                Picker("Which", selection: Binding(
+                    get: { draft.monthlyOrdinal ?? 3 },
+                    set: { draft.monthlyOrdinal = $0 }
+                )) {
+                    ForEach(MonthlyWeekday.ordinals, id: \.self) { ordinal in
+                        Text(MonthlyWeekday.ordinalName(ordinal)).tag(ordinal)
+                    }
+                }
+                Picker("Day", selection: Binding(
+                    get: { draft.monthlyWeekday ?? 6 },
+                    set: { draft.monthlyWeekday = $0 }
+                )) {
+                    ForEach(1...7, id: \.self) { weekday in
+                        Text(Calendar.current.weekdaySymbols[weekday - 1]).tag(weekday)
+                    }
+                }
+            }
+        } header: {
+            Text("When")
+        } footer: {
+            Text(draft.resolvedFrequency == .monthly
+                 ? monthlyFooter
+                 : "Give it a name so schedules such as Morning Prayer and Lunch Prayer are easy to recognize.")
+        }
+    }
+
+    /// Topics chosen for this reminder on their own pages, which come up along with what's
+    /// chosen above.
+    private var addedTopicsSection: some View {
+        Section {
+            if let pendingTopicTitle {
+                Label(pendingTopicTitle, systemImage: "plus.circle")
+            }
+            ForEach(addedTopics) { topic in
+                Label(topic.title, systemImage: "plus.circle")
+                    .swipeActions {
+                        Button("Remove", systemImage: "minus.circle", role: .destructive) {
+                            draft.addedTopicIDs?.removeAll { $0 == topic.identifier }
+                        }
+                    }
+            }
+        } header: {
+            Text("Also Prays For")
+        } footer: {
+            Text(draft.kind == .guided
+                 ? "Added from each topic’s When to Pray. These come up every time, along with what’s chosen above."
+                 : "Added from each topic’s When to Pray. They’re left out while this reminder starts just a timer.")
+        }
+        .foregroundStyle(draft.kind == .guided ? .primary : .secondary)
     }
 
     /// Turning the alarm on asks for AlarmKit access first, and stays off without it.

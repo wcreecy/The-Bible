@@ -320,7 +320,7 @@ struct SettingsDeveloperToolsView: View {
                 DeveloperTools.resetWelcomeChecklist()
                 show("Welcome checklist reset")
             }
-            Button("Reset Contextual Tips", systemImage: "lightbulb") {
+            Button("Reset Tips", systemImage: "lightbulb") {
                 DeveloperTools.resetContextualTips()
                 show("Tips on and reset")
             }
