@@ -250,6 +250,7 @@ struct GamesView: View {
             ActivityShareSheet(items: [request.text])
         }
         .onAppear {
+            ExploreProgress.markTried(.games)
             // Review Round starts collapsed each time the page is shown.
             isReviewRoundExpanded = false
             todayChallengeStore.refresh()

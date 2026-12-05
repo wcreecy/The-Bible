@@ -189,7 +189,7 @@ struct ReadingPlanWidget: Widget {
             ReadingPlanWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Reading Plan")
-        .description("Shows today's reading in your plan.")
+        .description("Today's reading and your progress through your plan. Tap to start reading.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

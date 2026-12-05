@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import TipKit
 import UIKit
 import WidgetKit
 
@@ -88,12 +89,68 @@ extension ReadingView {
                 Label("Always Open Verse by Verse", systemImage: "rectangle.portrait.on.rectangle.portrait")
             }
         } label: {
-            Image(systemName: "arrow.up.left.and.arrow.down.right")
+            showMeLabel(systemImage: "arrow.up.left.and.arrow.down.right")
         } primaryAction: {
             presentFocusMode()
         }
+        .task(id: FeatureSpotlight.shared.ringsVerseByVerseControl) { await runVerseByVerseShowMe() }
         .accessibilityLabel("Read Verse by Verse")
         .accessibilityHint("Shows one verse at a time, with nothing else on screen. Touch and hold for the option to always open it.")
+    }
+
+    /// Show Me's caption under the toolbar, naming the ringed control's next step.
+    var verseByVerseShowMeCaption: some View {
+        Group {
+            if usesFullToolbar {
+                Text("Tap \(Image(systemName: "arrow.up.left.and.arrow.down.right")) to read one verse at a time.")
+            } else {
+                Text("Tap \(Image(systemName: "ellipsis.circle")), then Read Verse by Verse.")
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        // Thick enough that the verse beneath doesn't show through the words.
+        .background(.thickMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+        .padding(.horizontal)
+        .padding(.top, 8)
+        .accessibilityLabel(usesFullToolbar
+            ? Text("Tap Read Verse by Verse in the toolbar to read one verse at a time.")
+            : Text("Tap Reader Options, then Read Verse by Verse."))
+    }
+
+    /// The control's symbol, with Show Me's red ring and, later, an arrow beside it.
+    private func showMeLabel(systemImage: String) -> some View {
+        let spotlight = FeatureSpotlight.shared
+        return HStack(spacing: 6) {
+            if spotlight.pointsAtVerseByVerseControl {
+                SpotlightArrow()
+            }
+            Image(systemName: systemImage)
+                .spotlightRing(spotlight.ringsVerseByVerseControl, shape: Circle(), outset: 8, color: .red)
+                // Where Show Me's intro draws the control large.
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                    spotlight.verseByVerseControlFrame = frame
+                    spotlight.verseByVerseControlSymbol = systemImage
+                }
+        }
+    }
+
+    /// Show Me's timeline: the ring alone, then an arrow too after 5 seconds, then all of it
+    /// goes after 15 seconds if the person hasn't tapped the control.
+    private func runVerseByVerseShowMe() async {
+        let spotlight = FeatureSpotlight.shared
+        guard spotlight.ringsVerseByVerseControl else { return }
+        do {
+            try await Task.sleep(for: .seconds(5))
+            withAnimation(.snappy) { spotlight.pointsAtVerseByVerseControl = true }
+            try await Task.sleep(for: .seconds(10))
+            withAnimation(.snappy) { spotlight.endVerseByVerseShowMe() }
+        } catch {
+            // Cancelled: Show Me ended or started over.
+        }
     }
 
     private var readerOptionsMenu: some View {
@@ -117,7 +174,15 @@ extension ReadingView {
             Button {
                 presentFocusMode()
             } label: {
-                Label("Read Verse by Verse", systemImage: "arrow.up.left.and.arrow.down.right")
+                // System menus can't be ringed, so during Show Me the item points at itself.
+                // A menu shows a second Text as the item's subtitle.
+                if FeatureSpotlight.shared.ringsVerseByVerseControl {
+                    Text("Read Verse by Verse")
+                    Text("Tap here to read one verse at a time")
+                    Image(systemName: "hand.point.right.fill")
+                } else {
+                    Label("Read Verse by Verse", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
             }
 
             // The quickest way to turn the setting off, one tap from where exiting lands.
@@ -125,8 +190,9 @@ extension ReadingView {
                 Label("Always Open Verse by Verse", systemImage: "rectangle.portrait.on.rectangle.portrait")
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            showMeLabel(systemImage: "ellipsis.circle")
         }
+        .task(id: FeatureSpotlight.shared.ringsVerseByVerseControl) { await runVerseByVerseShowMe() }
         .popover(isPresented: $isDisplayOptionsPresented) {
             displayOptions
         }

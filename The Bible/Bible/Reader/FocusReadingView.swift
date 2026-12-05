@@ -225,6 +225,9 @@ struct FocusReadingView: View {
                 await settle(jumpRequest)
             }
             .onAppear {
+                VerseByVerseTip().complete()
+                FeatureSpotlight.shared.endVerseByVerseShowMe()
+                ExploreProgress.markTried(.verseByVerse)
                 // Opening lands on the reader's verse the same way a jump does, centered.
                 if let visiblePageIndex {
                     jump(to: visiblePageIndex)

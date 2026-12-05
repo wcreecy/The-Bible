@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 import UIKit
 import Foundation
@@ -19,7 +20,7 @@ extension HomeView {
         ReadingPlansNewTip(onBrowse: { coordinator.push(.readingPlans) })
 
         ForEach(layout.visibleOrder) { cardID in
-            card(for: cardID)
+            spotlightableCard(for: cardID)
                 .frame(maxWidth: .infinity)
         }
 
@@ -78,8 +79,19 @@ extension HomeView {
                 }
             }
         ) { cardID in
-            card(for: cardID)
+            spotlightableCard(for: cardID)
         }
+    }
+
+    /// A card, identified so Home can scroll to it, and ringed while it's spotlighted.
+    func spotlightableCard(for id: HomeCardID) -> some View {
+        card(for: id)
+            .id(id)
+            .spotlightRing(
+                spotlightedCard == id,
+                shape: RoundedRectangle(cornerRadius: AppDesignMetrics.cardCornerRadius, style: .continuous),
+                outset: 4
+            )
     }
 
     @ViewBuilder
@@ -246,17 +258,8 @@ extension HomeView {
 
     @ViewBuilder
     private var contextualHomeTip: some View {
-        if contextualTipsEnabled {
-            ContextualTipView(
-                id: "home.customization",
-                title: "Make Home your own",
-                message: isPad
-                    ? "Tap Edit Home to arrange cards in any of the three columns, or choose them from Customize Home."
-                    : "Choose which cards appear here and reorder them from Customize Home.",
-                systemImage: "sparkles",
-                actionTitle: "Customize Home",
-                action: { showsSetupLayoutEditor = true }
-            )
+        TipView(HomeCustomizationTip(isPad: isPad)) { _ in
+            showsSetupLayoutEditor = true
         }
     }
 

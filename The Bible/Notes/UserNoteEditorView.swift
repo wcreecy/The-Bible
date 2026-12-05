@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// Initial content for a new note created from a study feature.
 struct UserNotePrefill: Identifiable {
@@ -14,7 +15,6 @@ struct UserNotePrefill: Identifiable {
 struct UserNoteEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
     let existingNote: UserNote?
 
@@ -96,10 +96,8 @@ struct UserNoteEditorView: View {
                         sermonDetails
                     }
 
-                    if contextualTipsEnabled {
-                        ScriptureReferenceLinkTip()
-                        CustomNoteTagsTip()
-                    }
+                    TipView(ScriptureLinksTip())
+                    TipView(CustomNoteTagsTip())
 
                     if let passageExcerpt {
                         NotePassageAnchor(excerpt: passageExcerpt)
@@ -326,10 +324,10 @@ struct UserNoteEditorView: View {
             onSuccess: {
                 NoteDraftStore.clear(draftKey)
                 if !NoteMentions.references(in: trimmedNote).isEmpty {
-                    ContextualTipView.complete("notes.scriptureLinks")
+                    ScriptureLinksTip().complete()
                 }
                 if !NoteCustomTags.tags(in: trimmedNote).isEmpty {
-                    ContextualTipView.complete("notes.customTags")
+                    CustomNoteTagsTip().complete()
                 }
                 Haptics.success()
                 dismiss()

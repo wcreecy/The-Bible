@@ -5,6 +5,7 @@
 //  Created by William Creecy on 11/7/25.
 //
 
+import AppIntents
 import SwiftUI
 import SwiftData
 import UIKit
@@ -118,6 +119,9 @@ struct The_Bible__iOS_App: App {
     init() {
         AppSettingsDefaults.register()
         UITestSupport.configureIfNeeded()
+        // After the test overrides, so UI tests launch with tips off.
+        AppTips.configure()
+        BibleAppShortcuts.updateAppShortcutParameters()
         // Re-bucket old GMT daily keys before any screen reads stats or iCloud sync starts
         // (sync starts in ContentView's onAppear). It runs once and is local only.
         BibleStatsStore.shared.migrateDailyKeysFromGMTToLocalIfNeeded()

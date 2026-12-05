@@ -159,6 +159,7 @@ struct VerseOfDayCard: View {
                 )
             }
         }
+        .onAppear { ExploreProgress.markTried(.verseOfDay) }
     }
 }
 

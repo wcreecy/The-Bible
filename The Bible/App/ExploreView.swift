@@ -11,19 +11,16 @@ struct ExploreView: View {
         let tried = ExploreProgress.triedIDs(from: triedRaw)
 
         List {
-            Section {
-                ForEach(ExploreSection.allCases) { section in
-                    EmptyView()
-                        .id(section)
-                }
-            } footer: {
-                Text("Tap a feature to learn more, or Try It to go straight there.")
-            }
+            Text("Tap a feature to learn more, or Try It to go straight there.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
 
             ForEach(ExploreSection.allCases) { section in
                 Section(section.title) {
                     ForEach(section.items) { item in
-                        NavigationLink(value: item.topic) {
+                        // The More tab's path holds only `MoreDestination`s, so the page is one.
+                        NavigationLink(value: MoreDestination.exploreTopic(item.topic)) {
                             ExploreRow(item: item, isTried: tried.contains(item.topic.storageID))
                         }
                     }
@@ -36,11 +33,6 @@ struct ExploreView: View {
         .background(AppBackgroundView(tab: .more))
         .navigationTitle("Explore the App")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: ExploreTopic.self) { topic in
-            if let item = ExploreSection.item(for: topic) {
-                ExploreDetailView(item: item)
-            }
-        }
     }
 }
 
@@ -50,10 +42,11 @@ struct ExploreItem: Identifiable {
     let title: LocalizedStringResource
     let detail: LocalizedStringResource
     let systemImage: String
-    /// How to get there yourself, on iPhone and in narrow iPad windows.
-    let path: LocalizedStringResource
+    /// How to get there yourself, on iPhone and in narrow iPad windows. Text, so a step can
+    /// show the symbol of the button to tap.
+    let path: Text
     /// The route on a full-width iPad, where it differs.
-    var regularPath: LocalizedStringResource? = nil
+    var regularPath: Text? = nil
     /// The Home card that shows this feature, which its page can show or hide.
     var homeCard: HomeCardID? = nil
     /// Whether Try It first offers to add `homeCard`, for a feature that lives on Home.
@@ -100,7 +93,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Verse of the Day",
                     detail: "A new verse each day on Home, and on a widget or in a notification if you like.",
                     systemImage: "sun.max",
-                    path: "Home › Verse of the Day",
+                    path: Text("Home › Verse of the Day"),
                     homeCard: .verseOfDay,
                     asksToAddHomeCard: true,
                     widget: "The Verse of the Day widget puts each day's verse on your Home Screen.",
@@ -111,8 +104,8 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Verse by Verse",
                     detail: "Read one verse at a time, with nothing else on screen.",
                     systemImage: "arrow.up.left.and.arrow.down.right",
-                    path: "Bible › open a chapter › ⋯ › Read Verse by Verse",
-                    regularPath: "Bible › open a chapter › the Verse by Verse button, top right",
+                    path: Text("Bible › open a chapter › \(Image(systemName: "ellipsis.circle")) › Read Verse by Verse"),
+                    regularPath: Text("Bible › open a chapter › \(Image(systemName: "arrow.up.left.and.arrow.down.right")), top right"),
                     siriPhrase: "Read verse by verse in The Bible"
                 ),
                 ExploreItem(
@@ -120,7 +113,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Reading Plans",
                     detail: "Follow a plan through a book or the whole Bible, or build your own.",
                     systemImage: "calendar.badge.checkmark",
-                    path: "Bible › Reading Plans",
+                    path: Text("Bible › Reading Plans"),
                     homeCard: .readingPlan,
                     widget: "The Reading Plan widget shows today's reading and your progress.",
                     siriPhrase: "Open my reading plan in The Bible"
@@ -130,7 +123,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Search",
                     detail: "Find words, topics such as the Lord's Prayer, or references such as John 3:16.",
                     systemImage: "magnifyingglass",
-                    path: "Bible › the magnifying glass at the top",
+                    path: Text("Bible › the magnifying glass at the top"),
                     siriPhrase: "Search in The Bible"
                 )
             ]
@@ -141,8 +134,8 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Bible Study",
                     detail: "Book overviews, chapter insights, cross references, and the Hebrew and Greek words behind the text.",
                     systemImage: "text.book.closed",
-                    path: "Bible › Bible Study",
-                    regularPath: "Bible › Bible Study, in the sidebar",
+                    path: Text("Bible › Bible Study"),
+                    regularPath: Text("Bible › Bible Study, in the sidebar"),
                     homeCard: .study
                 )
             ]
@@ -153,14 +146,14 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Notes",
                     detail: "Write notes with #tags. References such as John 3:16 become links to the verse.",
                     systemImage: "note.text",
-                    path: "The Notes tab"
+                    path: Text("The Notes tab")
                 ),
                 ExploreItem(
                     topic: .feature(.savedVerses),
                     title: "Saved Verses",
                     detail: "The verses you've favorited, with flashcards to help you memorize them.",
                     systemImage: "heart",
-                    path: "More › Saved Verses",
+                    path: Text("More › Saved Verses"),
                     homeCard: .savedVerses,
                     widget: "The Pinned Verse widget keeps a verse in view, such as one you're memorizing. In the reader, touch and hold a verse and choose Show on Widget."
                 )
@@ -172,7 +165,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Prayer List",
                     detail: "Keep the people and needs you're praying for, and mark prayers answered.",
                     systemImage: "hands.sparkles",
-                    path: "More › Prayer List",
+                    path: Text("More › Prayer List"),
                     siriPhrase: "Open my prayer list in The Bible"
                 ),
                 ExploreItem(
@@ -180,7 +173,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Guided Prayer",
                     detail: "Pray through your list one topic at a time, each with a verse, with an optional timer.",
                     systemImage: "list.bullet.rectangle",
-                    path: "More › Prayer List › Prepare to Pray",
+                    path: Text("More › Prayer List › Prepare to Pray"),
                     widget: "The Guided Prayer widget, and the Start Prayer control on the Lock Screen and in Control Center, begin a prayer in one tap.",
                     siriPhrase: "Pray with The Bible"
                 )
@@ -192,7 +185,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Games",
                     detail: "Trivia, word puzzles, crosswords, and more.",
                     systemImage: "gamecontroller",
-                    path: "The Games tab",
+                    path: Text("The Games tab"),
                     siriPhrase: "Play a game in The Bible"
                 ),
                 ExploreItem(
@@ -200,7 +193,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Stats",
                     detail: "Your reading, prayer, and study time, your streaks, and the books you've read.",
                     systemImage: "chart.bar",
-                    path: "More › Stats",
+                    path: Text("More › Stats"),
                     homeCard: .streaks
                 )
             ]
@@ -211,7 +204,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Siri & Shortcuts",
                     detail: "Ask Siri to open a prayer, your reading, or the verse of the day, or put one on the Action button.",
                     systemImage: "mic",
-                    path: "Siri, Spotlight, the Shortcuts app, or the Action button"
+                    path: Text("Siri, Spotlight, the Shortcuts app, or the Action button")
                 )
             ]
         }
@@ -269,10 +262,10 @@ private struct ExploreRow: View {
 
 /// Try It: opens the feature. For a feature that lives on a Home card the person has hidden,
 /// it first asks, once, whether to show the card.
-struct ExploreTryItButton<Label: View>: View {
+struct ExploreTryItButton<Content: View>: View {
     let item: ExploreItem
     let feature: AppFeature
-    @ViewBuilder let label: () -> Label
+    @ViewBuilder let label: () -> Content
 
     @State private var asksToAddHomeCard = false
 
@@ -316,7 +309,7 @@ struct ExploreTryItButton<Label: View>: View {
 
 /// A feature's page: what it is, Try It, how to find it, its Home card, and its widget and
 /// Siri phrase.
-private struct ExploreDetailView: View {
+struct ExploreDetailView: View {
     let item: ExploreItem
 
     @AppStorage(AppStorageKey.exploreTriedTopics) private var triedRaw = ""
@@ -324,7 +317,7 @@ private struct ExploreDetailView: View {
     @State private var homeLayout = HomeLayoutModel()
     @State private var showsWidgetHelp = false
 
-    private var path: LocalizedStringResource {
+    private var path: Text {
         horizontalSizeClass == .regular ? item.regularPath ?? item.path : item.path
     }
 
@@ -350,49 +343,53 @@ private struct ExploreDetailView: View {
                 }
                 .padding(.vertical, 6)
             }
+            .listRowBackground(HeroCardListRowBackground())
 
             if let feature = item.feature {
                 Section {
                     ExploreTryItButton(item: item, feature: feature) {
-                        SwiftUI.Label("Try It", systemImage: "arrow.forward.circle")
+                        Label("Try It", systemImage: "arrow.forward.circle")
                     }
                     if AppFeatureLauncher.canShowMe(feature) {
                         // Goes there and points at the control, so the way back is learned.
                         Button {
                             AppFeatureLauncher.showMe(feature)
                         } label: {
-                            SwiftUI.Label("Show Me Where It Is", systemImage: "hand.point.up.left")
+                            Label("Show Me Where to Tap", systemImage: "hand.point.up.left")
                         }
                     }
                 }
+                .listRowBackground(HeroCardListRowBackground())
             }
 
             Section("How to Find It") {
-                SwiftUI.Label {
-                    Text(path)
+                Label {
+                    path
                 } icon: {
                     Image(systemName: "signpost.right")
                         .foregroundStyle(.tint)
                 }
             }
+            .listRowBackground(HeroCardListRowBackground())
 
             if let card = item.homeCard {
                 Section {
                     Toggle(isOn: homeCardShown(card)) {
-                        SwiftUI.Label("Show on Home", systemImage: card.systemImage)
+                        Label("Show on Home", systemImage: card.systemImage)
                     }
                 } header: {
                     Text("Home")
                 } footer: {
-                    Text("The \(card.title) card. Customize Home arranges every card.")
+                    Text("Shows the \(card.title) card on Home. Customize Home arranges all your cards.")
                 }
+                .listRowBackground(HeroCardListRowBackground())
             }
 
             if item.widget != nil || item.siriPhrase != nil {
                 Section("Also Available") {
                     if let widget = item.widget {
                         VStack(alignment: .leading, spacing: 8) {
-                            SwiftUI.Label {
+                            Label {
                                 Text(widget)
                             } icon: {
                                 Image(systemName: "square.grid.2x2")
@@ -405,7 +402,7 @@ private struct ExploreDetailView: View {
                         .padding(.vertical, 2)
                     }
                     if let siriPhrase = item.siriPhrase {
-                        SwiftUI.Label {
+                        Label {
                             Text("Say \u{201C}\(Text(siriPhrase))\u{201D} to Siri.")
                         } icon: {
                             Image(systemName: "mic")
@@ -413,13 +410,13 @@ private struct ExploreDetailView: View {
                         }
                     }
                 }
+                .listRowBackground(HeroCardListRowBackground())
             }
 
             if item.topic == .shortcuts {
                 ExploreShortcutsSections()
             }
         }
-        .listRowBackground(HeroCardListRowBackground())
         .scrollContentBackground(.hidden)
         .tabBarContentClearance()
         .background(AppBackgroundView(tab: .more))

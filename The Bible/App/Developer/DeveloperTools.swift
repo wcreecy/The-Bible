@@ -124,8 +124,7 @@ enum DeveloperTools {
     static func resetContextualTips() {
         let defaults = UserDefaults.standard
         defaults.set(true, forKey: AppStorageKey.contextualTipsEnabled)
-        defaults.set(defaults.integer(forKey: AppStorageKey.contextualTipsResetGeneration) &+ 1,
-                     forKey: AppStorageKey.contextualTipsResetGeneration)
+        AppTips.setEnabled(true)
     }
 
     // MARK: - Test notifications

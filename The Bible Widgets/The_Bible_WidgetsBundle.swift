@@ -20,7 +20,7 @@ struct VerseWidget: Widget {
             VerseWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Verse of the Day")
-        .description("Displays a daily Bible verse.")
+        .description("A new Bible verse each day. Tap to open it in the app.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
@@ -37,7 +37,7 @@ struct LastReadWidget: Widget {
             LastReadWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Continue Reading")
-        .description("Shows the chapter you were last reading.")
+        .description("Pick up where you left off. Tap to open the chapter you were reading.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }

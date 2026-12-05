@@ -34,4 +34,6 @@ struct BibleReaderLocation: Hashable {
     let bookName: String
     let chapterNumber: Int
     let verseNumber: Int
+    /// The mode for this opening only; nil follows the Verse by Verse setting.
+    var opensVerseByVerse: Bool? = nil
 }

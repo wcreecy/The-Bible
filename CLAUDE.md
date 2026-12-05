@@ -31,6 +31,8 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
 - **`AppSchema`**: every SwiftData model. A new model also needs a decision in `AppBackup` and `AppDataEraser`.
 - **`AppStorageKey`**: `UserDefaults` keys, shared with the widgets. Never change a released key's value without a migration; iCloud sync and the widgets read these names.
 - **`AppIdentifiers`**: the iCloud container and app group IDs; must match both entitlements files.
+- **`AppFeature`**: features opened from More › Explore the App and from Siri/Shortcuts (`BibleAppShortcuts`, max 10). Released raw values and Siri phrases are saved by people's shortcuts and spoken habits: add, never rename or remove. `ExploreView` repeats the phrases on its pages; change both together. Explore's checkmarks (`ExploreProgress`) are per-device and deliberately not synced.
+- **`AppTips`**: every TipKit tip. A new tip conforms to `AppTip` (so Settings › Contextual Tips controls it) and joins `AppTips.all` (so resets reach it). A tip that defines its own `rules` must list `tipsEnabledRule` among them.
 - **Game stats keys** are the exception: built from patterns in `GameStats*` and registered for sync in `iCloudSyncCoordinator+GameKeys.swift`. Change them together.
 
 ## Two kinds of sync

@@ -15,13 +15,24 @@ nonisolated enum AppTipsSettings {
 
 /// A tip that follows the Contextual Tips setting.
 protocol AppTip: Tip {
-    /// The identifier this tip had before TipKit, used once to carry its dismissal over.
-    static var legacyID: String { get }
+    /// The identifier this tip had before TipKit, used once to carry its dismissal over;
+    /// nil for tips added since.
+    static var legacyID: String? { get }
 }
 
 extension AppTip {
-    var rules: [Rule] {
-        [#Rule(AppTipsSettings.$isEnabled) { $0 == true }]
+    static var legacyID: String? { nil }
+
+    /// Every tip's rules must include this one. A tip with rules of its own lists it with them.
+    var tipsEnabledRule: Rule {
+        #Rule(AppTipsSettings.$isEnabled) { $0 == true }
+    }
+
+    var rules: [Rule] { [tipsEnabledRule] }
+
+    /// Retires the tip because the person used the feature it describes.
+    func complete() {
+        invalidate(reason: .actionPerformed)
     }
 }
 
@@ -46,7 +57,10 @@ enum AppTips {
         CustomNoteTagsTip(),
         FavoritesManagementTip(),
         WordleReuseLetterTip(),
-        StatsGenreTip()
+        StatsGenreTip(),
+        VerseByVerseTip(),
+        PrayerListTip(),
+        GuidedPrayerTip()
     ]
 
     /// Loads TipKit's store. Call once at launch, after the settings defaults are registered.
@@ -88,7 +102,7 @@ enum AppTips {
     /// The legacy IDs of tips dismissed or learned under the old system and not since reset.
     static func legacyDismissedIDs(defaults: UserDefaults) -> Set<String> {
         let generation = defaults.integer(forKey: legacyResetGenerationKey)
-        return Set(all.map { type(of: $0).legacyID }.filter { id in
+        return Set(all.compactMap { type(of: $0).legacyID }.filter { id in
             let key = legacyDismissedGenerationKey(for: id)
             return defaults.object(forKey: key) != nil && defaults.integer(forKey: key) == generation
         })
@@ -99,7 +113,8 @@ enum AppTips {
     private static func migrateLegacyDismissalsIfNeeded(defaults: UserDefaults) {
         guard !defaults.bool(forKey: migratedKey) else { return }
         let dismissed = legacyDismissedIDs(defaults: defaults)
-        for tip in all where dismissed.contains(type(of: tip).legacyID) {
+        for tip in all {
+            guard let id = type(of: tip).legacyID, dismissed.contains(id) else { continue }
             tip.invalidate(reason: .tipClosed)
         }
         defaults.set(true, forKey: migratedKey)
@@ -109,7 +124,7 @@ enum AppTips {
 // MARK: - Reader
 
 struct ReaderTranslationsTip: AppTip {
-    static let legacyID = "reader.translations"
+    static let legacyID: String? = "reader.translations"
     /// Whether the translation control sits in the toolbar rather than the "…" menu.
     var usesFullToolbar = true
 
@@ -126,7 +141,7 @@ struct ReaderTranslationsTip: AppTip {
 }
 
 struct ReaderShortcutsTip: AppTip {
-    static let legacyID = "reader.shortcuts"
+    static let legacyID: String? = "reader.shortcuts"
 
     var title: Text { Text("Reader shortcuts") }
     var message: Text? {
@@ -136,7 +151,7 @@ struct ReaderShortcutsTip: AppTip {
 }
 
 struct ReaderStatusIconsTip: AppTip {
-    static let legacyID = "reader.statusIcons"
+    static let legacyID: String? = "reader.statusIcons"
 
     var title: Text { Text("Understand verse icons") }
     var message: Text? {
@@ -148,7 +163,7 @@ struct ReaderStatusIconsTip: AppTip {
 /// Not shown in a `TipView`: while it's eligible, the marked verse's actions button is named
 /// in words ("Tap for notes & more"). Retired the first time verse actions open.
 struct ReaderVerseActionsTip: AppTip {
-    static let legacyID = "reader.verseActions"
+    static let legacyID: String? = "reader.verseActions"
 
     var title: Text { Text("Tap for notes & more") }
 }
@@ -156,7 +171,7 @@ struct ReaderVerseActionsTip: AppTip {
 // MARK: - Search
 
 struct SearchReferencesTip: AppTip {
-    static let legacyID = "search.references"
+    static let legacyID: String? = "search.references"
 
     var title: Text { Text("Search words, topics, or references") }
     var message: Text? {
@@ -171,7 +186,7 @@ struct SearchReferencesTip: AppTip {
 // MARK: - Home
 
 struct HomeCustomizationTip: AppTip {
-    static let legacyID = "home.customization"
+    static let legacyID: String? = "home.customization"
     var isPad = false
 
     var title: Text { Text("Make Home your own") }
@@ -187,7 +202,7 @@ struct HomeCustomizationTip: AppTip {
 }
 
 struct HomeLayoutEditorTip: AppTip {
-    static let legacyID = "home.layoutEditor"
+    static let legacyID: String? = "home.layoutEditor"
     var usesDashboard = false
 
     var title: Text { Text("Make Home yours") }
@@ -202,7 +217,7 @@ struct HomeLayoutEditorTip: AppTip {
 // MARK: - Prayer
 
 struct MindfulMinutesTip: AppTip {
-    static let legacyID = "timer.mindfulMinutes"
+    static let legacyID: String? = "timer.mindfulMinutes"
 
     var title: Text { Text("Track mindful minutes") }
     var message: Text? {
@@ -217,7 +232,7 @@ struct MindfulMinutesTip: AppTip {
 // MARK: - Notes
 
 struct NotesQuickActionsTip: AppTip {
-    static let legacyID = "notes.quickActions"
+    static let legacyID: String? = "notes.quickActions"
 
     var title: Text { Text("Browse and manage notes") }
     var message: Text? {
@@ -230,7 +245,7 @@ struct NotesQuickActionsTip: AppTip {
 }
 
 struct ScriptureLinksTip: AppTip {
-    static let legacyID = "notes.scriptureLinks"
+    static let legacyID: String? = "notes.scriptureLinks"
 
     var title: Text { Text("Link Scripture references") }
     var message: Text? {
@@ -240,7 +255,7 @@ struct ScriptureLinksTip: AppTip {
 }
 
 struct CustomNoteTagsTip: AppTip {
-    static let legacyID = "notes.customTags"
+    static let legacyID: String? = "notes.customTags"
 
     var title: Text { Text("Organize with custom tags") }
     var message: Text? {
@@ -252,7 +267,7 @@ struct CustomNoteTagsTip: AppTip {
 // MARK: - Saved verses, games, stats
 
 struct FavoritesManagementTip: AppTip {
-    static let legacyID = "favorites.management"
+    static let legacyID: String? = "favorites.management"
 
     var title: Text { Text("Open and manage favorites") }
     var message: Text? {
@@ -262,7 +277,7 @@ struct FavoritesManagementTip: AppTip {
 }
 
 struct WordleReuseLetterTip: AppTip {
-    static let legacyID = "wordle.reuseLetter"
+    static let legacyID: String? = "wordle.reuseLetter"
 
     var title: Text { Text("Reuse a correct letter") }
     var message: Text? {
@@ -272,9 +287,50 @@ struct WordleReuseLetterTip: AppTip {
 }
 
 struct StatsGenreTip: AppTip {
-    static let legacyID = "stats.genre"
+    static let legacyID: String? = "stats.genre"
 
     var title: Text { Text("Explore a genre") }
     var message: Text? { Text("Tap a genre to see its books and reading time.") }
     var image: Image? { Image(systemName: "chart.bar.xaxis") }
+}
+
+// MARK: - Feature discovery
+
+/// Offered once someone has settled into the reader, rather than on their first chapter.
+struct VerseByVerseTip: AppTip {
+    /// Donated each time the reader opens a chapter.
+    static let chapterOpened = Event(id: "readerChapterOpened")
+
+    var title: Text { Text("Read verse by verse") }
+    var message: Text? {
+        Text("See one verse at a time, with nothing else on screen. Swipe up for the next verse. Turn on Always Open Verse by Verse in the reader's menu to start there every time.")
+    }
+    var image: Image? { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+    var actions: [Action] {
+        [Action(id: "tryVerseByVerse") { Text("Try Verse by Verse") }]
+    }
+    var rules: [Rule] {
+        [
+            tipsEnabledRule,
+            #Rule(Self.chapterOpened) { $0.donations.count >= 3 }
+        ]
+    }
+}
+
+/// Points out the Prayer List in More, where it's otherwise easy to miss.
+struct PrayerListTip: AppTip {
+    var title: Text { Text("Keep a prayer list") }
+    var message: Text? {
+        Text("Save the people and needs you're praying for, group them into lists, and mark prayers answered.")
+    }
+    var image: Image? { Image(systemName: "hands.sparkles") }
+}
+
+/// Shown on the Prayer List once there's something to pray through.
+struct GuidedPrayerTip: AppTip {
+    var title: Text { Text("Pray through your list") }
+    var message: Text? {
+        Text("Guided prayer takes you through your topics one at a time, each with a verse, and an optional timer.")
+    }
+    var image: Image? { Image(systemName: "list.bullet.rectangle") }
 }

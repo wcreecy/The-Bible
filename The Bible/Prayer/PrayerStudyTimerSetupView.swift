@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 import UIKit
 
 /// The timer card's ••• sheet: a custom duration, and for Guided, what to pray through. It
@@ -23,7 +24,6 @@ struct PrayerStudyTimerSetupView: View {
     @State private var showsReminders = false
     /// Where the start button is on screen, so the ripple begins under the person's finger.
     @State private var startButtonFrame: CGRect = .zero
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
     @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
@@ -100,15 +100,8 @@ struct PrayerStudyTimerSetupView: View {
                     .pickerStyle(.segmented)
                 }
 
-                if contextualTipsEnabled {
-                    ContextualTipView(
-                        id: "timer.mindfulMinutes",
-                        title: "Track mindful minutes",
-                        message: "Completed prayer and study timers can contribute Mindful Minutes to Apple Health when access is allowed in Settings.",
-                        systemImage: "heart.text.square",
-                        actionTitle: "Timer Settings",
-                        action: { showsTimerSettings = true }
-                    )
+                TipView(MindfulMinutesTip()) { _ in
+                    showsTimerSettings = true
                 }
 
                 if mode == .guided {

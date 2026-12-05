@@ -330,6 +330,7 @@ final class PrayerSessionPresenter {
     private init() {}
 
     func present(_ plan: PrayerSessionPlan) {
+        GuidedPrayerTip().complete()
         queuedSession = nil
         // Starting anything else replaces the session that could be returned to.
         if plan.resume == nil {

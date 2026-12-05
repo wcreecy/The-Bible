@@ -14,7 +14,7 @@ struct GuidedPrayerWidget: Widget {
             GuidedPrayerWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Guided Prayer")
-        .description("Your prayer week at a glance, with quick ways to begin.")
+        .description("Your prayer week at a glance, with quick ways to pray through your list one topic at a time.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge,
             .accessoryCircular, .accessoryRectangular, .accessoryInline
@@ -31,7 +31,7 @@ struct StartPrayerControl: ControlWidget {
             }
         }
         .displayName("Start Prayer")
-        .description("Begin a guided prayer.")
+        .description("Begin a guided prayer through your list, from Control Center, the Lock Screen, or the Action button.")
     }
 }
 

@@ -11,7 +11,7 @@ struct AppTipsTests {
 
     @Test
     func everyTipHasAUniqueLegacyID() {
-        let ids = AppTips.all.map { type(of: $0).legacyID }
+        let ids = AppTips.all.compactMap { type(of: $0).legacyID }
         #expect(Set(ids).count == ids.count)
     }
 
@@ -20,13 +20,10 @@ struct AppTipsTests {
         let (defaults, suite) = try makeDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(2, forKey: "contextualTipsResetGeneration")
-        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: ReaderShortcutsTip.legacyID))
-        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: StatsGenreTip.legacyID))
+        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(ReaderShortcutsTip.legacyID)))
+        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(StatsGenreTip.legacyID)))
 
-        #expect(AppTips.legacyDismissedIDs(defaults: defaults) == [
-            ReaderShortcutsTip.legacyID,
-            StatsGenreTip.legacyID
-        ])
+        #expect(AppTips.legacyDismissedIDs(defaults: defaults) == ["reader.shortcuts", "stats.genre"])
     }
 
     @Test
@@ -34,7 +31,7 @@ struct AppTipsTests {
         let (defaults, suite) = try makeDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
         // Dismissed in generation 0, then tips were turned off and on again.
-        defaults.set(0, forKey: AppTips.legacyDismissedGenerationKey(for: HomeCustomizationTip.legacyID))
+        defaults.set(0, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(HomeCustomizationTip.legacyID)))
         defaults.set(1, forKey: "contextualTipsResetGeneration")
 
         #expect(AppTips.legacyDismissedIDs(defaults: defaults).isEmpty)

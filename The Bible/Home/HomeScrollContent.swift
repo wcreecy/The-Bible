@@ -8,6 +8,8 @@ struct HomeScrollContent<Dashboard: View, Compact: View>: View {
     let availableHeight: CGFloat
     let horizontalPadding: CGFloat
     let dismissCue: () -> Void
+    /// A card to scroll to, such as one Try It on Explore the App points at.
+    let scrollTarget: HomeCardID?
     private let dashboard: () -> Dashboard
     private let compact: () -> Compact
 
@@ -17,6 +19,7 @@ struct HomeScrollContent<Dashboard: View, Compact: View>: View {
         availableHeight: CGFloat,
         horizontalPadding: CGFloat,
         dismissCue: @escaping () -> Void,
+        scrollTarget: HomeCardID? = nil,
         @ViewBuilder dashboard: @escaping () -> Dashboard,
         @ViewBuilder compact: @escaping () -> Compact
     ) {
@@ -25,26 +28,37 @@ struct HomeScrollContent<Dashboard: View, Compact: View>: View {
         self.availableHeight = availableHeight
         self.horizontalPadding = horizontalPadding
         self.dismissCue = dismissCue
+        self.scrollTarget = scrollTarget
         self.dashboard = dashboard
         self.compact = compact
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if usesDashboard {
-                    dashboard()
-                } else {
-                    compact()
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if usesDashboard {
+                        dashboard()
+                    } else {
+                        compact()
+                    }
+                }
+                .frame(width: contentWidth, alignment: .leading)
+                .padding(.horizontal, horizontalPadding)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .tabBarContentClearance()
+            .simultaneousGesture(DragGesture(minimumDistance: 1).onChanged { _ in dismissCue() })
+            .simultaneousGesture(TapGesture().onEnded { dismissCue() })
+            .task(id: scrollTarget) {
+                guard let scrollTarget else { return }
+                // Lets the tab switch finish and a card just shown join the layout first.
+                try? await Task.sleep(for: .milliseconds(350))
+                withAnimation(.snappy) {
+                    proxy.scrollTo(scrollTarget, anchor: .center)
                 }
             }
-            .frame(width: contentWidth, alignment: .leading)
-            .padding(.horizontal, horizontalPadding)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .tabBarContentClearance()
-        .simultaneousGesture(DragGesture(minimumDistance: 1).onChanged { _ in dismissCue() })
-        .simultaneousGesture(TapGesture().onEnded { dismissCue() })
     }
 }
 

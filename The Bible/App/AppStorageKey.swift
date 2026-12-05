@@ -13,7 +13,6 @@ nonisolated enum AppStorageKey {
     static let verseByVerseFontSize = "verseByVerseFontSize"
     static let readerShowsFullReferences = "readerShowsFullReferences"
     static let contextualTipsEnabled = "contextualTipsEnabled"
-    static let contextualTipsResetGeneration = "contextualTipsResetGeneration"
     static let focusReadingEnabled = "focusReadingEnabled"
     static let keepScreenOn = "keepScreenOn"
     /// A new name when the hint gained "Hold and drag to jump", so everyone sees it once more.
@@ -211,6 +210,12 @@ nonisolated enum AppStorageKey {
     static let streakCelebratedMilestone = "streakCelebratedMilestone"
     static let readingPlansNewTipDismissed = "readingPlansNewTipDismissed"
     static let focusLiveActivitiesHintDismissed = "focusLiveActivitiesHintDismissed"
+
+    // Explore the App (this device only; not synced)
+    /// The Explore topics this device has used, comma-separated, for their checkmarks.
+    static let exploreTriedTopics = "exploreTriedTopics"
+    /// The features whose "Add to Home?" question has been answered, comma-separated.
+    static let exploreHomeCardAsked = "exploreHomeCardAsked"
 
     // Notes
     static let notesTabSortField = "notesTabSortField"

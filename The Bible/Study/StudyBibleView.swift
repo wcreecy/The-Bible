@@ -178,6 +178,7 @@ struct StudyBibleView: View {
         }
         .onAppear {
             StudyTimeTracker.shared.start(studyTimeSourceID)
+            ExploreProgress.markTried(.study)
 
             switch requestedDestination {
             case .bookOverview(let bookName):

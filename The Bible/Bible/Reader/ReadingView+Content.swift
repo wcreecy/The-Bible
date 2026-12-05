@@ -17,8 +17,8 @@ extension ReadingView {
                         .frame(height: 0)
                         .id(viewModel.chapterTopID)
 
-                    if contextualTipsEnabled {
-                        ReaderTips(usesFullToolbar: usesFullToolbar)
+                    ReaderTips(usesFullToolbar: usesFullToolbar) {
+                        presentFocusMode()
                     }
 
                     // Opened from a reading plan: where this chapter falls in the day.
@@ -40,11 +40,11 @@ extension ReadingView {
                         readerFontSize: readerFontSize,
                         showsFullReferences: showsFullReferences,
                         onOpenNote: { verse in
-                            ContextualTipView.complete("reader.statusIcons")
+                            ReaderStatusIconsTip().complete()
                             noteEditorVerse = verse
                         },
                         onOpenCrossReferences: { verse in
-                            ContextualTipView.complete("reader.statusIcons")
+                            ReaderStatusIconsTip().complete()
                             crossReferenceVerse = verse
                         },
                         onVerseActionFeedback: handleVerseActionFeedback,

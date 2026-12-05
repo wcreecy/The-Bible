@@ -203,6 +203,7 @@ struct StatsView: View {
         .navigationTitle("Stats")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            ExploreProgress.markTried(.stats)
             // A refresh recomputes the scoped cards itself; otherwise bring them up to date.
             if !model.start() {
                 model.recomputeScopedCards()

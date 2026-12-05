@@ -68,5 +68,14 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>The Bible</string>
+			<key>INPreferredForAppShortcuts</key>
+			<true/>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -167,6 +167,7 @@ struct PrayerSessionView: View {
         .onAppear(perform: begin)
         .onAppear {
             PrayerSessionPresenter.shared.sessionDidAppear()
+            ExploreProgress.markTried(.guidedPrayer)
             // While the Start Praying ripple is still covering this screen, wait for it instead.
             guard !showsContent, !PrayerSessionPresenter.shared.isLaunchTransitionActive else { return }
             revealContent(after: sceneOnlyDuration, fade: 0.9)

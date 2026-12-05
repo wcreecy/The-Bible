@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 @MainActor
 struct NotesView: View {
@@ -12,7 +13,6 @@ struct NotesView: View {
     @AppStorage(AppStorageKey.notesTabSortField) private var sortFieldRawValue = NotesTabSort.modified.rawValue
     @AppStorage(AppStorageKey.notesTabSortAscending) private var sortAscending = NotesTabSort.modified.defaultAscending
     @AppStorage(AppStorageKey.notesTabListColumnFraction) private var listColumnFraction = 0.4
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @State private var filters = NotesFilters()
     @State private var isSearchPresented = false
     @State private var selectedID: NotesListItem.ID?
@@ -130,10 +130,11 @@ struct NotesView: View {
             action: undoLastDeletion
         )
         .onAppear(perform: selectFirstVisibleNoteIfNeeded)
+        .onAppear { ExploreProgress.markTried(.notes) }
         .onChange(of: filters) { _, newFilters in
             selectFirstVisibleNoteIfNeeded()
             if newFilters.tag != nil || !newFilters.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                ContextualTipView.complete("notes.quickActions")
+                NotesQuickActionsTip().complete()
             }
         }
         .onChange(of: library.tags.map(\.tag)) { _, newTags in
@@ -252,15 +253,8 @@ struct NotesView: View {
 
     @ViewBuilder
     private var contextualTip: some View {
-        if contextualTipsEnabled {
-            ContextualTipView(
-                id: "notes.quickActions",
-                title: "Browse and manage notes",
-                message: "Use #Tags to organize notes. Search for a verse such as John 3:16 to find every note on it. Swipe or press and hold a note for quick actions.",
-                systemImage: "hand.point.up.left",
-                actionTitle: "Search Notes",
-                action: { isSearchPresented = true }
-            )
+        TipView(NotesQuickActionsTip()) { _ in
+            isSearchPresented = true
         }
     }
 

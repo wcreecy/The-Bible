@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import GameController
 #if canImport(UIKit)
 import UIKit
@@ -51,7 +52,6 @@ struct WordleView: View {
 
     // Global Auto‑Win debug toggle
     private var debugAutoWinEnabled: Bool { DebugOptions.autoWinEnabled }
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     /// Orange and blue instead of green and yellow, on the board, the keyboard and the share grid.
     /// Shared with every game and also set in Settings > Games, so it's read live.
     @AppStorage(AppStorageKey.gameColorBlindMode) private var colorBlindMode = false
@@ -91,7 +91,7 @@ struct WordleView: View {
       let usesCompactPhoneLayout = vm.started && geometry.size.width < 600
       let compactSizes = compactGameSizes(
         availableHeight: geometry.size.height
-          - (contextualTipsEnabled && tipHeight > 0 ? tipHeight + 12 : 0),
+          - (tipHeight > 0 ? tipHeight + 12 : 0),
         availableWidth: geometry.size.width
       )
       let lettersInWord = WordleGameViewModel.alphabet.filter {
@@ -101,16 +101,9 @@ struct WordleView: View {
 
       ScrollView(.vertical) {
         VStack(spacing: 12) {
-          if contextualTipsEnabled {
-            ContextualTipView(
-              id: "wordle.reuseLetter",
-              title: "Reuse a correct letter",
-              message: "Tap a correctly placed letter from an earlier guess to reuse it in your current guess.",
-              systemImage: "hand.tap"
-            )
+          TipView(WordleReuseLetterTip())
             .padding(.horizontal)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tipHeight = $0 }
-          }
 
           if !vm.started {
             if vm.isChallengeRound {
@@ -142,7 +135,7 @@ struct WordleView: View {
               // Height left for the game: minus the scroll padding (24), the gap after the
               // hidden key-capture view (12), and the tip banner with its gap when shown.
               availableHeight: geometry.size.height - 24 - 12
-                - (contextualTipsEnabled && tipHeight > 0 ? tipHeight + 12 : 0),
+                - (tipHeight > 0 ? tipHeight + 12 : 0),
               showsKeyboardCard: showsKeyboardCard,
               allowsKeyboardVisibilityToggle: hardwareKeyboardConnected,
               showsBoardCardSecond: showsBoardCardSecond,

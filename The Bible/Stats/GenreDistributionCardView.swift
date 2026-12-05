@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct GenreDistributionCardView: View {
     struct Row: Identifiable {
@@ -17,7 +18,6 @@ struct GenreDistributionCardView: View {
     let formatSeconds: (Int) -> String
 
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
     private var segmentedTint: Color {
         colorScheme == .light ? Color.black.opacity(0.85) : Color.accentColor
@@ -54,7 +54,7 @@ struct GenreDistributionCardView: View {
                         Button {
                             if let g = BibleBookGroup.allCases.first(where: { $0.name == item.genre }) {
                                 selectedGenre = g
-                                ContextualTipView.complete("stats.genre")
+                                StatsGenreTip().complete()
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
@@ -84,15 +84,8 @@ struct GenreDistributionCardView: View {
                     }
                 }
 
-                if contextualTipsEnabled {
-                    ContextualTipView(
-                        id: "stats.genre",
-                        title: "Explore a genre",
-                        message: "Tap a genre to see its books and reading time.",
-                        systemImage: "chart.bar.xaxis"
-                    )
+                TipView(StatsGenreTip())
                     .padding(.top, 6)
-                }
             }
         }
     }

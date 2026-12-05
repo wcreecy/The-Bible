@@ -140,28 +140,6 @@ struct NoteEditorTitleField: View {
     }
 }
 
-struct ScriptureReferenceLinkTip: View {
-    var body: some View {
-        ContextualTipView(
-            id: "notes.scriptureLinks",
-            title: "Link Scripture references",
-            message: "Type a reference such as John 3:16 in your note. It automatically becomes a tappable link with a Scripture preview.",
-            systemImage: "link.badge.plus"
-        )
-    }
-}
-
-struct CustomNoteTagsTip: View {
-    var body: some View {
-        ContextualTipView(
-            id: "notes.customTags",
-            title: "Organize with custom tags",
-            message: "Type a tag such as #prayer in the note. Your existing tags are suggested as you type, and in Notes you can filter by tag.",
-            systemImage: "number"
-        )
-    }
-}
-
 struct HighlightColorPicker: View {
     @Binding var selection: VerseHighlightColor?
 

@@ -231,7 +231,8 @@ extension ContentView {
             launchBibleLocation = BibleReaderLocation(
                 bookName: bookName,
                 chapterNumber: chapterNum,
-                verseNumber: verseNum
+                verseNumber: verseNum,
+                opensVerseByVerse: location.opensVerseByVerse
             )
             // Search focus can cause iPadOS to dismiss the floating tab
             // bar. Recreate only the TabView container after this cross-tab
@@ -261,7 +262,8 @@ extension ContentView {
                         book: book,
                         chapter: chapter,
                         startVerse: verseNum,
-                        requestID: location.id
+                        requestID: location.id,
+                        opensVerseByVerse: location.opensVerseByVerse
                     )]
                 }
                 // Safety net: Ensure the reading tracker is running even if the inner view's onAppear is delayed.
@@ -269,7 +271,7 @@ extension ContentView {
                 ReadingTimeTracker.shared.setCurrentLocation(bookName: book.name, chapter: chapter.number)
                 ReadingTimeTracker.shared.resume()
             }
-            if UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled) {
+            if location.opensVerseByVerse ?? UserDefaults.standard.bool(forKey: AppStorageKey.focusReadingEnabled) {
                 // Focus Mode opens over the reader at once, so the reader goes in before the tab
                 // shows: otherwise the tab's first frames are its book list, seen until the
                 // reader and Focus Mode arrive.
@@ -333,6 +335,8 @@ extension ContentView {
         if verseCardIsVisible {
             homeCoordinator.reset()
             selectedTab = .home
+            // The card may be far down Home, so scroll to it and ring it.
+            FeatureSpotlight.shared.homeCard = .verseOfDay
             return
         }
 

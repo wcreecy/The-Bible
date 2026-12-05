@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct HomeLayoutEditorView: View {
     @Binding var order: [HomeCardID]
@@ -14,7 +15,6 @@ struct HomeLayoutEditorView: View {
     /// Replaces the current arrangement with "My Layout".
     var onResetToFavorite: () -> Void
 
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(AppStorageKey.homeCustomizeButtonVisible) private var customizeButtonVisible = true
     @AppStorage(AppStorageKey.homeQuickSearchVisible) private var quickSearchVisible = true
     @State private var highlightedCards: Set<HomeCardID> = []
@@ -630,17 +630,8 @@ struct HomeLayoutEditorView: View {
 
     var body: some View {
         List {
-            if contextualTipsEnabled {
-                ContextualTipView(
-                    id: "home.layoutEditor",
-                    title: "Make Home yours",
-                    message: usesDashboard
-                        ? "Use the eye buttons to show or hide cards, drag or use the arrows to reorder, and use the move menu to choose a column."
-                        : "Use the eye buttons to show or hide cards, and the arrows to reorder them.",
-                    systemImage: "rectangle.grid.1x2"
-                )
+            TipView(HomeLayoutEditorTip(usesDashboard: usesDashboard))
                 .listRowSeparator(.hidden)
-            }
 
             if usesDashboard {
                 quickSearchSection

@@ -215,7 +215,7 @@ struct SettingsPrayerTimerAccessSection: View {
             if mindfulMinutesStatus != .sharingAuthorized {
                 mindfulMinutesEnabled = false
             } else {
-                ContextualTipView.complete("timer.mindfulMinutes")
+                MindfulMinutesTip().complete()
             }
         }
     }

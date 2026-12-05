@@ -90,7 +90,7 @@ struct PinnedVerseWidget: Widget {
             PinnedVerseWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Pinned Verse")
-        .description("Long‑press a verse in the app to pin it to this widget.")
+        .description("Keep a verse in view, such as one you're memorizing. In the reader, touch and hold a verse and choose Show on Widget.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
     }
 }

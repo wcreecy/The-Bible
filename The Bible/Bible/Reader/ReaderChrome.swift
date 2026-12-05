@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import UIKit
 
 // Small pieces of reader chrome used by ReadingView: the display popover, the floating
@@ -128,91 +129,66 @@ struct ReaderChapterArrows: View {
 }
 
 /// The reader's contextual tips, shown above the text while tips are turned on. Only one
-/// shows at a time, so the chapter isn't pushed down by a stack of them: the first one not
-/// yet dismissed. Dismissing it brings up the next.
+/// shows at a time, so the chapter isn't pushed down by a stack of them: the next shows once
+/// the current one is dismissed or its feature is used.
 struct ReaderTips: View {
     /// Whether the translation control sits in the toolbar rather than the "…" menu.
     let usesFullToolbar: Bool
+    /// Opens Verse by Verse, from its tip's button.
+    let onReadVerseByVerse: () -> Void
     @State private var showsTranslationPicker = false
+    @State private var tips: TipGroup
 
-    private enum Tip: String, CaseIterable {
-        case translations = "reader.translations"
-        case shortcuts = "reader.shortcuts"
-        case statusIcons = "reader.statusIcons"
-    }
-
-    // Each tip's dismissal, watched so the next tip shows once the current one is dismissed.
-    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var resetGeneration = 0
-    @AppStorage(ContextualTipView.dismissedGenerationKey(for: Tip.translations.rawValue))
-    private var translationsDismissed = -1
-    @AppStorage(ContextualTipView.dismissedGenerationKey(for: Tip.shortcuts.rawValue))
-    private var shortcutsDismissed = -1
-    @AppStorage(ContextualTipView.dismissedGenerationKey(for: Tip.statusIcons.rawValue))
-    private var statusIconsDismissed = -1
-
-    private var currentTip: Tip? {
-        Tip.allCases.first { tip in
-            switch tip {
-            // Only useful when there's more than one translation to choose from.
-            case .translations:
-                BibleTranslation.available.count > 1 && translationsDismissed != resetGeneration
-            case .shortcuts:
-                shortcutsDismissed != resetGeneration
-            case .statusIcons:
-                statusIconsDismissed != resetGeneration
+    init(usesFullToolbar: Bool, onReadVerseByVerse: @escaping () -> Void) {
+        self.usesFullToolbar = usesFullToolbar
+        self.onReadVerseByVerse = onReadVerseByVerse
+        // The translation tip is only useful when there's more than one translation.
+        // Verse by Verse comes last: it waits for a few chapters, after the basics.
+        _tips = State(initialValue: BibleTranslation.available.count > 1
+            ? TipGroup(.ordered) {
+                ReaderTranslationsTip()
+                ReaderShortcutsTip()
+                ReaderStatusIconsTip()
+                VerseByVerseTip()
             }
-        }
+            : TipGroup(.ordered) {
+                ReaderShortcutsTip()
+                ReaderStatusIconsTip()
+                VerseByVerseTip()
+            })
     }
 
     var body: some View {
-        if let tip = currentTip {
+        if let tip = tips.currentTip {
             tipView(tip)
-                .id(tip)
                 .padding(.bottom, 12)
+                .sheet(isPresented: $showsTranslationPicker) {
+                    NavigationStack {
+                        Form { TranslationSettingsPicker() }
+                            .navigationTitle("Translation")
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button("Done") { showsTranslationPicker = false }
+                                }
+                            }
+                    }
+                }
 
             Divider()
         }
     }
 
     @ViewBuilder
-    private func tipView(_ tip: Tip) -> some View {
-        switch tip {
-        case .translations:
-            ContextualTipView(
-                id: tip.rawValue,
-                title: "Choose a translation",
-                message: usesFullToolbar
-                    ? "Tap the translation button at the top left to read another version. Your saved verses keep the translation they were saved in."
-                    : "Tap the ellipsis button at the top right, then Translation, to read another version. Your saved verses keep the translation they were saved in.",
-                systemImage: "character.book.closed",
-                actionTitle: "Choose Translation",
-                action: { showsTranslationPicker = true }
-            )
-            .sheet(isPresented: $showsTranslationPicker) {
-                NavigationStack {
-                    Form { TranslationSettingsPicker() }
-                        .navigationTitle("Translation")
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { showsTranslationPicker = false }
-                            }
-                        }
-                }
+    private func tipView(_ tip: any Tip) -> some View {
+        if tip is ReaderTranslationsTip {
+            // A fresh instance so the message follows the current toolbar layout.
+            TipView(ReaderTranslationsTip(usesFullToolbar: usesFullToolbar)) { _ in
+                showsTranslationPicker = true
             }
-        case .shortcuts:
-            ContextualTipView(
-                id: tip.rawValue,
-                title: "Reader shortcuts",
-                message: "Tap a verse to mark your place. Tap the ⋯ beside it, or the verse again, for notes, highlights, favorites, and more. Press and hold any verse for its actions without moving your place. Swipe left or right to change chapters.",
-                systemImage: "hand.draw"
-            )
-        case .statusIcons:
-            ContextualTipView(
-                id: tip.rawValue,
-                title: "Understand verse icons",
-                message: "Icons beside a verse's reference show your bookmark, favorites, notes, and Scripture connections. Tap a note or Scripture connection icon to open it, or any other icon for the verse's actions. Change this in Settings › Bible Reader.",
-                systemImage: "info.circle"
-            )
+        } else if tip is VerseByVerseTip {
+            TipView(tip) { _ in onReadVerseByVerse() }
+        } else {
+            TipView(tip)
         }
     }
 }

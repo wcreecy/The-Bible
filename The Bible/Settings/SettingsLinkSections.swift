@@ -85,7 +85,6 @@ struct SettingsAppLinksSection: View {
 /// Turns contextual tips on or off. Shown in the App section and in Settings search results.
 struct ContextualTipsToggle: View {
     @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
-    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var contextualTipsResetGeneration = 0
 
     var body: some View {
         Toggle(isOn: $contextualTipsEnabled) {
@@ -97,10 +96,9 @@ struct ContextualTipsToggle: View {
             )
         }
         .accessibilityIdentifier("contextualTipsToggle")
-        .onChange(of: contextualTipsEnabled) { wasEnabled, isEnabled in
-            if !wasEnabled && isEnabled {
-                contextualTipsResetGeneration &+= 1
-            }
+        .onChange(of: contextualTipsEnabled) { _, isEnabled in
+            // Turning tips on brings back the ones already dismissed.
+            AppTips.setEnabled(isEnabled)
         }
     }
 }

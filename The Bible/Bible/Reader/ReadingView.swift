@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 import UIKit
 import WidgetKit
@@ -30,7 +31,6 @@ struct ReadingView: View {
     @AppStorage(ReaderDisplaySettings.showsReadProgressKey) var showsReadProgress: Bool = false
     /// The verse whose note is open from its note marker.
     @State var noteEditorVerse: Verse?
-    @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
     @AppStorage(AppStorageKey.focusReadingEnabled) var focusReadingEnabled = false
     @State var isFocusModePresented = false
     /// Tells whoever opened this reader that Focus Mode is now covering it.
@@ -150,6 +150,13 @@ struct ReadingView: View {
     // type-checked on its own instead of as one long modifier chain.
     var body: some View {
         readerWithPresentations
+            .overlay(alignment: .top) {
+                if FeatureSpotlight.shared.ringsVerseByVerseControl && !hidesReaderForFocusMode {
+                    verseByVerseShowMeCaption
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy, value: FeatureSpotlight.shared.ringsVerseByVerseControl)
             // The reader's title bar goes too while Focus Mode opens over it. Not the tab bar:
             // it's shared by every tab, so hiding it here hid it in whichever tab came next.
             .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar)
@@ -201,7 +208,7 @@ struct ReadingView: View {
             }
             .onChange(of: BibleStore.shared.translation) {
                 viewModel.translationChanged()
-                ContextualTipView.complete("reader.translations")
+                ReaderTranslationsTip().complete()
                 favoriteToastSymbol = "character.book.closed"
                 favoriteToastTint = .accentColor
                 favoriteToastText = "Now reading \(BibleStore.shared.translation.abbreviation)"
@@ -259,6 +266,8 @@ struct ReadingView: View {
                 }
             }
             .task(id: "\(viewModel.currentBook.name)-\(viewModel.currentChapter.number)") {
+                // Counts toward offering Verse by Verse once someone has read a few chapters.
+                await VerseByVerseTip.chapterOpened.donate()
                 chapterRelatedVerses = []
                 let insights = await ChapterInsightsRepository.shared.insights(
                     forBookNamed: viewModel.currentBook.name,

@@ -12,8 +12,6 @@ struct HomeView: View {
     var timerController = PrayerTimerController.shared
     @Environment(\.modelContext) private var modelContext
 
-    @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
-
     @Environment(NavigationCoordinator.self) var coordinator
 
     @State private var showCopyToast: Bool = false
@@ -106,6 +104,8 @@ struct HomeView: View {
     @State var isShowingDashboard = false
     /// Set by the Welcome card's Make Home Yours step.
     @State var showsSetupLayoutEditor = false
+    /// The card Home scrolled to for a Try It or notification, ringed for a few seconds.
+    @State var spotlightedCard: HomeCardID?
     @State var showsEditHomeOnboardingCue = false
     @State var isEditHomeCueDismissalEnabled = false
     @State var editHomeCueCircleProgress: CGFloat = 0
@@ -136,6 +136,16 @@ struct HomeView: View {
             }
             .onNotification(.homeLayoutChanged) {
                 layout.load()
+            }
+            .onChange(of: FeatureSpotlight.shared.homeCard, initial: true) { _, card in
+                guard let card else { return }
+                FeatureSpotlight.shared.homeCard = nil
+                spotlightedCard = card
+            }
+            .task(id: spotlightedCard) {
+                guard spotlightedCard != nil else { return }
+                try? await Task.sleep(for: .seconds(4))
+                withAnimation { spotlightedCard = nil }
             }
             .onDisappear {
                 isEditingLayout = false
@@ -182,6 +192,7 @@ struct HomeView: View {
                 availableHeight: proxy.size.height,
                 horizontalPadding: horizontalPadding,
                 dismissCue: { dismissEditHomeOnboardingCue() },
+                scrollTarget: spotlightedCard,
                 dashboard: {
                     dashboardContent(width: contentWidth, availableHeight: proxy.size.height)
                         .accessibilityIdentifier("homeDashboardContent")

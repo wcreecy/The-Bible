@@ -20,8 +20,15 @@ struct AppFeatureTests {
     }
 
     @Test
-    func exploreListsEachFeatureOnce() {
-        let features = ExploreSection.allCases.flatMap(\.items).map(\.feature)
-        #expect(Set(features).count == features.count)
+    func exploreListsEachTopicOnce() {
+        let topics = ExploreSection.allCases.flatMap(\.items).map(\.topic)
+        #expect(Set(topics).count == topics.count)
+    }
+
+    /// Only Explore's Home card question needs a card to show.
+    @Test
+    func exploreAsksOnlyForFeaturesWithAHomeCard() {
+        let asking = ExploreSection.allCases.flatMap(\.items).filter(\.asksToAddHomeCard)
+        #expect(asking.allSatisfy { $0.homeCard != nil && $0.feature != nil })
     }
 }

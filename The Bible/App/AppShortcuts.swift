@@ -18,6 +18,8 @@ struct OpenAppFeatureIntent: OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        // Counts toward Siri & Shortcuts on Explore the App, as well as the feature itself.
+        ExploreProgress.markTried(.shortcuts)
         AppFeatureLauncher.open(target)
         return .result()
     }
@@ -84,8 +86,7 @@ struct BibleAppShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: OpenAppFeatureIntent(target: .search),
             phrases: [
-                "Search \(.applicationName)",
-                "Search the Bible in \(.applicationName)"
+                "Search in \(.applicationName)"
             ],
             shortTitle: "Search",
             systemImageName: "magnifyingglass"
@@ -94,7 +95,7 @@ struct BibleAppShortcuts: AppShortcutsProvider {
             intent: OpenAppFeatureIntent(target: .games),
             phrases: [
                 "Play a game in \(.applicationName)",
-                "Play Bible trivia in \(.applicationName)"
+                "Play Bible games in \(.applicationName)"
             ],
             shortTitle: "Games",
             systemImageName: "gamecontroller"

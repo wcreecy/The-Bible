@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// Adds or edits the note and highlight attached to a verse or a run of verses.
 @MainActor
@@ -7,7 +8,6 @@ struct VerseNoteEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.modelContext) private var modelContext
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
     let existingNote: VerseNote?
     let preservesHighlightWhenRemovingNote: Bool
@@ -88,10 +88,8 @@ struct VerseNoteEditorView: View {
                             endVerse: $endVerse
                         )
 
-                        if contextualTipsEnabled {
-                            ScriptureReferenceLinkTip()
-                            CustomNoteTagsTip()
-                        }
+                        TipView(ScriptureLinksTip())
+                        TipView(CustomNoteTagsTip())
 
                         NoteEditorTitleField(title: $title, placeholder: "Scripture note title")
                     }
@@ -247,10 +245,10 @@ struct VerseNoteEditorView: View {
             },
             onSuccess: {
                 if !NoteMentions.references(in: trimmedNote).isEmpty {
-                    ContextualTipView.complete("notes.scriptureLinks")
+                    ScriptureLinksTip().complete()
                 }
                 if !NoteCustomTags.tags(in: trimmedNote).isEmpty {
-                    ContextualTipView.complete("notes.customTags")
+                    CustomNoteTagsTip().complete()
                 }
                 if addsHighlight {
                     TodayChallengeStore.shared.recordVerseHighlightSaved()

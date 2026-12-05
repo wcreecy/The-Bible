@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct SearchView: View {
     /// Searched for as soon as the page opens, such as a word chosen in the Word Study guide.
@@ -6,7 +7,6 @@ struct SearchView: View {
 
     @State private var model = BibleSearchModel()
     @FocusState private var isSearchFieldFocused: Bool
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
 
     // Specific book picker state
     @State private var showBookPicker: Bool = false
@@ -23,21 +23,12 @@ struct SearchView: View {
     // MARK: - Body
     var body: some View {
         VStack(spacing: 0) {
-            if contextualTipsEnabled {
-                ContextualTipView(
-                    id: "search.references",
-                    title: "Search words, topics, or references",
-                    message: "Search for words such as love or faith, named topics such as the Lord's Prayer, or a reference such as John 3:16. Use the scope controls to narrow the results.",
-                    systemImage: "magnifyingglass",
-                    actionTitle: "Try John 3:16",
-                    action: {
-                        model.query = "John 3:16"
-                        isSearchFieldFocused = false
-                    }
-                )
-                .padding(.horizontal)
-                .padding(.vertical, 12)
+            TipView(SearchReferencesTip()) { _ in
+                model.query = "John 3:16"
+                isSearchFieldFocused = false
             }
+            .padding(.horizontal)
+            .padding(.vertical, 12)
 
             prominentSearchField
 
@@ -51,6 +42,7 @@ struct SearchView: View {
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            ExploreProgress.markTried(.search)
             if !initialQuery.isEmpty && model.query.isEmpty {
                 // Show the results rather than raising the keyboard over them.
                 model.query = initialQuery
@@ -226,7 +218,7 @@ struct SearchView: View {
 
     // MARK: - Open in Bible Tab
     private func openInBibleTab(_ item: SearchResult) {
-        ContextualTipView.complete("search.references")
+        SearchReferencesTip().complete()
         isSearchFieldFocused = false
         Task { @MainActor in
             // Release the search field before replacing Home's navigation

@@ -74,6 +74,7 @@ struct ReadingPlansView: View {
         .tabBarContentClearance()
         .background(AppBackgroundView(tab: .bible))
         .navigationTitle("Reading Plans")
+        .onAppear { ExploreProgress.markTried(.readingPlans) }
         .navigationBarTitleDisplayMode(.large)
     }
 

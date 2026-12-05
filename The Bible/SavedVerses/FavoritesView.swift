@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 import UIKit
 
@@ -50,7 +51,6 @@ struct FavoritesView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\Favorite.createdAt, order: .reverse)]) private var favorites: [Favorite]
     @Query(filter: #Predicate<VerseNote> { $0.highlightColor != "" }) private var highlights: [VerseNote]
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
     @AppStorage(AppStorageKey.favoritesSortOrder) private var sortOrder: SortOrder = .recent
 
     /// Not saved, so Saved Verses always opens on Favorites.
@@ -134,7 +134,10 @@ struct FavoritesView: View {
         .sheet(item: $shareRequest) { request in
             ActivityShareSheet(items: request.activityItems)
         }
-        .onAppear { refreshVisibleContent() }
+        .onAppear {
+            refreshVisibleContent()
+            ExploreProgress.markTried(.savedVerses)
+        }
         // Compare the saved items themselves, not how many there are: a sync can swap one
         // for another without changing the count.
         .onChange(of: favorites.map(\.persistentModelID)) { refreshVisibleContent() }
@@ -168,16 +171,9 @@ struct FavoritesView: View {
 
     private func favoritesList(sections: [FavoriteSection]) -> some View {
         List {
-            if contextualTipsEnabled {
-                ContextualTipView(
-                    id: "favorites.management",
-                    title: "Open and manage favorites",
-                    message: "Tap a favorite to open its verse. Touch and hold for Copy and Share, or swipe to share or remove it, with an option to undo.",
-                    systemImage: "heart.text.clipboard"
-                )
+            TipView(FavoritesManagementTip())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
-            }
 
             if !isSearching {
                 flashcardsRow
@@ -366,7 +362,7 @@ struct FavoritesView: View {
 
     // Switches to the Bible tab and opens the verse.
     private func openInBibleTab(_ fav: Favorite) {
-        ContextualTipView.complete("favorites.management")
+        FavoritesManagementTip().complete()
         AppRouter.shared.openBibleReference(
             book: fav.bookName,
             chapter: fav.chapterNumber,

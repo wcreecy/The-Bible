@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 /// Unsaved quick-add text by list identifier. Text is kept until `clear(for:)`, which callers
 /// use only after a successful save, so opening details, cancelling, or a failed save never
@@ -83,6 +84,11 @@ struct PrayerListView: View {
                 .toolbar { toolbarContent }
         ))
         .persistenceFailureAlert(failure: $persistenceFailure)
+        // Found it, however it was reached, so More no longer needs to point it out.
+        .onAppear {
+            PrayerListTip().complete()
+            ExploreProgress.markTried(.prayerList)
+        }
     }
 
     // The list, toolbar, sheets, and dialogs are built in separate members so the modifier
@@ -345,6 +351,7 @@ struct PrayerListView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("prayerListStartButton")
+            .popoverTip(GuidedPrayerTip(), arrowEdge: .top)
             // Mostly scrolled away counts as gone, so the toolbar button is there before the
             // row is entirely out of reach.
             .onScrollVisibilityChange(threshold: 0.5) { isVisible in

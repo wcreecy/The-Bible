@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 import SwiftData
 import UIKit
 
@@ -19,10 +20,8 @@ struct ReadingChapterVerseList: View {
     @AppStorage(ReaderDisplaySettings.showsFavoriteMarkersKey) private var showsFavoriteMarkers: Bool = true
     @AppStorage(ReaderDisplaySettings.showsNoteMarkersKey) private var showsNoteMarkers: Bool = true
     @AppStorage(ReaderDisplaySettings.showsCrossReferenceMarkersKey) private var showsCrossReferenceMarkers: Bool = true
-    @AppStorage(AppStorageKey.contextualTipsEnabled) private var contextualTipsEnabled = false
-    @AppStorage(AppStorageKey.contextualTipsResetGeneration) private var tipsResetGeneration = 0
-    @AppStorage(ContextualTipView.dismissedGenerationKey(for: ReadingViewModel.verseActionsHintID))
-    private var verseActionsHintDismissed = -1
+    /// Retired the first time the reader opens verse actions, however they open them.
+    @State private var showsVerseActionsHint = false
     @State private var pencilHoveredVerse: Int?
 
     let bookName: String
@@ -80,11 +79,6 @@ struct ReadingChapterVerseList: View {
         _bookmarks = Query(filter: #Predicate<Bookmark> {
             $0.bookName == bookName && $0.chapterNumber == chapterNumber
         })
-    }
-
-    /// Retired the first time the reader opens verse actions, however they open them.
-    private var showsVerseActionsHint: Bool {
-        contextualTipsEnabled && verseActionsHintDismissed != tipsResetGeneration
     }
 
     var body: some View {
@@ -225,6 +219,11 @@ struct ReadingChapterVerseList: View {
                   case .ended = phase,
                   let verseNumber = pencilHoveredVerse ?? viewModel.selectedVerse else { return }
             viewModel.handleVerseLongPress(verseNumber: verseNumber)
+        }
+        .task {
+            for await shouldDisplay in ReaderVerseActionsTip().shouldDisplayUpdates {
+                showsVerseActionsHint = shouldDisplay
+            }
         }
     }
 }

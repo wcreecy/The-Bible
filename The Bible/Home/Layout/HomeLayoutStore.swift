@@ -157,8 +157,8 @@ struct HomeLayoutStore {
     func save(order: [HomeCardID], hidden: Set<HomeCardID>, columns: HomeColumnLayout) {
         let previous = load()
         if order != previous.order || hidden != previous.hidden || columns.storageString != previous.columns.storageString {
-            ContextualTipView.complete("home.customization")
-            ContextualTipView.complete("home.layoutEditor")
+            HomeCustomizationTip().complete()
+            HomeLayoutEditorTip().complete()
         }
         if Self.storesColumns {
             columnsRaw = columns.storageString

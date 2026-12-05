@@ -156,6 +156,8 @@ struct ContentView: View {
             }
         }
         .background(AppBackgroundView(tab: selectedTab))
+        // Show Me's intro for Verse by Verse, over everything but the privacy cover.
+        .overlay { VerseByVerseShowMeIntro() }
         .overlay {
             if scenePhase != .active && (prayerPrivacyLock.isLockEnabled && !prayerPrivacyLock.isUnlocked || prayerPrivacyLock.protectedScreenCount > 0) {
                 Rectangle()

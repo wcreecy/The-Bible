@@ -45,6 +45,7 @@ enum AppFeature: String, AppEnum {
 @MainActor
 enum AppFeatureLauncher {
     static func open(_ feature: AppFeature) {
+        ExploreProgress.markTried(feature)
         let router = AppRouter.shared
         switch feature {
         case .verseOfDay:
@@ -74,6 +75,26 @@ enum AppFeatureLauncher {
             router.open(.tab(.games))
         case .stats:
             router.open(.stats(.reading))
+        }
+    }
+
+    /// Whether `showMe(_:)` can point at this feature's control, rather than only opening it.
+    static func canShowMe(_ feature: AppFeature) -> Bool {
+        feature == .verseByVerse
+    }
+
+    /// Goes to the screen where the feature lives and points at the control that opens it,
+    /// so the person learns the way there. Features without a pointer just open.
+    static func showMe(_ feature: AppFeature) {
+        switch feature {
+        case .verseByVerse:
+            // Set before the reader appears; the intro waits for it to land.
+            FeatureSpotlight.shared.startVerseByVerseShowMe()
+            // The regular reader, even with Always Open Verse by Verse on: the control
+            // being pointed at lives there.
+            AppRouter.shared.open(.bibleReference(lastReadLocation(opensVerseByVerse: false)))
+        default:
+            open(feature)
         }
     }
 

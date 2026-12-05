@@ -463,13 +463,15 @@ struct BibleSplitView: View {
                     bookName: location.bookName,
                     chapterNumber: location.chapterNumber,
                     verseNumber: location.verseNumber,
-                    requestID: location.id
+                    requestID: location.id,
+                    opensVerseByVerse: location.opensVerseByVerse
                 ))
                 detailPath = path
             }
             // A moment for the stack to show the reader before uncovering it. With Focus
             // Reading on, Focus Mode appearing uncovers it sooner; this is only a fallback.
-            try? await Task.sleep(for: focusReadingEnabled ? .seconds(2) : .milliseconds(50))
+            let opensFocusMode = location.opensVerseByVerse ?? focusReadingEnabled
+            try? await Task.sleep(for: opensFocusMode ? .seconds(2) : .milliseconds(50))
             installedReaderLocation = location
         }
         // App-wide requests to open a verse arrive through `initialReaderLocation`,
