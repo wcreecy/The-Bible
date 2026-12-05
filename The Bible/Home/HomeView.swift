@@ -14,8 +14,6 @@ struct HomeView: View {
 
     @AppStorage(AppStorageKey.contextualTipsEnabled) var contextualTipsEnabled = false
 
-    var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
-
     @Environment(NavigationCoordinator.self) var coordinator
 
     @State private var showCopyToast: Bool = false
@@ -132,8 +130,6 @@ struct HomeView: View {
                     // Focus initial load
                     focusVM.loadFromStorage()
 
-                    handleOpenPendingVerse()
-
                     // Controllers
                     timerController.onAppear()
                 }
@@ -148,7 +144,6 @@ struct HomeView: View {
             .onChange(of: scenePhase) { _, newPhase in
                 switch newPhase {
                 case .active:
-                    handleOpenPendingVerse()
                     votdVM.handleScenePhaseChange(newPhase, favorites: favorites)
                     timerController.onSceneBecameActive()
                 case .inactive, .background:

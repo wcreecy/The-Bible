@@ -26,8 +26,15 @@ private struct FocusTextSizeOptions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Text Size")
-                .font(.headline)
+            HStack {
+                Text("Text Size")
+                Spacer()
+                Text(Int(fontSize), format: .number)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("\(Int(fontSize)) points")
+            }
+            .font(.headline)
 
             Slider(value: $fontSize, in: 14...40, step: 1) {
                 Text("Verse text size")

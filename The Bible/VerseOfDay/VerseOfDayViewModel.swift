@@ -160,7 +160,6 @@ final class VerseOfDayViewModel {
             }
         }
         Haptics.selection()
-        UserDefaults.standard.set(true, forKey: "homeOnboardingVerseOfDayRefreshedV2")
         updateNextDescription()
         scheduleNextVerseRefreshTimer()
     }

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UIKit
 
 // Home's Prayer & Study card, the banner shown while a timer runs, its detail sheet,
 // and the alert when it finishes.
@@ -290,21 +291,51 @@ struct PrayerTimerDetailSheet: View {
     }
 }
 
+/// Shows the finish alert over whatever screen is on top. A SwiftUI `.alert` here, at the app's
+/// root, closed any sheet or full-screen cover to make room (Verse by Verse, a game, the timer
+/// sheet), so the alert is presented from the topmost view controller instead.
 struct PrayerTimerFinishedAlert: ViewModifier {
     let timerController: PrayerTimerController
+    @State private var alert: UIAlertController?
 
     func body(content: Content) -> some View {
         content
-            .alert(
-                timerController.kind.finishedTitle,
-                isPresented: Bindable(timerController).showFinishedAlert
-            ) {
-                Button("Dismiss", role: .cancel) {
-                    timerController.stopFinishAlerts()
-                    timerController.showFinishedAlert = false
+            .onChange(of: timerController.showFinishedAlert, initial: true) { _, shows in
+                if shows {
+                    present()
+                } else {
+                    // Stopped some other way, such as starting a new timer.
+                    alert?.dismiss(animated: true)
+                    alert = nil
                 }
-            } message: {
-                Text(timerController.kind.finishedMessage)
             }
+    }
+
+    private func present() {
+        guard alert == nil, let presenter = Self.topmostViewController() else { return }
+        let alert = UIAlertController(
+            title: timerController.kind.finishedTitle,
+            message: timerController.kind.finishedMessage,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: String(localized: "Dismiss"), style: .cancel) { _ in
+            self.alert = nil
+            timerController.stopFinishAlerts()
+            timerController.showFinishedAlert = false
+        })
+        self.alert = alert
+        presenter.present(alert, animated: true)
+    }
+
+    private static func topmostViewController() -> UIViewController? {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+        var top = window?.rootViewController
+        while let presented = top?.presentedViewController, !presented.isBeingDismissed {
+            top = presented
+        }
+        return top
     }
 }

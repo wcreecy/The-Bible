@@ -65,21 +65,6 @@ extension HomeView {
 
     // MARK: - Navigation
 
-    func handleOpenPendingVerse() {
-        guard let shared = sharedDefaults else { return }
-        guard let book = shared.string(forKey: "pendingOpenBook"),
-              let chapter = shared.value(forKey: "pendingOpenChapter") as? Int,
-              let verse = shared.value(forKey: "pendingOpenVerse") as? Int else { return }
-        shared.removeObject(forKey: "pendingOpenBook")
-        shared.removeObject(forKey: "pendingOpenChapter")
-        shared.removeObject(forKey: "pendingOpenVerse")
-
-        let books = bibleStore.isReady ? bibleStore.books : []
-        guard let b = books.first(where: { $0.name == book }),
-              let c = b.chapters.first(where: { $0.number == chapter }) else { return }
-        coordinator.push(.reader(book: b, chapter: c, startVerse: verse))
-    }
-
     func openInBibleTab(_ verse: HomeVerseRef) {
         openBibleReference(book: verse.bookName, chapter: verse.chapterNumber, verse: verse.verseNumber)
     }

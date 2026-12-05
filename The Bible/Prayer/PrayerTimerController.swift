@@ -466,10 +466,21 @@ final class PrayerTimerController {
         finishHapticTimer = nil
     }
 
+    /// About 30 seconds of sound and vibration at 1.5-second intervals; the alert stays up.
+    private static let finishAlertRepeatLimit = 20
+
     private func startFinishAlerts() {
         let soundID = selectedFinishSoundID
         finishHapticTimer?.invalidate()
-        finishHapticTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { _ in
+        let repeatLimit = Self.finishAlertRepeatLimit
+        var repeats = 0
+        finishHapticTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { timer in
+            // A phone set down mid-timer shouldn't ring until someone picks it up.
+            repeats += 1
+            guard repeats <= repeatLimit else {
+                timer.invalidate()
+                return
+            }
             AudioServicesPlaySystemSound(soundID)
             AudioServicesPlayAlertSound(SystemSoundID(kSystemSoundID_Vibrate))
         }
