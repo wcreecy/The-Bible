@@ -98,6 +98,12 @@ enum AppFeatureLauncher {
         }
     }
 
+    /// The regular reader where the person left off, for pages about things done there, such
+    /// as Verse Actions. Unlike `open(_:)`, it marks nothing tried.
+    static func openReader() {
+        AppRouter.shared.open(.bibleReference(lastReadLocation(opensVerseByVerse: false)))
+    }
+
     /// Where the person left off, or the start of the Bible for someone who hasn't read yet.
     private static func lastReadLocation(opensVerseByVerse: Bool?) -> BibleReaderLocation {
         guard let lastRead = ReadingPositionStore.shared.current else {

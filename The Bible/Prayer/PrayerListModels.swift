@@ -23,14 +23,14 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
     static let oneTime: [PrayerFrequency] = [.nextSession, .once]
 
     /// The choice's name, the same in the editor's switches, the Prayer List, and its menus.
-    /// `.rotation` is the automatic default, with no switch of its own.
+    /// `.rotation` is the automatic default.
     var title: String {
         switch self {
         case .rotation: "Automatic"
         case .nextSession: "Next Time I Pray"
         case .everySession: "Every Time I Pray"
         case .once: "Next Time, Then Archive"
-        case .onlyWhenTriggered: "Keep Out of Suggestions"
+        case .onlyWhenTriggered: "Only When I Choose It"
         }
     }
 
@@ -41,7 +41,7 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
         case .nextSession: "Next time you pray"
         case .everySession: "Every time you pray"
         case .once: "Next time you pray, then archive"
-        case .onlyWhenTriggered: "Kept out of suggestions"
+        case .onlyWhenTriggered: "Only when you choose it"
         }
     }
 
@@ -52,17 +52,6 @@ nonisolated enum PrayerFrequency: String, CaseIterable, Identifiable, Sendable {
         case .everySession: "pin"
         case .once: "1.circle"
         case .onlyWhenTriggered: "hand.tap"
-        }
-    }
-
-    /// What the choice does, for the editor's footer.
-    var explanation: String {
-        switch self {
-        case .rotation: "With these off, it comes up on its own: a few topics each time you pray, so every topic gets its turn."
-        case .nextSession: "Part of the next time you pray, then back to coming up on its own."
-        case .everySession: "Part of every time you pray, whatever you choose to pray through."
-        case .once: "Part of the next time you pray, then moved to Archived. Its history is kept."
-        case .onlyWhenTriggered: "Stays out of the suggestions. It still comes up on its days or date, with a reminder, and whenever you choose it."
         }
     }
 }

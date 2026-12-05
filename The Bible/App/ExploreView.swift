@@ -16,6 +16,14 @@ struct ExploreView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
+            Section {
+                ExploreProgressRow(
+                    tried: ExploreSection.allTopics.filter { tried.contains($0.storageID) }.count,
+                    total: ExploreSection.allTopics.count
+                )
+            }
+            .listRowBackground(HeroCardListRowBackground())
+
             ForEach(ExploreSection.allCases) { section in
                 Section(section.title) {
                     ForEach(section.items) { item in
@@ -53,7 +61,8 @@ struct ExploreItem: Identifiable {
     var asksToAddHomeCard = false
     /// The widget or control for this feature, in a sentence.
     var widget: LocalizedStringResource? = nil
-    /// A phrase from `BibleAppShortcuts` that opens this feature. Keep the two in step.
+    /// A phrase from `BibleAppShortcuts` that opens this feature. `AppFeatureTests` checks
+    /// that the shortcut still has it.
     var siriPhrase: LocalizedStringResource? = nil
     /// The feature's color on its page, matching its Home card where it has one.
     var tint: Color = .accentColor
@@ -68,18 +77,22 @@ struct ExploreItem: Identifiable {
 
     var id: ExploreTopic { topic }
 
-    /// The color for small text and symbols on light backgrounds. Yellow is too pale to
-    /// read there, so it deepens to gold.
+    /// The color for small text and symbols on light backgrounds. Yellow and cyan are too
+    /// pale to read there, so they deepen, to gold and to a darker cyan.
     var accent: Color {
-        tint == .yellow ? Color(red: 0.72, green: 0.5, blue: 0) : tint
+        switch tint {
+        case .yellow: Color(red: 0.72, green: 0.5, blue: 0)
+        case .cyan: Color(red: 0, green: 0.5, blue: 0.66)
+        default: tint
+        }
     }
 
-    /// Text on a filled button of `tint`: dark on yellow, which white can't be read on.
+    /// Text on a filled button of `tint`: dark on yellow and cyan, which white can't be read on.
     var onTint: Color {
-        tint == .yellow ? .black : .white
+        tint == .yellow || tint == .cyan ? .black : .white
     }
 
-    /// The feature Try It opens; nil for Siri & Shortcuts, which can't be opened.
+    /// The feature Try It opens; nil for topics that aren't features, such as Siri & Shortcuts.
     var feature: AppFeature? {
         if case .feature(let feature) = topic { feature } else { nil }
     }
@@ -143,6 +156,25 @@ enum ExploreSection: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Every topic on Explore, in order.
+    static var allTopics: [ExploreTopic] {
+        allCases.flatMap(\.items).map(\.topic)
+    }
+
+    /// A phrase for each shortcut in `BibleAppShortcuts`, in its order, shown on Siri &
+    /// Shortcuts' page: usually the first, or a shorter one. `AppFeatureTests` checks them
+    /// against the compiled shortcuts.
+    static let siriPhrases: [LocalizedStringResource] = [
+        "Pray with The Bible",
+        "Continue reading in The Bible",
+        "Today's verse in The Bible",
+        "Open my prayer list in The Bible",
+        "Open my reading plan in The Bible",
+        "Read verse by verse in The Bible",
+        "Search in The Bible",
+        "Play a game in The Bible"
+    ]
+
     static func item(for topic: ExploreTopic) -> ExploreItem? {
         allCases.lazy.flatMap(\.items).first { $0.topic == topic }
     }
@@ -168,6 +200,35 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     ]
                 ),
                 ExploreItem(
+                    topic: .feature(.continueReading),
+                    title: "Continue Reading",
+                    detail: "Pick up where you left off, or at your bookmark, from Home, a widget, or Siri.",
+                    systemImage: "bookmark",
+                    path: Text("Home › Continue Reading"),
+                    homeCard: .resumeReading,
+                    widget: "The Continue Reading widget opens the chapter you were reading.",
+                    siriPhrase: "Continue reading in The Bible",
+                    tint: .blue,
+                    steps: [
+                        ExploreStep(title: "Home", systemImage: "house"),
+                        ExploreStep(title: "The Continue Reading card", systemImage: "bookmark.fill")
+                    ]
+                ),
+                ExploreItem(
+                    topic: .verseActions,
+                    title: "Verse Actions",
+                    detail: "Highlight, favorite, bookmark, share, or study a verse from the row that opens under it.",
+                    systemImage: "hand.tap",
+                    path: Text("Bible › open a chapter › touch and hold a verse"),
+                    tint: .mint,
+                    steps: [
+                        ExploreStep(title: "Bible", systemImage: "book"),
+                        ExploreStep(title: "Open a chapter", systemImage: "book.pages"),
+                        ExploreStep(title: "Touch and hold a verse, or tap it twice", systemImage: "hand.tap")
+                    ],
+                    details: Self.verseActionsDetails
+                ),
+                ExploreItem(
                     topic: .feature(.verseByVerse),
                     title: "Verse by Verse",
                     detail: "Read one verse at a time, with nothing else on screen.",
@@ -175,7 +236,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     path: Text("Bible › open a chapter › \(Image(systemName: "ellipsis.circle")) › Read Verse by Verse"),
                     regularPath: Text("Bible › open a chapter › \(Image(systemName: "arrow.up.left.and.arrow.down.right")), top right"),
                     siriPhrase: "Read verse by verse in The Bible",
-                    tint: .blue,
+                    tint: .brown,
                     steps: [
                         ExploreStep(title: "Bible", systemImage: "book"),
                         ExploreStep(title: "Open a chapter", systemImage: "book.pages"),
@@ -210,7 +271,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     systemImage: "magnifyingglass",
                     path: Text("Bible › the magnifying glass at the top"),
                     siriPhrase: "Search in The Bible",
-                    tint: .indigo,
+                    tint: .cyan,
                     steps: [
                         ExploreStep(title: "Bible", systemImage: "book"),
                         ExploreStep(title: "The magnifying glass at the top", systemImage: "magnifyingglass")
@@ -262,12 +323,13 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     systemImage: "heart",
                     path: Text("More › Saved Verses"),
                     homeCard: .savedVerses,
-                    widget: "The Pinned Verse widget keeps a verse in view, such as one you're memorizing. In the reader, touch and hold a verse and choose Show on Widget.",
+                    widget: "The Pinned Verse widget keeps a verse in view, such as one you're memorizing. In the reader, touch and hold a verse, tap More, and choose Show on Widget.",
                     tint: .pink,
                     steps: [
                         ExploreStep(title: "More", systemImage: "ellipsis.circle"),
                         ExploreStep(title: "Saved Verses", systemImage: "heart")
-                    ]
+                    ],
+                    details: Self.savedVersesDetails
                 ),
                 ExploreItem(
                     topic: .backup,
@@ -307,10 +369,11 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     path: Text("Prayer › Prepare to Pray"),
                     widget: "The Guided Prayer widget, and the Start Prayer control on the Lock Screen and in Control Center, begin a prayer in one tap.",
                     siriPhrase: "Pray with The Bible",
-                    tint: .purple,
+                    // Indigo, like Prepare to Pray and Home's Guided Prayer card.
+                    tint: .indigo,
                     steps: [
                         ExploreStep(title: "The Prayer tab", systemImage: "hands.sparkles"),
-                        ExploreStep(title: "Prepare to Pray", systemImage: "list.bullet.rectangle")
+                        ExploreStep(title: "Prepare to Pray, at the top", systemImage: "hands.sparkles.fill")
                     ]
                 )
             ]
@@ -326,12 +389,13 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     tint: .green,
                     steps: [
                         ExploreStep(title: "The Games tab", systemImage: "gamecontroller")
-                    ]
+                    ],
+                    details: Self.gamesDetails
                 ),
                 ExploreItem(
                     topic: .feature(.stats),
                     title: "Stats",
-                    detail: "Your reading, prayer, and study time, your streaks, and the books you've read.",
+                    detail: "The days you've read, prayed, and studied, the books you've read, and how your games are going.",
                     systemImage: "chart.bar",
                     path: Text("More › Stats"),
                     homeCard: .streaks,
@@ -350,7 +414,7 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     detail: "Ask Siri to open a prayer, your reading, or the verse of the day, or put one on the Action button.",
                     systemImage: "mic",
                     path: Text("Siri, Spotlight, the Shortcuts app, or the Action button"),
-                    tint: .pink
+                    tint: .red
                 )
             ]
         }
@@ -421,6 +485,81 @@ extension ExploreSection {
         )
     ])
 
+    // MARK: Verse Actions
+
+    static let verseActionsDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Open and Close", rows: [
+            ExploreDetailRow(
+                systemImage: "hand.tap",
+                title: "Under the Verse",
+                detail: "Touch and hold a verse, or tap it once to select it and again to open its actions. Tap it a third time to close them."
+            )
+        ]),
+        ExploreDetailSection(title: "The Row", rows: [
+            ExploreDetailRow(
+                systemImage: "highlighter",
+                title: "Highlight",
+                detail: "Tap a color above the row to highlight the verse. Tap the same color again to remove it."
+            ),
+            ExploreDetailRow(
+                systemImage: "note.text",
+                title: "Note, Favorite, and Bookmark",
+                detail: "Note writes about the verse, Favorite adds it to Saved Verses, and Bookmark marks where you stopped. An icon is colored when the verse already has it."
+            ),
+            ExploreDetailRow(
+                systemImage: "square.and.arrow.up",
+                title: "Share",
+                detail: "Send the verse as text or as an image, or copy it."
+            )
+        ]),
+        ExploreDetailSection(title: "Share a Verse", rows: [
+            ExploreDetailRow(
+                systemImage: "text.quote",
+                title: "As Text",
+                detail: "Share Text sends the verse with its reference and translation. Share Text with App Link adds a link to The Bible on the App Store. Copy Text puts it on the clipboard."
+            ),
+            ExploreDetailRow(
+                systemImage: "photo.on.rectangle.angled",
+                title: "As an Image",
+                detail: "Create Verse Image sets the verse on a gradient, a color, or one of your photos, in Square, Portrait, or Story size. Choose the font, alignment, and color, and drag the verse where you want it."
+            ),
+            ExploreDetailRow(
+                systemImage: "pencil.tip.crop.circle",
+                title: "Make It Your Own",
+                detail: "Delete words to share only part of the verse, draw on the image with Markup, or, on devices that support it, tuck the verse behind the people or things in your photo."
+            ),
+            ExploreDetailRow(
+                systemImage: "square.and.arrow.down",
+                title: "Send or Save",
+                detail: "Share sends the image, and Save Image keeps it in Photos. Include App Link adds the app's link beside it."
+            )
+        ]),
+        ExploreDetailSection(title: "In More", rows: [
+            ExploreDetailRow(
+                systemImage: "hands.sparkles",
+                title: "Pray This Verse",
+                detail: "Turn the verse into a prayer of your own."
+            ),
+            ExploreDetailRow(
+                systemImage: "character.book.closed",
+                title: "Study",
+                detail: "Compare translations, see the Hebrew or Greek words, and, where the verse has them, open your notes that mention it or its Scripture Connections."
+            ),
+            ExploreDetailRow(
+                systemImage: "widget.small",
+                title: "Show on Widget",
+                detail: "Keep the verse on the Pinned Verse widget."
+            )
+        ]),
+        ExploreDetailSection(title: "Elsewhere", rows: [
+            ExploreDetailRow(
+                systemImage: "arrow.up.left.and.arrow.down.right",
+                title: "In Verse by Verse",
+                detail: "Highlight, Favorite, Share, and a menu with the rest float under the verse."
+            )
+        ])
+    ]
+
     // MARK: Bible Study
 
     static let studyDetails: [ExploreDetailSection] = [
@@ -459,7 +598,7 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: "hand.tap",
                 title: "Study a Verse",
-                detail: "Touch and hold a verse to compare translations, see its Hebrew or Greek words, or open Chapter Insights and Scripture Connections."
+                detail: "Touch and hold a verse and tap More to compare translations, see its Hebrew or Greek words, or open Scripture Connections."
             ),
             ExploreDetailRow(
                 systemImage: "lightbulb",
@@ -486,7 +625,7 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: "highlighter",
                 title: "Verse Notes and Highlights",
-                detail: "In the reader, touch and hold a verse and choose Add Note or Highlight. They're gathered here with the rest."
+                detail: "In the reader, touch and hold a verse, then tap a color to highlight it or Note to write about it. They're gathered here with the rest."
             )
         ]),
         ExploreDetailSection(title: "Tags and Links", rows: [
@@ -503,7 +642,7 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: "text.magnifyingglass",
                 title: "Notes Mentioning a Verse",
-                detail: "In the reader, a verse's menu lists the notes that mention it."
+                detail: "In the reader, a verse's More menu lists the notes that mention it."
             )
         ]),
         ExploreDetailSection(title: "Take Them With You", rows: [
@@ -539,12 +678,22 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: PrayerFrequency.everySession.systemImage,
                 title: "Every Time or Next Time",
-                detail: "Keep a topic in every prayer, or just the next one. Next Time, Then Archive puts it away afterward."
+                detail: "Choose Every Time I Pray or Next Time I Pray. With Next Time, turn on Then Archive It to put the topic away afterward."
+            ),
+            ExploreDetailRow(
+                systemImage: PrayerFrequency.onlyWhenTriggered.systemImage,
+                title: "Only When I Choose It",
+                detail: "Keep a topic out of the automatic picks. It still comes up on its days or date, with a reminder, or when you choose it."
             ),
             ExploreDetailRow(
                 systemImage: "calendar",
                 title: "Days and Dates",
                 detail: "Have a topic come up on certain weekdays, once a month, or on a date, such as the day of a surgery."
+            ),
+            ExploreDetailRow(
+                systemImage: "bell",
+                title: "Prayer Reminders",
+                detail: "Tap the bell on the Prayer tab to set times to pray, each with its own lists or topics, or just a timer. Tapping a reminder starts that prayer, and it never shows what you're praying for. To add a topic to one, open the topic's When to Pray and choose Remind Me to Pray for This."
             )
         ]),
         ExploreDetailSection(title: "Answered and Archived", rows: [
@@ -569,6 +718,81 @@ extension ExploreSection {
                 systemImage: "lock.shield",
                 title: "Privacy",
                 detail: "Request titles stay off Home and widgets unless you turn them on in Settings › Prayer Privacy. To lock the app, touch and hold its icon and choose Require Face ID."
+            )
+        ])
+    ]
+
+    // MARK: Saved Verses
+
+    static let savedVersesDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Save and Find", rows: [
+            ExploreDetailRow(
+                systemImage: "heart",
+                title: "Favorite a Verse",
+                detail: "In the reader, touch and hold a verse and tap Favorite. Tap the heart again to remove it."
+            ),
+            ExploreDetailRow(
+                systemImage: "arrow.up.arrow.down",
+                title: "Sort",
+                detail: "Show your verses by Recently Saved or in Bible Order. Touch and hold one to open it in the Bible, copy, or share it."
+            )
+        ]),
+        ExploreDetailSection(title: "Memorize", rows: [
+            ExploreDetailRow(
+                systemImage: "rectangle.on.rectangle.angled",
+                title: "Flashcards",
+                detail: "Practice as Flashcards, at the top of Saved Verses, makes a deck of your verses. Tap a card to flip it."
+            ),
+            ExploreDetailRow(
+                systemImage: "square.stack",
+                title: "Three Ways to Practice",
+                detail: "Verse: see the reference and recite the verse. Reference: read the verse and name where it's from. Blanks: fill in the missing words."
+            ),
+            ExploreDetailRow(
+                systemImage: "checkmark",
+                title: "Again or Got It",
+                detail: "Got It sets a card aside as learned. Again sends it to the back of the deck to try once more."
+            )
+        ]),
+        ExploreDetailSection(title: "Keep Them in View", rows: [
+            ExploreDetailRow(
+                systemImage: "gamecontroller",
+                title: "Verse to Remember",
+                detail: "The Games tab shows one of your saved verses each day, to keep it fresh."
+            )
+        ])
+    ]
+
+    // MARK: Games
+
+    static let gamesDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "The Games", rows: [
+            ExploreDetailRow(
+                systemImage: "questionmark.bubble",
+                title: "Questions",
+                detail: "Trivia and Quiz test what you know. Countdown asks before time runs out, and Who has you guess the person."
+            ),
+            ExploreDetailRow(
+                systemImage: "textformat.abc",
+                title: "Words and Puzzles",
+                detail: "WORD, Hangman, Scramble, Word Search, and Crossword, all with words from the Bible, and Book Order for the books themselves."
+            )
+        ]),
+        ExploreDetailSection(title: "Keep Going", rows: [
+            ExploreDetailRow(
+                systemImage: "arrow.clockwise.heart",
+                title: "Review Round",
+                detail: "Questions you missed come back when they're due, up to 10 at a time."
+            ),
+            ExploreDetailRow(
+                systemImage: "sparkles",
+                title: "What to Play Next",
+                detail: "The top of the Games tab suggests a game, such as one from today's Daily Steps on Home."
+            ),
+            ExploreDetailRow(
+                systemImage: "chart.bar",
+                title: "Your Progress",
+                detail: "Each game shows how you're doing beside it. Stats › Game Stats has more."
             )
         ])
     ]
@@ -674,6 +898,31 @@ private struct ExploreRow: View {
     }
 }
 
+/// How many of Explore's features this device has tried, above the list.
+private struct ExploreProgressRow: View {
+    let tried: Int
+    let total: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(tried == total ? "You've tried them all" : "Features you've tried")
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Text("\(tried) of \(total)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            ProgressView(value: Double(tried), total: Double(max(total, 1)))
+                .tint(.green)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Tried \(tried) of \(total) features"))
+    }
+}
+
 /// A list row's tile beside its text, top-aligned so a long description doesn't center it.
 private struct ExploreRowLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -761,6 +1010,31 @@ struct ExploreDetailView: View {
 
                 if let feature = item.feature {
                     actions(for: feature)
+                } else if item.topic == .backup {
+                    // Not an `AppFeature`, but a push away in the same More stack.
+                    NavigationLink {
+                        SettingsBackupView()
+                    } label: {
+                        Label("Open Back Up & Restore", systemImage: "externaldrive")
+                            .font(.headline)
+                            .foregroundStyle(item.onTint)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(item.tint)
+                    .controlSize(.large)
+                } else if item.topic == .verseActions {
+                    // Opens the reader; the steps below say what to do there. The checkmark
+                    // waits until a verse's actions are actually opened.
+                    Button(action: AppFeatureLauncher.openReader) {
+                        Label("Open the Bible", systemImage: "book")
+                            .font(.headline)
+                            .foregroundStyle(item.onTint)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(item.tint)
+                    .controlSize(.large)
                 }
 
                 ExploreCard("How to Find It") {
@@ -886,7 +1160,8 @@ struct ExploreDetailView: View {
                         systemImage: card.systemImage,
                         tint: item.accent,
                         title: "Show on Home",
-                        detail: Text("The \(card.title) card")
+                        // Not "The …": a title such as Your Progress reads wrong after it.
+                        detail: Text("\(card.title) card")
                     )
                 }
                 .tint(item.tint)
@@ -1188,21 +1463,9 @@ private struct ExploreOptionLabel: View {
 private struct ExploreShortcutsCards: View {
     let tint: Color
 
-    /// The first phrase of each shortcut in `BibleAppShortcuts`. Keep the two in step.
-    private static let phrases: [LocalizedStringResource] = [
-        "Pray with The Bible",
-        "Continue reading in The Bible",
-        "Today's verse in The Bible",
-        "Open my prayer list in The Bible",
-        "Open my reading plan in The Bible",
-        "Read verse by verse in The Bible",
-        "Search in The Bible",
-        "Play a game in The Bible"
-    ]
-
     var body: some View {
         ExploreCard("Say to Siri") {
-            ForEach(Self.phrases, id: \.key) { phrase in
+            ForEach(ExploreSection.siriPhrases, id: \.key) { phrase in
                 ExploreOptionLabel(
                     systemImage: "mic.fill",
                     tint: tint,
@@ -1246,7 +1509,7 @@ private struct WidgetHelpSheet: View {
                 } header: {
                     Text("The Widgets")
                 } footer: {
-                    Text("To keep a verse on its widget, touch and hold the verse in the reader and choose Show on Widget.")
+                    Text("To keep a verse on its widget, touch and hold the verse in the reader, tap More, and choose Show on Widget.")
                 }
             }
             .navigationTitle("Add a Widget")

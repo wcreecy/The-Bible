@@ -1,11 +1,14 @@
 import Foundation
 
-/// A row on Explore the App: one of the app's features, or Siri & Shortcuts.
+/// A row on Explore the App: one of the app's features, or a topic that isn't one, such as
+/// Siri & Shortcuts.
 enum ExploreTopic: Hashable, Identifiable {
     case feature(AppFeature)
     case shortcuts
     /// Back Up & Restore, in Settings. Not an `AppFeature`, so it has no shortcut.
     case backup
+    /// The row of actions under a verse in the reader. Not an `AppFeature`: it needs a verse.
+    case verseActions
 
     var id: String { storageID }
 
@@ -15,6 +18,7 @@ enum ExploreTopic: Hashable, Identifiable {
         case .feature(let feature): feature.rawValue
         case .shortcuts: "shortcuts"
         case .backup: "backup"
+        case .verseActions: "verseActions"
         }
     }
 }

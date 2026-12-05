@@ -184,7 +184,7 @@ struct PrayerTopicRow: View {
                         .font(.caption)
                         .foregroundStyle(.teal)
                 } else if topic.isOnlyWhenTriggered {
-                    Label("Kept out of suggestions", systemImage: "hand.tap")
+                    Label("Only when I choose it", systemImage: "hand.tap")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

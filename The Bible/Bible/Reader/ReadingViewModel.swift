@@ -243,6 +243,7 @@ final class ReadingViewModel {
         menuVerse = verseNumber
         ReaderShortcutsTip().complete()
         ReaderVerseActionsTip().complete()
+        ExploreProgress.markTried(.verseActions)
         recordDirectEngagement(with: SeenVerseUpdate(
             bookName: currentBook.name,
             chapter: currentChapter.number,

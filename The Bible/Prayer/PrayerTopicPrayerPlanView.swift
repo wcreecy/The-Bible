@@ -52,130 +52,110 @@ struct PrayerTopicPrayerPlanView: View {
                     .foregroundStyle(next.onlyWhenChosen ? .secondary : .primary)
                     .contentTransition(.opacity)
                     .accessibilityIdentifier("prayerPlanNextLine")
+                // Chosen here, the option says so itself; from its list, it needs saying.
+                if next.onlyWhenChosen && frequency != .onlyWhenTriggered {
+                    Label(
+                        "Its list is kept out of suggestions, so it comes up only on its days or date, with a reminder, or when you choose it.",
+                        systemImage: "exclamationmark.circle"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("prayerPlanOnlyWhenChosenNotice")
+                }
             }
 
-            // No switch for the default: with all of these off, the topic comes up on its own.
+            // One choice, so it's shown as one: picking an option replaces the last.
             Section {
-                Toggle(isOn: switchBinding(for: .everySession)) {
-                    Label(PrayerFrequency.everySession.title, systemImage: PrayerFrequency.everySession.systemImage)
-                }
-                .accessibilityIdentifier("prayerPlanEveryTimeToggle")
-
-                Toggle(isOn: nextTimeBinding) {
-                    Label(PrayerFrequency.nextSession.title, systemImage: PrayerFrequency.nextSession.systemImage)
-                }
-                .accessibilityIdentifier("prayerPlanNextTimeToggle")
-
+                option(.rotation, detail: regularEstimate ?? String(localized: "Takes turns with your other topics, so each gets its turn."))
+                option(.everySession, detail: String(localized: "Part of every prayer, whatever you pray through."))
+                option(.nextSession, detail: frequency == .once
+                       ? String(localized: "Part of your next prayer, then moved to Archived.")
+                       : String(localized: "Part of your next prayer, then back to taking turns."))
                 if frequency == .nextSession || frequency == .once {
-                    Toggle(isOn: switchBinding(for: .once, offValue: .nextSession)) {
-                        Label("Then Archive", systemImage: "archivebox")
+                    Toggle(isOn: Binding(
+                        get: { frequency == .once },
+                        set: { isOn in withAnimation { frequency = isOn ? .once : .nextSession } }
+                    )) {
+                        Label("Then Archive It", systemImage: "archivebox")
                     }
-                    .padding(.leading, 28)
+                    .padding(.leading, 40)
                     .accessibilityIdentifier("prayerPlanThenArchiveToggle")
                 }
-
-                Toggle(isOn: switchBinding(for: .onlyWhenTriggered)) {
-                    Label(PrayerFrequency.onlyWhenTriggered.title, systemImage: PrayerFrequency.onlyWhenTriggered.systemImage)
-                }
-                .accessibilityIdentifier("prayerPlanKeepOutToggle")
-
+                option(.onlyWhenTriggered, detail: String(localized: "Comes up only on its days or date, with a reminder, or when you choose it."))
             } header: {
                 Text("How Often")
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(frequency.explanation)
-                    if let regularEstimate {
-                        Text(regularEstimate)
-                            .accessibilityIdentifier("prayerPlanRegularEstimate")
-                    }
-                    if fillsSuggestions {
-                        Label(
-                            "With this one, your suggestions hold only topics set to Every Time I Pray and lists set to every topic, so no others get a turn.",
-                            systemImage: "exclamationmark.circle"
-                        )
-                        .foregroundStyle(.orange)
-                    }
-                    if next.onlyWhenChosen {
-                        Label(
-                            frequency == .onlyWhenTriggered
-                                ? "This topic won’t come up on its own. Add days, a date, or a reminder below, or choose it when you pray."
-                                : "Its list is kept out of suggestions, so this topic won’t come up on its own. Add days, a date, or a reminder below, or choose it when you pray.",
-                            systemImage: "exclamationmark.circle"
-                        )
-                        .foregroundStyle(.orange)
-                        .accessibilityIdentifier("prayerPlanOnlyWhenChosenNotice")
-                    }
+                if fillsSuggestions {
+                    Label(
+                        "Your Every Time I Pray topics already fill each prayer, so topics that take turns won’t get one.",
+                        systemImage: "exclamationmark.circle"
+                    )
+                    .foregroundStyle(.orange)
                 }
             }
 
-            Section {
-                Toggle(isOn: daysBinding) {
-                    Label("On Certain Days", systemImage: "repeat")
-                }
-                .disabled(frequency == .everySession)
-                .accessibilityIdentifier("prayerPlanCertainDaysToggle")
-                if daysBinding.wrappedValue && frequency != .everySession {
-                    Picker("Repeats", selection: repeatsMonthlyBinding) {
-                        Text("Weekly").tag(false)
-                        Text("Monthly").tag(true)
+            // Every Time I Pray is already part of every prayer, so days and dates add nothing.
+            if frequency != .everySession {
+                Section {
+                    Toggle(isOn: daysBinding) {
+                        Label("On Certain Days", systemImage: "repeat")
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("prayerPlanRepeatsPicker")
+                    .accessibilityIdentifier("prayerPlanCertainDaysToggle")
+                    if daysBinding.wrappedValue {
+                        Picker("Repeats", selection: repeatsMonthlyBinding) {
+                            Text("Weekly").tag(false)
+                            Text("Monthly").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("prayerPlanRepeatsPicker")
 
-                    if let monthlyRule = monthly {
-                        Picker("Which", selection: Binding(
-                            get: { monthlyRule.ordinal },
-                            set: { monthly?.ordinal = $0 }
-                        )) {
-                            ForEach(MonthlyWeekday.ordinals, id: \.self) { ordinal in
-                                Text(MonthlyWeekday.ordinalName(ordinal)).tag(ordinal)
+                        if let monthlyRule = monthly {
+                            Picker("Which", selection: Binding(
+                                get: { monthlyRule.ordinal },
+                                set: { monthly?.ordinal = $0 }
+                            )) {
+                                ForEach(MonthlyWeekday.ordinals, id: \.self) { ordinal in
+                                    Text(MonthlyWeekday.ordinalName(ordinal)).tag(ordinal)
+                                }
                             }
-                        }
-                        Picker("Day", selection: Binding(
-                            get: { monthlyRule.weekday },
-                            set: { monthly?.weekday = $0 }
-                        )) {
-                            ForEach(1...7, id: \.self) { weekday in
-                                Text(Calendar.current.weekdaySymbols[weekday - 1]).tag(weekday)
+                            Picker("Day", selection: Binding(
+                                get: { monthlyRule.weekday },
+                                set: { monthly?.weekday = $0 }
+                            )) {
+                                ForEach(1...7, id: \.self) { weekday in
+                                    Text(Calendar.current.weekdaySymbols[weekday - 1]).tag(weekday)
+                                }
                             }
+                        } else {
+                            PrayerWeekdayPicker(
+                                weekdays: $weekdays,
+                                title: nil,
+                                noDaysHint: "Choose the days to pray for it.",
+                                daysHint: nil
+                            )
+                            HStack(spacing: 8) {
+                                Button("Weekdays") { withAnimation { weekdays = Set(2...6) } }
+                                Button("Weekends") { withAnimation { weekdays = [1, 7] } }
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
                         }
-                    } else {
-                        PrayerWeekdayPicker(
-                            weekdays: $weekdays,
-                            title: nil,
-                            noDaysHint: "Choose the days to pray for it.",
-                            daysHint: daysHint
-                        )
-                        HStack(spacing: 8) {
-                            Button("Weekdays") { withAnimation { weekdays = Set(2...6) } }
-                            Button("Weekends") { withAnimation { weekdays = [1, 7] } }
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
                     }
-                }
 
-                Toggle(isOn: $hasEventDate.animation()) {
-                    Label("On a Date", systemImage: "calendar")
-                }
-                if hasEventDate {
-                    DatePicker("Date", selection: $eventDate, displayedComponents: .date)
-                    Toggle(isOn: $archivesAfterDate.animation()) {
-                        Label("Archive After This Date", systemImage: "archivebox")
+                    Toggle(isOn: $hasEventDate.animation()) {
+                        Label("On a Date", systemImage: "calendar")
                     }
-                    .accessibilityIdentifier("prayerPlanArchiveAfterDateToggle")
-                }
-            } header: {
-                Text("Other Times to Pray")
-            } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    if frequency == .everySession {
-                        Text("Days aren’t needed: it’s already part of every time you pray.")
-                    } else if let monthly {
-                        Text(monthlyHint(monthly))
+                    if hasEventDate {
+                        DatePicker("Date", selection: $eventDate, displayedComponents: .date)
+                        Toggle(isOn: $archivesAfterDate.animation()) {
+                            Label("Archive After This Date", systemImage: "archivebox")
+                        }
+                        .accessibilityIdentifier("prayerPlanArchiveAfterDateToggle")
                     }
-                    Text(dateFooter)
-                    Text("These change when it comes up as you pray, without a notification. For one, add a reminder below.")
+                } header: {
+                    Text("Also")
+                } footer: {
+                    Text(alsoFooter)
                 }
             }
 
@@ -213,9 +193,9 @@ struct PrayerTopicPrayerPlanView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if hasReminders {
-                        Text("When a reminder you turn on goes off, this topic is part of that prayer, along with whatever else the reminder prays for. Reminders are shared, so changing one’s time changes it for every topic it includes.")
+                        Text("When one of these goes off, this topic is part of that prayer. Reminders are shared, so changing one changes it for every topic it includes.")
                     } else {
-                        Text("Get a notification at a time you choose, and this topic is part of that prayer. Days and dates above don’t send one.")
+                        Text("Get a notification at a time you choose, and this topic is part of that prayer.")
                     }
                     if !canCreateReminder {
                         Text("You can have up to \(PrayerReminderStore.maxCount) reminders.")
@@ -306,62 +286,63 @@ struct PrayerTopicPrayerPlanView: View {
         )
     }
 
-    /// "Every Third Sunday, and on its own the rest of the month." with a note for a fifth
-    /// weekday, which some months don't have.
-    private func monthlyHint(_ rule: MonthlyWeekday) -> String {
-        let when: String = switch frequency {
-        case .onlyWhenTriggered: String(localized: "\(rule.summary()), only on that day, since it’s kept out of suggestions.")
-        case .nextSession, .once: String(localized: "After the next time you pray, every time you pray on the \(MonthlyWeekday.ordinalName(rule.ordinal).lowercased()) \(Calendar.current.weekdaySymbols[rule.weekday - 1]).")
-        case .rotation, .everySession: String(localized: "\(rule.summary()), and on its own the rest of the month.")
+    /// One sentence for days and dates, which mean the same whatever How Often says: on them,
+    /// the topic is part of every prayer. Only reminders send a notification.
+    private var alsoFooter: String {
+        var parts: [String] = []
+        if let monthly {
+            parts.append(monthly.skipsSomeMonths
+                ? String(localized: "\(monthly.summary()). Months without a fifth \(Calendar.current.weekdaySymbols[monthly.weekday - 1]) are skipped.")
+                : "\(monthly.summary()).")
         }
-        guard rule.skipsSomeMonths else { return when }
-        return when + " " + String(localized: "Months without a fifth \(Calendar.current.weekdaySymbols[rule.weekday - 1]) are skipped.")
-    }
-
-    /// What the chosen days do, which depends on the switches above.
-    private var daysHint: LocalizedStringKey {
-        switch frequency {
-        case .onlyWhenTriggered:
-            "Only on these days, since it’s kept out of suggestions."
-        case .nextSession, .once:
-            "After the next time you pray, every time you pray on these days."
-        case .rotation, .everySession:
-            "Every time you pray on these days, and on its own the rest of the week."
-        }
-    }
-
-    private var dateFooter: String {
-        guard hasEventDate else {
-            return String(localized: "Add a date for something happening on a certain day, such as a surgery or an interview.")
-        }
-        guard archivesAfterDate else {
-            return String(localized: "Comes up from a few days before this date until the day after.")
-        }
-        let lastDay = Calendar.current.date(byAdding: .day, value: 1, to: eventDate) ?? eventDate
-        let day = lastDay.formatted(.dateTime.month(.abbreviated).day())
-        return String(localized: "Comes up from a few days before this date, then moves to Archived after \(day). Its history is kept.")
-    }
-
-    /// A switch that's on while `frequency` is `value`. Turning it on chooses `value`, which
-    /// turns the others off; turning it off goes back to `offValue`, the automatic default
-    /// unless given.
-    private func switchBinding(for value: PrayerFrequency, offValue: PrayerFrequency = .rotation) -> Binding<Bool> {
-        Binding(
-            get: { frequency == value },
-            set: { isOn in
-                withAnimation { frequency = isOn ? value : offValue }
+        if hasEventDate {
+            if archivesAfterDate {
+                let lastDay = Calendar.current.date(byAdding: .day, value: 1, to: eventDate) ?? eventDate
+                let day = lastDay.formatted(.dateTime.month(.abbreviated).day())
+                parts.append(String(localized: "It comes up from a few days before the date, then moves to Archived after \(day)."))
+            } else {
+                parts.append(String(localized: "It comes up from a few days before the date until the day after."))
             }
-        )
+        }
+        parts.append(String(localized: "On its days and date it’s part of every prayer. These don’t send a notification; a reminder below does."))
+        return parts.joined(separator: " ")
     }
 
-    /// Next Time I Pray stays on while Then Archive is on beneath it.
-    private var nextTimeBinding: Binding<Bool> {
-        Binding(
-            get: { frequency == .nextSession || frequency == .once },
-            set: { isOn in
-                withAnimation { frequency = isOn ? .nextSession : .rotation }
+    /// A pick-one row for How Often: a checkmark when chosen, and a line saying what it does.
+    /// Next Time I Pray stays chosen while Then Archive It is on beneath it.
+    private func option(_ value: PrayerFrequency, detail: String) -> some View {
+        let isSelected = frequency == value || (value == .nextSession && frequency == .once)
+        return Button {
+            Haptics.selection()
+            withAnimation { frequency = value }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: value.systemImage)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(value.title)
+                        .foregroundStyle(.primary)
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.opacity)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(true)
             }
-        )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("prayerPlanOption-\(value.rawValue)")
     }
 
     private var hasReminders: Bool {

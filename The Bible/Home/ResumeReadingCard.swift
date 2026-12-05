@@ -23,6 +23,7 @@ struct ResumeReadingCard: View {
                 ) {
                     VStack(alignment: .leading, spacing: usesCompactLayout ? 10 : 12) {
                         Button {
+                            ExploreProgress.markTried(.continueReading)
                             let destination = target.destination
                             onOpen(destination.bookName, destination.chapterNumber, destination.verseNumber)
                         } label: {
