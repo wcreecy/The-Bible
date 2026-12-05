@@ -59,7 +59,7 @@ enum AppSettingsReset {
         ] + HomeLayoutStore.retiredReaderPanelKeys
         homeLayoutKeys.forEach(defaults.removeObject(forKey:))
 
-        for tab in AppTab.allCases {
+        for tab in AppBackgroundPage.allCases {
             defaults.set(
                 AppBackgroundMode.defaultStyle.rawValue,
                 forKey: AppBackgroundStorage.modeKey(for: tab)

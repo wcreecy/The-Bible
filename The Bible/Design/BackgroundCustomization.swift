@@ -18,8 +18,17 @@ enum AppBackgroundMode: String, CaseIterable, Identifiable {
     }
 }
 
-extension AppTab: Identifiable {
-    var id: Int { rawValue }
+/// A page with its own customizable background. Separate from `AppTab` because Notes keeps its
+/// background after moving from the tab bar into More.
+enum AppBackgroundPage: String, CaseIterable, Identifiable {
+    // Raw values are part of the saved background keys; don't change them.
+    case home
+    case bible
+    case notes
+    case games
+    case more
+
+    var id: String { rawValue }
 
     var title: LocalizedStringResource {
         switch self {
@@ -33,16 +42,16 @@ extension AppTab: Identifiable {
 }
 
 enum AppBackgroundStorage {
-    static func modeKey(for tab: AppTab) -> String {
-        "background.mode.\(tab.name)"
+    static func modeKey(for tab: AppBackgroundPage) -> String {
+        "background.mode.\(tab.rawValue)"
     }
 
-    static func colorKey(for tab: AppTab) -> String {
-        "background.color.\(tab.name)"
+    static func colorKey(for tab: AppBackgroundPage) -> String {
+        "background.color.\(tab.rawValue)"
     }
 
-    static func photoKey(for tab: AppTab) -> String {
-        "background.photo.\(tab.name)"
+    static func photoKey(for tab: AppBackgroundPage) -> String {
+        "background.photo.\(tab.rawValue)"
     }
 
     /// Longest edge, in pixels, kept for a background photo. It covers the largest iPad
@@ -65,7 +74,7 @@ enum AppBackgroundStorage {
     /// Deletes saved photos that no page uses any more. "Apply to All Pages" shares one file
     /// between every page, so a photo is kept while any page still points at it.
     static func removeUnusedPhotos(defaults: UserDefaults = .standard) {
-        let inUse = Set(AppTab.allCases.compactMap { defaults.string(forKey: photoKey(for: $0)) })
+        let inUse = Set(AppBackgroundPage.allCases.compactMap { defaults.string(forKey: photoKey(for: $0)) })
         guard let directory = try? backgroundsDirectory(),
               let files = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else {
             return
@@ -114,7 +123,7 @@ enum AppBackgroundStorage {
     /// Repairs a photo preference whose device-local file was removed or not restored.
     @discardableResult
     static func repairMissingPhotoSelection(
-        for tab: AppTab,
+        for tab: AppBackgroundPage,
         defaults: UserDefaults = .standard
     ) -> Bool {
         let modeKey = modeKey(for: tab)
@@ -180,7 +189,7 @@ enum AppBackgroundStorage {
 }
 
 struct AppBackgroundView: View {
-    let tab: AppTab
+    let tab: AppBackgroundPage
     let defaultImageName: String?
     let extendsIntoSafeArea: Bool
 
@@ -191,7 +200,7 @@ struct AppBackgroundView: View {
     private var backgroundSelectionID: String { "\(modeRaw)|\(photoFileName)" }
 
     init(
-        tab: AppTab,
+        tab: AppBackgroundPage,
         defaultImageName: String? = nil,
         extendsIntoSafeArea: Bool = true
     ) {
@@ -305,12 +314,12 @@ private extension UIImage {
 }
 
 struct SettingsBackgroundSection: View {
-    @State private var selectedTab: AppTab = .home
+    @State private var selectedTab: AppBackgroundPage = .home
 
     var body: some View {
         Section {
             Picker("Page", selection: $selectedTab) {
-                ForEach(AppTab.allCases) { tab in
+                ForEach(AppBackgroundPage.allCases) { tab in
                     Text(tab.title).tag(tab)
                 }
             }
@@ -328,7 +337,7 @@ struct SettingsBackgroundSection: View {
 }
 
 struct BackgroundEditor: View {
-    let tab: AppTab
+    let tab: AppBackgroundPage
     let showsApplyToAllPages: Bool
 
     @AppStorage private var modeRaw: String
@@ -339,7 +348,7 @@ struct BackgroundEditor: View {
     @State private var errorMessage: String?
     @State private var isConfirmingApplyToAll = false
 
-    init(tab: AppTab, showsApplyToAllPages: Bool = true) {
+    init(tab: AppBackgroundPage, showsApplyToAllPages: Bool = true) {
         self.tab = tab
         self.showsApplyToAllPages = showsApplyToAllPages
         _modeRaw = AppStorage(
@@ -461,7 +470,7 @@ struct BackgroundEditor: View {
     }
 
     private func applyBackgroundToAllPages() {
-        for destinationTab in AppTab.allCases {
+        for destinationTab in AppBackgroundPage.allCases {
             UserDefaults.standard.set(modeRaw, forKey: AppBackgroundStorage.modeKey(for: destinationTab))
             UserDefaults.standard.set(colorHex, forKey: AppBackgroundStorage.colorKey(for: destinationTab))
             UserDefaults.standard.set(photoFileName, forKey: AppBackgroundStorage.photoKey(for: destinationTab))
@@ -469,13 +478,13 @@ struct BackgroundEditor: View {
         AppBackgroundStorage.removeUnusedPhotos()
     }
 
-    private func defaultImageName(for tab: AppTab) -> String? {
+    private func defaultImageName(for tab: AppBackgroundPage) -> String? {
         nil
     }
 }
 
 private struct BackgroundPreview: View {
-    let tab: AppTab
+    let tab: AppBackgroundPage
     let defaultImageName: String?
 
     var body: some View {

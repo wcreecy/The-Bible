@@ -59,7 +59,6 @@ enum AppTips {
         WordleReuseLetterTip(),
         StatsGenreTip(),
         VerseByVerseTip(),
-        PrayerListTip(),
         GuidedPrayerTip()
     ]
 
@@ -315,15 +314,6 @@ struct VerseByVerseTip: AppTip {
             #Rule(Self.chapterOpened) { $0.donations.count >= 3 }
         ]
     }
-}
-
-/// Points out the Prayer List in More, where it's otherwise easy to miss.
-struct PrayerListTip: AppTip {
-    var title: Text { Text("Keep a prayer list") }
-    var message: Text? {
-        Text("Save the people and needs you're praying for, group them into lists, and mark prayers answered.")
-    }
-    var image: Image? { Image(systemName: "hands.sparkles") }
 }
 
 /// Shown on the Prayer List once there's something to pray through.

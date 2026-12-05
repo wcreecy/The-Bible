@@ -25,8 +25,10 @@ final class AppRouter {
     enum Destination: Equatable {
         case tab(AppTab)
         case favorites
-        /// The Prayer List in the More tab, such as from an earlier version's prayer reminder.
+        /// The Prayer tab, such as from an earlier version's prayer reminder.
         case prayerList
+        /// Notes, in the More tab.
+        case notes
         /// Starts what a prayer reminder is for. `kind` is a long-press button's choice; nil
         /// starts the reminder's own.
         case prayerReminder(id: UUID, kind: PrayerReminder.Kind?)
@@ -59,7 +61,8 @@ final class AppRouter {
         var targetTab: AppTab? {
             switch self {
             case .tab(let tab): tab
-            case .favorites, .prayerList, .settings, .stats: .more
+            case .prayerList: .prayer
+            case .favorites, .notes, .settings, .stats: .more
             case .bibleReference, .bibleSearch, .bibleStudy, .bibleStudyDestination: .bible
             case .gameStart: .games
             case .readingPlan: .home

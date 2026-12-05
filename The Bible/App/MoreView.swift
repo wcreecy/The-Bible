@@ -5,8 +5,8 @@ enum MoreDestination: Hashable {
     case explore
     /// A feature's page within Explore the App.
     case exploreTopic(ExploreTopic)
+    case notes
     case favorites
-    case prayerList
     case stats
     case settings
 }
@@ -24,14 +24,13 @@ struct MoreView: View {
             .listRowBackground(HeroCardListRowBackground())
 
             Section {
+                NavigationLink(value: MoreDestination.notes) {
+                    Label("Notes", systemImage: "note.text")
+                }
+
                 NavigationLink(value: MoreDestination.favorites) {
                     Label("Saved Verses", systemImage: "heart")
                 }
-
-                NavigationLink(value: MoreDestination.prayerList) {
-                    Label("Prayer List", systemImage: "hands.sparkles")
-                }
-                .popoverTip(PrayerListTip(), arrowEdge: .top)
 
                 NavigationLink(value: MoreDestination.stats) {
                     Label("Stats", systemImage: "chart.bar")
@@ -75,10 +74,10 @@ struct MoreView: View {
                 if let item = ExploreSection.item(for: topic) {
                     ExploreDetailView(item: item)
                 }
+            case .notes:
+                NotesView()
             case .favorites:
                 FavoritesView()
-            case .prayerList:
-                PrayerListView()
             case .stats:
                 StatsView()
             case .settings:

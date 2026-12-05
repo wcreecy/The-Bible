@@ -25,7 +25,6 @@ enum Route: Hashable {
     case readingPlanDay(planID: String, day: Int)
     case customReadingPlanBuilder(book: String?)
     case readingPlanSeries(String)
-    case prayerList
 }
 
 struct BibleReaderLocation: Hashable {

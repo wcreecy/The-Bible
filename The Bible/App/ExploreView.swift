@@ -62,6 +62,9 @@ struct ExploreItem: Identifiable {
     var steps: [ExploreStep] = []
     /// The steps on a full-width iPad, where they differ.
     var regularSteps: [ExploreStep]? = nil
+    /// The closer look in Feature in Detail, at the bottom of the page. Only features with
+    /// more to them than their summary has room for have one.
+    var details: [ExploreDetailSection] = []
 
     var id: ExploreTopic { topic }
 
@@ -86,6 +89,42 @@ struct ExploreItem: Identifiable {
 struct ExploreStep {
     let title: LocalizedStringResource
     var systemImage: String? = nil
+}
+
+/// A group in a feature's Feature in Detail, such as "What You Can Search For".
+struct ExploreDetailSection {
+    let title: LocalizedStringResource
+    let rows: [ExploreDetailRow]
+}
+
+/// One thing a feature does, explained, with things to try where they show it best.
+struct ExploreDetailRow {
+    let systemImage: String
+    let title: LocalizedStringResource
+    let detail: LocalizedStringResource
+    var examples: [ExploreExample] = []
+}
+
+/// Something to try from a feature's page: a search to run, or a study page to open.
+/// `ExploreDetailTests` checks that each one still shows what its row promises.
+struct ExploreExample: Hashable {
+    enum Action: Hashable {
+        /// Searches for `title`, which shows off this kind of search.
+        case search(BibleSearchKind)
+        case study(AppRouter.StudyDestination)
+    }
+
+    let title: String
+    let action: Action
+
+    /// A kind of search's examples, as searches to try.
+    static func searches(_ kind: BibleSearchKind) -> [ExploreExample] {
+        kind.examples.map { ExploreExample(title: $0, action: .search(kind)) }
+    }
+
+    static func study(_ title: String, _ destination: AppRouter.StudyDestination) -> ExploreExample {
+        ExploreExample(title: title, action: .study(destination))
+    }
 }
 
 enum ExploreSection: String, CaseIterable, Identifiable {
@@ -175,7 +214,8 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     steps: [
                         ExploreStep(title: "Bible", systemImage: "book"),
                         ExploreStep(title: "The magnifying glass at the top", systemImage: "magnifyingglass")
-                    ]
+                    ],
+                    details: Self.searchDetails
                 )
             ]
         case .study:
@@ -196,7 +236,8 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     regularSteps: [
                         ExploreStep(title: "Bible", systemImage: "book"),
                         ExploreStep(title: "Bible Study, in the sidebar", systemImage: "text.book.closed")
-                    ]
+                    ],
+                    details: Self.studyDetails
                 )
             ]
         case .keep:
@@ -206,11 +247,13 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Notes",
                     detail: "Write notes with #tags. References such as John 3:16 become links to the verse.",
                     systemImage: "note.text",
-                    path: Text("The Notes tab"),
+                    path: Text("More › Notes"),
                     tint: .yellow,
                     steps: [
-                        ExploreStep(title: "The Notes tab", systemImage: "highlighter")
-                    ]
+                        ExploreStep(title: "More", systemImage: "ellipsis.circle"),
+                        ExploreStep(title: "Notes", systemImage: "note.text")
+                    ],
+                    details: Self.notesDetails
                 ),
                 ExploreItem(
                     topic: .feature(.savedVerses),
@@ -225,6 +268,20 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                         ExploreStep(title: "More", systemImage: "ellipsis.circle"),
                         ExploreStep(title: "Saved Verses", systemImage: "heart")
                     ]
+                ),
+                ExploreItem(
+                    topic: .backup,
+                    title: "Back Up & Restore",
+                    detail: "Save your notes, prayer lists, reading plans, and more to a file you keep, and bring them back anytime.",
+                    systemImage: "externaldrive",
+                    path: Text("More › Settings › Back Up & Restore"),
+                    tint: .gray,
+                    steps: [
+                        ExploreStep(title: "More", systemImage: "ellipsis.circle"),
+                        ExploreStep(title: "Settings", systemImage: "gear"),
+                        ExploreStep(title: "Back Up & Restore", systemImage: "externaldrive")
+                    ],
+                    details: Self.backupDetails
                 )
             ]
         case .pray:
@@ -234,26 +291,25 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     title: "Prayer List",
                     detail: "Keep the people and needs you're praying for, and mark prayers answered.",
                     systemImage: "hands.sparkles",
-                    path: Text("More › Prayer List"),
+                    path: Text("The Prayer tab"),
                     siriPhrase: "Open my prayer list in The Bible",
                     tint: .purple,
                     steps: [
-                        ExploreStep(title: "More", systemImage: "ellipsis.circle"),
-                        ExploreStep(title: "Prayer List", systemImage: "hands.sparkles")
-                    ]
+                        ExploreStep(title: "The Prayer tab", systemImage: "hands.sparkles")
+                    ],
+                    details: Self.prayerListDetails
                 ),
                 ExploreItem(
                     topic: .feature(.guidedPrayer),
                     title: "Guided Prayer",
                     detail: "Pray through your list one topic at a time, each with a verse, with an optional timer.",
                     systemImage: "list.bullet.rectangle",
-                    path: Text("More › Prayer List › Prepare to Pray"),
+                    path: Text("Prayer › Prepare to Pray"),
                     widget: "The Guided Prayer widget, and the Start Prayer control on the Lock Screen and in Control Center, begin a prayer in one tap.",
                     siriPhrase: "Pray with The Bible",
                     tint: .purple,
                     steps: [
-                        ExploreStep(title: "More", systemImage: "ellipsis.circle"),
-                        ExploreStep(title: "Prayer List", systemImage: "hands.sparkles"),
+                        ExploreStep(title: "The Prayer tab", systemImage: "hands.sparkles"),
                         ExploreStep(title: "Prepare to Pray", systemImage: "list.bullet.rectangle")
                     ]
                 )
@@ -299,6 +355,274 @@ enum ExploreSection: String, CaseIterable, Identifiable {
             ]
         }
     }
+}
+
+// MARK: - Feature in Detail
+
+// Each page's closer look. This text describes the app by hand, so update it when a feature
+// changes. `ExploreDetailTests` checks that every example still shows what its row promises.
+extension ExploreSection {
+    // MARK: Search
+
+    static let searchDetails: [ExploreDetailSection] = [searchKinds, narrowingSearch, otherWaysToSearch]
+
+    /// Also the search screen's "What Can I Search For?" sheet.
+    static let searchKinds = ExploreDetailSection(title: "What You Can Search For", rows: [
+        ExploreDetailRow(
+            systemImage: BibleSearchKind.reference.systemImage,
+            title: BibleSearchKind.reference.title,
+            detail: "Type a book and chapter, and a verse if you want one. Short names work too, such as Jn or 1 Cor. The passage comes first, ready to open.",
+            examples: ExploreExample.searches(.reference)
+        ),
+        ExploreDetailRow(
+            systemImage: BibleSearchKind.words.systemImage,
+            title: BibleSearchKind.words.title,
+            detail: "Finds verses with every word you type, in any order. The start of a word is enough: forgiv finds forgive, forgiven, and forgiveness.",
+            examples: ExploreExample.searches(.words)
+        ),
+        ExploreDetailRow(
+            systemImage: BibleSearchKind.topic.systemImage,
+            title: BibleSearchKind.topic.title,
+            detail: "Named stories and teachings appear above the verses. Tap one to read its passage.",
+            examples: ExploreExample.searches(.topic)
+        ),
+        ExploreDetailRow(
+            systemImage: BibleSearchKind.originalWord.systemImage,
+            title: BibleSearchKind.originalWord.title,
+            detail: "Finds every verse that uses a word from the original text: by its Strong's number, in Greek or Hebrew letters, or spelled in English letters.",
+            examples: ExploreExample.searches(.originalWord)
+        )
+    ])
+
+    /// Also the search screen's "What Can I Search For?" sheet.
+    static let narrowingSearch = ExploreDetailSection(title: "Narrow It Down", rows: [
+        ExploreDetailRow(
+            systemImage: "line.3.horizontal.decrease",
+            title: "One Testament or One Book",
+            detail: "The choices under the search field search the whole Bible, the Old or New Testament, or a single book."
+        ),
+        ExploreDetailRow(
+            systemImage: "clock.arrow.circlepath",
+            title: "Recent Searches",
+            detail: "Searches you open a verse from wait under the field, ready to run again. Clear them in Settings › Delete Data."
+        )
+    ])
+
+    private static let otherWaysToSearch = ExploreDetailSection(title: "Other Ways In", rows: [
+        ExploreDetailRow(
+            systemImage: "house",
+            title: "From Home",
+            detail: "The search field at the top of Home shows matches as you type. Tap its magnifying glass for the full search."
+        ),
+        ExploreDetailRow(
+            systemImage: "book",
+            title: "While Reading",
+            detail: "Tap the magnifying glass at the top of the reader."
+        )
+    ])
+
+    // MARK: Bible Study
+
+    static let studyDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "What's in Bible Study", rows: [
+            ExploreDetailRow(
+                systemImage: "text.book.closed",
+                title: "Book Overviews",
+                detail: "For every book: who wrote it and why, when and where, the key people, how to read it, and how it builds on earlier books and looks ahead.",
+                examples: [
+                    .study("Genesis", .bookOverview(bookName: "Genesis")),
+                    .study("John", .bookOverview(bookName: "John"))
+                ]
+            ),
+            ExploreDetailRow(
+                systemImage: "lightbulb",
+                title: "Chapter Insights",
+                detail: "For every chapter: a summary, where it fits in the story, the people and themes, the historical background, and related verses.",
+                examples: [
+                    .study("Psalm 23", .chapterInsights(bookName: "Psalms", chapterNumber: 23)),
+                    .study("Romans 8", .chapterInsights(bookName: "Romans", chapterNumber: 8))
+                ]
+            ),
+            ExploreDetailRow(
+                systemImage: "arrow.triangle.branch",
+                title: "Scripture Connections",
+                detail: "Curated links between passages that shed light on each other. Save the ones you want to come back to."
+            ),
+            ExploreDetailRow(
+                systemImage: "character.book.closed",
+                title: "Word Study",
+                detail: "The Hebrew or Greek word behind the English, with what it means and where else it's used. Search finds every verse with a word, too.",
+                examples: [ExploreExample(title: "G3056", action: .search(.originalWord))]
+            )
+        ]),
+        ExploreDetailSection(title: "From the Reader", rows: [
+            ExploreDetailRow(
+                systemImage: "hand.tap",
+                title: "Study a Verse",
+                detail: "Touch and hold a verse to compare translations, see its Hebrew or Greek words, or open Chapter Insights and Scripture Connections."
+            ),
+            ExploreDetailRow(
+                systemImage: "lightbulb",
+                title: "Study This Chapter",
+                detail: "Chapter Insights is in the reader's \u{2026} menu, or behind the lightbulb at the top on a larger screen."
+            )
+        ])
+    ]
+
+    // MARK: Notes
+
+    static let notesDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Kinds of Notes", rows: [
+            ExploreDetailRow(
+                systemImage: "note.text",
+                title: "Your Own Notes",
+                detail: "Anything you want to write down: a study, a reflection, a list. Tap + to start one."
+            ),
+            ExploreDetailRow(
+                systemImage: "person.wave.2",
+                title: "Sermon Notes",
+                detail: "A note with the speaker, the church or location, and the date. Choose Sermon Note from +."
+            ),
+            ExploreDetailRow(
+                systemImage: "highlighter",
+                title: "Verse Notes and Highlights",
+                detail: "In the reader, touch and hold a verse and choose Add Note or Highlight. They're gathered here with the rest."
+            )
+        ]),
+        ExploreDetailSection(title: "Tags and Links", rows: [
+            ExploreDetailRow(
+                systemImage: "number",
+                title: "#Tags",
+                detail: "Type # and a word anywhere in a note to tag it. Filter your notes by a tag, or rename and remove tags with Manage Tags."
+            ),
+            ExploreDetailRow(
+                systemImage: "link",
+                title: "Scripture Links",
+                detail: "References such as John 3:16 become links. Tap one to preview the verse."
+            ),
+            ExploreDetailRow(
+                systemImage: "text.magnifyingglass",
+                title: "Notes Mentioning a Verse",
+                detail: "In the reader, a verse's menu lists the notes that mention it."
+            )
+        ]),
+        ExploreDetailSection(title: "Take Them With You", rows: [
+            ExploreDetailRow(
+                systemImage: "square.and.arrow.up",
+                title: "Share or Export",
+                detail: "Share a single note, or choose Export All Notes from the \u{2026} menu for one Markdown file of them all."
+            )
+        ])
+    ]
+
+    // MARK: Prayer List
+
+    static let prayerListDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Organize", rows: [
+            ExploreDetailRow(
+                systemImage: "list.bullet",
+                title: "Lists",
+                detail: "Group topics into lists such as Family, Church, or Personal. A list's \u{2026} menu renames, reorders, or shares it."
+            ),
+            ExploreDetailRow(
+                systemImage: "text.badge.plus",
+                title: "Add Several at Once",
+                detail: "Add Several Topics takes a whole list, one topic per line, and shows a preview before anything is saved."
+            )
+        ]),
+        ExploreDetailSection(title: "When to Pray", rows: [
+            ExploreDetailRow(
+                systemImage: PrayerFrequency.rotation.systemImage,
+                title: "Automatic",
+                detail: "A few topics come up each time you pray, so every topic gets its turn."
+            ),
+            ExploreDetailRow(
+                systemImage: PrayerFrequency.everySession.systemImage,
+                title: "Every Time or Next Time",
+                detail: "Keep a topic in every prayer, or just the next one. Next Time, Then Archive puts it away afterward."
+            ),
+            ExploreDetailRow(
+                systemImage: "calendar",
+                title: "Days and Dates",
+                detail: "Have a topic come up on certain weekdays, once a month, or on a date, such as the day of a surgery."
+            )
+        ]),
+        ExploreDetailSection(title: "Answered and Archived", rows: [
+            ExploreDetailRow(
+                systemImage: "checkmark.seal",
+                title: "Answered",
+                detail: "Mark a prayer answered, and add how. Answered Prayers keeps them all, to look back on."
+            ),
+            ExploreDetailRow(
+                systemImage: "archivebox",
+                title: "Archived",
+                detail: "Stop praying for a topic without marking it answered. Its history is kept."
+            )
+        ]),
+        ExploreDetailSection(title: "Share and Keep Private", rows: [
+            ExploreDetailRow(
+                systemImage: "square.and.arrow.up",
+                title: "Share Requests",
+                detail: "Send prayer requests to someone. They choose which to add to their own Prayer List."
+            ),
+            ExploreDetailRow(
+                systemImage: "lock.shield",
+                title: "Privacy",
+                detail: "Request titles stay off Home and widgets unless you turn them on in Settings › Prayer Privacy. To lock the app, touch and hold its icon and choose Require Face ID."
+            )
+        ])
+    ]
+
+    // MARK: Back Up & Restore
+
+    static let backupDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Backups and iCloud", rows: [
+            ExploreDetailRow(
+                systemImage: "icloud",
+                title: "iCloud Keeps Your Devices in Step",
+                detail: "With iCloud on, your notes, highlights, favorites, bookmarks, and prayer lists sync to your other devices on their own. You don't need a backup for that."
+            ),
+            ExploreDetailRow(
+                systemImage: "externaldrive",
+                title: "A Backup Is a Copy You Keep",
+                detail: "iCloud copies every change, including deletions. A backup is a snapshot from one moment that stays as it is, so you can get back something deleted later."
+            )
+        ]),
+        ExploreDetailSection(title: "What's in a Backup", rows: [
+            ExploreDetailRow(
+                systemImage: "checklist",
+                title: "Included",
+                detail: "Notes, highlights, favorites, your bookmark, saved cross references, prayer lists, and reading plans."
+            ),
+            ExploreDetailRow(
+                systemImage: "minus.circle",
+                title: "Not Included",
+                detail: "Stats and settings."
+            ),
+            ExploreDetailRow(
+                systemImage: "lock",
+                title: "Keep It Somewhere Private",
+                detail: "The file isn't locked, and it holds your prayer list. Save it somewhere only you can open, such as your iCloud Drive."
+            )
+        ]),
+        ExploreDetailSection(title: "Restoring", rows: [
+            ExploreDetailRow(
+                systemImage: "plus.circle",
+                title: "Restoring Only Adds",
+                detail: "Anything missing is added back. Anything already here stays as it is; nothing is changed or removed. What's restored syncs to your other devices."
+            ),
+            ExploreDetailRow(
+                systemImage: "iphone",
+                title: "Moving Without iCloud",
+                detail: "Save a backup on one device, then restore it on the other."
+            ),
+            ExploreDetailRow(
+                systemImage: "trash",
+                title: "Before Deleting Everything",
+                detail: "Delete All Data offers to save a backup first."
+            )
+        ])
+    ]
 }
 
 private struct ExploreRow: View {
@@ -459,6 +783,10 @@ struct ExploreDetailView: View {
 
                 if item.topic == .shortcuts {
                     ExploreShortcutsCards(tint: item.accent)
+                }
+
+                if !item.details.isEmpty {
+                    ExploreDetailCard(sections: item.details, tint: item.accent)
                 }
             }
             .padding()
@@ -663,6 +991,159 @@ private struct ExploreStepRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Step \(number): \(Text(step.title))"))
+    }
+}
+
+/// Feature in Detail: one line until opened, so the page stays short for anyone who only
+/// wanted the way there.
+private struct ExploreDetailCard: View {
+    let sections: [ExploreDetailSection]
+    let tint: Color
+
+    @State private var isExpanded = false
+
+    /// The section titles, as a preview of what opening it shows.
+    private var summary: String {
+        sections.map { String(localized: $0.title) }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        ExploreCard {
+            Button {
+                withAnimation(.snappy) { isExpanded.toggle() }
+            } label: {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Feature in Detail")
+                            .font(.headline)
+                        if !isExpanded {
+                            Text(summary)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(tint)
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
+            .accessibilityHint(isExpanded ? Text("Hides the details") : Text("Shows the details"))
+
+            if isExpanded {
+                ExploreDetailSectionsView(sections: sections, tint: tint)
+                    .transition(.opacity)
+            }
+        }
+    }
+}
+
+/// A feature's detail sections, divided from each other. Used in Feature in Detail and in the
+/// search screen's "What Can I Search For?" sheet.
+struct ExploreDetailSectionsView: View {
+    let sections: [ExploreDetailSection]
+    let tint: Color
+    /// Runs an example search in place, such as in the search screen already open. Without it,
+    /// an example search opens a search page of its own.
+    var onSearch: ((String) -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
+                if index > 0 {
+                    Divider()
+                }
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(section.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(tint)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(Array(section.rows.enumerated()), id: \.offset) { _, row in
+                        ExploreDetailRowView(row: row, tint: tint, onSearch: onSearch)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A row in Feature in Detail, with its examples to try beneath it.
+private struct ExploreDetailRowView: View {
+    let row: ExploreDetailRow
+    let tint: Color
+    let onSearch: ((String) -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ExploreOptionLabel(systemImage: row.systemImage, tint: tint, title: row.title, detail: Text(row.detail))
+
+            if !row.examples.isEmpty {
+                // In line with the title, past the row's symbol.
+                PassageFlowLayout(spacing: 8) {
+                    ForEach(row.examples, id: \.self) { example in
+                        exampleButton(example)
+                    }
+                }
+                .padding(.leading, 48)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func exampleButton(_ example: ExploreExample) -> some View {
+        switch example.action {
+        case .search:
+            if let onSearch {
+                Button {
+                    onSearch(example.title)
+                } label: {
+                    ExampleChip(title: example.title, systemImage: "magnifyingglass", tint: tint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Search for \(example.title)"))
+            } else {
+                NavigationLink {
+                    SearchView(initialQuery: example.title)
+                } label: {
+                    ExampleChip(title: example.title, systemImage: "magnifyingglass", tint: tint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Search for \(example.title)"))
+            }
+        case .study(let destination):
+            // Opens in the Bible tab, where Bible Study lives.
+            Button {
+                AppRouter.shared.open(.bibleStudyDestination(destination))
+            } label: {
+                ExampleChip(title: example.title, systemImage: "arrow.up.forward", tint: tint)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Open \(example.title) in Bible Study"))
+        }
+    }
+}
+
+/// An example's capsule: what it searches for or opens, in the feature's color.
+private struct ExampleChip: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+
+    var body: some View {
+        Label(title, systemImage: systemImage)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(tint)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(tint.opacity(0.12), in: Capsule())
     }
 }
 

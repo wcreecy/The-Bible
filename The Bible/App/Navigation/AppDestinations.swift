@@ -55,9 +55,6 @@ extension View {
                         requestedDestination: destination
                     )
 
-                case .prayerList:
-                    PrayerListView()
-
                 case .readingPlans, .readingPlan, .readingPlanDay, .customReadingPlanBuilder, .readingPlanSeries:
                     ReadingPlanDestination(route: route)
                 }

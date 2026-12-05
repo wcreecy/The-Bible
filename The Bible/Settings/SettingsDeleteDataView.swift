@@ -129,17 +129,11 @@ struct SettingsDeleteDataView: View {
     }
 
     private func request(_ deletion: DataDeletion) {
-        Task {
-            // Deleting the prayer list must not be a way around its lock.
-            if deletion.needsPrayerListAuthentication {
-                guard await PrayerPrivacyLock.shared.authenticateToDelete() else { return }
-            }
-            switch deletion {
-            case .category(let category) where !category.needsHoldToConfirm:
-                pendingQuickDeletion = category
-            default:
-                pendingHold = deletion
-            }
+        switch deletion {
+        case .category(let category) where !category.needsHoldToConfirm:
+            pendingQuickDeletion = category
+        default:
+            pendingHold = deletion
         }
     }
 
@@ -224,14 +218,6 @@ private enum DataDeletion: Identifiable, Hashable {
     case everything
 
     var id: Self { self }
-
-    var needsPrayerListAuthentication: Bool {
-        switch self {
-        case .category(let category): category.needsPrayerListAuthentication
-        case .allStats: false
-        case .everything: true
-        }
-    }
 
     var confirmationTitle: String {
         switch self {

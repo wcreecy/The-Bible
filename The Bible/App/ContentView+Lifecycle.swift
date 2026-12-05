@@ -141,7 +141,7 @@ extension ContentView {
 
     /// Writing study notes and highlights counts as study time.
     private var isOnNotesTab: Bool {
-        scenePhase == .active && selectedTab == .notes
+        scenePhase == .active && selectedTab == .more && morePath.last == .notes
     }
 
     /// Keeps Health mindful-session tracking in sync with foreground Bible and game activity.

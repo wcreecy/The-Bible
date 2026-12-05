@@ -76,7 +76,7 @@ struct SettingsAppLinksSection: View {
         switch LaunchTabPreference(rawValue: launchTabRaw) ?? .home {
         case .home: "Opens to Home"
         case .bible: "Opens to Bible"
-        case .notes: "Opens to Notes"
+        case .prayer: "Opens to Prayer"
         case .games: "Opens to Games"
         }
     }
@@ -172,7 +172,6 @@ struct SettingsPrayerLinksSection: View {
     @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection = TimerSound.default.rawValue
     @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled = true
     @AppStorage(AppStorageKey.healthKitMindfulMinutesEnabled) private var mindfulMinutesEnabled = false
-    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
     @State private var timerAlarmsAllowed = false
 
@@ -244,9 +243,7 @@ struct SettingsPrayerLinksSection: View {
     }
 
     private var prayerPrivacySummary: LocalizedStringResource {
-        if locksPrayerList {
-            "Prayer List locked"
-        } else if showsTitles {
+        if showsTitles {
             "Request titles shown on Home & widgets"
         } else {
             "Request titles hidden on Home & widgets"

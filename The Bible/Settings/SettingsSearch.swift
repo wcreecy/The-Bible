@@ -76,7 +76,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .homeLayout:
             ["Home Cards", "Reorder", "Hide Cards", "Columns", "Favorite Layout", "Dashboard"]
         case .launchPage:
-            ["Start Page", "Opening Tab", "Home", "Bible", "Notes", "Games"]
+            ["Start Page", "Opening Tab", "Home", "Bible", "Prayer", "Prayer List", "Games"]
         case .contextualTips:
             ["Hints", "Help", "Tips"]
         case .bibleReader:
@@ -90,7 +90,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .prayerReminders:
             ["Reminders", "Guided Prayer", "Schedule", "Prayer Time"]
         case .prayerPrivacy:
-            ["Lock Prayer List", "Face ID", "Touch ID", "Passcode", "Request Titles", "Widgets"]
+            ["Lock", "Require Face ID", "Face ID", "Touch ID", "Passcode", "Request Titles", "Widgets"]
         case .games:
             ["Color-Blind Colors", "Colorblind", "Keyboard Layout", "QWERTY", "A–Z", "WORD", "Hard Mode"]
         case .notifications:

@@ -21,7 +21,7 @@ struct ContentView: View {
     @State var homeCoordinator = NavigationCoordinator()
     @State var bibleCoordinator = NavigationCoordinator()
     var bibleStore = BibleStore.shared
-    @State var notesPath = NavigationPath()
+    @State var prayerPath = NavigationPath()
     @State var gamesPath = NavigationPath()
     /// A WORD puzzle opened from a friend's link. It plays over the app, apart from the Games
     /// tab, so it counts toward no game stats, not even game time.
@@ -31,7 +31,6 @@ struct ContentView: View {
     @State var prayerRequestsReadError: String?
     @State var morePath: [MoreDestination] = []
     @State var prayerSessions = PrayerSessionPresenter.shared
-    @State private var prayerPrivacyLock = PrayerPrivacyLock.shared
     @State private var prayerLaunchRequests = GuidedPrayerLaunchRequests.shared
 
     @State var selectedTab: AppTab = .home
@@ -101,11 +100,11 @@ struct ContentView: View {
                 .tag(AppTab.bible)
             }
 
-            NavigationStack(path: $notesPath) {
-                NotesView()
+            NavigationStack(path: $prayerPath) {
+                PrayerListView()
             }
-            .tabItem { Label("Notes", systemImage: "highlighter") }
-            .tag(AppTab.notes)
+            .tabItem { Label("Prayer", systemImage: "hands.sparkles") }
+            .tag(AppTab.prayer)
 
             NavigationStack(path: $gamesPath) {
                 GamesView(path: $gamesPath)
@@ -155,17 +154,9 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
-        .background(AppBackgroundView(tab: selectedTab))
-        // Show Me's intro for Verse by Verse, over everything but the privacy cover.
+        .background(AppBackgroundView(tab: selectedTab.backgroundPage))
+        // Show Me's intro for Verse by Verse, over everything else.
         .overlay { VerseByVerseShowMeIntro() }
-        .overlay {
-            if scenePhase != .active && (prayerPrivacyLock.isLockEnabled && !prayerPrivacyLock.isUnlocked || prayerPrivacyLock.protectedScreenCount > 0) {
-                Rectangle()
-                    .fill(.regularMaterial)
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
-            }
-        }
         // Apply your preferred color scheme even on the Settings tab so it updates in place.
         .preferredColorScheme(preferredScheme)
         .onAppear { handleAppear() }
@@ -185,6 +176,10 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, newValue in
             handleScenePhaseChange(newValue)
+        }
+        // Notes lives in More, so time there is tracked from More's stack.
+        .onChange(of: morePath) { _, _ in
+            updateMindfulMinutesTracking()
         }
         .onChange(of: gamesPath) { _, _ in
             updateGameTimeTracking()

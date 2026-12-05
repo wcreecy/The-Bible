@@ -38,7 +38,6 @@ final class BibleSearchModel {
     private static let recentSearchesKey = AppStorageKey.bibleRecentSearches
     private static let recentSearchLimit = 6
 
-    let suggestedSearches = ["Lord's Prayer", "Sermon on the Mount", "love", "faith", "John 3:16", "Psalm 23", "G3056"]
 
     var query = "" {
         didSet {
@@ -335,6 +334,7 @@ struct BibleSearchResultsView: View {
     @State private var verseToast = VerseActionToastState()
     @State private var showsAllTerms = false
     @State private var pencilTracker = PencilHoverTracker<SearchResult.ID>()
+    @State private var showsSearchTips = false
 
     /// Topics shown before "Show All"; broad words such as "prayer" match many.
     private static let collapsedTermCount = 3
@@ -457,17 +457,90 @@ struct BibleSearchResultsView: View {
         onOpen(item)
     }
 
+    /// Before anything is typed: recent searches, then a few of each kind of search, so the
+    /// empty screen shows what the field can do.
     private var suggestions: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                suggestionSection(title: "Suggested", systemImage: "magnifyingglass", searches: model.suggestedSearches)
                 if !model.recentSearches.isEmpty {
                     suggestionSection(title: "Recent", systemImage: "clock.arrow.circlepath", searches: model.recentSearches)
+                }
+
+                VStack(alignment: .leading, spacing: 16) {
+                    Label("Try a Search", systemImage: "magnifyingglass")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    ForEach(BibleSearchKind.allCases, id: \.self) { kind in
+                        suggestionGroup(kind)
+                    }
+
+                    Button {
+                        showsSearchTips = true
+                    } label: {
+                        Label("What Can I Search For?", systemImage: "questionmark.circle")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .padding(12)
+                .background(Color.primary.opacity(0.025), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.035))
                 }
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .sheet(isPresented: $showsSearchTips) {
+            SearchTipsSheet { search in
+                runSuggestion(search)
+            }
+        }
+    }
+
+    /// One kind of search: its name, a line on how it works, and searches to tap.
+    private func suggestionGroup(_ kind: BibleSearchKind) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text(kind.title)
+            } icon: {
+                Image(systemName: kind.systemImage)
+                    .foregroundStyle(.tint)
+            }
+            .font(.subheadline.weight(.semibold))
+
+            Text(kind.hint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            PassageFlowLayout(spacing: 8) {
+                ForEach(kind.examples, id: \.self) { search in
+                    Button {
+                        runSuggestion(search)
+                    } label: {
+                        Text(search)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.accentColor)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.accentColor.opacity(0.12), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Search for \(search)"))
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func runSuggestion(_ search: String) {
+        model.query = search
+        model.saveRecentSearch(search)
     }
 
     private func suggestionSection(
@@ -482,8 +555,7 @@ struct BibleSearchResultsView: View {
 
             ForEach(searches, id: \.self) { search in
                 Button {
-                    model.query = search
-                    model.saveRecentSearch(search)
+                    runSuggestion(search)
                 } label: {
                     Text(search)
                         .font(.subheadline.weight(.regular))

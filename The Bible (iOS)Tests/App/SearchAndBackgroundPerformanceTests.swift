@@ -138,7 +138,7 @@ struct SearchAndBackgroundPerformanceTests {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let missingFileName = "missing-\(UUID().uuidString).jpg"
-        let tab = AppTab.home
+        let tab = AppBackgroundPage.home
 
         defaults.set(AppBackgroundMode.photo.rawValue, forKey: AppBackgroundStorage.modeKey(for: tab))
         defaults.set(missingFileName, forKey: AppBackgroundStorage.photoKey(for: tab))
@@ -154,7 +154,7 @@ struct SearchAndBackgroundPerformanceTests {
     func removeUnusedPhotosKeepsPhotosAnyPageStillUses() throws {
         // Uses the app's real settings, so put back whatever was there.
         let defaults = UserDefaults.standard
-        let keys = AppTab.allCases.map(AppBackgroundStorage.photoKey(for:))
+        let keys = AppBackgroundPage.allCases.map(AppBackgroundStorage.photoKey(for:))
         let original = keys.map { defaults.string(forKey: $0) }
         defer {
             for (key, value) in zip(keys, original) { defaults.set(value, forKey: key) }

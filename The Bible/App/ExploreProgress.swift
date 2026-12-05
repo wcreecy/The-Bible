@@ -4,6 +4,8 @@ import Foundation
 enum ExploreTopic: Hashable, Identifiable {
     case feature(AppFeature)
     case shortcuts
+    /// Back Up & Restore, in Settings. Not an `AppFeature`, so it has no shortcut.
+    case backup
 
     var id: String { storageID }
 
@@ -12,6 +14,7 @@ enum ExploreTopic: Hashable, Identifiable {
         switch self {
         case .feature(let feature): feature.rawValue
         case .shortcuts: "shortcuts"
+        case .backup: "backup"
         }
     }
 }

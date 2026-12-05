@@ -303,8 +303,6 @@ struct PrayerShareSheetModifier: ViewModifier {
     }
 
     private func prepare(_ shared: SharedPrayerRequests) async {
-        // Sharing mustn't be a way around the lock.
-        guard await PrayerPrivacyLock.shared.authenticateToShare() else { return }
         do {
             files = SharedFiles(urls: try shared.writeFilesForSharing())
         } catch {

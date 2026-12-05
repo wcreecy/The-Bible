@@ -75,3 +75,28 @@ struct StudyHomeCardTargetTests {
         #expect(target.source == .startingPoint)
     }
 }
+
+@MainActor
+struct LaunchTabPreferenceTests {
+    @Test
+    func aDeviceSetToOpenToNotesNowOpensToHome() throws {
+        let suite = "LaunchTabPreferenceTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Notes was a tab, and a launch choice, before Prayer took its place.
+        defaults.set("notes", forKey: LaunchTabPreference.defaultsKey)
+
+        #expect(LaunchTabPreference.currentDeviceSelection(defaults: defaults) == .home)
+        #expect(defaults.string(forKey: LaunchTabPreference.defaultsKey) == LaunchTabPreference.home.rawValue)
+    }
+
+    @Test
+    func prayerCanBeTheLaunchTab() throws {
+        let suite = "LaunchTabPreferenceTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(LaunchTabPreference.prayer.rawValue, forKey: LaunchTabPreference.defaultsKey)
+
+        #expect(LaunchTabPreference.currentDeviceSelection(defaults: defaults) == .prayer)
+    }
+}

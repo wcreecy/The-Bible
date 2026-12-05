@@ -15,7 +15,9 @@ extension ContentView {
         case .favorites:
             showMore(.favorites)
         case .prayerList:
-            showMore(.prayerList)
+            selectedTab = .prayer
+        case .notes:
+            showMore(.notes)
         case .prayerReminder(let id, let kind):
             PrayerReminderLauncher.start(reminderID: id, kind: kind, context: modelContext)
         case .settings:
@@ -364,10 +366,10 @@ extension ContentView {
             if !usesWideLayout {
                 bibleCoordinator.reset()
             }
-        case .notes:
-            returnedToRoot = !notesPath.isEmpty
+        case .prayer:
+            returnedToRoot = !prayerPath.isEmpty
             if returnedToRoot {
-                notesPath.removeLast(notesPath.count)
+                prayerPath.removeLast(prayerPath.count)
             }
         case .games:
             returnedToRoot = !gamesPath.isEmpty

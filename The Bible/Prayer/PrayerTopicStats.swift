@@ -45,21 +45,11 @@ struct PrayerTopicStatsSection: View {
     let tint: Color
 
     @Query private var topics: [PrayerTopic]
-    @State private var privacyLock = PrayerPrivacyLock.shared
 
     var body: some View {
         let summary = PrayerTopicMonthSummary.make(from: topics)
 
-        if privacyLock.isLockEnabled && !privacyLock.isUnlocked {
-            Button {
-                Task { await privacyLock.unlock() }
-            } label: {
-                Label("Locked · Unlock", systemImage: "lock.fill")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(tint)
-        } else if !topics.isEmpty {
+        if !topics.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Prayer Topics This Month", systemImage: "list.bullet.rectangle")
                     .font(.subheadline.weight(.semibold))

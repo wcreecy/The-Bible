@@ -3,10 +3,10 @@ import Testing
 @testable import Bible
 
 @MainActor
-struct PrayerPrivacyLockTests {
-    @Test func titlesAreNeverShownWhilePrayerListIsLocked() {
-        #expect(!PrayerPrivacyLock.shouldShowTitles(lockEnabled: true, titlesEnabled: true))
-        #expect(PrayerPrivacyLock.shouldShowTitles(lockEnabled: false, titlesEnabled: true))
+struct PrayerPrivacyTests {
+    private func makeDefaults() throws -> (UserDefaults, String) {
+        let suite = "PrayerPrivacyTests.\(UUID().uuidString)"
+        return (try #require(UserDefaults(suiteName: suite)), suite)
     }
 
     @Test func widgetSnapshotOmitsTitlesByDefault() {
@@ -31,10 +31,39 @@ struct PrayerPrivacyLockTests {
         #expect(snapshot.streak == nil)
     }
 
-    @Test func relockClearsAnUnlockedSession() {
-        let lock = PrayerPrivacyLock.shared
-        lock.relock()
+    @Test func someoneWhoUsedTheOldLockIsToldOnceItsGone() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: AppStorageKey.retiredLocksPrayerList)
+        defaults.set(true, forKey: AppStorageKey.prayerPrivacyNoteDismissed)
 
-        #expect(!lock.isUnlocked)
+        PrayerPrivacy.retireAppLockIfNeeded(in: defaults)
+
+        #expect(defaults.object(forKey: AppStorageKey.retiredLocksPrayerList) == nil)
+        #expect(defaults.bool(forKey: AppStorageKey.prayerLockRemovalNoticePending))
+        #expect(!defaults.bool(forKey: AppStorageKey.prayerPrivacyNoteDismissed))
+    }
+
+    @Test func someoneWhoNeverUsedTheOldLockGetsNoNotice() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: AppStorageKey.retiredLocksPrayerList)
+
+        PrayerPrivacy.retireAppLockIfNeeded(in: defaults)
+
+        #expect(defaults.object(forKey: AppStorageKey.retiredLocksPrayerList) == nil)
+        #expect(!defaults.bool(forKey: AppStorageKey.prayerLockRemovalNoticePending))
+    }
+
+    @Test func aDismissedNoteStaysDismissedOnLaterLaunches() throws {
+        let (defaults, suite) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: AppStorageKey.retiredLocksPrayerList)
+        PrayerPrivacy.retireAppLockIfNeeded(in: defaults)
+        defaults.set(true, forKey: AppStorageKey.prayerPrivacyNoteDismissed)
+
+        PrayerPrivacy.retireAppLockIfNeeded(in: defaults)
+
+        #expect(defaults.bool(forKey: AppStorageKey.prayerPrivacyNoteDismissed))
     }
 }

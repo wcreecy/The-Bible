@@ -64,7 +64,7 @@ enum AppFeatureLauncher {
         case .study:
             router.open(.bibleStudy)
         case .notes:
-            router.open(.tab(.notes))
+            router.open(.notes)
         case .savedVerses:
             router.open(.favorites)
         case .prayerList:

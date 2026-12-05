@@ -79,14 +79,11 @@ struct PrayerListView: View {
         withDialogs(withSheets(
             listContent
                 .searchable(text: $searchText, prompt: "Search requests, notes, or lists")
-                .prayerPrivacyLock()
                 .navigationTitle("Prayer List")
                 .toolbar { toolbarContent }
         ))
         .persistenceFailureAlert(failure: $persistenceFailure)
-        // Found it, however it was reached, so More no longer needs to point it out.
         .onAppear {
-            PrayerListTip().complete()
             ExploreProgress.markTried(.prayerList)
         }
     }
@@ -96,6 +93,7 @@ struct PrayerListView: View {
 
     private var listContent: some View {
         List {
+            PrayerPrivacyNote()
             if topics.isEmpty && lists.isEmpty {
                 emptyState
             } else {

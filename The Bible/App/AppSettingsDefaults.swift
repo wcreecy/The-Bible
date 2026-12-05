@@ -29,7 +29,6 @@ enum AppSettingsDefaults {
             "verseOfDayPaused": false,
             "liveActivitiesEnabled": true,
             "healthKitMindfulMinutesEnabled": false,
-            AppStorageKey.locksPrayerList: false,
             AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces: false,
             AppStorageKey.contextualTipsEnabled: true,
             AppStorageKey.readerFontSize: 17.0,
@@ -87,6 +86,7 @@ enum AppSettingsDefaults {
         keepPreviousReaderMarkerDefaultsIfNeeded(in: defaults, domainName: domainName)
         keepPreviousHomeVisibilityIfNeeded(in: defaults, domainName: domainName)
         keepPreviousHomeLayoutIfNeeded(in: defaults, domainName: domainName)
+        PrayerPrivacy.retireAppLockIfNeeded(in: defaults)
         defaults.register(defaults: preferences)
     }
 

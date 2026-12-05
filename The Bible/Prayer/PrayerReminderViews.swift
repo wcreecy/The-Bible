@@ -378,7 +378,6 @@ struct PrayerReminderEditorView: View {
         }
         .navigationTitle(isNew ? "New Reminder" : "Edit Reminder")
         .navigationBarTitleDisplayMode(.inline)
-        .prayerPrivacyLock()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", role: .cancel) { dismiss() }

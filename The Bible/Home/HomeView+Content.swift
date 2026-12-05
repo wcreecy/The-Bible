@@ -118,7 +118,7 @@ extension HomeView {
                 },
                 onOpenPrayerList: {
                     Haptics.selection()
-                    coordinator.push(.prayerList)
+                    AppRouter.shared.open(.prayerList)
                 }
             )
         case .resumeReading:

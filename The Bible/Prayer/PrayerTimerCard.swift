@@ -49,7 +49,6 @@ struct PrayerTimerCard: View {
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
     /// Read here so the summary follows the privacy settings: titles show only when allowed.
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsPrayerTitles = false
-    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
     /// The timer Begin uses, from the last guided setup; 0 for none.
     @AppStorage(AppStorageKey.guidedBeginMinutes) private var beginMinutes = 0
     /// The saved "Pray through" choice, read here so Guided's summary follows changes to it.
@@ -308,8 +307,7 @@ struct PrayerTimerCard: View {
                 GuidedPrayThroughSummary(
                     mode: guidedSelection.mode,
                     topicCount: sessionTopics.count,
-                    titles: PrayerPrivacyLock.shouldShowTitles(lockEnabled: locksPrayerList, titlesEnabled: showsPrayerTitles)
-                        ? sessionTopics.map(\.title) : nil,
+                    titles: showsPrayerTitles ? sessionTopics.map(\.title) : nil,
                     fallsBack: PrayerSessionBuilder.fallsBackToSuggestions(for: guidedSelection, from: activeTopics),
                     tint: tint,
                     onPrepareTopics: {

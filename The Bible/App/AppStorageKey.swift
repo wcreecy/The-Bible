@@ -113,7 +113,11 @@ nonisolated enum AppStorageKey {
     static let liveActivitiesEnabled = "liveActivitiesEnabled"
     static let healthKitMindfulMinutesEnabled = "healthKitMindfulMinutesEnabled"
     static let didRequestNotifications = "didRequestNotifications"
-    static let locksPrayerList = "locksPrayerList"
+    /// Earlier versions' own Prayer List lock, now removed. Read once by `PrayerPrivacy` to tell
+    /// people who used it, then deleted.
+    static let retiredLocksPrayerList = "locksPrayerList"
+    static let prayerPrivacyNoteDismissed = "prayerPrivacyNoteDismissed"
+    static let prayerLockRemovalNoticePending = "prayerLockRemovalNoticePending"
     static let showsPrayerTitlesOnGlanceableSurfaces = "showsPrayerTitlesOnGlanceableSurfaces"
 
     // Games

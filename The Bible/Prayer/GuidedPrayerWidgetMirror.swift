@@ -207,7 +207,6 @@ enum GuidedPrayerWidgetMirror {
 struct GuidedPrayerWidgetSync: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
-    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
     /// Changes here or on another device change which topics the next session has.
     @AppStorage(AppStorageKey.prayThroughSelection) private var prayThroughData: Data?
     @State private var sessions = PrayerSessionPresenter.shared
@@ -241,7 +240,6 @@ struct GuidedPrayerWidgetSync: ViewModifier {
             .onChange(of: isInSession) { _, _ in refresh() }
             .onChange(of: reminders.reminders) { _, _ in refresh() }
             .onChange(of: showsTitles) { _, _ in refresh() }
-            .onChange(of: locksPrayerList) { _, _ in refresh() }
             .onChange(of: prayThroughData) { _, _ in refresh() }
             .onReceive(NotificationCenter.default.publisher(for: .prayerStatsUpdated)) { _ in refresh() }
     }
@@ -249,7 +247,7 @@ struct GuidedPrayerWidgetSync: ViewModifier {
     private func refresh() {
         GuidedPrayerWidgetMirror.update(
             topics: topics,
-            showsTitles: PrayerPrivacyLock.shared.canShowTitles,
+            showsTitles: PrayerPrivacy.showsTitlesOnGlanceableSurfaces,
             isInSession: isInSession
         )
     }

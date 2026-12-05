@@ -12,6 +12,20 @@ struct SettingsBackupView: View {
 
     var body: some View {
         SettingsDetailForm(title: "Back Up & Restore") {
+            // iCloud sync and a backup sound alike, so say what a backup adds before offering one.
+            Section {
+                Text("iCloud keeps your devices in step, including anything you delete. A backup is a copy from one moment that you keep, so you can bring back something deleted later, or move your notes and prayer lists without iCloud.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if let item = ExploreSection.item(for: .backup) {
+                    NavigationLink {
+                        ExploreDetailView(item: item)
+                    } label: {
+                        Label("How Backups Work", systemImage: "info.circle")
+                    }
+                }
+            }
+
             Section {
                 AppBackupSaveButton()
             } header: {
@@ -33,6 +47,7 @@ struct SettingsBackupView: View {
                 Text("Choose a backup file to add its notes, highlights, favorites, bookmark, saved cross references, prayer lists, and reading plans. Anything already here stays as it is; nothing is changed or removed. What’s restored syncs to your other devices.")
             }
         }
+        .onAppear { ExploreProgress.markTried(.backup) }
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: AppBackupDocument.readableContentTypes) { result in
             open(result)
         }
@@ -108,8 +123,7 @@ private struct RestoreOutcome: Identifiable {
 }
 
 /// Saves a backup file through the system's save panel. Used in Back Up & Restore and before
-/// Delete All Data. Asks for Face ID first when the prayer list is locked, since the file holds
-/// it and isn't protected by the lock.
+/// Delete All Data.
 struct AppBackupSaveButton: View {
     @Environment(\.modelContext) private var modelContext
 
@@ -158,8 +172,6 @@ struct AppBackupSaveButton: View {
     }
 
     private func prepare() async {
-        // A backup shouldn't be a way around the prayer list's lock.
-        guard await PrayerPrivacyLock.shared.authenticateToBackUp() else { return }
         do {
             let backup = try AppBackupMaker.make(in: modelContext)
             filename = backup.suggestedFilename

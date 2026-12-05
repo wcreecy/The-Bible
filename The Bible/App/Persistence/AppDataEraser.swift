@@ -72,9 +72,6 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
     /// Recent searches are minor and stay on this device, so they skip the hold to confirm.
     var needsHoldToConfirm: Bool { self != .recentSearches }
 
-    /// Asks for Face ID first when the prayer list is locked.
-    var needsPrayerListAuthentication: Bool { self == .prayerList }
-
     var confirmationTitle: String { "Delete \(title)?" }
 
     /// Whether deleting this category reaches the person's other devices. Library content
