@@ -1,72 +1,44 @@
 import SwiftUI
 
-/// Privacy controls for prayer titles on device and glanceable surfaces.
+/// Privacy for prayer requests: whether titles show on glanceable surfaces, and how to have iOS
+/// lock the app. The app has no lock of its own.
 struct SettingsPrayerPrivacySection: View {
-    @AppStorage(AppStorageKey.locksPrayerList) private var locksPrayerList = false
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
-    @State private var privacyLock = PrayerPrivacyLock.shared
 
     var body: some View {
         Section {
-            Toggle(isOn: lockBinding) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Lock Prayer List")
-                    Text("Require Face ID, Touch ID, or your device passcode to view prayer requests as there could be sensitive info shown.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-                .accessibilityIdentifier("lockPrayerListToggle")
-
             Toggle(isOn: $showsTitles) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 5) {
-                        Text("Show Request Titles on Home & Widgets")
-                        if locksPrayerList {
-                            Image(systemName: "lock.fill")
-                                .foregroundStyle(.secondary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    Text(titleSharingDescription)
+                    Text("Show Request Titles on Home & Widgets")
+                    Text("Show selected prayer request titles on your Home card and Guided Prayer widget. There could be sensitive info.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
-                .disabled(locksPrayerList)
                 .accessibilityIdentifier("showPrayerTitlesToggle")
-                .onChange(of: locksPrayerList) { _, locked in
-                    if locked {
-                        showsTitles = false
-                    }
-                }
         } header: {
             // Not "Prayer Privacy", which the page's title already says.
-            Text("Lock & Visibility")
+            Text("Visibility")
         } footer: {
-            Text(locksPrayerList
-                 ? "Request titles stay hidden on Home and widgets while your Prayer List is locked."
-                 : "Request titles are never shown by default. Turn this on only if you want them on Home and widgets.")
+            Text("Request titles are never shown by default. Turn this on only if you want them on Home and widgets.")
         }
-    }
 
-    private var lockBinding: Binding<Bool> {
-        Binding(
-            get: { locksPrayerList },
-            set: { shouldLock in
-                if shouldLock {
-                    Task { _ = await privacyLock.enableLock() }
-                } else {
-                    privacyLock.disableLock()
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Require Face ID")
+                    Text("To keep your prayer requests private, have iOS lock the whole app: touch and hold The Bible’s icon on the Home Screen, then choose Require Face ID.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
+            } icon: {
+                Image(systemName: "faceid")
             }
-        )
-    }
-
-    private var titleSharingDescription: String {
-        if locksPrayerList {
-            return "Turn off Lock Prayer List to show request titles on glanceable surfaces."
+                .accessibilityElement(children: .combine)
+        } header: {
+            Text("Lock the App")
+        } footer: {
+            Text("On devices without Face ID, the option is Require Touch ID or Require Passcode.")
         }
-        return "Show selected prayer request titles on your Home card and Guided Prayer widget. There could be sensitive info."
     }
 }
