@@ -119,6 +119,9 @@ nonisolated enum AppStorageKey {
     static let prayerPrivacyNoteDismissed = "prayerPrivacyNoteDismissed"
     static let prayerLockRemovalNoticePending = "prayerLockRemovalNoticePending"
     static let showsPrayerTitlesOnGlanceableSurfaces = "showsPrayerTitlesOnGlanceableSurfaces"
+    /// This device only, like the titles setting: whether prayer reminders say their name,
+    /// such as "Morning Prayer", on the Lock Screen instead of only "Time to Pray".
+    static let namesPrayerRemindersInNotifications = "namesPrayerRemindersInNotifications"
 
     // Games
     static let debugAutoWinEnabled = "debugAutoWinEnabled"

@@ -376,7 +376,7 @@ struct PrayerTopicEditorView: View {
         ModelContextPersistence.perform(
             in: modelContext,
             operation: {
-                modelContext.delete(topic)
+                PrayerTopicDeletion.delete(topic, in: modelContext)
                 try modelContext.save()
             },
             onSuccess: {

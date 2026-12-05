@@ -134,6 +134,19 @@ nonisolated struct PrayerTopicSchedule {
         }
     }
 
+    /// "Next: tomorrow at 7:00 AM", when a reminder next goes off. Nil while it's off or has
+    /// no time in the coming weeks.
+    static func nextReminderText(
+        for reminder: PrayerReminder,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> String? {
+        guard let next = upcomingDates(for: [reminder], after: now, calendar: calendar).first else { return nil }
+        let day = dayText(next, now: now, calendar: calendar)
+        let time = next.formatted(date: .omitted, time: .shortened)
+        return String(localized: "Next: \(day) at \(time)")
+    }
+
     /// "today", "tomorrow", a weekday this week, or a date.
     private static func dayText(_ date: Date, now: Date, calendar: Calendar) -> String {
         let today = calendar.startOfDay(for: now)

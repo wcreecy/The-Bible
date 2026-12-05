@@ -173,6 +173,7 @@ struct SettingsPrayerLinksSection: View {
     @AppStorage(AppStorageKey.liveActivitiesEnabled) private var liveActivitiesEnabled = true
     @AppStorage(AppStorageKey.healthKitMindfulMinutesEnabled) private var mindfulMinutesEnabled = false
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
+    @AppStorage(AppStorageKey.namesPrayerRemindersInNotifications) private var namesReminders = false
     @State private var timerAlarmsAllowed = false
 
     private var reminderStore: PrayerReminderStore { .shared }
@@ -243,10 +244,11 @@ struct SettingsPrayerLinksSection: View {
     }
 
     private var prayerPrivacySummary: LocalizedStringResource {
-        if showsTitles {
-            "Request titles shown on Home & widgets"
-        } else {
-            "Request titles hidden on Home & widgets"
+        switch (showsTitles, namesReminders) {
+        case (false, false): "Request titles and reminder names hidden"
+        case (true, false): "Request titles shown on Home & widgets"
+        case (false, true): "Reminder names shown in notifications"
+        case (true, true): "Request titles and reminder names shown"
         }
     }
 }

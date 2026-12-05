@@ -30,6 +30,7 @@ enum AppSettingsDefaults {
             "liveActivitiesEnabled": true,
             "healthKitMindfulMinutesEnabled": false,
             AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces: false,
+            AppStorageKey.namesPrayerRemindersInNotifications: false,
             AppStorageKey.contextualTipsEnabled: true,
             AppStorageKey.readerFontSize: 17.0,
             AppStorageKey.verseByVerseFontSize: 17.0,

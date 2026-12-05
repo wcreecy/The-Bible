@@ -243,11 +243,65 @@ struct PrayerReminderTests {
         #expect(PrayerReminderStore.givingOwnFocus(owned ?? [], saved: saved, now: monday(hour: 9)) == nil)
     }
 
+    @Test func deletedTopicsAreForgottenByTheirReminders() {
+        let store = PrayerReminderStore(defaults: makeDefaults())
+        var chosen = reminder(hour: 6)
+        chosen.prayerFocus = PrayThroughSelection(mode: .topics, topicIDs: ["mom", "trip"])
+        var added = reminder(hour: 7)
+        added.addedTopicIDs = ["mom"]
+        let untouched = reminder(hour: 8)
+        for item in [chosen, added, untouched] { store.save(item) }
+        let untouchedBefore = store.reminder(withID: untouched.id)
+
+        store.forget(topicIDs: ["mom"])
+
+        #expect(store.reminder(withID: chosen.id)?.prayerFocus?.topicIDs == ["trip"])
+        #expect(store.reminder(withID: added.id)?.addedTopicIDs == nil)
+        #expect(store.reminder(withID: untouched.id) == untouchedBefore)
+    }
+
+    @Test func aChoiceWithNothingLeftIsNoticed() {
+        var byTopics = reminder()
+        byTopics.prayerFocus = PrayThroughSelection(mode: .topics, topicIDs: ["mom"])
+        #expect(byTopics.choiceHasNothingLeft(listsWithActiveTopics: [], activeTopicIDs: ["job"]))
+        #expect(!byTopics.choiceHasNothingLeft(listsWithActiveTopics: [], activeTopicIDs: ["mom"]))
+
+        var byLists = reminder()
+        byLists.prayerFocus = PrayThroughSelection(mode: .lists, listIDs: ["family"])
+        #expect(byLists.choiceHasNothingLeft(listsWithActiveTopics: ["church"], activeTopicIDs: []))
+        #expect(!byLists.choiceHasNothingLeft(listsWithActiveTopics: ["family"], activeTopicIDs: []))
+
+        // Up Next, all topics, and timers always have something, or nothing to choose.
+        #expect(!reminder().choiceHasNothingLeft(listsWithActiveTopics: [], activeTopicIDs: []))
+        var timer = byTopics
+        timer.kind = .prayer
+        #expect(!timer.choiceHasNothingLeft(listsWithActiveTopics: [], activeTopicIDs: []))
+    }
+
+    @Test func aReminderSaysItsNameOnlyWhenChosen() {
+        var morning = reminder()
+        morning.name = "Morning Prayer"
+        #expect(PrayerReminderScheduler.content(for: morning, showsName: false).title == "Time to Pray")
+        #expect(PrayerReminderScheduler.content(for: morning, showsName: true).title == "Morning Prayer")
+    }
+
+    @Test func theNextTimeIsNamed() {
+        var weekdays = reminder(hour: 7, weekdays: [2, 3, 4, 5, 6])
+        weekdays.frequency = .weekdays
+        // Monday at 9 AM: today's has passed, so tomorrow's is next.
+        #expect(PrayerTopicSchedule.nextReminderText(for: weekdays, now: monday(hour: 9), calendar: calendar)?
+            .hasPrefix("Next: tomorrow at") == true)
+
+        var off = weekdays
+        off.isEnabled = false
+        #expect(PrayerTopicSchedule.nextReminderText(for: off, now: monday(hour: 9), calendar: calendar) == nil)
+    }
+
     @Test func theNotificationNeverNamesATopic() {
         var timer = reminder()
         timer.kind = .prayer
         timer.minutes = 15
-        let content = PrayerReminderScheduler.content(for: timer)
+        let content = PrayerReminderScheduler.content(for: timer, showsName: false)
         #expect(content.title == "Time to Pray")
         #expect(content.body == "Tap to start a 15-minute prayer timer.")
         #expect(content.categoryIdentifier == PrayerReminderScheduler.categoryIdentifier)

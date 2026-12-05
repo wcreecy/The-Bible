@@ -4,6 +4,7 @@ import SwiftUI
 /// lock the app. The app has no lock of its own.
 struct SettingsPrayerPrivacySection: View {
     @AppStorage(AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces) private var showsTitles = false
+    @AppStorage(AppStorageKey.namesPrayerRemindersInNotifications) private var namesReminders = false
 
     var body: some View {
         Section {
@@ -16,11 +17,25 @@ struct SettingsPrayerPrivacySection: View {
                 }
             }
                 .accessibilityIdentifier("showPrayerTitlesToggle")
+
+            Toggle(isOn: $namesReminders) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Show Reminder Names in Notifications")
+                    Text("Prayer reminders say their name, such as Morning Prayer, instead of only Time to Pray. Names can be seen on the Lock Screen.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityIdentifier("namePrayerRemindersToggle")
+            .onChange(of: namesReminders) {
+                // Reminders already scheduled say the old words until they're replaced.
+                Task { await PrayerReminderScheduler.refresh() }
+            }
         } header: {
             // Not "Prayer Privacy", which the page's title already says.
             Text("Visibility")
         } footer: {
-            Text("Request titles are never shown by default. Turn this on only if you want them on Home and widgets.")
+            Text("Request titles and reminder names are never shown by default. Turn these on only if you want them seen at a glance.")
         }
 
         Section {

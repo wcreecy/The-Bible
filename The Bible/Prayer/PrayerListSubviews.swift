@@ -119,14 +119,25 @@ struct PrayerTopicOrderView: View {
 /// list, so their history is never lost.
 enum PrayerListDeletion {
     static func delete(_ list: PrayerList, in context: ModelContext) {
+        var deleted: Set<String> = []
         for topic in list.topics ?? [] {
             if !topic.isActive {
                 topic.list = nil
             } else {
+                deleted.insert(topic.identifier)
                 context.delete(topic)
             }
         }
+        PrayerReminderStore.shared.forget(topicIDs: deleted)
         context.delete(list)
+    }
+}
+
+/// Deletes a topic, and takes it out of any reminders that chose it.
+enum PrayerTopicDeletion {
+    static func delete(_ topic: PrayerTopic, in context: ModelContext) {
+        PrayerReminderStore.shared.forget(topicIDs: [topic.identifier])
+        context.delete(topic)
     }
 }
 
@@ -274,7 +285,7 @@ struct AnsweredPrayersView: View {
             }
         }
         .confirmDeletingTopic($deleting, message: "It's removed from Answered Prayers for good.") { topic in
-            perform { modelContext.delete(topic) }
+            perform { PrayerTopicDeletion.delete(topic, in: modelContext) }
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
     }
@@ -335,7 +346,7 @@ struct ArchivedPrayersView: View {
             }
         }
         .confirmDeletingTopic($deleting, message: "Its prayer history is deleted too.") { topic in
-            perform { modelContext.delete(topic) }
+            perform { PrayerTopicDeletion.delete(topic, in: modelContext) }
         }
         .persistenceFailureAlert(failure: $persistenceFailure)
     }

@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// Every prayer reminder, with a switch for each and a way to add more. Push it in a
 /// navigation stack, or present it with `PrayerRemindersSheet`.
@@ -10,8 +11,11 @@ struct PrayerRemindersView: View {
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil })
     private var activeTopics: [PrayerTopic]
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var editing: EditorTarget?
     @State private var showsNotificationPermissionAlert = false
+    /// Notifications were turned off for the app in Settings, so most reminders can't go off.
+    @State private var notificationsDenied = false
 
     private struct EditorTarget: Identifiable {
         let reminder: PrayerReminder
@@ -33,6 +37,10 @@ struct PrayerRemindersView: View {
                     .padding(.vertical, 4)
                 }
             } else {
+                if showsNotificationsOffBanner {
+                    notificationsOffBanner
+                }
+
                 Section {
                     ForEach(store.reminders) { reminder in
                         row(reminder)
@@ -80,6 +88,48 @@ struct PrayerRemindersView: View {
             }
         }
         .notificationPermissionAlert(isPresented: $showsNotificationPermissionAlert)
+        .task { await refreshNotificationStatus() }
+        .onChange(of: scenePhase) { _, phase in
+            // Back from Settings, where notifications may have been turned on.
+            if phase == .active {
+                Task { await refreshNotificationStatus() }
+            }
+        }
+    }
+
+    /// Shown while notifications are off and a reminder that's on needs them: one that
+    /// doesn't ring as an alarm, or whose alarm isn't allowed and so falls back to one.
+    private var showsNotificationsOffBanner: Bool {
+        guard notificationsDenied, store.remindsOnThisDevice else { return false }
+        let canRing = PrayerTimerAlarmScheduler.authorizationStatus() == .authorized
+        return store.reminders.contains { $0.isEnabled && !($0.ringsAsAlarm && canRing) }
+    }
+
+    private var notificationsOffBanner: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Notifications Are Off", systemImage: "bell.slash.fill")
+                    .font(.headline)
+                    .foregroundStyle(.orange)
+                Text("Your reminders won’t go off on this device until you allow notifications for The Bible in Settings.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+            }
+            .padding(.vertical, 4)
+        }
+        .accessibilityIdentifier("prayerRemindersNotificationsOffBanner")
+    }
+
+    private func refreshNotificationStatus() async {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        notificationsDenied = status == .denied
     }
 
     private func row(_ reminder: PrayerReminder) -> some View {
@@ -98,6 +148,16 @@ struct PrayerRemindersView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                    if reminder.choiceHasNothingLeft(listsWithActiveTopics: listsWithActiveTopics, activeTopicIDs: activeTopicIDs) {
+                        Label(nothingLeftText(reminder), systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    } else if reminder.isEnabled, store.remindsOnThisDevice,
+                              let next = PrayerTopicSchedule.nextReminderText(for: reminder) {
+                        Text(next)
+                            .font(.footnote)
+                            .foregroundStyle(.tint)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -133,6 +193,16 @@ struct PrayerRemindersView: View {
 
     private var topicTitles: [String: String] {
         Dictionary(activeTopics.map { ($0.identifier, $0.title) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private var activeTopicIDs: Set<String> { Set(activeTopics.map(\.identifier)) }
+
+    private var listsWithActiveTopics: Set<String> { Set(activeTopics.compactMap { $0.list?.identifier }) }
+
+    private func nothingLeftText(_ reminder: PrayerReminder) -> String {
+        reminder.prayerFocus?.mode == .lists
+            ? String(localized: "Its lists have nothing left to pray for, so it uses Up Next. Tap to choose again.")
+            : String(localized: "Its topics are all answered, archived, or deleted, so it uses Up Next. Tap to choose again.")
     }
 
     /// Asks for notifications the first time a reminder is turned on. Alarms don't need them,

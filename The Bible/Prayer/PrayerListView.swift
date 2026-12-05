@@ -258,7 +258,7 @@ struct PrayerListView: View {
             ) {
                 Button("Delete Topic", role: .destructive) {
                     guard let topic = deletingTopic else { return }
-                    update { modelContext.delete(topic) }
+                    update { PrayerTopicDeletion.delete(topic, in: modelContext) }
                 }
                 Button("Archive Instead") {
                     guard let topic = deletingTopic else { return }

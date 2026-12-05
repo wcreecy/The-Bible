@@ -9,6 +9,12 @@ enum PrayerPrivacy {
         UserDefaults.standard.bool(forKey: AppStorageKey.showsPrayerTitlesOnGlanceableSurfaces)
     }
 
+    /// Whether prayer reminders say their own name on the Lock Screen. Off by default: a name
+    /// is typed freely, so it could say what's being prayed for.
+    nonisolated static var namesRemindersInNotifications: Bool {
+        UserDefaults.standard.bool(forKey: AppStorageKey.namesPrayerRemindersInNotifications)
+    }
+
     /// Earlier versions had their own Prayer List lock. Once, someone who had it on is told it's
     /// gone and how to have iOS lock the app instead; then the old setting is removed.
     static func retireAppLockIfNeeded(in defaults: UserDefaults) {

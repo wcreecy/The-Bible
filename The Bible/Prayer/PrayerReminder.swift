@@ -147,6 +147,18 @@ nonisolated struct PrayerReminder: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
+    /// Whether a reminder that prays through chosen lists or topics has none of them left to
+    /// pray for (all answered, archived, or deleted), so it prays through Up Next instead.
+    /// `listsWithActiveTopics` and `activeTopicIDs` describe the prayer list now.
+    func choiceHasNothingLeft(listsWithActiveTopics: Set<String>, activeTopicIDs: Set<String>) -> Bool {
+        guard kind == .guided, let focus = prayerFocus else { return false }
+        switch focus.mode {
+        case .lists: return listsWithActiveTopics.isDisjoint(with: focus.listIDs)
+        case .topics: return activeTopicIDs.isDisjoint(with: focus.topicIDs)
+        case .suggested, .all, .timerOnly: return false
+        }
+    }
+
     /// Whether this topic was chosen for this reminder by itself, from either side.
     func hasChosen(topicID: String) -> Bool {
         guard kind == .guided else { return false }
@@ -452,6 +464,25 @@ final class PrayerReminderStore {
         if changedReminder { changed() }
     }
 
+    /// Removes deleted topics from every reminder that chose them, so their IDs don't sync
+    /// forever. Called where a topic is deleted, not by comparing with the topics on this
+    /// device, which may not have arrived from iCloud yet.
+    func forget(topicIDs: Set<String>) {
+        guard !topicIDs.isEmpty else { return }
+        var changedReminder = false
+        for index in reminders.indices {
+            var reminder = reminders[index]
+            reminder.prayerFocus?.topicIDs.removeAll(where: topicIDs.contains)
+            reminder.addedTopicIDs?.removeAll(where: topicIDs.contains)
+            if reminder.addedTopicIDs?.isEmpty == true { reminder.addedTopicIDs = nil }
+            guard reminder != reminders[index] else { continue }
+            reminder.updatedAt = .now
+            reminders[index] = reminder
+            changedReminder = true
+        }
+        if changedReminder { changed() }
+    }
+
     /// The reminders a topic was chosen for by itself, which its page can turn off.
     func assignedReminderIDs(for topicID: String) -> Set<UUID> {
         Set(reminders.filter { $0.hasChosen(topicID: topicID) }.map(\.id))
@@ -621,10 +652,14 @@ enum PrayerReminderScheduler {
         try? await UNUserNotificationCenter.current().add(request)
     }
 
-    /// What the reminder says. Never a topic: it shows on the lock screen.
-    static func content(for reminder: PrayerReminder) -> UNMutableNotificationContent {
+    /// What the reminder says. Never a topic: it shows on the lock screen. Its name, such as
+    /// "Morning Prayer", only when the person has chosen to show names (`showsName`).
+    static func content(
+        for reminder: PrayerReminder,
+        showsName: Bool = PrayerPrivacy.namesRemindersInNotifications
+    ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Time to Pray")
+        content.title = showsName ? reminder.displayName : String(localized: "Time to Pray")
         switch reminder.kind {
         case .guided:
             content.body = String(localized: "Tap to begin your guided prayer.")
@@ -695,8 +730,11 @@ enum PrayerReminderScheduler {
     #if canImport(AlarmKit)
     @available(iOS 26.1, *)
     private static func scheduleAlarm(_ schedule: Alarm.Schedule, for reminder: PrayerReminder) async -> Alarm.ID? {
+        let title: LocalizedStringResource = PrayerPrivacy.namesRemindersInNotifications
+            ? "\(reminder.displayName)"
+            : "Time to Pray"
         let alert = AlarmPresentation.Alert(
-            title: "Time to Pray",
+            title: title,
             secondaryButton: AlarmButton(text: "Pray", textColor: .white, systemImageName: "hands.sparkles.fill"),
             secondaryButtonBehavior: .custom
         )
