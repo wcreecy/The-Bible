@@ -184,7 +184,7 @@ struct SettingsPrayerLinksSection: View {
                 SettingsTimerDetailView()
             } label: {
                 SettingsNavigationRow(
-                    title: "Prayer & Study",
+                    title: "Prayer Timer",
                     verbatimSubtitle: prayerTimerSummary,
                     systemImage: "timer"
                 )

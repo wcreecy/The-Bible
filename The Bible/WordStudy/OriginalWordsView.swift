@@ -237,18 +237,31 @@ struct OriginalWordsView: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
                 if verse.translation == .kjv {
-                    Text(linkedVerse(verse.text))
+                    let links = OriginalWordsModel.kjvLinks(in: verse.text, words: visibleWords)
+                    linkedVerse(verse.text, links: links)
                         .font(.body)
-                        // Links in the verse's own color; the dotted underline marks them.
-                        .tint(.primary)
-                        .environment(\.openURL, OpenURLAction { url in
-                            guard url.scheme == Self.wordLinkScheme, let id = Int(url.host() ?? ""),
-                                  let word = model.words.first(where: { $0.id == id }) else {
-                                return .discarded
+                        // Each linked word's place on screen, from the text's layout, so a tap
+                        // finds its word. Not text links: those ignore the Apple Pencil.
+                        .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
+                            GeometryReader { proxy in
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .gesture(SpatialTapGesture().onEnded { tap in
+                                        guard let id = Self.wordID(at: tap.location, in: layouts, proxy: proxy),
+                                              let word = model.words.first(where: { $0.id == id }) else { return }
+                                        select(word.id == selectedWordID ? nil : word)
+                                    })
                             }
-                            select(word.id == selectedWordID ? nil : word)
-                            return .handled
-                        })
+                        }
+                        .accessibilityActions {
+                            ForEach(links, id: \.range.lowerBound) { link in
+                                if let word = model.words.first(where: { $0.id == link.id }) {
+                                    Button(String(verse.text[link.range])) {
+                                        select(word.id == selectedWordID ? nil : word)
+                                    }
+                                }
+                            }
+                        }
                 } else {
                     Text(verse.text)
                         .font(.body)
@@ -259,27 +272,55 @@ struct OriginalWordsView: View {
         }
     }
 
-    private static let wordLinkScheme = "wordstudy-word"
-
     /// The KJV verse with each word's English linked to its tile, and the chosen word's English
     /// highlighted, so "scornful" and לֵצִים ("mockers") read as the same word. Hidden small
     /// words aren't linked, since their tiles aren't showing.
-    private func linkedVerse(_ text: String) -> AttributedString {
-        var attributed = AttributedString(text)
-        for link in OriginalWordsModel.kjvLinks(in: text, words: visibleWords) {
-            guard let lower = AttributedString.Index(link.range.lowerBound, within: attributed),
-                  let upper = AttributedString.Index(link.range.upperBound, within: attributed) else { continue }
-            let range = lower..<upper
-            attributed[range].link = URL(string: "\(Self.wordLinkScheme)://\(link.id)")
+    private func linkedVerse(_ text: String, links: [(id: Int, range: Range<String.Index>)]) -> Text {
+        // One interpolation of every piece, built in code so it never becomes a catalog key.
+        var pieces = LocalizedStringKey.StringInterpolation(literalCapacity: 0, interpolationCount: links.count * 2 + 1)
+        var cursor = text.startIndex
+        for link in links {
+            if cursor < link.range.lowerBound {
+                pieces.appendInterpolation(Text(verbatim: String(text[cursor..<link.range.lowerBound])))
+            }
+            var word = AttributedString(text[link.range])
             if link.id == selectedWordID {
-                attributed[range].backgroundColor = Color.accentColor.opacity(0.22)
-                attributed[range].foregroundColor = Color.accentColor
-                attributed[range].font = .body.weight(.semibold)
+                word.backgroundColor = Color.accentColor.opacity(0.22)
+                word.foregroundColor = Color.accentColor
+                word.font = .body.weight(.semibold)
             } else {
-                attributed[range].underlineStyle = Text.LineStyle(pattern: .dot, color: .secondary)
+                word.underlineStyle = Text.LineStyle(pattern: .dot, color: .secondary)
+            }
+            pieces.appendInterpolation(Text(word).customAttribute(WordLinkAttribute(wordID: link.id)))
+            cursor = link.range.upperBound
+        }
+        if cursor < text.endIndex {
+            pieces.appendInterpolation(Text(verbatim: String(text[cursor...])))
+        }
+        return Text(LocalizedStringKey(stringInterpolation: pieces))
+    }
+
+    /// The linked word drawn under `point`, with a little slack around each word for a fingertip.
+    private static func wordID(
+        at point: CGPoint,
+        in layouts: [Text.LayoutKey.AnchoredLayout],
+        proxy: GeometryProxy
+    ) -> Int? {
+        for anchored in layouts {
+            let origin = proxy[anchored.origin]
+            for line in anchored.layout {
+                for run in line {
+                    guard let link = run[WordLinkAttribute.self] else { continue }
+                    let frame = run.typographicBounds.rect
+                        .offsetBy(dx: origin.x, dy: origin.y)
+                        .insetBy(dx: -4, dy: -4)
+                    if frame.contains(point) {
+                        return link.wordID
+                    }
+                }
             }
         }
-        return attributed
+        return nil
     }
 
     private var interlinear: some View {
@@ -377,4 +418,9 @@ struct OriginalWordsView: View {
             detent = .large
         }
     }
+}
+
+/// Marks a word in the KJV verse as the English of the original word `wordID`.
+private struct WordLinkAttribute: TextAttribute {
+    let wordID: Int
 }

@@ -4,10 +4,10 @@ import Testing
 struct HomeLayoutPresetTests {
     @Test
     func phoneOrdersMatchTheRequestedSetups() {
-        #expect(HomeLayoutPreset.welcome.phoneOrder == [.setup, .today, .verseOfDay])
+        #expect(HomeLayoutPreset.welcome.phoneOrder == [.setup, .verseOfDay, .resumeReading])
         #expect(HomeLayoutPreset.standard.phoneOrder == [.verseOfDay, .timer, .resumeReading])
         #expect(HomeLayoutPreset.reading.phoneOrder == [.verseOfDay, .streaks, .savedVerses, .readingPlan, .resumeReading])
-        #expect(HomeLayoutPreset.study.phoneOrder == [.verseOfDay, .study, .readingPlan, .savedVerses, .resumeReading])
+        #expect(HomeLayoutPreset.study.phoneOrder == [.verseOfDay, .study, .readingPlan, .recentNotes, .savedVerses, .resumeReading])
         #expect(HomeLayoutPreset.prayer.phoneOrder == [.timer, .dailyFocus, .today, .resumeReading])
     }
 
@@ -17,8 +17,8 @@ struct HomeLayoutPresetTests {
 
         #expect(layout.verseOfDayWidth == .oneColumn)
         #expect(layout.left.first == .setup)
-        #expect(layout.middle.first == .today)
-        #expect(layout.right.first == .verseOfDay)
+        #expect(layout.middle.first == .verseOfDay)
+        #expect(layout.right.first == .resumeReading)
     }
 
     @Test
@@ -48,7 +48,7 @@ struct HomeLayoutPresetTests {
 
         #expect(layout.verseOfDayWidth == .leftTwoColumns)
         #expect(layout.stackedCards(in: .left).first == .study)
-        #expect(layout.middle.first == .readingPlan)
+        #expect(layout.middle.prefix(2) == [.readingPlan, .recentNotes])
         #expect(layout.right.prefix(2) == [.savedVerses, .resumeReading])
     }
 

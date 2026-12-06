@@ -12,7 +12,6 @@ final class GuidedPrayerUITests: XCTestCase {
         app.launchArguments += [
             "-UITesting",
             // The timer card in Guided mode.
-            "-prayerTimerKind", "prayer",
             "-guidedPrayerPresets", "YES"
         ]
     }

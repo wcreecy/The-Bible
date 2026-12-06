@@ -11,10 +11,13 @@ struct PrayerTimerCard: View {
     let remainingSeconds: Int
     let totalSeconds: Int
     let formattedTime: (Int) -> String
-    /// Shown as a meditation verse when chosen as the source.
-    let verseOfDay: HomeVerseRef?
     /// True for a few seconds after Stop.
     let canUndoStop: Bool
+    /// What the running (or just-stopped) timer is for. New timers are always prayer; a study
+    /// timer can only be one started before the study timer was retired.
+    var runningKind: PrayerTimerKind = .prayer
+    /// The verse about prayer shown under a running plain timer.
+    var verseReference: String? = nil
 
     // Actions
     let onOpenSetup: () -> Void
@@ -36,14 +39,17 @@ struct PrayerTimerCard: View {
     /// Opens the full timer. When set, a running timer shows as a compact line instead of the
     /// large ring, since the banner above every screen already shows it.
     var onOpenTimer: (() -> Void)?
+    /// Home's Prayer card. Idle, it leads with Begin for guided prayer; a plain prayer timer is
+    /// in the Timer menu, with Custom opening setup (`onOpenSetup`).
+    var usesHomeLayout = false
+    /// Starts a plain prayer timer from the Timer menu, never the prayer screen.
+    var onStartPlainTimer: ((Int) -> Void)?
 
     /// Indigo, like the Prayer & Study card in Stats and the prayer screen's night sky.
     private let tint = Color.indigo
     private static let presets = [5, 10, 15, 20]
 
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
-    /// The kind of the next session; it matches the running one while a timer runs.
-    @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     /// Whether presets open the prayer screen; shown as "Guided" in the picker.
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
@@ -54,15 +60,13 @@ struct PrayerTimerCard: View {
     /// The saved "Pray through" choice, read here so Guided's summary follows changes to it.
     @AppStorage(AppStorageKey.prayThroughSelection) private var prayThroughData: Data?
 
-    private var kind: PrayerTimerKind {
-        PrayerTimerKind(rawValue: kindRaw) ?? .prayer
-    }
+    private var kind: PrayerTimerKind { runningKind }
 
     private var offersGuided: Bool { true }
 
     /// The card's one choice of what a preset starts; see `PrayerTimerMode`.
     private var currentMode: PrayerTimerMode {
-        PrayerTimerMode.resolve(kind: kind, guidedEnabled: guidedPresets, offersGuided: offersGuided)
+        PrayerTimerMode.resolve(guidedEnabled: guidedPresets, offersGuided: offersGuided)
     }
 
     /// What Guided prays through, matching what Begin and the timer menu will open.
@@ -75,9 +79,8 @@ struct PrayerTimerCard: View {
         Binding(
             get: { currentMode },
             set: { newMode in
-                kindRaw = newMode.kind.rawValue
-                if let guided = newMode.guidedSetting, guided != guidedPresets {
-                    guidedPresets = guided
+                if newMode.guidedSetting != guidedPresets {
+                    guidedPresets = newMode.guidedSetting
                     iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
                 }
             }
@@ -86,12 +89,15 @@ struct PrayerTimerCard: View {
 
     var body: some View {
         HeroCard(
-            // One name everywhere; the tabs below show the mode, and a running session its own name.
-            title: isTimerRunning ? kind.sessionName : "Prayer & Study",
+            title: title,
             subtitle: nil,
-            // While idle, the icon shows which mode the presets will start.
-            icon: isTimerRunning ? kind.systemImage : currentMode.systemImage,
-            tint: tint
+            icon: icon,
+            tint: tint,
+            trailingAccessory: {
+                if usesHomeLayout && !isTimerRunning {
+                    timerMenu
+                }
+            }
         ) {
             if isTimerRunning {
                 if let onOpenTimer {
@@ -99,6 +105,8 @@ struct PrayerTimerCard: View {
                 } else {
                     runningContent
                 }
+            } else if usesHomeLayout {
+                homeIdleContent
             } else {
                 idleContent
             }
@@ -106,6 +114,19 @@ struct PrayerTimerCard: View {
         .animation(.snappy, value: isTimerRunning)
         .animation(.snappy, value: currentMode)
         .animation(.snappy, value: canUndoStop)
+    }
+
+    /// One name everywhere; the picker shows the mode, and a running session its own name.
+    /// Home's idle card is about prayer, with timers a button away.
+    private var title: String {
+        if isTimerRunning { return kind.sessionName }
+        return usesHomeLayout ? HomeCardID.timer.title : PrayerTimerKind.prayer.sessionName
+    }
+
+    /// While idle, the icon shows which mode the presets will start.
+    private var icon: String {
+        if isTimerRunning { return kind.systemImage }
+        return usesHomeLayout ? HomeCardID.timer.systemImage : currentMode.systemImage
     }
 
     // MARK: - Running
@@ -205,7 +226,7 @@ struct PrayerTimerCard: View {
                 .controlSize(.large)
                 .accessibilityIdentifier("prayerTimerCardReturnToPrayer")
             } else {
-                PrayerMeditationVerse(verseOfDay: verseOfDay, tint: tint)
+                PrayerMeditationVerse(reference: verseReference, tint: tint)
             }
         }
     }
@@ -329,23 +350,7 @@ struct PrayerTimerCard: View {
                 presetsSection
             }
 
-            if canUndoStop {
-                HStack {
-                    Label("\(kind.title) timer stopped", systemImage: "stop.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Undo", action: onUndoStop)
-                        .font(.footnote.weight(.semibold))
-                        .buttonStyle(.borderless)
-                }
-                .padding(10)
-                .background {
-                    RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous)
-                        .fill(tint.opacity(0.1))
-                }
-                .transition(.move(edge: .top).combined(with: .opacity))
-            }
+            undoStopRow
 
             if currentMode == .prayer, activeTopics.isEmpty, let onOpenPrayerList {
                 // Guided appears once there are topics; until then, point the way to them.
@@ -358,8 +363,86 @@ struct PrayerTimerCard: View {
             if currentMode == .guided {
                 GuidedOpeningVerse()
             } else {
-                PrayerStatsSummaryRow(kind: currentMode.kind, tint: tint)
+                PrayerStatsSummaryRow(kind: .prayer, tint: tint)
             }
+        }
+    }
+
+    /// Home's Timer menu: a prayer timer in one more tap, with the last length used when it
+    /// isn't a preset, and Custom for any other length.
+    private var timerMenu: some View {
+        Menu {
+            ForEach(timerMenuMinutes, id: \.self) { minutes in
+                Button("\(minutes) min") {
+                    if let onStartPlainTimer {
+                        onStartPlainTimer(minutes)
+                    } else {
+                        onOpenSetup()
+                    }
+                }
+                .accessibilityLabel("\(minutes) minutes")
+            }
+            Divider()
+            Button("Custom…", systemImage: "ellipsis", action: onOpenSetup)
+        } label: {
+            Label("Timer", systemImage: "timer")
+                .font(.subheadline.weight(.semibold))
+        }
+        .buttonStyle(.glass)
+        .controlSize(.small)
+        .tint(tint)
+        .accessibilityHint("Starts a prayer timer")
+        .accessibilityIdentifier("prayerTimerCardTimerMenu")
+    }
+
+    private var timerMenuMinutes: [Int] {
+        showsLastDuration ? (Self.presets + [lastMinutes]).sorted() : Self.presets
+    }
+
+    @ViewBuilder
+    private var undoStopRow: some View {
+        if canUndoStop {
+            HStack {
+                Label("\(kind.title) timer stopped", systemImage: "stop.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Undo", action: onUndoStop)
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.borderless)
+            }
+            .padding(10)
+            .background {
+                RoundedRectangle(cornerRadius: AppDesignMetrics.compactControlCornerRadius, style: .continuous)
+                    .fill(tint.opacity(0.1))
+            }
+            .transition(.move(edge: .top).combined(with: .opacity))
+        }
+    }
+
+    /// Home's idle card: what the next guided prayer covers, and Begin and Topics. A plain
+    /// prayer timer starts from the Timer menu in the header.
+    private var homeIdleContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            let sessionTopics = PrayerSessionBuilder.topics(for: guidedSelection, from: activeTopics)
+            GuidedPrayThroughSummary(
+                mode: guidedSelection.mode,
+                topicCount: sessionTopics.count,
+                titles: showsPrayerTitles ? sessionTopics.map(\.title) : nil,
+                fallsBack: PrayerSessionBuilder.fallsBackToSuggestions(for: guidedSelection, from: activeTopics),
+                tint: tint,
+                onPrepareTopics: {
+                    reviewGuided(minutes: beginMinutes > 0 ? beginMinutes : nil)
+                }
+            )
+
+            guidedStartSection(
+                onBegin: { beginGuided() },
+                onOpenPrayerList: onOpenPrayerList,
+                canBegin: true
+            )
+
+            // Undo after Stop is offered app-wide (`AppPrayerTimerPresentations`).
         }
     }
 
@@ -496,7 +579,6 @@ struct PrayerTimerCard: View {
         container.mainContext.insert(PrayerTopic(title: $0))
     }
     UserDefaults.standard.set(true, forKey: AppStorageKey.guidedPrayerPresets)
-    UserDefaults.standard.set(PrayerTimerKind.prayer.rawValue, forKey: PrayerTimerKind.preferenceKey)
     UserDefaults.standard.set(7, forKey: PrayerTimerController.lastMinutesKey)
 
     return ScrollView {
@@ -506,7 +588,6 @@ struct PrayerTimerCard: View {
             remainingSeconds: 0,
             totalSeconds: 0,
             formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: nil,
             canUndoStop: false,
             onOpenSetup: {},
             onStartPreset: { _ in },
@@ -523,6 +604,39 @@ struct PrayerTimerCard: View {
     .modelContainer(container)
 }
 
+#Preview("Idle, on Home") {
+    let container = try! ModelContainer(
+        for: PrayerList.self, PrayerTopic.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+    )
+    ["Mom's surgery", "My spouse", "Pastor Mike"].forEach {
+        container.mainContext.insert(PrayerTopic(title: $0))
+    }
+
+    return ScrollView {
+        PrayerTimerCard(
+            isTimerRunning: false,
+            isPaused: false,
+            remainingSeconds: 0,
+            totalSeconds: 0,
+            formattedTime: { TimeFormatters.compactClock($0) },
+            canUndoStop: false,
+            onOpenSetup: {},
+            onStartPreset: { _ in },
+            onTogglePause: {},
+            onAddOne: {},
+            onAddFive: {},
+            onStop: {},
+            onUndoStop: {},
+            onOpenPrayerList: {},
+            onBeginGuided: {},
+            usesHomeLayout: true
+        )
+        .padding()
+    }
+    .modelContainer(container)
+}
+
 #Preview("Running") {
     ScrollView {
         PrayerTimerCard(
@@ -531,7 +645,6 @@ struct PrayerTimerCard: View {
             remainingSeconds: 438,
             totalSeconds: 600,
             formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: nil,
             canUndoStop: false,
             onOpenSetup: {},
             onStartPreset: { _ in },
@@ -548,7 +661,6 @@ struct PrayerTimerCard: View {
 }
 
 #Preview("Idle, no prayer topics") {
-    UserDefaults.standard.set(PrayerTimerKind.prayer.rawValue, forKey: PrayerTimerKind.preferenceKey)
     return ScrollView {
         PrayerTimerCard(
             isTimerRunning: false,
@@ -556,7 +668,6 @@ struct PrayerTimerCard: View {
             remainingSeconds: 0,
             totalSeconds: 0,
             formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: nil,
             canUndoStop: false,
             onOpenSetup: {},
             onStartPreset: { _ in },
@@ -580,7 +691,6 @@ struct PrayerTimerCard: View {
             remainingSeconds: 438,
             totalSeconds: 600,
             formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: nil,
             canUndoStop: false,
             onOpenSetup: {},
             onStartPreset: { _ in },

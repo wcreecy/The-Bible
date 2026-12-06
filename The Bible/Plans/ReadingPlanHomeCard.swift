@@ -10,7 +10,18 @@ struct ReadingPlanHomeCard: View {
     @State private var store = ReadingPlanStore.shared
 
     var body: some View {
-        HeroCard(title: "", subtitle: nil, icon: nil, tint: .blue) {
+        HeroCard(
+            title: HomeCardID.readingPlan.title,
+            subtitle: nil,
+            icon: HomeCardID.readingPlan.systemImage,
+            tint: .blue,
+            trailingAccessory: {
+                Button("All Plans", action: onOpenLibrary)
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+            }
+        ) {
             if let (plan, enrollment) = store.activePlans.first, let day = store.currentDay(of: plan) {
                 activeContent(plan: plan, enrollment: enrollment, day: day)
             } else {
@@ -23,18 +34,6 @@ struct ReadingPlanHomeCard: View {
 
     private func activeContent(plan: ReadingPlan, enrollment: PlanEnrollment, day: PlanDay) -> some View {
         VStack(alignment: .leading, spacing: usesCompactLayout ? 10 : 12) {
-            // The plans list sits up here, so the action buttons below keep their room.
-            HStack {
-                Text("READING PLAN")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("All Plans", action: onOpenLibrary)
-                    .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
-            }
-
             Button {
                 onOpenPlan(plan.id)
             } label: {
@@ -161,24 +160,6 @@ struct ReadingPlanHomeCard: View {
 
     private var browseContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Button(action: onOpenLibrary) {
-                HStack(spacing: 8) {
-                    Image(systemName: "calendar.badge.checkmark")
-                        .font(.title3)
-                        .foregroundStyle(Color.accentColor)
-                    Text("Reading Plans")
-                        .font(.headline)
-                        .bold()
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .accessibilityHidden(true)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
             if let (plan, _) = store.finishedPlans.first {
                 Label("You finished \(plan.title)!", systemImage: "checkmark.seal.fill")
                     .font(.subheadline.weight(.semibold))

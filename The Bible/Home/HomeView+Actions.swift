@@ -63,6 +63,22 @@ extension HomeView {
         toggleCardHidden(id)
     }
 
+    /// The Welcome card leaves Home (Done, Hide, or on its own once finished). The first time,
+    /// Daily Steps takes its place, so a new Home doesn't open with two checklists.
+    func finishSetupCard() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: AppStorageKey.homeDailyStepsHandoffDone),
+              layout.hidden.contains(.today) else {
+            hideCard(.setup)
+            return
+        }
+        defaults.set(true, forKey: AppStorageKey.homeDailyStepsHandoffDone)
+        withAnimation(.snappy) {
+            layout.replace(.setup, with: .today)
+        }
+        Haptics.selection()
+    }
+
     // MARK: - Navigation
 
     func openInBibleTab(_ verse: HomeVerseRef) {

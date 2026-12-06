@@ -3,11 +3,14 @@ import SwiftUI
 /// Home card for the reader's focus for the day.
 ///
 /// With nothing saved it is a single prompt field. Once saved it shows the focus as content,
-/// with Edit and Clear controls; editing works on a draft until Save.
+/// with Edit and Clear controls; editing works on a draft until Save. It lasts until the end
+/// of the day (see `FocusViewModel.clearStoredFocusIfExpired`).
 struct DailyFocusCard: View {
     let focus: FocusViewModel
     let liveActivitiesEnabled: Bool
     let onEnableLiveActivities: () -> Void
+
+    @Environment(\.scenePhase) private var scenePhase
 
     private enum Field { case title, notes }
 
@@ -60,6 +63,31 @@ struct DailyFocusCard: View {
             Button("Clear Intention", role: .destructive, action: clear)
         } message: {
             Text("It will also be removed from the Lock Screen.")
+        }
+        .task {
+            await clearAtNextDayBoundary()
+        }
+        // Back in the app on a later day, yesterday's intention is gone.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { focus.loadFromStorage() }
+        }
+    }
+
+    /// Clears the intention at midnight while Home is on screen; otherwise it's cleared the
+    /// next time the app opens.
+    private func clearAtNextDayBoundary() async {
+        let calendar = Calendar.autoupdatingCurrent
+        while !Task.isCancelled {
+            let now = Date()
+            let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
+                ?? now.addingTimeInterval(86_400)
+            do {
+                try await Task.sleep(for: .seconds(max(1, startOfTomorrow.timeIntervalSince(now))))
+            } catch {
+                return
+            }
+            // An edit in progress is left alone; saving it starts the new day's intention.
+            focus.loadFromStorage()
         }
     }
 
@@ -200,12 +228,14 @@ struct DailyFocusCard: View {
                 }
             }
 
-            if liveActivitiesEnabled {
-                Text("Your saved intention appears on the Lock Screen and in the Dynamic Island.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(
+                liveActivitiesEnabled
+                    ? "Your intention lasts until the end of the day, on the Lock Screen and in the Dynamic Island too."
+                    : "Your intention lasts until the end of the day."
+            )
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
         }
         // No keyboard toolbar: the title's return key submits, and Home's scroll view
         // dismisses the keyboard interactively (which covers the multi-line notes).

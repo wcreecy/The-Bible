@@ -221,7 +221,7 @@ struct MindfulMinutesTip: AppTip {
 
     var title: Text { Text("Track mindful minutes") }
     var message: Text? {
-        Text("Completed prayer and study timers can contribute Mindful Minutes to Apple Health when access is allowed in Settings.")
+        Text("Completed prayer timers can contribute Mindful Minutes to Apple Health when access is allowed in Settings.")
     }
     var image: Image? { Image(systemName: "heart.text.square") }
     var actions: [Action] {

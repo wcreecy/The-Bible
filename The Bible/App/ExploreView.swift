@@ -306,9 +306,10 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                 ExploreItem(
                     topic: .feature(.notes),
                     title: "Notes",
-                    detail: "Write notes with #tags. References such as John 3:16 become links to the verse.",
+                    detail: "Write notes with #tags. References such as John 3:16 become links to the verse. Your latest notes can show on Home.",
                     systemImage: "note.text",
                     path: Text("More › Notes"),
+                    homeCard: .recentNotes,
                     tint: .yellow,
                     steps: [
                         ExploreStep(title: "More", systemImage: "ellipsis.circle"),
@@ -364,12 +365,13 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                 ExploreItem(
                     topic: .feature(.guidedPrayer),
                     title: "Guided Prayer",
-                    detail: "Pray through your list one topic at a time, each with a verse, with an optional timer.",
+                    detail: "Pray through your list one topic at a time, each with a verse, with an optional timer. For a plain timer instead, tap Timer on Home's Prayer card.",
                     systemImage: "list.bullet.rectangle",
                     path: Text("Prayer › Prepare to Pray"),
+                    homeCard: .timer,
                     widget: "The Guided Prayer widget, and the Start Prayer control on the Lock Screen and in Control Center, begin a prayer in one tap.",
                     siriPhrase: "Pray with The Bible",
-                    // Indigo, like Prepare to Pray and Home's Guided Prayer card.
+                    // Indigo, like Prepare to Pray and Home's Prayer card.
                     tint: .indigo,
                     steps: [
                         ExploreStep(title: "The Prayer tab", systemImage: "hands.sparkles"),
@@ -403,6 +405,19 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     steps: [
                         ExploreStep(title: "More", systemImage: "ellipsis.circle"),
                         ExploreStep(title: "Stats", systemImage: "chart.bar")
+                    ]
+                ),
+                ExploreItem(
+                    topic: .todaysIntention,
+                    title: "Today's Intention",
+                    detail: "Set one thing to focus on today. It shows on Home, and on your Lock Screen if Live Activities are on, then clears at midnight.",
+                    systemImage: "target",
+                    path: Text("Home › Today's Intention"),
+                    homeCard: .dailyFocus,
+                    tint: .purple,
+                    steps: [
+                        ExploreStep(title: "Home", systemImage: "house"),
+                        ExploreStep(title: "The Today's Intention card", systemImage: "target")
                     ]
                 )
             ]

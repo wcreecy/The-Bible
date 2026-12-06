@@ -24,10 +24,10 @@ enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
 
     var detail: String {
         switch self {
-        case .welcome: return "Get started, see today's steps, and read today's verse."
+        case .welcome: return "Get started, read today's verse, and pick up where you left off."
         case .standard: return "Today's verse, prayer, and your place in the Bible."
         case .reading: return "Your place, your plan, your progress, and the verses you've saved."
-        case .study: return "Study a chapter, follow your plan, and keep what you find."
+        case .study: return "Study a chapter, follow your plan, and keep what you find in notes and saved verses."
         case .prayer: return "Pray, set today's intention, and keep the day's steps in view."
         }
     }
@@ -47,14 +47,16 @@ enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
     var phoneOrder: [HomeCardID] {
         switch self {
         case .welcome:
-            [.setup, .today, .verseOfDay]
+            // Daily Steps takes the Welcome card's place once it's done, so a new Home
+            // doesn't open with two checklists. See `HomeView.finishSetupCard()`.
+            [.setup, .verseOfDay, .resumeReading]
         case .standard:
             [.verseOfDay, .timer, .resumeReading]
         case .reading:
             [.verseOfDay, .streaks, .savedVerses, .readingPlan, .resumeReading]
         case .study:
             // The iPad columns read left to right.
-            [.verseOfDay, .study, .readingPlan, .savedVerses, .resumeReading]
+            [.verseOfDay, .study, .readingPlan, .recentNotes, .savedVerses, .resumeReading]
         case .prayer:
             // The iPad columns read left to right.
             [.timer, .dailyFocus, .today, .resumeReading]
@@ -75,8 +77,8 @@ enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
         case .welcome:
             layout = HomeColumnLayout(
                 left: [.setup],
-                middle: [.today],
-                right: [.verseOfDay]
+                middle: [.verseOfDay],
+                right: [.resumeReading]
             )
         case .standard:
             layout = HomeColumnLayout(
@@ -94,7 +96,7 @@ enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
         case .study:
             layout = HomeColumnLayout(
                 left: [.verseOfDay, .study],
-                middle: [.readingPlan],
+                middle: [.readingPlan, .recentNotes],
                 right: [.savedVerses, .resumeReading],
                 verseOfDayWidth: .leftTwoColumns
             )

@@ -33,6 +33,7 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
 - **`AppIdentifiers`**: the iCloud container and app group IDs; must match both entitlements files.
 - **`AppFeature`**: features opened from More › Explore the App and from Siri/Shortcuts (`BibleAppShortcuts`, max 10). Released raw values and Siri phrases are saved by people's shortcuts and spoken habits: add, never rename or remove. `ExploreView` repeats the phrases on its pages (`ExploreSection.siriPhrases` and each page's `siriPhrase`); change both together. `AppFeatureTests` checks them against the compiled shortcuts. Explore's checkmarks (`ExploreProgress`) are per-device and deliberately not synced.
 - **Explore's feature descriptions**: `ExploreView` describes features in hand-written text (each page's summary and steps, and a Feature in Detail for Search, Bible Study, Notes, Saved Verses, Prayer List, Games, Back Up & Restore, and Verse Actions). `SettingsBackupView` repeats the backup explanation. When you change how one of these works or where it lives (a label, a menu, a setting, a limit), update its text in the same commit. `ExploreDetailTests` only checks that the example searches and study links still find something; it can't catch a sentence that's no longer true. Search examples live in `BibleSearchKind` and also fill the empty search screen.
+- **`HomeCardID`**: the Home cards. Raw values are saved in people's Home layouts (and "My Layout"). A new card needs a decision in `HomeLayoutStore` ("Added cards"), or it appears on every existing Home; a retired card's raw value stops decoding, so give its place to a successor there ("Retired cards"). New installs start from `HomeLayoutPreset.welcome`.
 - **`AppTips`**: every TipKit tip. A new tip conforms to `AppTip` (so Settings › Tips controls it) and joins `AppTips.all` (so resets reach it). A tip that defines its own `rules` must list `tipsEnabledRule` among them.
 - **Game stats keys** are the exception: built from patterns in `GameStats*` and registered for sync in `iCloudSyncCoordinator+GameKeys.swift`. Change them together.
 
@@ -49,6 +50,8 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
      and study history keep 6 months and reading keeps 24.
    - Devices on release N (8.8) still write the old shared stats keys and can never clear them, so newer
      builds keep a read-only merge of them (`mergeLedgerIncoming`). Remove it only once no device runs N.
+   - The study timer was retired (every new timer is prayer), but keep `PrayerTimerKind.study` and its
+     stats keys: older devices still record study timer time, and Stats shows it to people who have some.
 
 ## CloudKit environments
 

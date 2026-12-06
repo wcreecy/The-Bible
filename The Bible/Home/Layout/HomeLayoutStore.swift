@@ -14,6 +14,8 @@ struct HomeLayoutStore {
     private static let keyFavSavedAt = "homeCardFavoriteSavedAt"
     private static let keyTodayVisibilityMigrated = AppStorageKey.homeTodayVisibilityMigratedV1
     private static let keyFavoriteTodayVisibilityMigrated = "homeFavoriteTodayVisibilityMigratedV1"
+    private static let keyRecentNotesVisibilityMigrated = "homeRecentNotesVisibilityMigratedV1"
+    private static let keyFavoriteRecentNotesVisibilityMigrated = "homeFavoriteRecentNotesVisibilityMigratedV1"
     static let keyColumns = "homeDashboardColumns"
     static let keyFavColumns = "homeCardFavoriteDashboardColumns"
     static let keyReaderPanelRemovalMigrated = "homeReaderPanelRemovalMigratedV1"
@@ -39,6 +41,9 @@ struct HomeLayoutStore {
     @AppStorage(Self.keyFavSavedAt) private var favSavedAt: Double = 0
     @AppStorage(Self.keyTodayVisibilityMigrated) private var todayVisibilityMigrated = false
     @AppStorage(Self.keyFavoriteTodayVisibilityMigrated) private var favoriteTodayVisibilityMigrated = false
+    // Recent Notes arrived after layouts were saved; it starts hidden in those layouts, like Today.
+    @AppStorage(Self.keyRecentNotesVisibilityMigrated) private var recentNotesVisibilityMigrated = false
+    @AppStorage(Self.keyFavoriteRecentNotesVisibilityMigrated) private var favoriteRecentNotesVisibilityMigrated = false
     @AppStorage(Self.keyColumns) private var columnsRaw: String = ""
     @AppStorage(Self.keyFavColumns) private var favColumnsRaw: String = ""
     @AppStorage(Self.keyReaderPanelRemovalMigrated) private var readerPanelRemovalMigrated = false
@@ -132,6 +137,12 @@ struct HomeLayoutStore {
                     hidden.insert(.today)
                 }
                 todayVisibilityMigrated = true
+                if !recentNotesVisibilityMigrated && !Self.knowsRecentNotes(savedOrder: savedOrderIDs ?? [], savedHidden: ids) {
+                    hidden.insert(.recentNotes)
+                    // Saved now, since the flag below stops this from running again.
+                    hiddenRaw = Self.encoded(ids + [HomeCardID.recentNotes.rawValue]) ?? hiddenRaw
+                }
+                recentNotesVisibilityMigrated = true
                 Self.showProgressIfStatsWasShown(&hidden, savedOrder: savedOrderIDs ?? [], savedHidden: ids)
                 return hidden
             } else {
@@ -183,6 +194,7 @@ struct HomeLayoutStore {
         }
 
         todayVisibilityMigrated = true
+        recentNotesVisibilityMigrated = true
 
         notifyChanged()
     }
@@ -223,6 +235,7 @@ struct HomeLayoutStore {
 
         favSavedAt = Date().timeIntervalSince1970
         favoriteTodayVisibilityMigrated = true
+        favoriteRecentNotesVisibilityMigrated = true
         if Self.storesColumns {
             favColumnsRaw = columns.storageString
         }
@@ -245,10 +258,20 @@ struct HomeLayoutStore {
                 hidden.insert(.today)
             }
             favoriteTodayVisibilityMigrated = true
+            if !favoriteRecentNotesVisibilityMigrated && !Self.knowsRecentNotes(savedOrder: orderIDs, savedHidden: hiddenIDs) {
+                hidden.insert(.recentNotes)
+                favHiddenRaw = Self.encoded(hiddenIDs + [HomeCardID.recentNotes.rawValue]) ?? favHiddenRaw
+            }
+            favoriteRecentNotesVisibilityMigrated = true
             Self.showProgressIfStatsWasShown(&hidden, savedOrder: orderIDs, savedHidden: hiddenIDs)
         } else if !favoriteTodayVisibilityMigrated {
             hidden.insert(.today)
             favoriteTodayVisibilityMigrated = true
+        }
+        if !favoriteRecentNotesVisibilityMigrated {
+            hidden.insert(.recentNotes)
+            favHiddenRaw = Self.encoded([HomeCardID.recentNotes.rawValue]) ?? favHiddenRaw
+            favoriteRecentNotesVisibilityMigrated = true
         }
         // Layouts saved before columns existed are arranged from their order.
         let columns = (Self.storesColumns ? HomeColumnLayout(storageString: favColumnsRaw) : nil)
@@ -260,6 +283,20 @@ struct HomeLayoutStore {
     func applyFavoriteIfAvailable() {
         guard let fav = loadFavorite() else { return }
         save(order: fav.order, hidden: fav.hidden, columns: fav.columns)
+    }
+
+    // MARK: - Added cards
+
+    /// Whether a saved layout was saved by a version with Recent Notes, so its visibility
+    /// is the person's own choice.
+    static func knowsRecentNotes(savedOrder: [String], savedHidden: [String]) -> Bool {
+        let id = HomeCardID.recentNotes.rawValue
+        return savedOrder.contains(id) || savedHidden.contains(id)
+    }
+
+    private static func encoded(_ ids: [String]) -> String? {
+        guard let data = try? JSONEncoder().encode(ids) else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     // MARK: - Retired cards

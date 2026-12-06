@@ -1,14 +1,20 @@
 import Foundation
 import SwiftUI
 
-/// Home card that prepares the reader for the bookmarked or featured verse.
+/// Home card that prepares the reader for a chapter.
 ///
-/// It places that verse first, followed by its chapter's brief summary. With no bookmark
-/// or featured verse, Genesis 1 remains a book-level starting point. The full detail,
-/// including key figures and themes, stays in `ChapterInsightsView`.
+/// It prefers a chapter no other card shows: today's reading-plan chapter, then the chapter
+/// Daily Steps suggests studying. Otherwise it places the bookmarked or featured verse first,
+/// followed by its chapter's brief summary, and with neither, Genesis 1 is a book-level
+/// starting point. The full detail, including key figures and themes, stays in
+/// `ChapterInsightsView`.
 struct StudyHomeCard: View {
     /// Why the card is showing this chapter; named in the subtitle so the choice isn't a mystery.
     enum Source: Equatable {
+        /// Today's reading in the plan in progress; `title` is the plan's.
+        case readingPlan(title: String)
+        /// The chapter today's Daily Steps suggests studying.
+        case dailySteps
         case bookmark
         /// `title` is the Verse of the Day card's current title, so the two read the same.
         case verseOfDay(title: String)
@@ -16,6 +22,8 @@ struct StudyHomeCard: View {
 
         var label: String {
             switch self {
+            case .readingPlan(let title): "Today in \(title)"
+            case .dailySteps: "From Daily Steps"
             case .bookmark: "From your bookmark"
             case .verseOfDay(let title): "From \(title)"
             case .startingPoint: "Start here"
@@ -47,7 +55,14 @@ struct StudyHomeCard: View {
 
     private var chapterReference: String { "\(bookName) \(chapterNumber)" }
     private var verseReference: String { "\(chapterReference):\(startVerseNumber)" }
-    private var isVerseFocused: Bool { source != .startingPoint }
+    /// Only a bookmark or featured verse has a single verse to lead with; a plan or Daily
+    /// Steps chapter is studied as a whole.
+    private var isVerseFocused: Bool {
+        switch source {
+        case .bookmark, .verseOfDay: true
+        case .readingPlan, .dailySteps, .startingPoint: false
+        }
+    }
     private var cardTitle: String { "Study \(isVerseFocused ? verseReference : chapterReference)" }
 
     private var displayedVerseText: String? {
@@ -100,7 +115,8 @@ struct StudyHomeCard: View {
         }
         // The book-introduction key verse opens a passage preview with Open in Bible.
         .scripturePassagePreviews()
-        .task(id: chapterReference, load)
+        // The source decides whether chapter 1 opens with the book overview, so it reloads too.
+        .task(id: "\(chapterReference)|\(source.label)", load)
     }
 
     // MARK: - Chapter
@@ -519,8 +535,10 @@ private extension String {
 }
 
 extension StudyHomeCard {
-    /// The chapter the Study card prepares for: the bookmarked one, so it matches Continue
-    /// Reading, else the Verse of the Day's, else Genesis 1. Read opens at the bookmarked verse.
+    /// The chapter the Study card prepares for. Today's plan reading and the Daily Steps study
+    /// chapter come first, since Continue Reading and Verse of the Day already show the
+    /// bookmark and the day's verse; then the bookmarked chapter, the Verse of the Day's, and
+    /// Genesis 1. Read opens at the plan reading's first verse or the bookmarked verse.
     struct Target: Equatable {
         let bookName: String
         let chapterNumber: Int
@@ -528,8 +546,30 @@ extension StudyHomeCard {
         let verseText: String?
         let source: Source
 
-        init(bookmark: HomeVerseRef?, verseOfDay: HomeVerseRef?, verseOfDayTitle: String) {
-            if let bookmark {
+        init(
+            planReading: (planTitle: String, reading: PlanReading)? = nil,
+            dailyStudy: (bookName: String, chapterNumber: Int)? = nil,
+            bookmark: HomeVerseRef?,
+            verseOfDay: HomeVerseRef?,
+            verseOfDayTitle: String
+        ) {
+            if let planReading {
+                self.init(
+                    bookName: planReading.reading.book,
+                    chapterNumber: planReading.reading.chapter,
+                    verseNumber: planReading.reading.firstVerse,
+                    verseText: nil,
+                    source: .readingPlan(title: planReading.planTitle)
+                )
+            } else if let dailyStudy {
+                self.init(
+                    bookName: dailyStudy.bookName,
+                    chapterNumber: dailyStudy.chapterNumber,
+                    verseNumber: 1,
+                    verseText: nil,
+                    source: .dailySteps
+                )
+            } else if let bookmark {
                 self.init(bookmark, source: .bookmark)
             } else if let verseOfDay {
                 self.init(verseOfDay, source: .verseOfDay(title: verseOfDayTitle))

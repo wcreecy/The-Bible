@@ -148,6 +148,17 @@ nonisolated struct PrayerScriptureCatalog: Decodable, Sendable {
         return welcome[Self.index(Self.dayNumber(date, calendar: calendar), count: welcome.count)]
     }
 
+    /// A verse about prayer for a plain prayer timer: one of the guided session's opening
+    /// verses, chosen at random, and a different one from `previous` when there's a choice.
+    func timerVerseReference(
+        excluding previous: String?,
+        using generator: inout some RandomNumberGenerator
+    ) -> String? {
+        let references = welcome.map(\.reference)
+        let fresh = references.filter { $0 != previous }
+        return (fresh.isEmpty ? references : fresh).randomElement(using: &generator)
+    }
+
     /// The closing blessing shown on a given day.
     func closingReference(on date: Date, calendar: Calendar = .current) -> String? {
         guard !closing.isEmpty else { return nil }

@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-// Home's Prayer & Study card, the banner shown while a timer runs, its detail sheet,
+// Home's Prayer card, the banner shown while a timer runs, its detail sheet,
 // and the alert when it finishes.
 
 /// Keeps the timer's one-second observation scoped to this card instead of Home's full body.
@@ -18,7 +18,6 @@ struct HomePrayerTimerCard: View {
     }
 
     let timerController: PrayerTimerController
-    let verseOfDay: HomeVerseRef?
     let onOpenSetup: () -> Void
     let onOpenPrayerList: () -> Void
 
@@ -29,8 +28,8 @@ struct HomePrayerTimerCard: View {
         .sheet(item: $guidedReview, onDismiss: {
             PrayerSessionPresenter.shared.presentQueued()
         }) { request in
-            PrayerStudyTimerSetupView(fixedMode: .guided, initialMinutes: request.minutes) { choice in
-                PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+            PrayerTimerSetupView(fixedMode: .guided, initialMinutes: request.minutes) { choice in
+                PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
             }
             .presentationDetents([.large])
         }
@@ -45,8 +44,9 @@ struct HomePrayerTimerCard: View {
             remainingSeconds: timerController.remainingSeconds,
             totalSeconds: timerController.totalSeconds,
             formattedTime: { TimeFormatters.compactClock($0) },
-            verseOfDay: verseOfDay,
             canUndoStop: timerController.undoableStop != nil,
+            runningKind: timerController.kind,
+            verseReference: timerController.verseReference,
             onOpenSetup: onOpenSetup,
             onStartPreset: startPreset,
             onTogglePause: { timerController.togglePause() },
@@ -58,13 +58,20 @@ struct HomePrayerTimerCard: View {
             onBeginGuided: beginGuided,
             onReviewGuided: reviewGuided,
             onReturnToPrayer: canReturnToPrayer ? { returnToPrayer() } : nil,
-            onOpenTimer: openTimer
+            onOpenTimer: openTimer,
+            usesHomeLayout: true,
+            onStartPlainTimer: startPlainTimer
         )
     }
 
     /// Presets open the prayer screen when the card's "Guided prayer" switch is on.
     private func startPreset(minutes: Int) {
         PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext)
+    }
+
+    private func startPlainTimer(minutes: Int) {
+        Haptics.selection()
+        PrayerSessionLauncher.startPlainTimer(minutes: minutes, context: modelContext)
     }
 
     private func beginGuided() {
@@ -94,15 +101,13 @@ private struct GuidedPrayerReviewRequest: Identifiable {
     var minutes: Int?
 }
 
-/// The app-wide timer banner's state: whether its full timer sheet is open, and the Verse of
-/// the Day for that sheet, which Home keeps current.
+/// The app-wide timer banner's state: whether its full timer sheet is open.
 @MainActor
 @Observable
 final class PrayerTimerBannerState {
     static let shared = PrayerTimerBannerState()
 
     var showsTimer = false
-    var verseOfDay: HomeVerseRef?
 
     private init() {}
 }
@@ -130,19 +135,32 @@ struct AppPrayerTimerBanner: View {
     }
 }
 
-/// Presents the full timer from the banner, and the finish alert, on whatever tab is showing.
+/// Presents the full timer from the banner, the finish alert, and Undo after Stop, on whatever
+/// tab is showing.
 struct AppPrayerTimerPresentations: ViewModifier {
     @Bindable private var state = PrayerTimerBannerState.shared
+    @State private var showsStoppedToast = false
+
+    private var timer: PrayerTimerController { .shared }
 
     func body(content: Content) -> some View {
         content
+            // The timer sheet closes on Stop, so Undo is offered here, over any screen.
+            .appToast(
+                isPresented: $showsStoppedToast,
+                symbol: "stop.circle",
+                text: "\(timer.kind.sessionName) stopped",
+                tint: .indigo,
+                actionTitle: "Undo",
+                action: { timer.undoStop() }
+            )
+            .onChange(of: timer.undoableStop != nil) { _, canUndo in
+                withAnimation(.snappy) { showsStoppedToast = canUndo }
+            }
             .sheet(isPresented: $state.showsTimer, onDismiss: {
                 PrayerSessionPresenter.shared.presentQueued()
             }) {
-                PrayerTimerDetailSheet(
-                    timerController: .shared,
-                    verseOfDay: state.verseOfDay
-                )
+                PrayerTimerDetailSheet(timerController: .shared)
             }
             .modifier(PrayerTimerFinishedAlert(timerController: .shared))
     }
@@ -199,6 +217,8 @@ struct ActivePrayerTimerBanner: View {
 }
 
 /// Gives the persistent banner a complete timer surface without changing the person's Home layout.
+/// It's only for a running timer: it closes when the timer stops or finishes, rather than
+/// turning into timer setup.
 struct PrayerTimerDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -210,7 +230,6 @@ struct PrayerTimerDetailSheet: View {
     }
 
     let timerController: PrayerTimerController
-    let verseOfDay: HomeVerseRef?
     @State private var showSetup = false
     @State private var setupMinutes: Int?
 
@@ -223,8 +242,9 @@ struct PrayerTimerDetailSheet: View {
                     remainingSeconds: timerController.remainingSeconds,
                     totalSeconds: timerController.totalSeconds,
                     formattedTime: { TimeFormatters.compactClock($0) },
-                    verseOfDay: verseOfDay,
                     canUndoStop: timerController.undoableStop != nil,
+                    runningKind: timerController.kind,
+                    verseReference: timerController.verseReference,
                     onOpenSetup: {
                         setupMinutes = nil
                         showSetup = true
@@ -267,7 +287,7 @@ struct PrayerTimerDetailSheet: View {
                 )
                 .padding()
             }
-            .navigationTitle("Prayer & Study")
+            .navigationTitle(PrayerTimerKind.prayer.sessionName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -276,13 +296,21 @@ struct PrayerTimerDetailSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Stopped: close, and the app offers Undo. Finished: close once its alert is dismissed,
+        // so the alert isn't taken down with the sheet.
+        .onChange(of: timerController.isRunning) { _, isRunning in
+            if !isRunning && !timerController.showFinishedAlert { dismiss() }
+        }
+        .onChange(of: timerController.showFinishedAlert) { _, shows in
+            if !shows && !timerController.isRunning { dismiss() }
+        }
         .sheet(isPresented: $showSetup, onDismiss: {
             // Close this sheet too, so the prayer screen can open over the app.
             if PrayerSessionPresenter.shared.queuedSession != nil {
                 dismiss()
             }
         }) {
-            PrayerStudyTimerSetupView(initialMinutes: setupMinutes, onStart: { choice in
+            PrayerTimerSetupView(initialMinutes: setupMinutes, onStart: { choice in
                 PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                 showSetup = false
             })

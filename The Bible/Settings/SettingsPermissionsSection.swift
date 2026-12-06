@@ -230,7 +230,7 @@ struct SettingsPrayerTimerAccessSection: View {
     }
 }
 
-/// Asks for AlarmKit access so the Prayer & Study Timer can ring as an alarm. iOS shows its
+/// Asks for AlarmKit access so the Prayer Timer can ring as an alarm. iOS shows its
 /// prompt once; after that the toggle points to iOS Settings. Shown with the timer's settings
 /// and on the Notifications page.
 @available(iOS 26.1, *)
@@ -245,7 +245,7 @@ struct PrayerTimerAlarmToggle: View {
         Toggle(isOn: alarmAuthorizationBinding) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Prayer & Study Timer Alarms")
+                    Text("Prayer Timer Alarms")
                     Text(alarmStatusText)
                         .font(.caption)
                         .foregroundStyle(alarmStatusColor)
@@ -259,7 +259,7 @@ struct PrayerTimerAlarmToggle: View {
             Button("Open Settings", action: openSystemSettings)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The Bible can only show the AlarmKit permission prompt once. To change a previous decision, allow Prayer & Study Timer Alarms in iOS Settings.")
+            Text("The Bible can only show the AlarmKit permission prompt once. To change a previous decision, allow Prayer Timer Alarms in iOS Settings.")
         }
         .task {
             alarmStatus = PrayerTimerAlarmScheduler.authorizationStatus()

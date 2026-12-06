@@ -403,24 +403,22 @@ final class PrayerSessionPresenter {
 /// Starts prayer sessions and the timer together.
 enum PrayerSessionLauncher {
     /// Starts a timer for `minutes`, opening the prayer screen when the saved "Pray through"
-    /// choice calls for it and there's something to pray for. Study sessions, "Just timer",
-    /// and people without topics get the plain timer, as before.
+    /// choice calls for it and there's something to pray for. "Just timer" and people without
+    /// topics get the plain timer.
     ///
     /// - Parameter deferred: Queue the prayer screen instead of presenting it, for callers
     ///   inside a sheet. Returns whether a session was queued or presented.
     @discardableResult
     static func startTimer(
         minutes: Int,
-        kind: PrayerTimerKind? = nil,
         selection: PrayThroughSelection? = nil,
         context: ModelContext,
         deferred: Bool = false
     ) -> Bool {
-        let resolvedKind = kind ?? PrayerTimerKind.preferred
-        let plan = resolvedKind == .prayer ? plan(for: selection ?? .saved, context: context) : nil
+        let plan = plan(for: selection ?? .saved, context: context)
         // A new timer is a new session; the one left behind can't be returned to.
         PrayerSessionPresenter.shared.discardResumable()
-        PrayerTimerController.shared.start(minutes: minutes, kind: resolvedKind)
+        PrayerTimerController.shared.start(minutes: minutes)
         guard let plan else { return false }
         show(plan, deferred: deferred)
         return true
@@ -453,11 +451,10 @@ enum PrayerSessionLauncher {
     @discardableResult
     static func startPreset(
         minutes: Int,
-        kind: PrayerTimerKind? = nil,
         context: ModelContext,
         deferred: Bool = false
     ) -> Bool {
-        startTimer(minutes: minutes, kind: kind, selection: presetSelection, context: context, deferred: deferred)
+        startTimer(minutes: minutes, selection: presetSelection, context: context, deferred: deferred)
     }
 
     /// What a preset prays through: the saved choice, or the plain timer when Guided is off.
@@ -499,7 +496,7 @@ enum PrayerSessionLauncher {
         let all = (try? context.fetch(FetchDescriptor<PrayerTopic>())) ?? []
         guard !PrayerSessionBuilder.topics(for: selection, from: all).isEmpty else { return false }
         if let minutes = rememberedBeginMinutes {
-            return startTimer(minutes: minutes, kind: .prayer, selection: selection, context: context, deferred: deferred)
+            return startTimer(minutes: minutes, selection: selection, context: context, deferred: deferred)
         }
         return beginGuided(context: context, deferred: deferred)
     }
@@ -514,7 +511,7 @@ enum PrayerSessionLauncher {
     /// Starts what the setup sheet chose. A guided choice prays through the saved "Pray through"
     /// selection, with a timer or (when `minutes` is nil) without; otherwise a plain timer. The
     /// sheet is still up, so the prayer screen is queued for its `onDismiss`.
-    static func startFromSetup(_ choice: PrayerSetupChoice, kind: PrayerTimerKind? = nil, context: ModelContext) {
+    static func startFromSetup(_ choice: PrayerSetupChoice, context: ModelContext) {
         var selection = PrayThroughSelection.saved
         if !choice.isGuided {
             selection.mode = .timerOnly
@@ -528,12 +525,20 @@ enum PrayerSessionLauncher {
             UserDefaults.standard.set(choice.minutes ?? 0, forKey: AppStorageKey.guidedBeginMinutes)
             PrayerSessionPresenter.shared.discardResumable()
             if let minutes = choice.minutes {
-                PrayerTimerController.shared.start(minutes: minutes, kind: .prayer)
+                PrayerTimerController.shared.start(minutes: minutes)
             }
             show(plan, deferred: true)
         } else if let minutes = choice.minutes {
-            startTimer(minutes: minutes, kind: kind, selection: selection, context: context, deferred: true)
+            startTimer(minutes: minutes, selection: selection, context: context, deferred: true)
         }
+    }
+
+    /// Starts a prayer timer alone, never the prayer screen, such as from the Timer menu on
+    /// Home's Prayer card, where Begin is the way into guided prayer.
+    static func startPlainTimer(minutes: Int, context: ModelContext) {
+        var selection = PrayThroughSelection.saved
+        selection.mode = .timerOnly
+        startTimer(minutes: minutes, selection: selection, context: context)
     }
 
     /// Opens the prayer screen for a single topic.
@@ -554,13 +559,6 @@ enum PrayerSessionLauncher {
         } else {
             PrayerSessionPresenter.shared.present(plan)
         }
-    }
-}
-
-extension PrayerTimerKind {
-    /// The kind chosen for the next session on the card or setup sheet.
-    static var preferred: PrayerTimerKind {
-        UserDefaults.standard.string(forKey: preferenceKey).flatMap(PrayerTimerKind.init(rawValue:)) ?? .prayer
     }
 }
 

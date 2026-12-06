@@ -757,6 +757,26 @@ struct PrayerScriptureCatalogTests {
         #expect(!catalog.closing.isEmpty)
     }
 
+    @Test func aPrayerTimerVerseIsAnOpeningVerseAndNotTheLastOneAgain() {
+        let openings = Set(catalog.welcome.map(\.reference))
+        var generator = SeededGenerator(seed: 7)
+        var previous: String?
+        for _ in 0..<50 {
+            let reference = catalog.timerVerseReference(excluding: previous, using: &generator)
+            #expect(reference.map(openings.contains) == true)
+            #expect(reference != previous)
+            previous = reference
+        }
+
+        // With a single verse, it's shown again rather than nothing.
+        let single = PrayerScriptureCatalog(
+            welcome: [.init(line: "", reference: "James 5:16")],
+            closing: [],
+            categories: []
+        )
+        #expect(single.timerVerseReference(excluding: "James 5:16", using: &generator) == "James 5:16")
+    }
+
     @Test func keywordsInferTheCategory() {
         #expect(catalog.inferredCategory(for: "Mom's surgery on Tuesday") == .health)
         #expect(catalog.inferredCategory(for: "Jake's job interview") == .provision)
@@ -899,24 +919,26 @@ struct PrayerPageSnapperTests {
 
 struct PrayerTimerModeTests {
     @Test func guidedIsOfferedOnlyWithTopics() {
-        #expect(PrayerTimerMode.available(offersGuided: false) == [.prayer, .study])
-        #expect(PrayerTimerMode.available(offersGuided: true) == [.guided, .prayer, .study])
+        #expect(PrayerTimerMode.available(offersGuided: false) == [.prayer])
+        #expect(PrayerTimerMode.available(offersGuided: true) == [.guided, .prayer])
     }
 
     @Test func savedSettingsResolveToTheCardsMode() {
-        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: true, offersGuided: true) == .guided)
-        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: false, offersGuided: true) == .prayer)
+        #expect(PrayerTimerMode.resolve(guidedEnabled: true, offersGuided: true) == .guided)
+        #expect(PrayerTimerMode.resolve(guidedEnabled: false, offersGuided: true) == .prayer)
         // Without topics, a guided choice shows as plain prayer.
-        #expect(PrayerTimerMode.resolve(kind: .prayer, guidedEnabled: true, offersGuided: false) == .prayer)
-        #expect(PrayerTimerMode.resolve(kind: .study, guidedEnabled: true, offersGuided: true) == .study)
+        #expect(PrayerTimerMode.resolve(guidedEnabled: true, offersGuided: false) == .prayer)
     }
 
-    @Test func studyLeavesTheGuidedChoiceAlone() {
-        #expect(PrayerTimerMode.study.guidedSetting == nil)
+    @Test func eachModeImpliesItsGuidedSetting() {
         #expect(PrayerTimerMode.guided.guidedSetting == true)
         #expect(PrayerTimerMode.prayer.guidedSetting == false)
-        #expect(PrayerTimerMode.study.kind == .study)
-        #expect(PrayerTimerMode.guided.kind == .prayer)
+    }
+
+    @Test func studyTimerStatsShowOnlyForPeopleWhoUsedIt() {
+        // The study timer was retired; its past time stays viewable.
+        #expect(PrayerStatsCardSource.offered(hasStudyTimerHistory: false) == [.prayer, .studyBible])
+        #expect(PrayerStatsCardSource.offered(hasStudyTimerHistory: true) == [.prayer, .study, .studyBible])
     }
 }
 

@@ -153,14 +153,14 @@ extension ContentView {
                 return
             }
             if let minutes {
-                PrayerSessionLauncher.startTimer(minutes: minutes, kind: .prayer, selection: selection, context: modelContext)
+                PrayerSessionLauncher.startTimer(minutes: minutes, selection: selection, context: modelContext)
             } else {
                 PrayerSessionLauncher.beginGuided(context: modelContext)
             }
         case let .timer(minutes):
             var selection = PrayThroughSelection.saved
             selection.mode = .timerOnly
-            PrayerSessionLauncher.startTimer(minutes: minutes, kind: .prayer, selection: selection, context: modelContext)
+            PrayerSessionLauncher.startTimer(minutes: minutes, selection: selection, context: modelContext)
             selectedTab = .home
         case let .topic(id):
             var descriptor = FetchDescriptor<PrayerTopic>(predicate: #Predicate { $0.identifier == id })

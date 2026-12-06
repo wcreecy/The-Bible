@@ -5,12 +5,15 @@ import UIKit
 
 /// The timer card's ••• sheet: a custom duration, and for Guided, what to pray through. It
 /// opens in the card's mode and shares the card's Prayer | Guided | Study choice.
-struct PrayerStudyTimerSetupView: View {
+struct PrayerTimerSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Locks the sheet to one mode and hides the picker, such as Guided from the Prayer List.
     var fixedMode: PrayerTimerMode?
     var initialMinutes: Int?
+    /// Whether the picker offers Guided. Without it, the sheet is a plain prayer timer, with
+    /// no picker (Home's Prayer card, whose Begin already starts guided prayer).
+    var offersGuided = true
     /// Called with what was chosen. The "Pray through" choice is saved first, so the caller
     /// can start the session from it.
     let onStart: (PrayerSetupChoice) -> Void
@@ -25,18 +28,11 @@ struct PrayerStudyTimerSetupView: View {
     /// Where the start button is on screen, so the ripple begins under the person's finger.
     @State private var startButtonFrame: CGRect = .zero
     @AppStorage(PrayerTimerController.lastMinutesKey) private var lastMinutes: Int = 0
-    @AppStorage(PrayerTimerKind.preferenceKey) private var kindRaw = PrayerTimerKind.prayer.rawValue
     @AppStorage(AppStorageKey.guidedPrayerPresets) private var guidedPresets = true
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
 
-    private var offersGuided: Bool { true }
-
     private var mode: PrayerTimerMode {
-        fixedMode ?? PrayerTimerMode.resolve(
-            kind: PrayerTimerKind(rawValue: kindRaw) ?? .prayer,
-            guidedEnabled: guidedPresets,
-            offersGuided: offersGuided
-        )
+        fixedMode ?? PrayerTimerMode.resolve(guidedEnabled: guidedPresets, offersGuided: offersGuided)
     }
 
     /// The same choice as the card's picker; changing it here changes the card too.
@@ -44,9 +40,8 @@ struct PrayerStudyTimerSetupView: View {
         Binding(
             get: { mode },
             set: { newMode in
-                kindRaw = newMode.kind.rawValue
-                if let guided = newMode.guidedSetting, guided != guidedPresets {
-                    guidedPresets = guided
+                if newMode.guidedSetting != guidedPresets {
+                    guidedPresets = newMode.guidedSetting
                     iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
                 }
             }
@@ -83,7 +78,7 @@ struct PrayerStudyTimerSetupView: View {
     /// The line under the title.
     private var subtitle: String {
         if isGuided { return "You’ll pray through a few topics, one at a time, each with a verse. Pray as long as you like." }
-        return mode == .study ? "Choose how long to study." : "Choose how long to pray."
+        return "Choose how long to pray."
     }
 
     var body: some View {
@@ -91,7 +86,7 @@ struct PrayerStudyTimerSetupView: View {
             VStack(alignment: .leading, spacing: 28) {
                 header
 
-                if fixedMode == nil {
+                if fixedMode == nil && offersGuided {
                     Picker("Timer type", selection: modeBinding) {
                         ForEach(PrayerTimerMode.available(offersGuided: offersGuided)) { mode in
                             Text(mode.title).tag(mode)
@@ -180,21 +175,18 @@ struct PrayerStudyTimerSetupView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            // Prayer, not study: reminders start a prayer.
-            if mode != .study {
-                Button {
-                    showsReminders = true
-                } label: {
-                    Image(systemName: "bell")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 32, height: 32)
-                        .background(.quaternary, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Prayer Reminders")
-                .accessibilityIdentifier("prayerSetupRemindersButton")
+            Button {
+                showsReminders = true
+            } label: {
+                Image(systemName: "bell")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(.quaternary, in: Circle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Prayer Reminders")
+            .accessibilityIdentifier("prayerSetupRemindersButton")
             Button {
                 dismiss()
             } label: {
@@ -486,7 +478,7 @@ private enum PrayerSetupPreviewData {
 #Preview {
     Color.clear
         .sheet(isPresented: .constant(true)) {
-            PrayerStudyTimerSetupView(fixedMode: .guided) { _ in }
+            PrayerTimerSetupView(fixedMode: .guided) { _ in }
                 .presentationDetents([.large])
         }
         .modelContainer(PrayerSetupPreviewData.container)

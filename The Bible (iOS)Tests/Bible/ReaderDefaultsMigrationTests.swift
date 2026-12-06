@@ -39,7 +39,7 @@ struct ReaderDefaultsMigrationTests {
         register(defaults)
 
         let visibleCards = Set(HomeCardID.allCases).subtracting(HomeLayoutStore.baselineHidden)
-        #expect(visibleCards == Set([.setup, .today, .verseOfDay]))
+        #expect(visibleCards == Set([.setup, .verseOfDay, .resumeReading]))
         #expect(defaults.bool(forKey: AppStorageKey.homeQuickSearchVisible))
         #expect(defaults.bool(forKey: AppStorageKey.homeCustomizeButtonVisible))
         #expect(defaults.string(forKey: AppStorageKey.colorSchemePreference) == "system")
@@ -120,7 +120,9 @@ struct ReaderDefaultsMigrationTests {
 
         let raw = try #require(defaults.string(forKey: AppStorageKey.homeCardOrder))
         let order = try JSONDecoder().decode([String].self, from: Data(raw.utf8))
-        #expect(Set(order) == Set(HomeCardID.allCases.map(\.rawValue)))
+        // The previous layout has every card of its time; cards added since join when Home loads.
+        let addedSince: Set<String> = [HomeCardID.recentNotes.rawValue]
+        #expect(Set(order) == Set(HomeCardID.allCases.map(\.rawValue)).subtracting(addedSince))
         #expect(order.contains(HomeCardID.resumeReading.rawValue))
     }
 

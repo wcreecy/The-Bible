@@ -43,7 +43,7 @@ struct SettingsDailyGoalDetailView: View {
 
 struct SettingsTimerDetailView: View {
     var body: some View {
-        SettingsDetailForm(title: "Prayer & Study") {
+        SettingsDetailForm(title: "Prayer Timer") {
             SettingsTimerSection()
             SettingsPrayerTimerAccessSection()
         }

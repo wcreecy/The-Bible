@@ -72,8 +72,6 @@ enum AppSettingsDefaults {
             "wordleHardModeEnabled": false,
             AppStorageKey.gameColorBlindMode: false,
             AppStorageKey.gameKeyboardUsesABCLayout: false,
-            PrayerTimerKind.preferenceKey: PrayerTimerKind.prayer.rawValue,
-            "prayerTimerVerseSource": PrayerVerseSource.verseOfDay.rawValue,
         ]
     }
 

@@ -214,8 +214,8 @@ struct PrayerListView: View {
                 }
             }
             .sheet(isPresented: $showsSetup, onDismiss: { PrayerSessionPresenter.shared.presentQueued() }) {
-                PrayerStudyTimerSetupView(fixedMode: .guided) { choice in
-                    PrayerSessionLauncher.startFromSetup(choice, kind: .prayer, context: modelContext)
+                PrayerTimerSetupView(fixedMode: .guided) { choice in
+                    PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                 }
                 .presentationDetents([.large])
             }

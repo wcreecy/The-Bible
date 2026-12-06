@@ -110,7 +110,6 @@ extension HomeView {
         case .timer:
             HomePrayerTimerCard(
                 timerController: timerController,
-                verseOfDay: votdVM.verse,
                 onOpenSetup: {
                     Haptics.selection()
                     prayerSetupMinutes = nil
@@ -153,6 +152,8 @@ extension HomeView {
                     )
                 }
             )
+        case .recentNotes:
+            RecentNotesHomeCard()
         case .study:
             studyCard
         case .today:
@@ -171,7 +172,7 @@ extension HomeView {
                         showsSetupLayoutEditor = true
                     }
                 },
-                onDismiss: { hideCard(.setup) }
+                onDismiss: finishSetupCard
             )
         }
     }
@@ -233,7 +234,14 @@ extension HomeView {
 
     /// The chapter the Study card prepares for; see `StudyHomeCard.Target`.
     private var studyTarget: StudyHomeCard.Target {
-        StudyHomeCard.Target(
+        let planReading = ReadingPlanStore.shared.todaysReading()
+        let dailyStudy = TodayChallengeStore.shared.challenges.first { $0.kind == .studyChapter && !$0.isCompleted }
+        return StudyHomeCard.Target(
+            planReading: planReading.map { (planTitle: $0.plan.title, reading: $0.reading) },
+            dailyStudy: dailyStudy.flatMap { challenge in
+                guard let bookName = challenge.bookName, let chapterNumber = challenge.chapterNumber else { return nil }
+                return (bookName: bookName, chapterNumber: chapterNumber)
+            },
             bookmark: bookmark.map {
                 HomeVerseRef(
                     bookName: $0.bookName,

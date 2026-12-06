@@ -88,13 +88,11 @@ struct PrayerStatsSummary {
 }
 
 /// What a timer session is for. Each kind keeps its own stats, so study time never
-/// counts toward prayer streaks (or the reverse).
+/// counts toward prayer streaks (or the reverse). Only prayer timers start now; `study` stays
+/// for the history, sync, and backups of study timers from earlier versions.
 nonisolated enum PrayerTimerKind: String, CaseIterable, Identifiable, Sendable {
     case prayer
     case study
-
-    /// The kind chosen for the next session (and the one last used).
-    static let preferenceKey = "prayerTimerKind"
 
     var id: String { rawValue }
 
@@ -359,7 +357,8 @@ func prayerMinutesText(_ seconds: Int) -> String {
     return "\(hours) hr \(rest) min"
 }
 
-/// What the Prayer & Study card shows: one timer kind, or time in the Study Bible screens.
+/// What the Prayer & Study card shows: prayer timer time, study timer time from earlier
+/// versions, or time in the Study Bible screens.
 enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
     // The first two match `PrayerTimerKind`'s raw values, so a saved selection carries over.
     case prayer
@@ -367,6 +366,12 @@ enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
     case studyBible
 
     var id: String { rawValue }
+
+    /// The sources to offer. The study timer was retired, so its view shows only for people
+    /// who have time from it.
+    static func offered(hasStudyTimerHistory: Bool) -> [PrayerStatsCardSource] {
+        hasStudyTimerHistory ? allCases : allCases.filter { $0 != .study }
+    }
 
     var timerKind: PrayerTimerKind? {
         PrayerTimerKind(rawValue: rawValue)
@@ -391,7 +396,7 @@ enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
     var countingNote: String {
         switch self {
         case .prayer: "Counts while a prayer timer or guided prayer is running. It can overlap with reading. A day counts after a minute."
-        case .study: "Counts while the Study timer runs, alongside any reading or Study Bible time. A day counts after a minute."
+        case .study: "Time from the Study timer, which earlier versions offered. Time in the Study Bible is counted under Study Bible."
         case .studyBible: "Time in the Study Bible, Chapter Insights, Book Overviews, and Cross References. A day counts after a minute."
         }
     }
@@ -429,8 +434,14 @@ struct PrayerStatsCard: View {
 
     @AppStorage(AppStorageKey.prayerStatsSelectedKind) private var selectedKindRaw = PrayerTimerKind.prayer.rawValue
 
-    private var source: PrayerStatsCardSource {
-        PrayerStatsCardSource(rawValue: selectedKindRaw) ?? .prayer
+    private var offeredSources: [PrayerStatsCardSource] {
+        PrayerStatsCardSource.offered(hasStudyTimerHistory: PrayerStatsStore.study.summary().hasHistory)
+    }
+
+    /// The chosen source, or prayer when it's no longer offered.
+    private func selectedSource(in offered: [PrayerStatsCardSource]) -> PrayerStatsCardSource {
+        let chosen = PrayerStatsCardSource(rawValue: selectedKindRaw) ?? .prayer
+        return offered.contains(chosen) ? chosen : .prayer
     }
 
     /// Bumped when prayer stats change so the summary is recomputed.
@@ -438,6 +449,8 @@ struct PrayerStatsCard: View {
 
     var body: some View {
         let _ = revision
+        let offered = offeredSources
+        let source = selectedSource(in: offered)
         let summary = source.summary()
         let maxSeconds = max(60, summary.week.map(\.seconds).max() ?? 0)
 
@@ -449,7 +462,7 @@ struct PrayerStatsCard: View {
         ) {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Activity", selection: $selectedKindRaw) {
-                    ForEach(PrayerStatsCardSource.allCases) { source in
+                    ForEach(offered) { source in
                         Text(source.pickerTitle).tag(source.rawValue)
                     }
                 }
@@ -495,11 +508,7 @@ struct PrayerStatsCard: View {
                             Text("Start the timer on Home, or pray through your Prayer List, to track your prayer time here.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
-                        case .study:
-                            Text("Start the timer on Home as Study to track your study time here.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        case .studyBible:
+                        case .study, .studyBible:
                             // Study Bible time has no sessions; the note below says what's counted.
                             EmptyView()
                         }

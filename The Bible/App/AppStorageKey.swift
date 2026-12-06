@@ -214,6 +214,8 @@ nonisolated enum AppStorageKey {
     static let homeCustomizeButtonVisible = "homeCustomizeButtonVisible"
     static let homeSavedVersePinID = "homeSavedVersePinID"
     static let homeSavedVersePinDay = "homeSavedVersePinDay"
+    /// Set once the Welcome card has handed its place on Home to Daily Steps, so it only does so once.
+    static let homeDailyStepsHandoffDone = "homeDailyStepsHandoffDone"
     static let streakCelebratedMilestone = "streakCelebratedMilestone"
     static let readingPlansNewTipDismissed = "readingPlansNewTipDismissed"
     static let focusLiveActivitiesHintDismissed = "focusLiveActivitiesHintDismissed"
@@ -233,7 +235,7 @@ nonisolated enum AppStorageKey {
     static let statsSelectedGame = "statsSelectedGame"
     static let prayerStatsSelectedKind = "prayerStatsSelectedKind"
 
-    // Prayer & Study Timer
+    // Prayer Timer
     static let prayerTimerActiveKind = "prayerTimerActiveKind"
     static let prayerTimerRunning = "prayerTimerRunning"
     static let prayerTimerPaused = "prayerTimerPaused"
@@ -241,7 +243,8 @@ nonisolated enum AppStorageKey {
     static let prayerTimerEndDate = "prayerTimerEndDate"
     static let prayerTimerTotalSeconds = "prayerTimerTotalSeconds"
     static let prayerTimerRemainingWhenPaused = "prayerTimerRemainingWhenPaused"
-    static let prayerTimerVerseSource = "prayerTimerVerseSource"
+    /// The verse about prayer shown while the current (or last) prayer timer runs.
+    static let prayerTimerVerseReference = "prayerTimerVerseReference"
     static let prayerSessionSeconds = "prayerSessionSeconds"
     static let prayerSegmentStartDate = "prayerSegmentStartDate"
 

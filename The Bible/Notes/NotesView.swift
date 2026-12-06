@@ -402,8 +402,8 @@ struct NotesView: View {
     }
 }
 
-/// Presents the editor for the selected note.
-private struct NoteEditorCover: ViewModifier {
+/// Presents the editor for the selected note, full screen. Also used by Home's Recent Notes card.
+struct NoteEditorCover: ViewModifier {
     @Binding var isPresented: Bool
     let item: NotesListItem?
 

@@ -47,6 +47,16 @@ final class HomeLayoutModel {
         save()
     }
 
+    /// Hides `outgoing` and shows `incoming` in its place, in the order and the columns.
+    func replace(_ outgoing: HomeCardID, with incoming: HomeCardID) {
+        columns.place(incoming, inPlaceOf: outgoing)
+        order.removeAll { $0 == incoming }
+        order.insert(incoming, at: order.firstIndex(of: outgoing) ?? order.endIndex)
+        hidden.insert(outgoing)
+        hidden.remove(incoming)
+        save()
+    }
+
     func saveFavorite() {
         HomeLayoutStore().saveFavorite(order: order, hidden: hidden, columns: columns)
     }

@@ -854,12 +854,12 @@ enum PrayerReminderLauncher {
             }
             sessions.discardResumable()
             if let minutes = reminder.minutes {
-                timer.start(minutes: minutes, kind: .prayer)
+                timer.start(minutes: minutes)
             }
             sessions.present(PrayerSessionPlan(topics: topics))
         case .prayer:
             sessions.discardResumable()
-            timer.start(minutes: timerMinutes(for: reminder), kind: .prayer)
+            timer.start(minutes: timerMinutes(for: reminder))
             PrayerTimerBannerState.shared.showsTimer = true
         }
     }

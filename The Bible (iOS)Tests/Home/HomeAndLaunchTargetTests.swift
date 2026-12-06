@@ -52,7 +52,38 @@ struct StudyHomeCardTargetTests {
     private let verseOfDay = HomeVerseRef(bookName: "Psalms", chapterNumber: 23, verseNumber: 1, verseText: "The LORD is my shepherd")
 
     @Test
-    func theBookmarkComesFirst() {
+    func todaysPlanReadingComesBeforeEverythingElse() {
+        let reading = PlanReading(book: "Mark", chapter: 4, startVerse: 35, endVerse: 41)
+        let target = StudyHomeCard.Target(
+            planReading: (planTitle: "Gospels in 30 Days", reading: reading),
+            dailyStudy: (bookName: "Ruth", chapterNumber: 1),
+            bookmark: bookmark,
+            verseOfDay: verseOfDay,
+            verseOfDayTitle: "Verse of the Day"
+        )
+        #expect(target.bookName == "Mark")
+        #expect(target.chapterNumber == 4)
+        #expect(target.verseNumber == 35)
+        #expect(target.verseText == nil)
+        #expect(target.source == .readingPlan(title: "Gospels in 30 Days"))
+    }
+
+    @Test
+    func withoutAPlanTheDailyStepsChapterComesBeforeTheBookmark() {
+        // Continue Reading already shows the bookmark, so Study offers something else.
+        let target = StudyHomeCard.Target(
+            dailyStudy: (bookName: "Ruth", chapterNumber: 1),
+            bookmark: bookmark,
+            verseOfDay: verseOfDay,
+            verseOfDayTitle: "Verse of the Day"
+        )
+        #expect(target.bookName == "Ruth")
+        #expect(target.chapterNumber == 1)
+        #expect(target.source == .dailySteps)
+    }
+
+    @Test
+    func withoutAPlanOrDailyStepsTheBookmarkComesFirst() {
         let target = StudyHomeCard.Target(bookmark: bookmark, verseOfDay: verseOfDay, verseOfDayTitle: "Verse of the Day")
         #expect(target.bookName == "Romans")
         #expect(target.verseNumber == 28)

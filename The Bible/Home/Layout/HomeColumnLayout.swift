@@ -213,6 +213,20 @@ struct HomeColumnLayout: Equatable {
         return column(of: id)?.neighbor(by: offset) != nil
     }
 
+    /// Puts `incoming` where `outgoing` sits, just above it in the same column, so a card
+    /// taking over from another appears in its place. Spanning cards don't take part.
+    mutating func place(_ incoming: HomeCardID, inPlaceOf outgoing: HomeCardID) {
+        guard incoming != outgoing, !isSpanning(incoming), !isSpanning(outgoing),
+              let source = column(of: incoming) else { return }
+        self[source].removeAll { $0 == incoming }
+        guard let destination = column(of: outgoing),
+              let row = self[destination].firstIndex(of: outgoing) else {
+            self[source].append(incoming)
+            return
+        }
+        self[destination].insert(incoming, at: row)
+    }
+
     /// Moves a non-spanning card directly to a named column, keeping its row when possible.
     mutating func move(_ id: HomeCardID, to destination: HomeColumn) {
         guard !isSpanning(id),

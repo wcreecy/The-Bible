@@ -21,6 +21,9 @@ final class PrayerTimerController {
     /// What the running timer is for. After a session ends it stays set, so the finished
     /// alert still names the session that just completed.
     private(set) var kind: PrayerTimerKind = .prayer
+    /// The verse about prayer shown while this timer runs, chosen when it starts so it stays
+    /// the same through the session, even across a relaunch.
+    private(set) var verseReference: String?
     var showFinishedAlert: Bool = false
     /// Set for a few seconds after Stop, so an accidental stop can be undone.
     private(set) var undoableStop: StoppedSession?
@@ -52,16 +55,7 @@ final class PrayerTimerController {
     @ObservationIgnored @AppStorage(AppStorageKey.prayerTimerTotalSeconds) private var storedTotalSeconds: Int = 0
     @ObservationIgnored @AppStorage(AppStorageKey.prayerTimerStartDate) private var storedStartDate: Double = 0
     @ObservationIgnored @AppStorage(AppStorageKey.prayerTimerActiveKind) private var storedActiveKind: String = PrayerTimerKind.prayer.rawValue
-    /// The kind chosen for the next session; the Home card and setup sheet change it. Read
-    /// from UserDefaults each time, because an `@AppStorage` copy kept here can lag behind
-    /// the views that change it.
-    private var preferredKind: PrayerTimerKind {
-        get {
-            UserDefaults.standard.string(forKey: PrayerTimerKind.preferenceKey)
-                .flatMap(PrayerTimerKind.init(rawValue:)) ?? .prayer
-        }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: PrayerTimerKind.preferenceKey) }
-    }
+    @ObservationIgnored @AppStorage(AppStorageKey.prayerTimerVerseReference) private var storedVerseReference: String = ""
     @ObservationIgnored @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection: String = TimerSound.default.rawValue
     @ObservationIgnored @AppStorage(AppStorageKey.didRequestNotifications) private var didRequestNotifications: Bool = false
     /// The most recent duration started, offered as a preset on the card.
@@ -116,6 +110,7 @@ final class PrayerTimerController {
         isPaused = storedPaused
         totalSeconds = storedTotalSeconds
         kind = PrayerTimerKind(rawValue: storedActiveKind) ?? .prayer
+        verseReference = storedVerseReference.isEmpty ? nil : storedVerseReference
 
         if storedRunning {
             if storedPaused {
@@ -175,14 +170,20 @@ final class PrayerTimerController {
 
     // MARK: - Public control API
 
-    /// Starts a timer. Without an explicit `kind`, uses the one chosen on the card or setup sheet.
-    func start(minutes: Int, kind requestedKind: PrayerTimerKind? = nil) {
+    /// Starts a prayer timer. (Study timers were retired; one running from before an update
+    /// is restored with its kind and finishes as it was.)
+    func start(minutes: Int) {
         Task { await requestNotificationsIfNeeded() }
         clearUndo()
 
-        kind = requestedKind ?? preferredKind
+        kind = .prayer
         storedActiveKind = kind.rawValue
-        preferredKind = kind
+        var generator = SystemRandomNumberGenerator()
+        verseReference = PrayerScriptureCatalog.shared.timerVerseReference(
+            excluding: verseReference,
+            using: &generator
+        )
+        storedVerseReference = verseReference ?? ""
 
         lastMinutes = max(1, minutes)
         prayerSessionSeconds = 0

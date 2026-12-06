@@ -54,7 +54,7 @@
 		</dict>
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>The Bible uses alarms to clearly alert you when your prayer or study timer finishes.</string>
+	<string>The Bible uses alarms to clearly alert you when your prayer timer finishes.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

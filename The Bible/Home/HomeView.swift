@@ -236,15 +236,17 @@ struct HomeView: View {
             .sheet(isPresented: $showPrayerStudySheet, onDismiss: {
                 PrayerSessionPresenter.shared.presentQueued()
             }) {
-                PrayerStudyTimerSetupView(fixedMode: prayerSetupMinutes == nil ? nil : .guided, initialMinutes: prayerSetupMinutes, onStart: { choice in
-                    PrayerSessionLauncher.startFromSetup(choice, kind: prayerSetupMinutes == nil ? nil : .prayer, context: modelContext)
+                // From the Prayer card's Custom…, a plain prayer timer (the card's Begin is the way
+                // into guided prayer); from a Daily Steps prayer, guided setup.
+                PrayerTimerSetupView(
+                    fixedMode: prayerSetupMinutes == nil ? nil : .guided,
+                    initialMinutes: prayerSetupMinutes,
+                    offersGuided: prayerSetupMinutes != nil
+                ) { choice in
+                    PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                     showPrayerStudySheet = false
-                })
+                }
                 .presentationDetents([.medium, .large])
-            }
-            // The timer banner's full timer, opened from any tab, shows this Verse of the Day.
-            .onChange(of: votdVM.verse.map { "\($0.bookName) \($0.chapterNumber):\($0.verseNumber)" }, initial: true) {
-                PrayerTimerBannerState.shared.verseOfDay = votdVM.verse
             }
     }
 
@@ -285,7 +287,7 @@ struct HomeView: View {
                 showPrayerStudySheet = true
                 return
             }
-            PrayerSessionLauncher.startPreset(minutes: minutes, kind: .prayer, context: modelContext)
+            PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext)
             verseActionToastSymbol = "timer"
             verseActionToastText = "Prayer timer started · \(minutes) min"
             verseActionToastTint = .green

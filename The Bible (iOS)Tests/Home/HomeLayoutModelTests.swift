@@ -10,7 +10,9 @@ struct HomeLayoutModelTests {
         "homeCardHidden",
         HomeLayoutStore.keyColumns,
         "homeTodayVisibilityMigratedV1",
+        "homeRecentNotesVisibilityMigratedV1",
         "homeCardFavoriteHidden",
+        AppStorageKey.homeDailyStepsHandoffDone,
         HomeLayoutStore.keyFavColumns,
         HomeLayoutStore.keyReaderPanelRemovalMigrated
     ] + HomeLayoutStore.retiredReaderPanelKeys
@@ -136,6 +138,43 @@ struct HomeLayoutModelTests {
         // A layout saved after the merge no longer lists Your Stats.
         HomeLayoutStore.showProgressIfStatsWasShown(&hidden, savedOrder: ["streaks"], savedHidden: ["streaks"])
         #expect(hidden == [.streaks])
+    }
+
+    @Test
+    func recentNotesStartsHiddenInLayoutsSavedBeforeIt() {
+        withRestoredDefaults {
+            let defaults = UserDefaults.standard
+            defaults.set(#"["verseOfDay","timer","resumeReading"]"#, forKey: "homeCardOrder")
+            defaults.set(#"["streaks"]"#, forKey: "homeCardHidden")
+            defaults.set(true, forKey: "homeTodayVisibilityMigratedV1")
+            defaults.removeObject(forKey: "homeRecentNotesVisibilityMigratedV1")
+
+            #expect(HomeLayoutStore().load().hidden.contains(.recentNotes))
+            // Still hidden on the next load, though the migration has run.
+            #expect(HomeLayoutStore().load().hidden.contains(.recentNotes))
+
+            // Once shown, it stays shown.
+            let model = HomeLayoutModel()
+            model.load()
+            model.toggleHidden(.recentNotes)
+            #expect(!HomeLayoutStore().load().hidden.contains(.recentNotes))
+        }
+    }
+
+    @Test
+    func dailyStepsTakesTheWelcomeCardsPlace() {
+        withRestoredDefaults {
+            let model = HomeLayoutModel()
+            model.order = [.setup, .verseOfDay, .resumeReading, .today]
+            model.hidden = [.today]
+            model.columns = HomeColumnLayout(left: [.setup], middle: [.verseOfDay], right: [.resumeReading, .today]).normalized()
+
+            model.replace(.setup, with: .today)
+
+            #expect(model.visibleOrder == [.today, .verseOfDay, .resumeReading])
+            #expect(model.hidden.contains(.setup))
+            #expect(model.columns.left.prefix(2) == [.today, .setup])
+        }
     }
 
     @Test
