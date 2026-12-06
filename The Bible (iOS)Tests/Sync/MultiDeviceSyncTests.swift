@@ -1069,6 +1069,46 @@ struct MultiDeviceSyncTests {
         #expect(prayerSeconds(on: [phone, tablet, laptop]) == [40, 40, 40])
     }
 
+    // MARK: - WORD Daily results
+
+    private func finishDaily(_ day: String, _ result: WordleDailyResult, on device: SimulatedDevice) {
+        device.run {
+            let key = AppStorageKey.wordleDailyResultMap
+            var map = (try? JSONDecoder().decode([String: WordleDailyResult].self,
+                from: SyncStorage.defaults.data(forKey: key) ?? Data())) ?? [:]
+            map[day] = result
+            SyncStorage.defaults.set(try? JSONEncoder().encode(map), forKey: key)
+            iCloudSyncCoordinator.shared.mirrorLocalKeyToKVS(key)
+        }
+    }
+
+    private func dailyResults(on device: SimulatedDevice) -> [String: WordleDailyResult] {
+        device.run { WordleGameViewModel.dailyResults(defaults: SyncStorage.defaults) }
+    }
+
+    /// Each day's guesses and Hard Mode flag outlive a merge, so a past Daily can still be
+    /// shared from any device.
+    @Test
+    func wordDailyResultsKeepTheirGuessesAndHardModeAcrossDevices() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        let monday = WordleDailyResult(won: true, guesses: 2, elapsed: 60, word: "GRACE",
+                                       guessWords: ["FAITH", "GRACE"], hardMode: true)
+        let tuesday = WordleDailyResult(won: false, guesses: 6, elapsed: 300, word: "MERCY",
+                                        guessWords: ["ANGEL", "CROSS", "MOSES", "DAVID", "PEACE", "GLORY"],
+                                        hardMode: false)
+        finishDaily("2026-11-30", monday, on: phone)
+        iCloud.settle()
+        finishDaily("2026-12-01", tuesday, on: tablet)
+
+        #expect(iCloud.settle() != nil)
+        let expected = ["2026-11-30": monday, "2026-12-01": tuesday]
+        #expect(dailyResults(on: phone) == expected)
+        #expect(dailyResults(on: tablet) == expected)
+    }
+
     /// A known limit: per-day records can't separate time before and after a reset, so
     /// reading done on a device before it hears about the reset is cleared with the rest.
     @Test

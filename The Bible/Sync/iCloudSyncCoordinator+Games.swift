@@ -293,12 +293,12 @@ extension iCloudSyncCoordinator {
                 }
 
             case "wordleDailyResultMap":
-                // Merge [String: DailyResult] by day key, preferring remote for overlapping days
+                // Merge [String: DailyResult] by day key, preferring remote for overlapping days.
+                // Decoded as the full result so its guesses and Hard Mode flag survive the merge.
                 if let remoteData = kvs.object(forKey: key) as? Data {
                     let localData = defaults.data(forKey: key)
-                    struct Result: Codable { let won: Bool; let guesses: Int; let elapsed: Int; let word: String }
-                    let remoteMap = decode(remoteData, as: [String: Result].self) ?? [:]
-                    let localMap = decode(localData, as: [String: Result].self) ?? [:]
+                    let remoteMap = decode(remoteData, as: [String: WordleDailyResult].self) ?? [:]
+                    let localMap = decode(localData, as: [String: WordleDailyResult].self) ?? [:]
                     var merged = localMap
                     for (k, v) in remoteMap {
                         merged[k] = v // remote wins for overlapping keys
