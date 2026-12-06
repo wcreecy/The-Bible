@@ -1,306 +1,153 @@
 import SwiftData
 import SwiftUI
 
-/// Memorize favorite verses: each card shows a prompt, and tapping flips it to the answer.
-/// "Got it" sets a card aside; "Again" sends it to the back of the deck.
+/// Memorize favorite verses as flashcards: choose how to practice, work through a deck, then
+/// see how it went. Each verse keeps a schedule (`FlashcardScheduler`), so verses you know
+/// come back less often and the ones you miss come back the next day.
 struct FavoritesFlashcardsView: View {
-    enum Mode: String, CaseIterable, Identifiable {
-        case referenceToVerse
-        case verseToReference
-        case fillInBlanks
-
-        var id: String { rawValue }
-
-        var title: LocalizedStringResource {
-            switch self {
-            case .referenceToVerse: "Verse"
-            case .verseToReference: "Reference"
-            case .fillInBlanks: "Blanks"
-            }
-        }
-
-        var detail: LocalizedStringResource {
-            switch self {
-            case .referenceToVerse: "See the reference and recite the verse."
-            case .verseToReference: "Read the verse and name its reference."
-            case .fillInBlanks: "Fill in the missing words of the verse."
-            }
-        }
+    private enum Phase: Equatable {
+        case setup
+        case practice
+        case summary
     }
 
     @Query(sort: \Favorite.createdAt, order: .reverse) private var favorites: [Favorite]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.modelContext) private var modelContext
 
-    @State private var mode: Mode = .referenceToVerse
-    /// The deck, by favorite ID, so cards stay attached to their verse when favorites change.
-    @State private var order: [PersistentIdentifier] = []
-    @State private var position = 0
-    @State private var known: Set<PersistentIdentifier> = []
-    @State private var isShowingAnswer = false
+    @AppStorage(AppStorageKey.flashcardsMode) private var mode: FlashcardMode = .verse
+    @AppStorage(AppStorageKey.flashcardsWordsHidden) private var wordsHidden: FlashcardWordsHidden = .some
+    @AppStorage(AppStorageKey.flashcardsSessionSize) private var sessionSize: FlashcardSessionSize = .twenty
+    @AppStorage(AppStorageKey.flashcardsTypesAnswer) private var typesAnswer = false
 
-    /// Cards still being practiced, in deck order.
-    private var remaining: [PersistentIdentifier] {
-        order.filter { !known.contains($0) }
+    @State private var filter: FlashcardDeckFilter = .due
+    @State private var hasChosenDefaultFilter = false
+    @State private var session: FlashcardSession<PersistentIdentifier>?
+    /// Set when a session is ended early, so its summary shows.
+    @State private var endedEarly = false
+    @State private var memorizedBefore = 0
+
+    private let tint = Color.accentColor
+
+    private var phase: Phase {
+        guard let session else { return .setup }
+        return session.isFinished || endedEarly ? .summary : .practice
     }
 
-    private var currentFavorite: Favorite? {
-        guard remaining.indices.contains(position) else { return nil }
-        let id = remaining[position]
-        return favorites.first { $0.persistentModelID == id }
+    private var favoritesByID: [PersistentIdentifier: Favorite] {
+        Dictionary(favorites.map { ($0.persistentModelID, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     var body: some View {
         Group {
             if favorites.isEmpty {
                 ContentUnavailableView(
-                    "No Favorites Yet",
+                    "No Saved Verses Yet",
                     systemImage: "heart",
                     description: Text("Favorite some verses to practice them as flashcards.")
                 )
-            } else if remaining.isEmpty {
-                deckFinished
-            } else if let favorite = currentFavorite {
-                practice(favorite)
+            } else {
+                switch phase {
+                case .setup:
+                    FlashcardSetupView(
+                        favorites: favorites,
+                        mode: $mode,
+                        wordsHidden: $wordsHidden,
+                        sessionSize: $sessionSize,
+                        typesAnswer: $typesAnswer,
+                        filter: $filter,
+                        tint: tint,
+                        onStart: start
+                    )
+                    .transition(.opacity)
+                case .practice:
+                    if let session {
+                        FlashcardPracticeView(
+                            session: session,
+                            favoritesByID: favoritesByID,
+                            wordsHidden: wordsHidden,
+                            typesAnswer: typesAnswer,
+                            tint: tint
+                        )
+                        .transition(.opacity)
+                    }
+                case .summary:
+                    if let session {
+                        FlashcardSummaryView(
+                            session: session,
+                            favoritesByID: favoritesByID,
+                            memorizedBefore: memorizedBefore,
+                            tint: tint,
+                            onPracticeAgain: start,
+                            onNewSession: { self.session = nil }
+                        )
+                        .transition(.scale(scale: 0.96).combined(with: .opacity))
+                    }
+                }
             }
         }
+        .animation(.snappy, value: phase)
         .background(AppBackgroundView(tab: .more))
         .navigationTitle("Flashcards")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear(perform: syncDeck)
-        .onChange(of: favorites.map(\.persistentModelID)) { _, _ in syncDeck() }
-        .onChange(of: mode) { _, _ in isShowingAnswer = false }
-    }
-
-    // MARK: - Practice
-
-    private func practice(_ favorite: Favorite) -> some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 8) {
-                Picker("Mode", selection: $mode) {
-                    ForEach(Mode.allCases) { mode in
-                        Text(mode.title).tag(mode)
-                    }
+        .toolbar {
+            if phase == .practice {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Undo", systemImage: "arrow.uturn.backward", action: undo)
+                        .disabled(!(session?.canUndo ?? false))
+                        .keyboardShortcut("z", modifiers: .command)
                 }
-                .pickerStyle(.segmented)
-
-                Text(mode.detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text("Card \(position + 1) of \(remaining.count) · \(known.count) learned")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-
-            FlashcardView(
-                prompt: prompt(for: favorite),
-                answer: answer(for: favorite),
-                promptIsReference: mode == .referenceToVerse,
-                isShowingAnswer: isShowingAnswer,
-                reduceMotion: reduceMotion
-            ) {
-                withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.45)) {
-                    isShowingAnswer.toggle()
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("End Session", systemImage: "xmark", action: endSession)
                 }
             }
-
-            if isShowingAnswer {
-                HStack(spacing: 12) {
-                    Button("Again", systemImage: "arrow.counterclockwise", action: again)
-                        .buttonStyle(.glass)
-                        .accessibilityHint("Moves this card to the back of the deck")
-                    Button("Got It", systemImage: "checkmark", action: gotIt)
-                        .buttonStyle(.glassProminent)
-                        .tint(.green)
-                        .accessibilityHint("Sets this card aside as learned")
-                }
-                .font(.headline)
+        }
+        .onAppear(perform: chooseDefaultFilter)
+        .onChange(of: favorites.map(\.persistentModelID)) { _, ids in
+            let current = Set(ids)
+            session?.removeCards(notIn: current)
+            if case .book(let name) = filter, !favorites.contains(where: { $0.bookName == name }) {
+                filter = .all
             }
+        }
+    }
 
-            HStack(spacing: 12) {
-                Button("Previous", systemImage: "arrow.left", action: previous)
-                    .disabled(remaining.count <= 1)
-                Button("Shuffle", systemImage: "shuffle", action: shuffle)
-                Button("Next", systemImage: "arrow.right", action: next)
-                    .disabled(remaining.count <= 1)
+    // MARK: - Actions
+
+    /// Starts on Due & New when it has something to practice, otherwise on All Verses.
+    private func chooseDefaultFilter() {
+        guard !hasChosenDefaultFilter, !favorites.isEmpty else { return }
+        hasChosenDefaultFilter = true
+        let counts = FlashcardDeck.counts(for: favorites.map(FlashcardDeck.Entry.init))
+        filter = counts.due + counts.new > 0 ? .due : .all
+    }
+
+    private func start(_ ids: [PersistentIdentifier]) {
+        guard !ids.isEmpty else { return }
+        memorizedBefore = favorites.filter { FlashcardScheduler.stage(of: $0.memory) == .memorized }.count
+        endedEarly = false
+        session = FlashcardSession(cards: FlashcardSession.cards(for: ids.shuffled(), mode: mode))
+    }
+
+    private func undo() {
+        guard let session else { return }
+        Haptics.selection()
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+            guard let undone = session.undo() else { return }
+            if let memory = undone.memory, let favorite = favoritesByID[undone.id] {
+                favorite.memory = memory
+                modelContext.saveLoggingErrors()
             }
-            .buttonStyle(.glass)
-            .labelStyle(.iconOnly)
-            .font(.title3)
-        }
-        .frame(maxWidth: 560)
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var deckFinished: some View {
-        ContentUnavailableView {
-            Label("Deck Complete", systemImage: "checkmark.seal.fill")
-        } description: {
-            Text(known.count == 1 ? "You learned 1 verse." : "You learned all \(known.count) verses.")
-        } actions: {
-            Button("Practice Again", systemImage: "arrow.counterclockwise") {
-                known.removeAll()
-                shuffle()
-            }
-            .buttonStyle(.glassProminent)
         }
     }
 
-    // MARK: - Card content
-
-    private func prompt(for favorite: Favorite) -> String {
-        switch mode {
-        case .referenceToVerse: favorite.reference
-        case .verseToReference: favorite.currentVerseText
-        case .fillInBlanks: Self.blanked(favorite.currentVerseText)
+    /// Shows what was practiced so far, or goes back to setup if nothing was.
+    private func endSession() {
+        guard let session else { return }
+        if session.finished.isEmpty {
+            self.session = nil
+        } else {
+            endedEarly = true
         }
-    }
-
-    private func answer(for favorite: Favorite) -> String {
-        switch mode {
-        case .referenceToVerse: favorite.currentVerseText
-        case .verseToReference: favorite.reference
-        case .fillInBlanks: "\(favorite.currentVerseText)\n\(favorite.reference)"
-        }
-    }
-
-    /// Hides about every third longer word. Which words are hidden depends only on the
-    /// text, so a card shows the same blanks each time.
-    static func blanked(_ text: String) -> String {
-        var pieces = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
-
-        // A simple, stable mix of each longer word and its position decides which words go.
-        var hidden: [Int] = []
-        var wordIndex = 0
-        for (index, piece) in pieces.enumerated() {
-            let letters = piece.filter(\.isLetter)
-            guard letters.count >= 4 else { continue }
-            let seed = letters.unicodeScalars.reduce(wordIndex) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
-            if seed % 3 == 0 { hidden.append(index) }
-            wordIndex += 1
-        }
-        // Always hide at least one word: the longest.
-        if hidden.isEmpty,
-           let longest = pieces.indices.max(by: { pieces[$0].filter(\.isLetter).count < pieces[$1].filter(\.isLetter).count }),
-           !pieces[longest].filter(\.isLetter).isEmpty {
-            hidden = [longest]
-        }
-
-        for index in hidden {
-            // Keep surrounding punctuation so the sentence still reads naturally.
-            pieces[index] = pieces[index].map { $0.isLetter ? "_" : String($0) }.joined()
-                .replacingOccurrences(of: #"_+"#, with: "_____", options: .regularExpression)
-        }
-        return pieces.joined(separator: " ")
-    }
-
-    // MARK: - Deck
-
-    private func next() {
-        guard !remaining.isEmpty else { return }
-        isShowingAnswer = false
-        position = (position + 1) % remaining.count
-    }
-
-    private func previous() {
-        guard !remaining.isEmpty else { return }
-        isShowingAnswer = false
-        position = (position - 1 + remaining.count) % remaining.count
-    }
-
-    private func gotIt() {
-        guard remaining.indices.contains(position) else { return }
-        isShowingAnswer = false
-        known.insert(remaining[position])
-        // The next card slides into this position; wrap at the end.
-        if position >= remaining.count { position = 0 }
-    }
-
-    private func again() {
-        guard remaining.indices.contains(position) else { return }
-        isShowingAnswer = false
-        let id = remaining[position]
-        order.removeAll { $0 == id }
-        order.append(id)
-        if position >= remaining.count { position = 0 }
-    }
-
-    private func shuffle() {
-        isShowingAnswer = false
-        order = favorites.map(\.persistentModelID).shuffled()
-        position = 0
-    }
-
-    /// Keeps the deck in step with favorites without restarting it: removed favorites
-    /// leave the deck and new ones join at random spots.
-    private func syncDeck() {
-        let current = favorites.map(\.persistentModelID)
-        guard !order.isEmpty else {
-            shuffle()
-            return
-        }
-        let currentSet = Set(current)
-        order.removeAll { !currentSet.contains($0) }
-        known.formIntersection(currentSet)
-        for id in current where !order.contains(id) {
-            order.insert(id, at: Int.random(in: 0...order.count))
-        }
-        position = min(position, max(remaining.count - 1, 0))
-    }
-}
-
-/// A card that flips over to show its answer.
-private struct FlashcardView: View {
-    let prompt: String
-    let answer: String
-    let promptIsReference: Bool
-    let isShowingAnswer: Bool
-    let reduceMotion: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            ZStack {
-                face {
-                    Text(prompt)
-                        .font(promptIsReference ? .title2.weight(.semibold) : .title3)
-                    Text("Tap to flip")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .opacity(isShowingAnswer ? 0 : 1)
-
-                face {
-                    Text(answer)
-                        .font(promptIsReference ? .title3 : .title2.weight(.semibold))
-                        .foregroundStyle(.tint)
-                }
-                .opacity(isShowingAnswer ? 1 : 0)
-                // The back is pre-rotated so it reads correctly once the card turns over.
-                .rotation3DEffect(.degrees(reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
-            }
-            .rotation3DEffect(
-                .degrees(isShowingAnswer && !reduceMotion ? 180 : 0),
-                axis: (x: 0, y: 1, z: 0),
-                perspective: 0.5
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isShowingAnswer ? answer : prompt)
-        .accessibilityHint(isShowingAnswer ? "Shows the prompt" : "Shows the answer")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func face<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 16, content: content)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, minHeight: 220)
-            .padding(AppDesignMetrics.cardPadding)
-            .heroCardSurface()
     }
 }
 
