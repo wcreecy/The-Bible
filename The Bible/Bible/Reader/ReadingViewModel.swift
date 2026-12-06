@@ -74,12 +74,18 @@ final class ReadingViewModel {
     func onAppear() {
         Task { await pinnedStore.load() }
 
-        // Reading time
-        ReadingTimeTracker.shared.start(bookName: currentBook.name, chapter: currentChapter.number)
-        ReadingTimeTracker.shared.setCurrentLocation(bookName: currentBook.name, chapter: currentChapter.number)
+        // Reading time, where Focus Mode is when coming back to it from another tab.
+        let bookName = isFocusModeActive ? pendingFocusLocation?.bookName ?? currentBook.name : currentBook.name
+        let chapter = isFocusModeActive ? pendingFocusLocation?.chapterNumber ?? currentChapter.number : currentChapter.number
+        ReadingTimeTracker.shared.start(bookName: bookName, chapter: chapter)
+        ReadingTimeTracker.shared.setCurrentLocation(bookName: bookName, chapter: chapter)
 
         // Inactivity and reading-progress tracking
-        verseReadingTracker.setActive(true)
+        if isFocusModeActive {
+            focusVerseTracker.setActive(true)
+        } else {
+            verseReadingTracker.setActive(true)
+        }
         markActivity()
     }
 
@@ -109,10 +115,10 @@ final class ReadingViewModel {
     }
 
     func onDisappear() {
-        // Presenting Focus Mode can hide the reader; reading continues there.
-        guard !isFocusModeActive else { return }
         inactivityMonitor.cancel()
         verseReadingTracker.stop()
+        // Paused rather than stopped: Focus Mode's verse is still on screen when its tab returns.
+        focusVerseTracker.setActive(false)
         ReadingTimeTracker.shared.stopAndFlush()
     }
 
@@ -138,11 +144,16 @@ final class ReadingViewModel {
 
     func onTabChanged(_ tab: AppTab) {
         if tab == .bible {
-            verseReadingTracker.setActive(true)
+            if isFocusModeActive {
+                focusVerseTracker.setActive(true)
+            } else {
+                verseReadingTracker.setActive(true)
+            }
             ReadingTimeTracker.shared.resume()
             markActivity()
         } else {
             verseReadingTracker.setActive(false)
+            focusVerseTracker.setActive(false)
             ReadingTimeTracker.shared.pause()
             inactivityMonitor.cancel()
         }

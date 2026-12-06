@@ -2,6 +2,15 @@ import SwiftData
 import SwiftUI
 import UIKit
 
+/// Whether Verse by Verse in the Bible tab wants the tab bar out of the way. ContentView applies
+/// it only while the Bible tab is selected: hiding the tab bar from inside a tab once left it
+/// hidden in whichever tab came next.
+@Observable
+final class VerseByVerseTabBar {
+    static let shared = VerseByVerseTabBar()
+    var isHidden = false
+}
+
 struct FocusReadingView: View {
     let initialLocation: FocusVerseLocation
     @AppStorage(AppStorageKey.verseByVerseFontSize) private var verseByVerseFontSize = 17.0
@@ -9,8 +18,12 @@ struct FocusReadingView: View {
     /// The verse on screen, or `nil` while a chapter title page is shown.
     let onVisibleVerseChange: (FocusVerseLocation?) -> Void
     let onExit: () -> Void
-    /// Shows the whole chapter in the regular reader. Nil when exiting already does that.
+    /// Shows the whole chapter in the regular reader. Nil where there's no reader to return to.
     let onShowFullChapter: (() -> Void)?
+    /// True in the reader, where leaving is the reader's Back (to the chapter grid) rather than ×.
+    let exitsBack: Bool
+    /// True in the Bible tab, where the tab bar comes and goes with the controls.
+    let hidesTabBarWithControls: Bool
     /// False when the host keeps the screen awake itself (Guided Prayer), so leaving here
     /// doesn't let the host's screen sleep.
     let managesScreenSleep: Bool
@@ -99,6 +112,8 @@ struct FocusReadingView: View {
         onVisibleVerseChange: @escaping (FocusVerseLocation?) -> Void,
         onExit: @escaping () -> Void,
         onShowFullChapter: (() -> Void)? = nil,
+        exitsBack: Bool = false,
+        hidesTabBarWithControls: Bool = false,
         managesScreenSleep: Bool = true
     ) {
         self.initialLocation = initialLocation
@@ -106,6 +121,8 @@ struct FocusReadingView: View {
         self.onVisibleVerseChange = onVisibleVerseChange
         self.onExit = onExit
         self.onShowFullChapter = onShowFullChapter
+        self.exitsBack = exitsBack
+        self.hidesTabBarWithControls = hidesTabBarWithControls
         self.managesScreenSleep = managesScreenSleep
         let pageMap = FocusPageMap.current()
         self.pageMap = pageMap
@@ -252,7 +269,7 @@ struct FocusReadingView: View {
             )
             .accessibilityAction(named: "Next Chapter") { changeChapter(by: 1) }
             .accessibilityAction(named: "Previous Chapter") { changeChapter(by: -1) }
-            .accessibilityAction(named: "Exit Verse by Verse", onExit)
+            .accessibilityAction(named: exitsBack ? "Back to Chapters" : "Exit Verse by Verse", onExit)
             .accessibilityAction(named: "Full Chapter") { onShowFullChapter?() }
 
             if let scrub, let page = pageMap.page(at: scrub.index) {
@@ -295,6 +312,7 @@ struct FocusReadingView: View {
                         onChooseLocation: {
                             isLocationPickerPresented = true
                         },
+                        exitsBack: exitsBack,
                         onExit: onExit,
                         onShowFullChapter: onShowFullChapter
                     )
@@ -376,6 +394,17 @@ struct FocusReadingView: View {
             } catch { /* Lifting or moving away cancels the edge hold. */ }
         }
         .onDisappear(perform: allowScreenSleep)
+        // Hidden with the controls, so the page stays clear; tapping brings both back.
+        .onChange(of: showsControls) { _, shows in
+            if hidesTabBarWithControls { VerseByVerseTabBar.shared.isHidden = !shows }
+        }
+        // Again on coming back from another tab, which this view disappears for.
+        .onAppear {
+            if hidesTabBarWithControls { VerseByVerseTabBar.shared.isHidden = !showsControls }
+        }
+        .onDisappear {
+            if hidesTabBarWithControls { VerseByVerseTabBar.shared.isHidden = false }
+        }
         .onChange(of: scenePhase) { _, phase in
             // Back from another app or the Lock Screen: keep the screen on again.
             if phase == .active { keepScreenAwake() }
@@ -929,6 +958,8 @@ private struct FocusTopBar: View {
     let isOnVerse: Bool
     @Binding var fontSize: Double
     let onChooseLocation: () -> Void
+    /// Shows the reader's Back arrow rather than ×.
+    let exitsBack: Bool
     let onExit: () -> Void
     var onShowFullChapter: (() -> Void)? = nil
 
@@ -936,47 +967,68 @@ private struct FocusTopBar: View {
         isOnVerse ? location.reference : "\(location.bookName) \(location.chapterNumber)"
     }
 
+    /// The reference with the book's short name ("Rev 22:21"), so long books fit beside the
+    /// buttons. VoiceOver still reads the full name.
+    private var shortReference: String {
+        let book = BibleBookAbbreviation.short(for: location.bookName)
+        return isOnVerse
+            ? "\(book) \(location.chapterNumber):\(location.verseNumber)"
+            : "\(book) \(location.chapterNumber)"
+    }
+
     var body: some View {
         GlassEffectContainer {
-            HStack(spacing: 12) {
-                Button(action: onExit) {
-                    Image(systemName: "xmark")
-                        .frame(width: 24, height: 24)
-                }
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Exit Verse by Verse")
-
-                FocusTextSizeButton(fontSize: $fontSize)
-
-                Spacer(minLength: 0)
-
-                // With the reference, on the "where you are" side, rather than beside ×: both
-                // leave Verse by Verse, and side by side they were easy to mistake.
-                if let onShowFullChapter {
-                    // The reverse of the reader's Verse by Verse button.
-                    Button(action: onShowFullChapter) {
-                        Image(systemName: "arrow.down.right.and.arrow.up.left")
+            // Two groups, so the space between them is the only gap the spacer adds; as one row
+            // the spacer cost a second gap the reference needed.
+            HStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Button(action: onExit) {
+                        Image(systemName: exitsBack ? "chevron.backward" : "xmark")
                             .frame(width: 24, height: 24)
                     }
                     .buttonBorderShape(.circle)
-                    .accessibilityLabel("Full Chapter")
-                    .accessibilityHint("Shows the whole chapter in the regular reader, at this verse")
+                    .accessibilityLabel(exitsBack ? "Back to chapters" : "Exit Verse by Verse")
+
+                    FocusTextSizeButton(fontSize: $fontSize)
                 }
 
-                Button(action: onChooseLocation) {
-                    HStack(spacing: 6) {
-                        Text(reference)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                        Image(systemName: "chevron.down")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
+                Spacer(minLength: 12)
+
+                HStack(spacing: 12) {
+                    // With the reference, on the "where you are" side, rather than beside Back:
+                    // both leave Verse by Verse, and side by side they were easy to mistake.
+                    if let onShowFullChapter {
+                        // The reverse of the reader's Verse by Verse button.
+                        Button(action: onShowFullChapter) {
+                            Image(systemName: "arrow.down.right.and.arrow.up.left")
+                                .frame(width: 24, height: 24)
+                        }
+                        .buttonBorderShape(.circle)
+                        .accessibilityLabel("Full Chapter")
+                        .accessibilityHint("Shows the whole chapter in the regular reader, at this verse")
                     }
-                    .frame(height: 24)
+
+                    Button(action: onChooseLocation) {
+                        HStack(spacing: 6) {
+                            Text(shortReference)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                // The widest short references (1 Thess 5:28) need a little
+                                // more room than an iPhone row has.
+                                .minimumScaleFactor(0.85)
+                            Image(systemName: "chevron.down")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(height: 24)
+                    }
+                    .buttonBorderShape(.capsule)
+                    .accessibilityLabel("Choose book, chapter, and verse")
+                    .accessibilityHint("Currently \(reference)")
                 }
-                .buttonBorderShape(.capsule)
-                .accessibilityLabel("Choose book, chapter, and verse")
-                .accessibilityHint("Currently \(reference)")
+                // Ahead of the spacer, which otherwise shared the free width and cut the
+                // reference short with room to spare.
+                .layoutPriority(1)
             }
             .font(.headline)
             .foregroundStyle(.primary)
@@ -1630,7 +1682,7 @@ private struct FocusChapterMarkerPage: View {
     ZStack(alignment: .bottom) {
         FocusVersePage(verse: verse, readerFontSize: 17)
         VStack(alignment: .trailing, spacing: 8) {
-            FocusTopBar(location: verse.location, isOnVerse: true, fontSize: .constant(17), onChooseLocation: {}, onExit: {})
+            FocusTopBar(location: verse.location, isOnVerse: true, fontSize: .constant(17), onChooseLocation: {}, exitsBack: true, onExit: {}, onShowFullChapter: {})
             FocusReturnChip(reference: "Romans 8:28") {}
         }
         .padding(.horizontal, 16)

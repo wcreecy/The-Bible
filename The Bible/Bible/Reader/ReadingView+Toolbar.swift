@@ -248,24 +248,16 @@ extension ReadingView {
                 tint: favoriteToastTint
             )
             .persistenceFailureAlert(failure: $persistenceFailure)
-            .fullScreenCover(isPresented: $isFocusModePresented) {
-                focusReadingCover
-                    .onAppear {
-                        focusModeDidAppear?()
-                    }
-                    .onDisappear {
-                        // × from Focus Mode that opened by itself: back to the chapter grid,
-                        // once the cover is gone, as the reader's own Back button would.
-                        guard isLeavingFocusModeForChapters else { return }
-                        isLeavingFocusModeForChapters = false
-                        onNavigateBack?(viewModel.currentBook)
-                        // The reader stays hidden as it slides away. Should it still be here
-                        // afterward, it shows again rather than staying blank.
-                        Task {
-                            try? await Task.sleep(for: .seconds(1))
-                            hidesReaderForFocusMode = false
+            // Over the reader rather than a full-screen cover, so it stays in the Bible tab and
+            // the tab bar can come up with its controls.
+            .overlay {
+                if isFocusModePresented {
+                    focusReadingCover
+                        .transition(.opacity)
+                        .onAppear {
+                            focusModeDidAppear?()
                         }
-                    }
+                }
             }
             .sheet(item: $noteEditorVerse) { verse in
                 // Opened from a verse's note marker; same editor as the verse menu.
@@ -312,19 +304,12 @@ extension ReadingView {
             onVisibleVerseChange: { location in
                 viewModel.focusVisibleVerseChanged(location)
             },
-            onExit: {
-                guard focusModeExitsToChapters else {
-                    isFocusModePresented = false
-                    return
-                }
-                // Gone at once over the reader's matching, still-hidden background; the page
-                // then slides back to the chapter grid.
-                isLeavingFocusModeForChapters = true
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) { isFocusModePresented = false }
+            onExit: leaveFocusModeForChapters,
+            onShowFullChapter: {
+                withAnimation(.easeInOut(duration: 0.25)) { isFocusModePresented = false }
             },
-            onShowFullChapter: focusModeExitsToChapters ? { isFocusModePresented = false } : nil
+            exitsBack: onNavigateBack != nil,
+            hidesTabBarWithControls: true
         )
     }
 

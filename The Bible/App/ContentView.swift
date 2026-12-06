@@ -88,6 +88,7 @@ struct ContentView: View {
                     initialReaderLocation: launchBibleLocation,
                     planRequest: biblePlanRequest
                 )
+                    .toolbarVisibility(bibleTabBarVisibility, for: .tabBar)
                     .tabItem { Label("Bible", systemImage: "book") }
                     .tag(AppTab.bible)
             } else {
@@ -96,6 +97,7 @@ struct ContentView: View {
                         .appDestinations(coordinator: bibleCoordinator)
                 }
                 .environment(bibleCoordinator)
+                .toolbarVisibility(bibleTabBarVisibility, for: .tabBar)
                 .tabItem { Label("Bible", systemImage: "book") }
                 .tag(AppTab.bible)
             }
@@ -122,7 +124,7 @@ struct ContentView: View {
         // On iPad, TabView renders the app's top-level navigation as a floating
         // top tab bar. Keep it visible while a nested searchable view focuses
         // its field and presents the keyboard.
-        .toolbarVisibility(.visible, for: .tabBar)
+        .toolbarVisibility(bibleTabBarVisibility, for: .tabBar)
         .background {
             TabReselectionObserver { tabIndex in
                 guard let tab = AppTab(rawValue: tabIndex), tab == selectedTab else { return }
@@ -133,6 +135,12 @@ struct ContentView: View {
             // Keeps what's due in flashcards current for Daily Steps and the reminder.
             FlashcardReviewMonitor()
         }
+    }
+
+    /// Verse by Verse hides the tab bar with its controls, only while the Bible tab is showing,
+    /// so no other tab is left without it.
+    private var bibleTabBarVisibility: Visibility {
+        VerseByVerseTabBar.shared.isHidden && selectedTab == .bible ? .hidden : .visible
     }
 
     var body: some View {

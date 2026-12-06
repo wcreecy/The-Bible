@@ -12,7 +12,8 @@ struct FocusTextSizeButton: View {
             Image(systemName: "textformat")
                 .frame(width: 24, height: 24)
         }
-        .buttonBorderShape(.capsule)
+        // Round like Back and Full Chapter beside it, leaving the reference more room.
+        .buttonBorderShape(.circle)
         .accessibilityLabel("Verse by Verse Text Size")
         .popover(isPresented: $isPresented) {
             FocusTextSizeOptions(fontSize: $fontSize)

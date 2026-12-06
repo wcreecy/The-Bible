@@ -32,6 +32,8 @@ struct ReadingView: View {
     /// The verse whose note is open from its note marker.
     @State var noteEditorVerse: Verse?
     @AppStorage(AppStorageKey.focusReadingEnabled) var focusReadingEnabled = false
+    /// Verse by Verse shows in place of the reader, inside the Bible tab, so the tab bar stays
+    /// within reach.
     @State var isFocusModePresented = false
     /// Tells whoever opened this reader that Focus Mode is now covering it.
     @Environment(\.focusModeDidAppear) var focusModeDidAppear
@@ -40,15 +42,10 @@ struct ReadingView: View {
     @State private var didAutoPresentFocusMode = false
     /// The mode chosen for this opening from the chapter grid, overriding the setting once.
     @State private var openingModeOverride: Bool?
-    /// True when Focus Mode opened by itself rather than from the reader's button, so its ×
-    /// leaves for the chapter grid (the regular reader was never chosen) and a Full Chapter
-    /// button offers the reader instead.
-    @State var focusModeExitsToChapters = false
-    /// Set by × in that case, so the cover's departure takes the reader with it.
-    @State var isLeavingFocusModeForChapters = false
-    /// True while the Focus Reading setting is about to open Focus Mode over this reader, and
-    /// until it's dismissed. The reader shows only its background meanwhile, the same one Focus
-    /// Mode uses, so opening a verse straight into Focus Mode doesn't flash the reader first.
+    /// True while Focus Mode is showing or about to (the Focus Reading setting opens it on
+    /// arrival). The reader shows only its background and no title bar meanwhile, the same
+    /// background Focus Mode uses, so opening a verse straight into Focus Mode doesn't flash
+    /// the reader first.
     @State var hidesReaderForFocusMode: Bool
     @State var chapterInsightsDismissal = StudySheetDismissal()
     @State var chapterRelatedVerses: [ChapterRelatedVerse] = []
@@ -162,7 +159,7 @@ struct ReadingView: View {
             .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar)
             .onAppear {
                 viewModel.onAppear()
-                if !autoPresentFocusModeIfNeeded() {
+                if !autoPresentFocusModeIfNeeded() && !isFocusModePresented {
                     hidesReaderForFocusMode = false
                 }
                 saveReaderPosition(verseNumber: viewModel.currentVerse)
@@ -187,7 +184,8 @@ struct ReadingView: View {
                 isInitialPositionReady = true
             }
             .onDisappear {
-                saveVisibleReaderPosition()
+                // Verse by Verse records its own place; the reader under it is behind.
+                if !isFocusModePresented { saveVisibleReaderPosition() }
                 ReadingPositionStore.shared.flush()
                 viewModel.onDisappear()
             }
@@ -218,7 +216,7 @@ struct ReadingView: View {
                 viewModel.onScenePhaseChanged(newPhase)
 
                 if newPhase == .inactive || newPhase == .background {
-                    saveVisibleReaderPosition()
+                    if !isFocusModePresented { saveVisibleReaderPosition() }
                     ReadingPositionStore.shared.flush()
                 }
 
@@ -253,16 +251,14 @@ struct ReadingView: View {
             }
             .onChange(of: isFocusModePresented) { _, isPresented in
                 viewModel.setFocusModeActive(isPresented)
-                // Leaving Focus Mode reveals the reader under the cover as it slides away.
-                if !isPresented && !isLeavingFocusModeForChapters { hidesReaderForFocusMode = false }
-                if !isPresented && !isLeavingFocusModeForChapters {
-                    // Back in the reader, by × or Full Chapter: mark the verse Focus Mode was on
-                    // (`setFocusModeActive(false)` above has moved the reader there), once the
-                    // cover has slid away so the mark isn't spent behind it.
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(350))
-                        viewModel.highlightCurrentVerseBriefly()
-                    }
+                guard !isPresented else { return }
+                // Back in the reader by Full Chapter: mark the verse Focus Mode was on
+                // (`setFocusModeActive(false)` above has moved the reader there), once Focus
+                // Mode has faded so the mark isn't spent behind it.
+                hidesReaderForFocusMode = false
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    viewModel.highlightCurrentVerseBriefly()
                 }
             }
             .task(id: "\(viewModel.currentBook.name)-\(viewModel.currentChapter.number)") {
@@ -320,19 +316,31 @@ struct ReadingView: View {
         openingModeOverride = nil
         didAutoPresentFocusMode = true
         guard opensFocusMode else { return false }
-        // Without the cover's slide: the empty reader and Focus Mode share a background, so the
-        // verse fading in is the only change seen.
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) { presentFocusMode(exitsToChapters: true) }
+        // Without a fade: the empty reader and Focus Mode share a background, so the verse
+        // fading in is the only change seen.
+        presentFocusMode(animated: false)
         return true
     }
 
-    /// Hands read tracking to Focus Mode before its cover hides the reader's rows.
-    func presentFocusMode(exitsToChapters: Bool = false) {
-        focusModeExitsToChapters = exitsToChapters && onNavigateBack != nil
+    /// Hands read tracking to Focus Mode before it hides the reader's rows.
+    func presentFocusMode(animated: Bool = true) {
         viewModel.setFocusModeActive(true)
-        isFocusModePresented = true
+        withAnimation(animated ? .easeInOut(duration: 0.25) : nil) {
+            hidesReaderForFocusMode = true
+            isFocusModePresented = true
+        }
+    }
+
+    /// Focus Mode's Back: to the chapter grid, as the reader's own Back does, with Focus Mode
+    /// leaving along with the reader.
+    func leaveFocusModeForChapters() {
+        guard let onNavigateBack else {
+            withAnimation(.easeInOut(duration: 0.25)) { isFocusModePresented = false }
+            return
+        }
+        // Moves the reader to Focus Mode's place first, so Back lands on the book being read.
+        viewModel.setFocusModeActive(false)
+        onNavigateBack(viewModel.currentBook)
     }
 
     var verseLocationKey: String {
