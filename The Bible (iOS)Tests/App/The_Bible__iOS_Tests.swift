@@ -370,6 +370,17 @@ struct The_Bible__iOS_Tests {
     }
 
     @Test
+    func kjvTextCleanerMovesTheSubscriptionOutOfTheVerse() {
+        // As in Romans 16:27, whose subscription carries its own (unbalanced) markup.
+        let cleaned = KJVTextCleaner.clean("To God only wise, {be} glory. Amen. «{Written to the Romans from Corinthus, and sent} by Phebe.}»")
+
+        #expect(cleaned.text == "To God only wise, be glory. Amen.")
+        #expect(cleaned.suppliedWordRanges == [18..<20])
+        #expect(cleaned.subscription == "Written to the Romans from Corinthus, and sent by Phebe.")
+        #expect(KJVTextCleaner.clean("Grace be with you. Amen.").subscription == nil)
+    }
+
+    @Test
     func bibleDataDecodingExpandsNamesNumbersAndCleansVerses() throws {
         let data = try #require(
             """

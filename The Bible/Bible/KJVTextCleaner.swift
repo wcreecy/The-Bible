@@ -8,18 +8,37 @@ import Foundation
 /// - U+E000…U+E001 bracket the words of Jesus → `redLetterRanges`.
 /// - `{are}`-style braces mark words the translators supplied → kept, `suppliedWordRanges`.
 /// - `{word: or, alternative}`-style braces are footnotes → removed.
+/// - `«…»` after the last verse of 14 of Paul's letters is the KJV's subscription, a note on
+///   where the letter was written. It isn't Scripture → moved out of the verse, `subscription`.
 /// Ranges are UTF-16 offsets into the cleaned text.
 nonisolated enum KJVTextCleaner {
     struct Result {
         let text: String
         let redLetterRanges: [Range<Int>]
         let suppliedWordRanges: [Range<Int>]
+        /// The subscription that followed the verse, without its markup; nil for nearly every verse.
+        var subscription: String? = nil
     }
+
+    private static let subscriptionStart: Character = "«"
+    private static let subscriptionEnd: Character = "»"
 
     private static let redLetterStart: Character = "\u{E000}"
     private static let redLetterEnd: Character = "\u{E001}"
 
     static func clean(_ raw: String) -> Result {
+        if let start = raw.firstIndex(of: subscriptionStart) {
+            let verse = clean(String(raw[..<start]))
+            let end = raw[start...].firstIndex(of: subscriptionEnd) ?? raw.endIndex
+            let note = clean(String(raw[raw.index(after: start)..<end])).text
+            return Result(
+                text: verse.text,
+                redLetterRanges: verse.redLetterRanges,
+                suppliedWordRanges: verse.suppliedWordRanges,
+                subscription: note.isEmpty ? nil : note
+            )
+        }
+
         // Fast path for verses without markup.
         guard raw.contains(where: { $0 == "{" || $0 == "}" || $0 == redLetterStart || $0 == redLetterEnd }) else {
             return Result(text: raw, redLetterRanges: [], suppliedWordRanges: [])

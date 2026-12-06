@@ -146,11 +146,13 @@ struct FlashcardPracticeView: View {
             .opacity(depth == 2 ? 0.7 : 1)
             .offset(isTop ? dragOffset : .zero)
             .rotationEffect(.degrees(isTop ? Double(dragOffset.width / 22) : 0), anchor: .bottom)
-            .gesture(swipe)
+            // Alongside the card's own scrolling, not after it: as a plain gesture the scroll
+            // view held the drag until the finger lifted, so the card couldn't follow it.
+            .simultaneousGesture(swipe)
             .allowsHitTesting(isTop)
             .accessibilityHidden(!isTop)
             .accessibilityActions {
-                if isTop && session.isShowingAnswer {
+                if isTop && canGrade {
                     Button("Got It") { grade(gotIt: true) }
                     Button("Again") { grade(gotIt: false) }
                 }
@@ -179,7 +181,7 @@ struct FlashcardPracticeView: View {
                 .scaleEffect(0.8 + 0.2 * amount)
                 .padding(.top, 56)
         }
-        .opacity(session.isShowingAnswer ? amount : 0)
+        .opacity(canGrade ? amount : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -189,12 +191,14 @@ struct FlashcardPracticeView: View {
             .onChanged { value in
                 guard !isFlyingOff else { return }
                 cancelNudge()
-                guard session.isShowingAnswer else {
-                    // Only a turned card can be graded; before that it just gives a little.
+                guard canGrade else {
+                    // Only a card ready to grade can be swiped away; before that it just gives a little.
                     dragOffset = CGSize(width: value.translation.width * 0.12, height: value.translation.height * 0.08)
                     return
                 }
-                dragOffset = value.translation
+                // Follows the finger side to side; up and down only a little, so scrolling a
+                // long verse doesn't carry the card with it.
+                dragOffset = CGSize(width: value.translation.width, height: value.translation.height * 0.25)
                 let isPast = abs(value.translation.width) > swipeThreshold
                 if isPast != isPastThreshold {
                     isPastThreshold = isPast
@@ -207,7 +211,7 @@ struct FlashcardPracticeView: View {
                 isPastThreshold = false
                 let width = value.translation.width
                 let flung = abs(value.predictedEndTranslation.width) > swipeThreshold * 2.5
-                if session.isShowingAnswer, abs(width) > swipeThreshold || flung {
+                if canGrade, abs(width) > swipeThreshold || flung {
                     hasSwiped = true
                     grade(gotIt: (flung ? value.predictedEndTranslation.width : width) > 0)
                 } else {
@@ -224,7 +228,7 @@ struct FlashcardPracticeView: View {
     private var controls: some View {
         VStack(spacing: 10) {
             Group {
-                if session.isShowingAnswer {
+                if canGrade {
                     gradeButtons
                 } else if isTyping {
                     typingRow
@@ -235,12 +239,12 @@ struct FlashcardPracticeView: View {
             .frame(minHeight: 52)
             .transition(.blurReplace)
 
-            if session.isShowingAnswer && !hasSwiped {
+            if canGrade && !hasSwiped {
                 swipeLesson
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
-        .animation(.snappy, value: session.isShowingAnswer)
+        .animation(.snappy, value: canGrade)
     }
 
     /// Until the first swipe, says the card itself can be swiped. The buttons above point
@@ -387,6 +391,14 @@ struct FlashcardPracticeView: View {
         return content
     }
 
+    /// Whether the card can be graded: once it's turned over, or in Blanks once every blank
+    /// is filled in, when the front already shows the whole verse.
+    private var canGrade: Bool {
+        if session.isShowingAnswer { return true }
+        guard let card = session.current, card.mode == .blanks, let content = content(for: card) else { return false }
+        return !content.hiddenWordIndices.isEmpty && content.nextBlank == nil
+    }
+
     private var canUseHint: Bool {
         guard let card = session.current, let content = content(for: card) else { return false }
         return !session.isShowingAnswer && session.hintsUsed < content.hintLimit
@@ -414,7 +426,7 @@ struct FlashcardPracticeView: View {
             // Let the turn finish first.
             try? await Task.sleep(for: .milliseconds(600))
             for width in [70.0, -70.0, 0.0] {
-                guard !Task.isCancelled, session.isShowingAnswer, !isFlyingOff else { return }
+                guard !Task.isCancelled, canGrade, !isFlyingOff else { return }
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.7)) {
                     dragOffset = CGSize(width: width, height: 0)
                 }
@@ -451,6 +463,8 @@ struct FlashcardPracticeView: View {
         withAnimation(.snappy) {
             session.revealBlank(index)
         }
+        // The last blank filled in shows the whole verse, so the card can be graded as it is.
+        if canGrade { nudgeIfNeeded() }
     }
 
     /// Shows the verse with a few on either side, in a sheet, so the session stays put.
@@ -496,7 +510,7 @@ struct FlashcardPracticeView: View {
 
     /// Sends the card off the side it was graded toward, then brings the next one forward.
     private func grade(gotIt: Bool) {
-        guard session.isShowingAnswer, !isFlyingOff, session.current != nil else { return }
+        guard canGrade, !isFlyingOff, session.current != nil else { return }
         if let nudgeTask {
             nudgeTask.cancel()
             self.nudgeTask = nil

@@ -134,10 +134,13 @@ enum StoredVerseTextCleaner {
         let openingBrace: String = "{"
         let closingBrace: String = "}"
         let markupMarker: String = "\u{E000}"
+        // A letter's subscription, saved with its last verse before it moved to `Book.subscription`.
+        let subscriptionMarker: String = "«"
         let favoritePredicate = #Predicate<Favorite> { favorite in
             favorite.verseText.contains(openingBrace)
                 || favorite.verseText.contains(closingBrace)
                 || favorite.verseText.contains(markupMarker)
+                || favorite.verseText.contains(subscriptionMarker)
         }
         for favorite in (try? context.fetch(FetchDescriptor<Favorite>(predicate: favoritePredicate))) ?? [] {
             favorite.verseText = KJVTextCleaner.clean(favorite.verseText).text
@@ -148,6 +151,7 @@ enum StoredVerseTextCleaner {
             bookmark.verseText.contains(openingBrace)
                 || bookmark.verseText.contains(closingBrace)
                 || bookmark.verseText.contains(markupMarker)
+                || bookmark.verseText.contains(subscriptionMarker)
         }
         for bookmark in (try? context.fetch(FetchDescriptor<Bookmark>(predicate: bookmarkPredicate))) ?? [] {
             bookmark.verseText = KJVTextCleaner.clean(bookmark.verseText).text
@@ -158,6 +162,7 @@ enum StoredVerseTextCleaner {
             note.verseText.contains(openingBrace)
                 || note.verseText.contains(closingBrace)
                 || note.verseText.contains(markupMarker)
+                || note.verseText.contains(subscriptionMarker)
         }
         for note in (try? context.fetch(FetchDescriptor<VerseNote>(predicate: notePredicate))) ?? [] {
             note.verseText = KJVTextCleaner.clean(note.verseText).text
@@ -194,6 +199,6 @@ enum StoredVerseTextCleaner {
     }
 
     private static func needsCleaning(_ text: String) -> Bool {
-        text.contains { $0 == "{" || $0 == "}" || $0 == "\u{E000}" || $0 == "\u{E001}" }
+        text.contains { $0 == "{" || $0 == "}" || $0 == "\u{E000}" || $0 == "\u{E001}" || $0 == "«" }
     }
 }

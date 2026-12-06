@@ -54,6 +54,14 @@ extension ReadingView {
                         )?.endsAfterVerse
                     )
 
+                    // After a letter's last verse, the KJV's note on where it was written.
+                    if let subscription = viewModel.currentBook.subscription,
+                       viewModel.currentChapter.number == viewModel.currentBook.chapters.last?.number {
+                        ReaderBookSubscription(text: subscription)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 16)
+                    }
+
                     // Opened from a reading plan: the way to the plan's next reading, when the
                     // reading runs to the end of the chapter.
                     ReadingPlanReaderPanel(

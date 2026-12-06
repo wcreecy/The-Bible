@@ -227,6 +227,9 @@ struct Book: Identifiable, Hashable, Sendable {
     var id: String { name }
     let name: String
     let chapters: [Chapter]
+    /// The KJV's note after the last verse of 14 of Paul's letters, on where each was written
+    /// ("Written to the Hebrews from Italy, by Timothy."). Not Scripture, so not in any verse.
+    var subscription: String? = nil
 
     // See `Chapter.hash(into:)`: hashing every chapter would hash the whole book's text.
     func hash(into hasher: inout Hasher) {
@@ -235,12 +238,13 @@ struct Book: Identifiable, Hashable, Sendable {
     }
 }
 
-// The bundled KJVText.json and other translations: [{ abbrev, name?, chapters: [[verse]] }],
+// The bundled KJVText.json and other translations: [{ abbrev, name?, subscription?, chapters: [[verse]] }],
 // where each verse is [text] ("" when the translation omits it) or [text, [redLetterStart, end, …], [suppliedStart, end, …]] (UTF-16 offsets).
 private struct KJVBookDTO: Decodable {
     let abbrev: String
     let chapters: [[CleanVerseDTO]]
     let name: String?
+    let subscription: String?
 }
 
 private struct CleanVerseDTO: Decodable {
@@ -336,7 +340,8 @@ enum BibleData {
                             )
                         }
                     )
-                }
+                },
+                subscription: dto.subscription
             )
         }
     }
@@ -346,16 +351,26 @@ enum BibleData {
     nonisolated static func decodeSourceBooks(from data: Data) throws -> [Book] {
         let dtoBooks = try JSONDecoder().decode([KJVSourceBookDTO].self, from: data)
         return dtoBooks.map { dto in
-            Book(
+            var subscription: String?
+            let chapters = dto.chapters.enumerated().map { chapterIndex, texts in
+                Chapter(
+                    number: chapterIndex + 1,
+                    verses: texts.enumerated().map { verseIndex, text in
+                        let cleaned = KJVTextCleaner.clean(text)
+                        if let note = cleaned.subscription { subscription = note }
+                        return Verse(
+                            number: verseIndex + 1,
+                            text: cleaned.text,
+                            redLetterRanges: cleaned.redLetterRanges,
+                            suppliedWordRanges: cleaned.suppliedWordRanges
+                        )
+                    }
+                )
+            }
+            return Book(
                 name: dto.name ?? BookNames.fullName(for: dto.abbrev),
-                chapters: dto.chapters.enumerated().map { chapterIndex, texts in
-                    Chapter(
-                        number: chapterIndex + 1,
-                        verses: texts.enumerated().map { verseIndex, text in
-                            Verse(number: verseIndex + 1, text: text)
-                        }
-                    )
-                }
+                chapters: chapters,
+                subscription: subscription
             )
         }
     }

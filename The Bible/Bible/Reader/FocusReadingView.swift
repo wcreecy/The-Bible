@@ -1090,6 +1090,8 @@ private struct FocusVersePage: View {
     @State private var footerHeight: CGFloat = 48
     /// The reading plan panel under the verse where a plan reading ends; 0 elsewhere.
     @State private var planPanelHeight: CGFloat = 0
+    /// The KJV's note under a letter's last verse; 0 elsewhere.
+    @State private var subscriptionHeight: CGFloat = 0
 
     init(verse: FocusVerse, readerFontSize: Double) {
         self.verse = verse
@@ -1151,6 +1153,7 @@ private struct FocusVersePage: View {
                             width: min(680, geometry.size.width) - 28,
                             height: geometry.size.height - footerHeight - 24 - 20
                                 - (planPanelHeight > 0 ? planPanelHeight + 24 : 0)
+                                - (subscriptionHeight > 0 ? subscriptionHeight + 24 : 0)
                         ),
                         italicizesSuppliedWords: italicizesSuppliedWords
                     )
@@ -1196,6 +1199,12 @@ private struct FocusVersePage: View {
                 }
                 .accessibilityHidden(true)
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
+
+                // After a letter's last verse, the KJV's note on where it was written.
+                if let subscription = verse.subscription {
+                    ReaderBookSubscription(text: subscription)
+                        .onGeometryChange(for: CGFloat.self, of: \.size.height) { subscriptionHeight = $0 }
+                }
 
                 // Where a plan reading ends: the same panel the regular reader shows after it,
                 // with the next reading or finishing the day. It shows itself only on that verse
@@ -1378,7 +1387,11 @@ struct FocusPageMap {
             text: verse.text,
             redLetterRanges: verse.redLetterRanges,
             suppliedWordRanges: verse.suppliedWordRanges,
-            lastVerseNumber: chapter.verses.last?.number ?? verse.number
+            lastVerseNumber: chapter.verses.last?.number ?? verse.number,
+            // Only under the book's very last verse.
+            subscription: entry.chapterIndex == book.chapters.count - 1 && offset == chapter.verses.count
+                ? book.subscription
+                : nil
         ))
     }
 
@@ -1453,6 +1466,8 @@ struct FocusVerse {
     let suppliedWordRanges: [Range<Int>]
     /// The chapter's last verse number, for "16 of 36"; 0 when unknown.
     var lastVerseNumber = 0
+    /// The KJV's note after a letter, on its last verse only; see `Book.subscription`.
+    var subscription: String? = nil
 
     func attributedText(italicizingSuppliedWords: Bool) -> AttributedString {
         RedLetterText.attributedText(

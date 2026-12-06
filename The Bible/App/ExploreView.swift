@@ -799,7 +799,7 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: "hand.tap",
                 title: "Turn the Card Over",
-                detail: "Tap a card, or Show Answer, to see the other side. In Blanks, tap any blank to fill it in. Read in Context, on the back, shows the verses around it."
+                detail: "Tap a card, or Show Answer, to see the other side. In Blanks, tap any blank to fill it in; taps on the verse itself don't turn the card. Once every blank is filled, grade the card without turning it. Read in Context, on the back, shows the verses around it."
             ),
             ExploreDetailRow(
                 systemImage: "square.stack",

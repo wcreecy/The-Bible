@@ -271,6 +271,10 @@ private struct FlashcardFront: View {
             }
             .font(.title3)
             .fontDesign(.serif)
+            // Taps among the words, including a blank just filled in, are near misses for a
+            // blank, so they don't turn the card. The rest of the card still does.
+            .contentShape(.rect)
+            .onTapGesture {}
         case .firstLetters:
             Text(
                 content.verseWords.enumerated()

@@ -193,6 +193,23 @@ struct ReaderTips: View {
     }
 }
 
+/// The KJV's subscription after a letter's last verse ("Written to the Hebrews from Italy, by
+/// Timothy."), set apart from the verse in small italics, as printed Bibles do.
+struct ReaderBookSubscription: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.footnote)
+            .italic()
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel("Note after the letter: \(text)")
+    }
+}
+
 /// Quiet links to the chapters either side, named so it's clear where each goes.
 struct ReaderChapterLinks: View {
     let previousTitle: String?
