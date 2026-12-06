@@ -304,6 +304,19 @@ struct WordleWordPickerTests {
     }
 
     @Test
+    func onlyTheCurrentDaysWordIsKept() {
+        withPicker { picker, defaults in
+            var generator = SplitMix64(seed: 4)
+            for day in ["2026-10-28", "2026-10-29", "2026-10-30"] {
+                _ = picker.wordOfDay(pool: pool, dayKey: day, using: &generator)
+            }
+
+            let dailyKeys = defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix("bag.daily.") }
+            #expect(dailyKeys == ["bag.daily.2026-10-30"])
+        }
+    }
+
+    @Test
     func whenEveryWordWasUsedRecentlyTheDailyStillPicksOne() {
         withPicker { picker, _ in
             var generator = SplitMix64(seed: 2)

@@ -148,6 +148,23 @@ struct TimeHistoryRetentionTests {
         #expect(missed.bestStreak == 2)
     }
 
+    // MARK: - WORD Daily results
+
+    @Test
+    func wordDailyResultsKeepAYearAndTheCurrentMonth() throws {
+        let result = WordleDailyResult(won: true, guesses: 4, elapsed: 120, word: "GRACE")
+        let results = [
+            "2025-11-30": result,
+            "2025-12-01": result,
+            "2026-12-31": result
+        ]
+
+        let kept = WordleDailyResult.retained(results, now: try date("2026-12-31"))
+
+        #expect(WordleDailyResult.cutoffDayKey(now: try date("2026-12-31")) == "2025-12-01")
+        #expect(Set(kept.keys) == ["2025-12-01", "2026-12-31"])
+    }
+
     // MARK: - Sync keys
 
     @Test
@@ -167,8 +184,8 @@ struct TimeHistoryRetentionTests {
     // MARK: - Sync size
 
     /// Fills every synced record that grows day by day with the most its retention cutoff
-    /// keeps (24 months of reading and 6 of prayer and study time, each plus the current
-    /// month), as three devices used daily, and checks it stays within budget. The rest of
+    /// keeps (24 months of reading, 6 of prayer and study time, and 12 of Daily WORD results,
+    /// each plus the current month), as three devices used daily, and checks it stays within budget. The rest of
     /// the 1 MB store holds data that doesn't grow with time, such as verses read and settings.
     ///
     /// Devices on current versions publish their whole history in their own record. A
@@ -228,6 +245,17 @@ struct TimeHistoryRetentionTests {
             )
         }
 
+        // A Daily WORD result for every retained day, each with six guesses.
+        var wordResults: [String: WordleDailyResult] = [:]
+        day = try date(WordleDailyResult.cutoffDayKey(now: now))
+        while day <= now {
+            let guessWords = ["FAITH", "HEART", "LIGHT", "PEACE", "MERCY", "GLORY"]
+            wordResults[BibleStatsStore.isoDateString(day, calendar: calendar)] = WordleDailyResult(
+                won: false, guesses: 6, elapsed: 9_999, word: "GRACE", guessWords: guessWords, hardMode: true
+            )
+            day = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        }
+
         // Each kind of time also syncs an archive.
         let encoder = JSONEncoder()
         let bytes = try reading.dropFirst(devicesOnOlderVersions).reduce(0) { $0 + (try cloudBytes(encoder.encode($1))) }
@@ -236,6 +264,7 @@ struct TimeHistoryRetentionTests {
             + (retiredTime.isEmpty ? 0 : try cloudBytes(encoder.encode(retiredTime)))
             + timeKeys.count * (try cloudBytes(encoder.encode(archive)))
             + iCloudSyncCoordinator.maximumCloudSessionBytes
+            + (try cloudBytes(encoder.encode(wordResults)))
 
         let budget = iCloudSyncCoordinator.keyValueStoreLimitBytes / 2
         #expect(bytes <= budget, "Retained history uses \(bytes / 1024) KB of a \(budget / 1024) KB budget.")

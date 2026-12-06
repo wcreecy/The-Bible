@@ -8,6 +8,9 @@ enum StatsHistoryRetention {
     /// week and streaks, and their archives keep totals and streaks exact, so a shorter window
     /// leaves room in the store for reading history.
     static let retainedTimeMonths = 6
+    /// Daily WORD results. They feed the Daily calendar, which goes back this far; totals,
+    /// streaks and best streaks are kept in their own records.
+    static let retainedWordDailyMonths = 12
 
     /// The first day still kept per day, as a `yyyy-MM-dd` key: the 1st of the month
     /// `months` ago. It moves once a month, so archives change rarely.

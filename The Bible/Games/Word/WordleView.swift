@@ -176,7 +176,7 @@ struct WordleView: View {
                 if horizontalSizeClass == .regular {
                   ScribbleTextCapture(isActive: vm.started && !vm.roundOver) { text in
                     for letter in text where !vm.isCurrentRowFull() {
-                      vm.tapLetter(Character(letter.uppercased()))
+                      vm.tapLetter(letter)
                     }
                   }
                   .allowsHitTesting(false)

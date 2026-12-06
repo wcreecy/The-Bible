@@ -1,12 +1,16 @@
 import SwiftUI
 
 /// A month of Daily WORD results: solved days in green (orange in color-blind mode) with the
-/// guess count, missed days in gray, and today outlined. Earlier months are a swipe or tap away.
+/// guess count, missed days in gray, and today outlined. Earlier months are a swipe or tap away,
+/// back to the month a year ago, the oldest results kept.
 struct WordDailyCalendarView: View {
     let results: [String: WordleDailyResult]
     let todayKey: String
     @Environment(\.gameColorBlindMode) private var colorBlind
     @State private var monthOffset = 0
+
+    /// Results are kept from the 1st of the month this many months ago.
+    private let earliestMonthOffset = -StatsHistoryRetention.retainedWordDailyMonths
 
     private var calendar: Calendar { .autoupdatingCurrent }
 
@@ -43,6 +47,7 @@ struct WordDailyCalendarView: View {
             HStack {
                 Button("Previous month", systemImage: "chevron.left") { monthOffset -= 1 }
                     .labelStyle(.iconOnly)
+                    .disabled(monthOffset <= earliestMonthOffset)
                 Spacer()
                 VStack(spacing: 2) {
                     Text(displayedMonth, format: .dateTime.month(.wide).year())
@@ -80,7 +85,7 @@ struct WordDailyCalendarView: View {
         .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .gesture(
             DragGesture(minimumDistance: 30).onEnded { value in
-                if value.translation.width > 40 { monthOffset -= 1 }
+                if value.translation.width > 40, monthOffset > earliestMonthOffset { monthOffset -= 1 }
                 if value.translation.width < -40, monthOffset < 0 { monthOffset += 1 }
             }
         )

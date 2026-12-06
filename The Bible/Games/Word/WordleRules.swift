@@ -273,6 +273,11 @@ struct WordleWordPicker {
         let selectedWord = WordleDailySchedule.word(for: dayKey, pool: pool)
             ?? pool.randomElement(using: &generator)
             ?? "JESUS"
+        // Only the current day's word is needed; earlier days' saved words are removed.
+        let dailyPrefix = "\(practiceBagKey).daily."
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(dailyPrefix) {
+            defaults.removeObject(forKey: key)
+        }
         defaults.set(selectedWord, forKey: dailyWordKey)
         return selectedWord
     }

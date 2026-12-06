@@ -1099,14 +1099,36 @@ struct MultiDeviceSyncTests {
         let tuesday = WordleDailyResult(won: false, guesses: 6, elapsed: 300, word: "MERCY",
                                         guessWords: ["ANGEL", "CROSS", "MOSES", "DAVID", "PEACE", "GLORY"],
                                         hardMode: false)
-        finishDaily("2026-11-30", monday, on: phone)
+        let yesterday = GameStats.localDayKey(for: today.addingTimeInterval(-86_400))
+        let todayKey = GameStats.localDayKey(for: today)
+        finishDaily(yesterday, monday, on: phone)
         iCloud.settle()
-        finishDaily("2026-12-01", tuesday, on: tablet)
+        finishDaily(todayKey, tuesday, on: tablet)
 
         #expect(iCloud.settle() != nil)
-        let expected = ["2026-11-30": monday, "2026-12-01": tuesday]
+        let expected = [yesterday: monday, todayKey: tuesday]
         #expect(dailyResults(on: phone) == expected)
         #expect(dailyResults(on: tablet) == expected)
+    }
+
+    /// Days older than the Daily calendar's year are dropped when results arrive, so an old
+    /// upload can't grow the synced map past its budget.
+    @Test
+    func wordDailyResultsOlderThanAYearAreDroppedWhenMerged() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        let result = WordleDailyResult(won: true, guesses: 3, elapsed: 90, word: "FAITH",
+                                       guessWords: ["GRACE", "MERCY", "FAITH"], hardMode: false)
+        let todayKey = GameStats.localDayKey(for: today)
+        let oldDay = GameStats.localDayKey(for: today.addingTimeInterval(-400 * 86_400))
+        // As an older version would have uploaded it, with a day past the cutoff.
+        finishDaily(oldDay, result, on: phone)
+        finishDaily(todayKey, result, on: phone)
+
+        #expect(iCloud.settle() != nil)
+        #expect(dailyResults(on: tablet) == [todayKey: result])
     }
 
     /// A known limit: per-day records can't separate time before and after a reset, so

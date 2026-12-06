@@ -297,8 +297,10 @@ final class WordleGameViewModel {
 
     func tapLetter(_ ch: Character) {
         guard !roundOver else { return }
-        let up = Character(String(ch).uppercased())
-        guard up.isLetter else { return }
+        // A–Z only: an accented letter from a hardware keyboard or Scribble can't spell an answer.
+        // Uppercased as a string first, since some letters become two ("ß" is "SS").
+        let upper = String(ch).uppercased()
+        guard upper.count == 1, let up = upper.first, Self.alphabet.contains(up) else { return }
 
         if nextAvailableColumn() != nil {
             currentInput.append(up)
@@ -713,6 +715,7 @@ final class WordleGameViewModel {
                 guessWords: Array(guesses.prefix(rowIndex)),
                 hardMode: roundHardMode
             )
+            map = WordleDailyResult.retained(map)
             if let data = try? JSONEncoder().encode(map) {
                 defaults.set(data, forKey: key)
                 // Mirror to iCloud KVS so other devices see the same-day result
@@ -784,4 +787,15 @@ struct WordleDailyResult: Codable, Equatable {
     var guessWords: [String]? = nil
     /// Missing from results saved before sharing from the start screen.
     var hardMode: Bool? = nil
+
+    /// The first day the Daily calendar shows: the 1st of the month a year ago.
+    static func cutoffDayKey(now: Date = Date()) -> String {
+        StatsHistoryRetention.cutoffDayKey(now: now, months: StatsHistoryRetention.retainedWordDailyMonths)
+    }
+
+    /// `results` without days before the calendar's first, so the synced map stays small.
+    static func retained(_ results: [String: WordleDailyResult], now: Date = Date()) -> [String: WordleDailyResult] {
+        let cutoff = cutoffDayKey(now: now)
+        return results.filter { !StatsHistoryRetention.isBeforeCutoff($0.key, cutoff: cutoff) }
+    }
 }

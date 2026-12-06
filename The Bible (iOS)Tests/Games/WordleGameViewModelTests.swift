@@ -80,6 +80,16 @@ struct WordleGameViewModelTests {
     }
 
     @Test
+    func lettersOutsideAToZAreIgnored() {
+        withPracticeRound { game in
+            for letter: Character in ["é", "Ñ", "ß", "a"] {
+                game.tapLetter(letter)
+            }
+            #expect(game.currentInput == "A")
+        }
+    }
+
+    @Test
     func sixMissesEndTheRoundAsALoss() {
         withPracticeRound { game in
             for word in ["FAITH", "HEART", "LIGHT", "PEACE", "MERCY", "GLORY"] {

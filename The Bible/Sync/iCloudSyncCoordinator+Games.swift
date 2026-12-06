@@ -303,6 +303,8 @@ extension iCloudSyncCoordinator {
                     for (k, v) in remoteMap {
                         merged[k] = v // remote wins for overlapping keys
                     }
+                    // Only the Daily calendar's year is kept; older days age out here too.
+                    merged = WordleDailyResult.retained(merged)
                     if merged.isEmpty {
                         defaults.removeObject(forKey: key)
                     } else if let data = try? JSONEncoder().encode(merged) {

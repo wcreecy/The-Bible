@@ -47,7 +47,7 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
    - Extend `MultiDeviceSyncTests` before changing sync behavior.
    - **Size budget:** synced data must stay under 512 KB, half of the KVS 1 MB limit. Any new per-day
      synced record needs a retention cutoff and a place in `TimeHistoryRetentionTests`. That's why prayer
-     and study history keep 6 months and reading keeps 24.
+     and study history keep 6 months, Daily WORD results (and so its calendar) 12, and reading 24.
    - Devices on release N (8.8) still write the old shared stats keys and can never clear them, so newer
      builds keep a read-only merge of them (`mergeLedgerIncoming`). Remove it only once no device runs N.
    - The study timer was retired (every new timer is prayer), but keep `PrayerTimerKind.study` and its
