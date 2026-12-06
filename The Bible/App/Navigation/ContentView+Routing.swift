@@ -14,6 +14,11 @@ extension ContentView {
             selectedTab = tab
         case .favorites:
             showMore(.favorites)
+        case .flashcards:
+            // With Saved Verses behind it, so Back goes where Flashcards lives.
+            switchTab(.more) {
+                morePath = [.favorites, .flashcards]
+            }
         case .prayerList:
             selectedTab = .prayer
         case .notes:

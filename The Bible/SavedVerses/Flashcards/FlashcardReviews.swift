@@ -20,6 +20,7 @@ nonisolated struct FlashcardReviewSnapshot: Codable, Equatable, Sendable {
         self.newToday = newToday
     }
 
+    @MainActor
     init(favorites: [Favorite], newPerDay: Int?, now: Date = Date()) {
         let entries = favorites.map { FlashcardDeck.Entry($0) }
         let practiced = favorites.filter { !$0.memorySkipped && $0.memoryPracticedAt != nil }

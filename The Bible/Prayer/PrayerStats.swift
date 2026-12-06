@@ -383,7 +383,7 @@ enum PrayerStatsCardSource: String, CaseIterable, Identifiable {
         switch self {
         case .prayer: PrayerTimerKind.prayer.title
         case .study: PrayerTimerKind.study.sessionName
-        case .studyBible: "Study Bible"
+        case .studyBible: "Bible Study"
         }
     }
 

@@ -13,13 +13,14 @@ struct FlashcardSetupView: View {
     let onStart: ([PersistentIdentifier]) -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @AppStorage(AppStorageKey.flashcardsNewPerDay) private var newPerDay: FlashcardNewPerDay = .five
 
     private var entries: [FlashcardDeck.Entry<PersistentIdentifier>] {
-        favorites.map(FlashcardDeck.Entry.init)
+        favorites.map { FlashcardDeck.Entry($0) }
     }
 
     private var counts: FlashcardDeck.Counts {
-        FlashcardDeck.counts(for: entries)
+        FlashcardDeck.counts(for: entries, newPerDay: newPerDay.limit)
     }
 
     /// Books with a saved verse, in Bible order.
@@ -30,9 +31,11 @@ struct FlashcardSetupView: View {
         return ordered.isEmpty ? saved.sorted() : ordered
     }
 
-    private var cardCount: Int {
-        FlashcardDeck.select(from: entries, filter: filter, limit: sessionSize.limit).count
+    private var selection: [PersistentIdentifier] {
+        FlashcardDeck.select(from: entries, filter: filter, limit: sessionSize.limit, newPerDay: newPerDay.limit)
     }
+
+    private var cardCount: Int { selection.count }
 
     var body: some View {
         ScrollView {
@@ -75,6 +78,24 @@ struct FlashcardSetupView: View {
                         .fixedSize()
                     }
                     Divider()
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("New Verses a Day")
+                                .font(.subheadline.weight(.semibold))
+                            Text("How many verses Due & New starts learning each day, so reviews stay manageable.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Picker("New Verses a Day", selection: $newPerDay) {
+                            ForEach(FlashcardNewPerDay.allCases) { option in
+                                Text(option.title).tag(option)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(tint)
+                    }
+                    Divider()
                     Toggle(isOn: $typesAnswer) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Type Your Answer")
@@ -86,6 +107,14 @@ struct FlashcardSetupView: View {
                     }
                     .tint(tint)
                     .disabled(mode == .blanks)
+                }
+
+                section("Reminder") {
+                    FlashcardReminderRows(tint: tint)
+                        .font(.subheadline.weight(.semibold))
+                    Text("Sent only on days when verses are due. Also in Settings › Notifications.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
             .gameStartScreenStyle()
@@ -100,10 +129,18 @@ struct FlashcardSetupView: View {
     // MARK: - Overview
 
     private var overview: some View {
-        HStack(spacing: 10) {
-            MetricChip(title: String(localized: "Due"), value: counts.due.formatted(), tint: .orange, fillsWidth: true)
-            MetricChip(title: String(localized: "New"), value: counts.new.formatted(), tint: tint, fillsWidth: true)
-            MetricChip(title: String(localized: "Memorized"), value: counts.memorized.formatted(), tint: .green, fillsWidth: true)
+        VStack(alignment: .leading, spacing: 8) {
+            FlashcardCountsRow(counts: counts, tint: tint, spacing: 10)
+            if counts.skipped > 0 {
+                Label(
+                    counts.skipped == 1
+                        ? "1 verse is skipped. Touch and hold it in Saved Verses to include it again."
+                        : "\(counts.skipped) verses are skipped. Touch and hold one in Saved Verses to include it again.",
+                    systemImage: "eye.slash"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -177,6 +214,7 @@ struct FlashcardSetupView: View {
                     Text("Due & New").tag(FlashcardDeckFilter.due)
                     Text("All Verses").tag(FlashcardDeckFilter.all)
                     Text("Recently Saved").tag(FlashcardDeckFilter.recentlySaved)
+                    Text("Memorized").tag(FlashcardDeckFilter.memorized)
                 }
                 if books.count > 1 {
                     Picker("Book", selection: $filter) {
@@ -203,15 +241,30 @@ struct FlashcardSetupView: View {
         case .due: String(localized: "Due & New")
         case .all: String(localized: "All Verses")
         case .recentlySaved: String(localized: "Recently Saved")
+        case .memorized: String(localized: "Memorized")
         case .book(let name): name
         }
     }
 
+    /// Practicing outside Due & New is extra practice, which `FlashcardScheduler.next` treats
+    /// gently, so it says so.
     private var deckDetail: String {
+        guard filter == .due else {
+            return filterDetail + " " + String(localized: "Verses that aren’t due keep their schedule unless you miss one.")
+        }
+        return filterDetail
+    }
+
+    private var filterDetail: String {
         switch filter {
         case .due:
-            if counts.due + counts.new > 0 {
-                return String(localized: "Reviews that are due, then verses you haven’t practiced.")
+            if counts.hasWorkToday {
+                return counts.newToday == 0
+                    ? String(localized: "Reviews that are due.")
+                    : String(localized: "Reviews that are due, then \(counts.newToday) new \(counts.newToday == 1 ? "verse" : "verses") for today.")
+            }
+            if counts.new > 0 {
+                return String(localized: "You’ve started today’s new verses. More start tomorrow, or raise New Verses a Day.")
             }
             if let next = counts.nextDue {
                 return String(localized: "You’re all caught up. The next review is \(next.formatted(.relative(presentation: .named))).")
@@ -221,6 +274,10 @@ struct FlashcardSetupView: View {
             return String(localized: "Every saved verse, in a random order.")
         case .recentlySaved:
             return String(localized: "Your \(FlashcardDeckFilter.recentCount) newest saved verses.")
+        case .memorized:
+            return counts.memorized == 0
+                ? String(localized: "Verses you’ve memorized show up here, to keep them fresh.")
+                : String(localized: "The verses you’ve memorized, to keep them fresh.")
         case .book(let name):
             return String(localized: "Saved verses from \(name).")
         }
@@ -235,7 +292,7 @@ struct FlashcardSetupView: View {
                 tint: tint,
                 isEnabled: cardCount > 0
             ) {
-                onStart(FlashcardDeck.select(from: entries, filter: filter, limit: sessionSize.limit))
+                onStart(selection)
             }
             .keyboardShortcut(.defaultAction)
             if cardCount == 0 {

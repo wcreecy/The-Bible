@@ -94,8 +94,11 @@ final class TodayChallengeStore {
     func toggleManualChallenge(id: UUID) {
         loadOrCreateForToday()
 
-        // A plan suggestion completes by starting the plan, not by a tap.
-        guard let index = challenges.firstIndex(where: { $0.id == id && $0.kind == .reflection && !$0.isStartReadingPlan }) else {
+        // A plan suggestion completes by starting the plan, and a flashcard review by finishing
+        // a session, not by a tap.
+        guard let index = challenges.firstIndex(where: {
+            $0.id == id && $0.kind == .reflection && !$0.isStartReadingPlan && !$0.isFlashcardReview
+        }) else {
             return
         }
 
@@ -107,6 +110,12 @@ final class TodayChallengeStore {
     func recordFavoriteVerseSaved() {
         loadOrCreateForToday()
         updateChallenges { $0.kind == .favoriteVerse }
+    }
+
+    /// Marks today's flashcard review complete once a session has practiced at least one card.
+    func recordFlashcardSessionFinished() {
+        loadOrCreateForToday()
+        updateChallenges { $0.isFlashcardReview }
     }
 
     /// Marks today's highlight task complete after a verse highlight is successfully saved.

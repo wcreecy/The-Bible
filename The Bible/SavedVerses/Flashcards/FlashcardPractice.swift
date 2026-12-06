@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// How a card asks for a verse. Raw values are saved in settings.
 enum FlashcardMode: String, CaseIterable, Identifiable {
@@ -89,6 +90,8 @@ enum FlashcardDeckFilter: Hashable {
     case due
     case all
     case recentlySaved
+    /// Verses already memorized, for keeping them fresh.
+    case memorized
     case book(String)
 
     /// How many of the newest favorites Recently Saved takes.
@@ -114,6 +117,30 @@ enum FlashcardSessionSize: Int, CaseIterable, Identifiable {
     }
 }
 
+/// How many new verses Due & New starts each day. Raw values are saved in settings; 0 is no
+/// limit.
+enum FlashcardNewPerDay: Int, CaseIterable, Identifiable {
+    case three = 3
+    case five = 5
+    case ten = 10
+    case twenty = 20
+    case unlimited = 0
+
+    var id: Int { rawValue }
+
+    var limit: Int? { self == .unlimited ? nil : rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .three: "3"
+        case .five: "5"
+        case .ten: "10"
+        case .twenty: "20"
+        case .unlimited: "No Limit"
+        }
+    }
+}
+
 /// The text work behind each card: hiding words, first letters, hints, and checking a typed answer.
 enum FlashcardText {
     /// The verse split where it has spaces, so punctuation stays with its word.
@@ -127,9 +154,10 @@ enum FlashcardText {
 
     // MARK: Blanks
 
-    /// The words Blanks hides. Which words go depends only on the text and the amount, so a
-    /// card shows the same blanks each time.
-    static func hiddenWordIndices(in words: [String], amount: FlashcardWordsHidden) -> [Int] {
+    /// The words Blanks hides. Which words go depends on the text, the amount, and `seed`: each
+    /// session has its own seed, so a verse hides different words each time it's practiced,
+    /// and the same words whenever it comes back within one session.
+    static func hiddenWordIndices(in words: [String], amount: FlashcardWordsHidden, seed: Int = 0) -> [Int] {
         let minimumLetters = amount == .most ? 3 : 4
         var hidden: [Int] = []
         var wordIndex = 0
@@ -137,11 +165,12 @@ enum FlashcardText {
             let letters = word.filter(\.isLetter)
             guard letters.count >= minimumLetters else { continue }
             // A simple, stable mix of the word and its place decides whether it goes.
-            let seed = letters.unicodeScalars.reduce(wordIndex) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
+            let start = (wordIndex &+ seed &* 7919) & 0xFFFF
+            let mix = letters.unicodeScalars.reduce(start) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
             let hides = switch amount {
-            case .fewer: seed % 5 == 0
-            case .some: seed % 3 == 0
-            case .most: seed % 3 != 0
+            case .fewer: mix % 5 == 0
+            case .some: mix % 3 == 0
+            case .most: mix % 3 != 0
             }
             if hides { hidden.append(index) }
             wordIndex += 1
@@ -212,8 +241,8 @@ enum FlashcardText {
 
     /// Compares words in order, ignoring case, punctuation, and accents.
     static func check(typed: String, against verse: String) -> VerseCheck {
-        let verseWords = words(verse).map(normalized)
-        let typedWords = words(typed).map(normalized).filter { !$0.isEmpty }
+        let verseWords = words(verse).map { normalized($0) }
+        let typedWords = words(typed).map { normalized($0) }.filter { !$0.isEmpty }
         // Words that are only punctuation, such as a dash, aren't asked for.
         let asked = verseWords.indices.filter { !verseWords[$0].isEmpty }
         guard !asked.isEmpty else { return VerseCheck(score: 1, missedWordIndices: []) }
@@ -223,8 +252,8 @@ enum FlashcardText {
         return VerseCheck(score: score, missedWordIndices: Set(asked).subtracting(matched))
     }
 
-    /// Whether a typed reference names the verse, such as "jn 3 16" no, but "John 3:16",
-    /// "john 3.16", "1 cor 13:4", or "Psalm 23:1" yes.
+    /// Whether a typed reference names the verse. "John 3:16", "john 3.16", "1 Cor 13:4", and
+    /// "Psalm 23:1" all count; "Jn 3:16" is too short to tell.
     static func referenceMatches(_ typed: String, bookName: String, chapterNumber: Int, verseNumber: Int) -> Bool {
         let pattern = /^\s*(.*?)\s*(\d+)\s*[:.\s]\s*(\d+)\s*$/
         guard let match = typed.wholeMatch(of: pattern),
@@ -266,5 +295,119 @@ enum FlashcardText {
             }
         }
         return result
+    }
+}
+
+/// Picks a session's verses.
+enum FlashcardDeck {
+    struct Entry<ID: Hashable> {
+        let id: ID
+        let memory: FlashcardMemory
+        let savedAt: Date
+        let bookName: String
+        var isSkipped = false
+    }
+
+    /// The verses for a session, shuffled. Due and New takes reviews that are due first,
+    /// longest overdue first, then new verses, newest saved first, so a fresh favorite gets
+    /// learned soon. `newPerDay` caps how many new verses start each day, counting ones
+    /// already started today. Verses skipped in Saved Verses never come up.
+    static func select<ID>(
+        from entries: [Entry<ID>],
+        filter: FlashcardDeckFilter,
+        limit: Int?,
+        newPerDay: Int? = nil,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [ID] {
+        let entries = entries.filter { !$0.isSkipped }
+        var chosen: [Entry<ID>]
+        switch filter {
+        case .due:
+            let due = entries
+                .filter { FlashcardScheduler.isDue($0.memory, now: now) }
+                .sorted { ($0.memory.dueAt ?? .distantPast) < ($1.memory.dueAt ?? .distantPast) }
+            let new = entries
+                .filter(\.memory.isNew)
+                .sorted { $0.savedAt > $1.savedAt }
+                .prefix(newAvailable(in: entries, newPerDay: newPerDay, now: now, calendar: calendar))
+            chosen = due + new
+        case .all:
+            chosen = entries.shuffled()
+        case .recentlySaved:
+            chosen = Array(entries.sorted { $0.savedAt > $1.savedAt }.prefix(FlashcardDeckFilter.recentCount))
+        case .memorized:
+            chosen = entries.filter { FlashcardScheduler.stage(of: $0.memory) == .memorized }.shuffled()
+        case .book(let name):
+            chosen = entries.filter { $0.bookName == name }.shuffled()
+        }
+        if let limit {
+            chosen = Array(chosen.prefix(limit))
+        }
+        return chosen.map(\.id).shuffled()
+    }
+
+    /// How many new verses can still start today.
+    private static func newAvailable<ID>(in entries: [Entry<ID>], newPerDay: Int?, now: Date, calendar: Calendar) -> Int {
+        let new = entries.filter(\.memory.isNew).count
+        guard let newPerDay else { return new }
+        let startedToday = entries.filter { $0.memory.startedAt.map { calendar.isDate($0, inSameDayAs: now) } ?? false }.count
+        return min(new, max(0, newPerDay - startedToday))
+    }
+
+    struct Counts: Equatable {
+        /// Verses in flashcards: every favorite but the skipped ones.
+        var total = 0
+        var due = 0
+        /// Never practiced.
+        var new = 0
+        /// New verses that can start today, within the daily limit.
+        var newToday = 0
+        var memorized = 0
+        var skipped = 0
+        /// When the next review falls due, if none is due now.
+        var nextDue: Date?
+
+        /// Something to practice in Due & New today.
+        var hasWorkToday: Bool { due + newToday > 0 }
+    }
+
+    static func counts<ID>(
+        for entries: [Entry<ID>],
+        newPerDay: Int? = nil,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> Counts {
+        var counts = Counts()
+        counts.skipped = entries.filter(\.isSkipped).count
+        let entries = entries.filter { !$0.isSkipped }
+        counts.total = entries.count
+        for entry in entries {
+            if entry.memory.isNew {
+                counts.new += 1
+            } else if FlashcardScheduler.isDue(entry.memory, now: now) {
+                counts.due += 1
+            } else if let dueAt = entry.memory.dueAt {
+                counts.nextDue = min(counts.nextDue ?? dueAt, dueAt)
+            }
+            if FlashcardScheduler.stage(of: entry.memory) == .memorized {
+                counts.memorized += 1
+            }
+        }
+        counts.newToday = newAvailable(in: entries, newPerDay: newPerDay, now: now, calendar: calendar)
+        if counts.due > 0 { counts.nextDue = nil }
+        return counts
+    }
+}
+
+extension FlashcardDeck.Entry where ID == PersistentIdentifier {
+    init(_ favorite: Favorite) {
+        self.init(
+            id: favorite.persistentModelID,
+            memory: favorite.memory,
+            savedAt: favorite.createdAt,
+            bookName: favorite.bookName,
+            isSkipped: favorite.memorySkipped
+        )
     }
 }

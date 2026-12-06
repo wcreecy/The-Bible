@@ -58,7 +58,7 @@ struct GamesView: View {
         systemImage: "questionmark.text.page.fill",
         destination: .game(.trivia)
     )
-    @State private var verseToRememberOffset = 0
+    @State private var showsFlashcards = false
     @State private var recommendationPromptDayKey = ""
     @State private var promptedGameRoutes: Set<String> = []
     @State private var pencilTracker = PencilHoverTracker<GameRoute>()
@@ -66,54 +66,6 @@ struct GamesView: View {
     @State private var gameShareRequest: GameShareRequest?
 
     private var todayChallengeStore: TodayChallengeStore { .shared }
-
-    private var verseToRemember: HomeVerseRef? {
-        verseToRemember(from: favorites, offset: verseToRememberOffset)
-    }
-
-    /// Selects a stable daily favorite without building a nested map-and-sort expression.
-    private func verseToRemember(from favorites: [Favorite], offset: Int) -> HomeVerseRef? {
-        guard !favorites.isEmpty else { return nil }
-
-        let calendar = Calendar.current
-        let reference = calendar.date(from: DateComponents(year: 2001, month: 1, day: 1)) ?? .distantPast
-        let day = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: reference),
-            to: calendar.startOfDay(for: Date())
-        ).day ?? 0
-
-        var ranked: [(score: UInt64, key: String, favorite: Favorite)] = []
-        ranked.reserveCapacity(favorites.count)
-
-        for favorite in favorites {
-            let key = "\(favorite.bookName)|\(favorite.chapterNumber)|\(favorite.verseNumber)"
-            let score = Self.stableHash("\(day)|\(key)")
-            ranked.append((score: score, key: key, favorite: favorite))
-        }
-
-        ranked.sort {
-            $0.score != $1.score ? $0.score > $1.score : $0.key < $1.key
-        }
-
-        let favorite = ranked[offset % ranked.count].favorite
-        return HomeVerseRef(
-            bookName: favorite.bookName,
-            chapterNumber: favorite.chapterNumber,
-            verseNumber: favorite.verseNumber,
-            verseText: favorite.verseText
-        )
-    }
-
-    /// FNV-1a. Swift's `Hasher` is reseeded every launch, so it can't give a stable daily pick.
-    private static func stableHash(_ string: String) -> UInt64 {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in string.utf8 {
-            hash ^= UInt64(byte)
-            hash &*= 0x0000_0100_0000_01b3
-        }
-        return hash
-    }
 
     private func makeRecommendation() -> GameRecommendation {
         if let challenge = todayChallengeStore.challenges.first(where: {
@@ -215,12 +167,12 @@ struct GamesView: View {
                     HStack(alignment: .top, spacing: 16) {
                         gameCollectionCard
 
-                        verseToRememberCard
+                        flashcardsCard
                     }
                 } else {
                     VStack(spacing: 16) {
                         gameCollectionCard
-                        verseToRememberCard
+                        flashcardsCard
                     }
                 }
             }
@@ -234,6 +186,9 @@ struct GamesView: View {
         .background(AppBackgroundView(tab: .games))
         .navigationTitle("Games")
         .navigationBarTitleDisplayMode(.large)
+        .navigationDestination(isPresented: $showsFlashcards) {
+            FavoritesFlashcardsView(backgroundPage: .games)
+        }
         .navigationDestination(for: GameRoute.self) { route in
             destination(for: route)
         }
@@ -315,18 +270,12 @@ struct GamesView: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private var verseToRememberCard: some View {
-        VerseToRememberCard(
-            verse: verseToRemember,
+    private var flashcardsCard: some View {
+        FlashcardsGameCard(
+            favorites: favorites,
             usesExpandedLayout: horizontalSizeClass == .regular,
-            canChooseAnother: favorites.count > 1,
-            onChooseAnother: {
-                verseToRememberOffset += 1
-            },
-            onOpenVerse: openVerse,
-            onOpenFavorites: {
-                AppRouter.shared.open(.favorites)
-            }
+            onPractice: { showsFlashcards = true },
+            onOpenFavorites: { AppRouter.shared.open(.favorites) }
         )
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
@@ -476,14 +425,6 @@ struct GamesView: View {
         var newPath = NavigationPath()
         newPath.append(route)
         path = newPath
-    }
-
-    private func openVerse(_ verse: HomeVerseRef) {
-        AppRouter.shared.openBibleReference(
-            book: verse.bookName,
-            chapter: verse.chapterNumber,
-            verse: verse.verseNumber
-        )
     }
 
     private func loadTodayWordResult() -> DailyWordResult? {

@@ -34,7 +34,7 @@ struct ExploreDetailTests {
     func theDeepestFeaturesHaveDetails() {
         let topics: [ExploreTopic] = [
             .feature(.search), .feature(.study), .feature(.notes), .feature(.savedVerses),
-            .feature(.prayerList), .feature(.games), .backup, .verseActions
+            .feature(.prayerList), .feature(.games), .backup, .verseActions, .flashcards
         ]
         for topic in topics {
             #expect(ExploreSection.item(for: topic)?.details.isEmpty == false, "\(topic.storageID) has no Feature in Detail")

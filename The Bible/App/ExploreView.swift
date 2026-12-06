@@ -333,6 +333,20 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                     details: Self.savedVersesDetails
                 ),
                 ExploreItem(
+                    topic: .flashcards,
+                    title: "Flashcards",
+                    detail: "Memorize your saved verses. Cards you know come back less often, and ones you miss come back the next day.",
+                    systemImage: "rectangle.on.rectangle.angled",
+                    path: Text("More › Saved Verses › Practice as Flashcards"),
+                    tint: .purple,
+                    steps: [
+                        ExploreStep(title: "More", systemImage: "ellipsis.circle"),
+                        ExploreStep(title: "Saved Verses", systemImage: "heart"),
+                        ExploreStep(title: "Practice as Flashcards", systemImage: "rectangle.on.rectangle.angled")
+                    ],
+                    details: Self.flashcardsDetails
+                ),
+                ExploreItem(
                     topic: .backup,
                     title: "Back Up & Restore",
                     detail: "Save your notes, prayer lists, reading plans, and more to a file you keep, and bring them back anytime.",
@@ -749,31 +763,92 @@ extension ExploreSection {
             ExploreDetailRow(
                 systemImage: "arrow.up.arrow.down",
                 title: "Sort",
-                detail: "Show your verses by Recently Saved or in Bible Order. Touch and hold one to open it in the Bible, copy, or share it."
+                detail: "Show your verses by Recently Saved or in Bible Order. Touch and hold one to open it in the Bible, copy, share it, or change its flashcards progress."
             )
         ]),
         ExploreDetailSection(title: "Memorize", rows: [
             ExploreDetailRow(
                 systemImage: "rectangle.on.rectangle.angled",
                 title: "Flashcards",
-                detail: "Practice as Flashcards, at the top of Saved Verses, makes a deck of your verses. Tap a card to flip it."
-            ),
-            ExploreDetailRow(
-                systemImage: "square.stack",
-                title: "Three Ways to Practice",
-                detail: "Verse: see the reference and recite the verse. Reference: read the verse and name where it's from. Blanks: fill in the missing words."
-            ),
-            ExploreDetailRow(
-                systemImage: "checkmark",
-                title: "Again or Got It",
-                detail: "Got It sets a card aside as learned. Again sends it to the back of the deck to try once more."
+                detail: "Practice as Flashcards, at the top of Saved Verses, turns your verses into a deck. Each verse you've practiced shows a badge, such as Learning or Memorized. Flashcards has its own page in Explore the App."
             )
         ]),
         ExploreDetailSection(title: "Keep Them in View", rows: [
             ExploreDetailRow(
                 systemImage: "gamecontroller",
-                title: "Verse to Remember",
-                detail: "The Games tab shows one of your saved verses each day, to keep it fresh."
+                title: "On the Games Tab",
+                detail: "The Flashcards card on the Games tab shows how many of your saved verses are due, with a button to practice them."
+            )
+        ])
+    ]
+
+    // MARK: Flashcards
+
+    static let flashcardsDetails: [ExploreDetailSection] = [
+        ExploreDetailSection(title: "Practice", rows: [
+            ExploreDetailRow(
+                systemImage: "gamecontroller",
+                title: "Two Ways In",
+                detail: "Open Flashcards from Practice as Flashcards, at the top of Saved Verses, or from the Flashcards card on the Games tab, which shows how many verses are due."
+            ),
+            ExploreDetailRow(
+                systemImage: "slider.horizontal.3",
+                title: "Set Up a Session",
+                detail: "Choose a way to practice, which verses (Due & New, All Verses, Recently Saved, Memorized, or one book), and how many cards. Total, Due, New, and Memorized show where you stand."
+            ),
+            ExploreDetailRow(
+                systemImage: "hand.tap",
+                title: "Turn the Card Over",
+                detail: "Tap a card, or Show Answer, to see the other side. In Blanks, tap any blank to fill it in. Read in Context, on the back, shows the verses around it."
+            ),
+            ExploreDetailRow(
+                systemImage: "square.stack",
+                title: "Five Ways to Practice",
+                detail: "Verse: recite it from the reference. Reference: name where it's from. Blanks: fill in the missing words, which change each time. First Letters: recite it from the first letter of each word. Both show the reference to go on. Mixed: a different way on each card."
+            ),
+            ExploreDetailRow(
+                systemImage: "lightbulb",
+                title: "Hints and Typing",
+                detail: "Hint shows the next word, fills in the first empty blank, or shows part of the reference. Turn on Type Your Answer to type it and see how close you came."
+            )
+        ]),
+        ExploreDetailSection(title: "Learn It for Good", rows: [
+            ExploreDetailRow(
+                systemImage: "arrow.trianglehead.2.clockwise",
+                title: "Practice Anytime",
+                detail: "Practice any verse whenever you like: choose All Verses, Memorized, or a book, or Replay This Session when you finish. A verse that isn't due yet keeps its schedule, unless you miss it."
+            ),
+            ExploreDetailRow(
+                systemImage: "hand.draw",
+                title: "Swipe to Grade",
+                detail: "Once a card is turned over, swipe right or tap Got It if you knew it. Swipe left or tap Again to see it later in the session. Swiped the wrong way? Undo, at the top, takes it back."
+            ),
+            ExploreDetailRow(
+                systemImage: "calendar.badge.clock",
+                title: "Remembers What You Know",
+                detail: "Verses you know come back after a few days, then weeks, and memorized ones at least every two months. Ones you miss come back the next day. The summary shows when each verse comes back."
+            ),
+            ExploreDetailRow(
+                systemImage: "plus.circle",
+                title: "New Verses a Day",
+                detail: "Due & New starts a few new verses each day (5 unless you change it), so reviews stay manageable however many verses you've saved."
+            )
+        ]),
+        ExploreDetailSection(title: "Keep It Going", rows: [
+            ExploreDetailRow(
+                systemImage: "checklist",
+                title: "Daily Steps",
+                detail: "When verses are due, Daily Steps on Home can include reviewing them. Finishing a session checks it off."
+            ),
+            ExploreDetailRow(
+                systemImage: "bell.badge",
+                title: "Review Reminder",
+                detail: "Turn on Review Reminder, on the Flashcards start screen or in Settings › Notifications, for a notification at a time you choose, only on days when verses are due."
+            ),
+            ExploreDetailRow(
+                systemImage: "heart.text.square",
+                title: "In Saved Verses",
+                detail: "Each practiced verse shows how well you know it. Touch and hold one, then choose Flashcards to mark it memorized, reset its progress, or skip it in flashcards."
             )
         ])
     ]
@@ -808,6 +883,11 @@ extension ExploreSection {
                 systemImage: "chart.bar",
                 title: "Your Progress",
                 detail: "Each game shows how you're doing beside it. Stats › Game Stats has more."
+            ),
+            ExploreDetailRow(
+                systemImage: "rectangle.on.rectangle.angled",
+                title: "Flashcards",
+                detail: "The Flashcards card shows how many of your saved verses are due. Tap it to practice them."
             )
         ])
     ]
@@ -1031,6 +1111,19 @@ struct ExploreDetailView: View {
                         SettingsBackupView()
                     } label: {
                         Label("Open Back Up & Restore", systemImage: "externaldrive")
+                            .font(.headline)
+                            .foregroundStyle(item.onTint)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .tint(item.tint)
+                    .controlSize(.large)
+                } else if item.topic == .flashcards {
+                    // Not an `AppFeature`, but a push away in the same More stack.
+                    NavigationLink {
+                        FavoritesFlashcardsView()
+                    } label: {
+                        Label("Open Flashcards", systemImage: "rectangle.on.rectangle.angled")
                             .font(.headline)
                             .foregroundStyle(item.onTint)
                             .frame(maxWidth: .infinity)

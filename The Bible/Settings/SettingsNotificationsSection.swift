@@ -36,6 +36,14 @@ struct SettingsNotificationsSection: View {
             Text("A daily reminder with your next readings. It's skipped once you've read today.")
         }
         Section {
+            FlashcardReminderRows()
+        } header: {
+            Text("Flashcards")
+        } footer: {
+            Text("Sent only on days when saved verses are due for review.")
+        }
+
+        Section {
             PrayerRemindersLinkRow()
         } header: {
             Text("Prayer")

@@ -43,6 +43,7 @@ enum HistoryKey {
     /// Shared by reading and study, so a chapter isn't assigned again either way.
     static func chapter(_ bookName: String, _ chapter: Int) -> String { "chapter:\(bookName)-\(chapter)" }
     static func prayer(_ minutes: Int) -> String { "prayer:\(minutes)" }
+    static let flashcards = "flashcards"
     static func reflection(_ templateTitle: String) -> String { reflectionPrefix + templateTitle }
 }
 
@@ -110,6 +111,11 @@ extension TodayChallengeStore {
         }
         if challenges.count < Self.challengesPerDay, isReflectionDue(on: now, history: history) {
             challenges.append(makeReflectionChallenge(using: &picker))
+        }
+        // Verses due for review take one of the in-app slots, so memorizing keeps its rhythm.
+        let dueVerses = FlashcardReviewSnapshot.load().dueCount(at: now)
+        if challenges.count < Self.challengesPerDay, dueVerses > 0 {
+            challenges.append(makeFlashcardChallenge(dueCount: dueVerses, using: &picker))
         }
         for task in InAppTask.allCases.shuffled().prefix(Self.challengesPerDay - challenges.count) {
             switch task {
@@ -261,6 +267,24 @@ extension TodayChallengeStore {
         default:
             String(localized: "Play \(gameName)")
         }
+    }
+
+    private func makeFlashcardChallenge(dueCount: Int, using picker: inout FreshPicker) -> TodayChallenge {
+        picker.record(HistoryKey.flashcards)
+        return TodayChallenge(
+            id: UUID(),
+            kind: .reflection,
+            title: String(localized: "Review your due verses"),
+            detail: dueCount == 1
+                ? String(localized: "1 saved verse is due in Flashcards.")
+                : String(localized: "\(dueCount) saved verses are due in Flashcards."),
+            bookName: nil,
+            chapterNumber: nil,
+            gameName: nil,
+            minimumMinutes: nil,
+            isCompleted: false,
+            flashcardReview: true
+        )
     }
 
     private func makePrayerChallenge(using picker: inout FreshPicker) -> TodayChallenge {

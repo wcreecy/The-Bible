@@ -11,6 +11,9 @@ struct FavoritesFlashcardsView: View {
         case summary
     }
 
+    /// The background of the tab it was opened from: Saved Verses in More, or Games.
+    var backgroundPage: AppBackgroundPage = .more
+
     @Query(sort: \Favorite.createdAt, order: .reverse) private var favorites: [Favorite]
     @Environment(\.modelContext) private var modelContext
 
@@ -26,7 +29,7 @@ struct FavoritesFlashcardsView: View {
     @State private var endedEarly = false
     @State private var memorizedBefore = 0
 
-    private let tint = Color.accentColor
+    private let tint = FlashcardMetrics.tint
 
     private var phase: Phase {
         guard let session else { return .setup }
@@ -86,22 +89,34 @@ struct FavoritesFlashcardsView: View {
             }
         }
         .animation(.snappy, value: phase)
-        .background(AppBackgroundView(tab: .more))
+        .onChange(of: phase) { _, newPhase in
+            // A session that practiced anything completes today's Daily Steps review.
+            if newPhase == .summary, session?.finished.isEmpty == false {
+                TodayChallengeStore.shared.recordFlashcardSessionFinished()
+            }
+        }
+        .background(AppBackgroundView(tab: backgroundPage))
         .navigationTitle("Flashcards")
         .navigationBarTitleDisplayMode(.inline)
+        // During a session and on its summary, Back returns to the start screen instead of
+        // leaving Flashcards. Each card's progress is saved as it's graded, so nothing is lost.
+        .navigationBarBackButtonHidden(phase != .setup)
         .toolbar {
-            if phase == .practice {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Undo", systemImage: "arrow.uturn.backward", action: undo)
-                        .disabled(!(session?.canUndo ?? false))
-                        .keyboardShortcut("z", modifiers: .command)
+            if phase != .setup {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Back to Start", systemImage: "chevron.backward", action: returnToStart)
                 }
+            }
+            if phase == .practice {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("End Session", systemImage: "xmark", action: endSession)
                 }
             }
         }
-        .onAppear(perform: chooseDefaultFilter)
+        .onAppear {
+            ExploreProgress.markTried(.flashcards)
+            chooseDefaultFilter()
+        }
         .onChange(of: favorites.map(\.persistentModelID)) { _, ids in
             let current = Set(ids)
             session?.removeCards(notIn: current)
@@ -117,8 +132,9 @@ struct FavoritesFlashcardsView: View {
     private func chooseDefaultFilter() {
         guard !hasChosenDefaultFilter, !favorites.isEmpty else { return }
         hasChosenDefaultFilter = true
-        let counts = FlashcardDeck.counts(for: favorites.map(FlashcardDeck.Entry.init))
-        filter = counts.due + counts.new > 0 ? .due : .all
+        let newPerDay = FlashcardNewPerDay(rawValue: UserDefaults.standard.integer(forKey: AppStorageKey.flashcardsNewPerDay)) ?? .five
+        let counts = FlashcardDeck.counts(for: favorites.map { FlashcardDeck.Entry($0) }, newPerDay: newPerDay.limit)
+        filter = counts.hasWorkToday ? .due : .all
     }
 
     private func start(_ ids: [PersistentIdentifier]) {
@@ -128,16 +144,10 @@ struct FavoritesFlashcardsView: View {
         session = FlashcardSession(cards: FlashcardSession.cards(for: ids.shuffled(), mode: mode))
     }
 
-    private func undo() {
-        guard let session else { return }
+    private func returnToStart() {
         Haptics.selection()
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
-            guard let undone = session.undo() else { return }
-            if let memory = undone.memory, let favorite = favoritesByID[undone.id] {
-                favorite.memory = memory
-                modelContext.saveLoggingErrors()
-            }
-        }
+        session = nil
+        endedEarly = false
     }
 
     /// Shows what was practiced so far, or goes back to setup if nothing was.

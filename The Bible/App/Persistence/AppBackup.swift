@@ -78,6 +78,14 @@ nonisolated struct AppBackup: Codable, Equatable, Sendable {
         var verseText: String
         var translation: String
         var createdAt: Date
+        /// A favorite's flashcard progress, once it's been practiced. Absent from bookmarks
+        /// and from backups made before flashcards remembered progress.
+        var memoryLevel: Int?
+        var memoryDueAt: Date?
+        var memoryPracticedAt: Date?
+        var memoryStartedAt: Date?
+        /// Whether the favorite is left out of flashcards; absent means it isn't.
+        var memorySkipped: Bool?
     }
 
     struct CrossReferenceRecord: Codable, Equatable, Sendable {
@@ -282,13 +290,19 @@ enum AppBackupMaker {
         }
 
         backup.favorites = try context.fetch(FetchDescriptor<Favorite>()).map {
-            AppBackup.SavedVerseRecord(
+            let isPracticed = !$0.memory.isNew
+            return AppBackup.SavedVerseRecord(
                 bookName: $0.bookName,
                 chapterNumber: $0.chapterNumber,
                 verseNumber: $0.verseNumber,
                 verseText: $0.verseText,
                 translation: $0.translation,
-                createdAt: $0.createdAt
+                createdAt: $0.createdAt,
+                memoryLevel: isPracticed ? $0.memoryLevel : nil,
+                memoryDueAt: isPracticed ? $0.memoryDueAt : nil,
+                memoryPracticedAt: $0.memoryPracticedAt,
+                memoryStartedAt: $0.memoryStartedAt,
+                memorySkipped: $0.memorySkipped ? true : nil
             )
         }
 
@@ -589,6 +603,15 @@ enum AppBackupRestorer {
                 createdAt: record.createdAt
             )
             favorite.translation = record.translation
+            if let practicedAt = record.memoryPracticedAt {
+                favorite.memory = FlashcardMemory(
+                    level: record.memoryLevel ?? 0,
+                    dueAt: record.memoryDueAt,
+                    practicedAt: practicedAt,
+                    startedAt: record.memoryStartedAt ?? practicedAt
+                )
+            }
+            favorite.memorySkipped = record.memorySkipped ?? false
             context.insert(favorite)
             result.added.favorites += 1
         }

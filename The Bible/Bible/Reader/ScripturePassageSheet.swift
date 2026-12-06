@@ -9,6 +9,9 @@ struct ScripturePassageSheet: View {
     @Query private var favorites: [Favorite]
 
     let reference: PassageReference
+    /// The verse the passage is shown around, such as a flashcard's. It's marked, and the
+    /// heart saves it rather than the passage's first verse.
+    var focusVerse: Int? = nil
 
     /// Long chapter ranges preview only their first chapter.
     private static let maximumPreviewChapters = 3
@@ -28,7 +31,8 @@ struct ScripturePassageSheet: View {
     private var favoriteTarget: VerseActionReference? {
         // A verse the translation leaves out has nothing to save.
         guard let section = sections.first,
-              let verse = section.verses.first(where: { !$0.isOmitted }) else { return nil }
+              let verse = section.verses.first(where: { !$0.isOmitted && (focusVerse == nil || $0.number == focusVerse) })
+        else { return nil }
         return VerseActionReference(
             bookName: reference.bookName,
             chapterNumber: section.chapter,
@@ -81,7 +85,16 @@ struct ScripturePassageSheet: View {
                                         } else {
                                             Text(verse.text)
                                                 .font(.body)
+                                                .fontWeight(verse.number == focusVerse ? .semibold : nil)
                                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                        }
+                                    }
+                                    .padding(.vertical, verse.number == focusVerse ? 6 : 0)
+                                    .background {
+                                        if verse.number == focusVerse {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .fill(Color.accentColor.opacity(0.12))
+                                                .padding(.horizontal, -8)
                                         }
                                     }
                                 }

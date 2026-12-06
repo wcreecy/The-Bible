@@ -75,6 +75,10 @@ final class BibleAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificatio
             Task { @MainActor in
                 AppRouter.shared.open(.prayerList)
             }
+        } else if destination == FlashcardReminderScheduler.destination {
+            Task { @MainActor in
+                AppRouter.shared.open(.flashcards)
+            }
         } else if destination == ReadingPlanReminderScheduler.destination {
             let planID = request.content.userInfo["planID"] as? String
             Task { @MainActor in

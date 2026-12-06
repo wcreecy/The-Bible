@@ -22,6 +22,7 @@ final class FlashcardSession<CardID: Hashable> {
     /// What a grade changed, so it can be undone.
     private struct Step {
         let card: Card
+        let gotIt: Bool
         let queueBefore: [Card]
         let outcomesBefore: [CardID: Outcome]
         /// The card's schedule before this grade, when this grade changed it.
@@ -32,6 +33,8 @@ final class FlashcardSession<CardID: Hashable> {
     static var againSpacing: Int { 3 }
 
     private(set) var queue: [Card]
+    /// Every card the session started with, in order, so it can be played again.
+    let cards: [Card]
     let total: Int
     /// Each card's first result, once it has one.
     private(set) var outcomes: [CardID: Outcome] = [:]
@@ -39,14 +42,21 @@ final class FlashcardSession<CardID: Hashable> {
     private(set) var finished: [CardID] = []
     private var history: [Step] = []
 
+    /// Picks which words Blanks hides this session (`FlashcardText.hiddenWordIndices`).
+    let blanksSeed: Int
+
     var isShowingAnswer = false
     /// Hints used on the current card.
     private(set) var hintsUsed = 0
+    /// Blanks filled in on the current card, by a tap or a hint, by word index.
+    private(set) var revealedBlanks: Set<Int> = []
     /// A typed answer that was checked, which counts as help when it wasn't right.
     var typedAnswerWasWrong = false
 
-    init(cards: [Card]) {
+    init(cards: [Card], blanksSeed: Int = .random(in: 1...0xFFFF)) {
+        self.blanksSeed = blanksSeed
         queue = cards
+        self.cards = cards
         total = cards.count
     }
 
@@ -63,6 +73,8 @@ final class FlashcardSession<CardID: Hashable> {
     var upcoming: ArraySlice<Card> { queue.dropFirst().prefix(2) }
     var isFinished: Bool { queue.isEmpty }
     var canUndo: Bool { !history.isEmpty }
+    /// Whether the grade Undo would take back was Got It; nil when there's nothing to undo.
+    var lastGradeWasGotIt: Bool? { history.last?.gotIt }
 
     /// Cards set aside, from 0 to 1.
     var progress: Double {
@@ -78,6 +90,12 @@ final class FlashcardSession<CardID: Hashable> {
         hintsUsed += 1
     }
 
+    /// Fills in one blank, in any order. It counts as a hint.
+    func revealBlank(_ index: Int) {
+        guard revealedBlanks.insert(index).inserted else { return }
+        hintsUsed += 1
+    }
+
     /// Grades the current card. Returns its new schedule when this is its first grade in the
     /// session, for the caller to save; later grades don't change the schedule.
     @discardableResult
@@ -88,6 +106,7 @@ final class FlashcardSession<CardID: Hashable> {
 
         history.append(Step(
             card: card,
+            gotIt: gotIt,
             queueBefore: queue,
             outcomesBefore: outcomes,
             previousMemory: isFirstGrade ? memory : nil
@@ -127,6 +146,7 @@ final class FlashcardSession<CardID: Hashable> {
     private func resetCard() {
         isShowingAnswer = false
         hintsUsed = 0
+        revealedBlanks = []
         typedAnswerWasWrong = false
     }
 }

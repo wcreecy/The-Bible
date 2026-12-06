@@ -20,7 +20,11 @@ struct FlashcardContent: Equatable {
     var verse: String { verseWords.joined(separator: " ") }
 
     /// Blanks the hints have filled in, in reading order.
-    var revealedBlanks: Set<Int> { Set(hiddenWordIndices.prefix(hintsUsed)) }
+    /// Blanks filled in so far, by word index.
+    var revealedBlanks: Set<Int> = []
+
+    /// The first blank still empty, in reading order: the one a hint fills.
+    var nextBlank: Int? { hiddenWordIndices.first { !revealedBlanks.contains($0) } }
 
     var hintLimit: Int {
         FlashcardText.hintLimit(mode: mode, verseWords: verseWords, hiddenCount: hiddenWordIndices.count)
@@ -36,11 +40,11 @@ struct FlashcardContent: Equatable {
         case .blanks:
             verseWords.enumerated()
                 .map { hiddenWordIndices.contains($0) && !revealedBlanks.contains($0) ? String(localized: "blank") : $1 }
-                .joined(separator: " ")
+                .joined(separator: " ") + ", \(reference)"
         case .firstLetters:
             verseWords.enumerated()
                 .map { $0 < hintsUsed ? $1 : FlashcardText.firstLetter(of: $1) }
-                .joined(separator: " ")
+                .joined(separator: " ") + ", \(reference)"
         }
     }
 
@@ -56,7 +60,8 @@ struct FlashcardCardView: View {
     let isShowingAnswer: Bool
     let tint: Color
     let onFlip: () -> Void
-    let onRevealBlank: () -> Void
+    let onRevealBlank: (Int) -> Void
+    let onReadInContext: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -67,10 +72,10 @@ struct FlashcardCardView: View {
             }
         } back: {
             FlashcardFace(tint: tint, isBack: true) {
-                FlashcardBack(content: content, tint: tint)
+                FlashcardBack(content: content, tint: tint, onReadInContext: onReadInContext)
             }
         }
-        .contentShape(.rect(cornerRadius: FlashcardFace.cornerRadius))
+        .contentShape(.rect(cornerRadius: FlashcardMetrics.cornerRadius))
         .onTapGesture(perform: onFlip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isShowingAnswer ? content.spokenAnswer : content.spokenPrompt)
@@ -78,6 +83,11 @@ struct FlashcardCardView: View {
         .accessibilityHint(isShowingAnswer ? "Shows the prompt" : "Shows the answer")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, onFlip)
+        .accessibilityActions {
+            if isShowingAnswer {
+                Button("Read in Context", action: onReadInContext)
+            }
+        }
     }
 }
 
@@ -114,24 +124,35 @@ private struct FlipContainer<Front: View, Back: View>: View, Animatable {
     }
 }
 
+extension EnvironmentValues {
+    /// Set while the keyboard is up for a typed answer, so the card gives up its extra
+    /// padding and footer to fit the smaller space.
+    @Entry var flashcardIsCompact = false
+}
+
+enum FlashcardMetrics {
+    static let cornerRadius: CGFloat = 28
+    /// Flashcards' color everywhere it appears: its screens, the Games card, Saved Verses,
+    /// and Explore.
+    static let tint = Color.purple
+}
+
 /// The card itself: a solid surface, so it keeps its look as it turns.
 struct FlashcardFace<Content: View>: View {
-    static var cornerRadius: CGFloat { 28 }
-
     let tint: Color
     let isBack: Bool
     @ViewBuilder let content: Content
 
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.flashcardIsCompact) private var isCompact
 
     var body: some View {
         content
-            .padding(22)
+            .padding(isCompact ? 14 : 22)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 FlashcardSurface(tint: tint, isBack: isBack)
             }
-            .clipShape(.rect(cornerRadius: Self.cornerRadius))
+            .clipShape(.rect(cornerRadius: FlashcardMetrics.cornerRadius))
     }
 }
 
@@ -143,7 +164,7 @@ struct FlashcardSurface: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: FlashcardFace<EmptyView>.cornerRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: FlashcardMetrics.cornerRadius, style: .continuous)
         shape
             .fill(Color(.secondarySystemGroupedBackground))
             .overlay {
@@ -166,7 +187,9 @@ struct FlashcardSurface: View {
 private struct FlashcardFront: View {
     let content: FlashcardContent
     let tint: Color
-    let onRevealBlank: () -> Void
+    let onRevealBlank: (Int) -> Void
+
+    @Environment(\.flashcardIsCompact) private var isCompact
 
     var body: some View {
         VStack(spacing: 0) {
@@ -176,9 +199,20 @@ private struct FlashcardFront: View {
                 prompt
             }
 
-            Label("Tap to turn over", systemImage: "hand.tap")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.tertiary)
+            VStack(spacing: 10) {
+                // First letters, or a verse with gaps, could be any of hundreds of saved
+                // verses, so the reference says which one to recite.
+                if content.mode == .firstLetters || content.mode == .blanks {
+                    Text("\(content.reference) · \(content.translation)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                if !isCompact {
+                    Label("Tap to turn over", systemImage: "hand.tap")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.tertiary)
+                }
+            }
         }
     }
 
@@ -188,7 +222,7 @@ private struct FlashcardFront: View {
         case .verse, .mixed:
             VStack(spacing: 16) {
                 Text(content.reference)
-                    .font(.largeTitle.weight(.bold))
+                    .font(isCompact ? .title2.weight(.bold) : .largeTitle.weight(.bold))
                     .fontDesign(.serif)
                     .multilineTextAlignment(.center)
                 if content.hintsUsed > 0 {
@@ -227,9 +261,8 @@ private struct FlashcardFront: View {
                         FlashcardBlank(
                             word: word,
                             isRevealed: content.revealedBlanks.contains(index),
-                            isNext: content.hiddenWordIndices.dropFirst(content.hintsUsed).first == index,
                             tint: tint,
-                            onReveal: onRevealBlank
+                            onReveal: { onRevealBlank(index) }
                         )
                     } else {
                         Text(word)
@@ -256,7 +289,6 @@ private struct FlashcardFront: View {
 private struct FlashcardBlank: View {
     let word: String
     let isRevealed: Bool
-    let isNext: Bool
     let tint: Color
     let onReveal: () -> Void
 
@@ -280,10 +312,8 @@ private struct FlashcardBlank: View {
                         .overlay {
                             Capsule().strokeBorder(tint.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
-                        .onTapGesture {
-                            // Blanks fill in order, so a tap fills the next one.
-                            if isNext { onReveal() }
-                        }
+                        // Any blank can be tapped; Hint fills them in reading order.
+                        .onTapGesture(perform: onReveal)
                 }
             }
             Text(trailing)
@@ -296,6 +326,7 @@ private struct FlashcardBlank: View {
 private struct FlashcardBack: View {
     let content: FlashcardContent
     let tint: Color
+    let onReadInContext: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -330,9 +361,18 @@ private struct FlashcardBack: View {
                 }
             }
 
-            Text(content.mode.answerIsVerse ? "\(content.reference) · \(content.translation)" : content.translation)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+            VStack(spacing: 10) {
+                Text(content.mode.answerIsVerse ? "\(content.reference) · \(content.translation)" : content.translation)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                Button(action: onReadInContext) {
+                    Label("Read in Context", systemImage: "book.pages")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.glass)
+                .tint(tint)
+            }
         }
     }
 

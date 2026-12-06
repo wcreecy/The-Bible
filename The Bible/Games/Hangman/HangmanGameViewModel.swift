@@ -328,7 +328,7 @@ final class HangmanGameViewModel {
     var displayLetters: [HangmanDisplayLetter] {
         (current?.answer ?? "").map { character in
             guard character.isLetter else { return HangmanDisplayLetter(character: character, state: .punctuation) }
-            let upper = Character(String(character).uppercased())
+            let upper = Self.uppercased(character) ?? character
             let state: HangmanDisplayLetter.State
             if hintedLetters.contains(upper) {
                 state = .hinted
@@ -548,11 +548,17 @@ final class HangmanGameViewModel {
         wrongGuesses += difficulty.verseClueCost
     }
 
+    /// The letter in uppercase, or nil when it becomes more than one ("ß" is "SS"), which a
+    /// single square or key can't hold.
+    static func uppercased(_ character: Character) -> Character? {
+        let upper = String(character).uppercased()
+        return upper.count == 1 ? upper.first : nil
+    }
+
     @discardableResult
     func guess(_ ch: Character) -> HangmanGuessResult {
         guard !roundOver else { return .ignored }
-        let upper = Character(String(ch).uppercased())
-        guard upper.isLetter else { return .ignored }
+        guard let upper = Self.uppercased(ch), upper.isLetter else { return .ignored }
         guard !guessedLetters.contains(upper) else {
             Haptics.selection()
             return .alreadyGuessed

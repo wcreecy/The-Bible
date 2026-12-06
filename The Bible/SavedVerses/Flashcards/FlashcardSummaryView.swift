@@ -40,12 +40,16 @@ struct FlashcardSummaryView: View {
                     MetricChip(title: String(localized: "Memorized"), value: memorizedText, tint: tint, fillsWidth: true)
                 }
 
-                if !neededPractice.isEmpty {
-                    practiceList
+                if !practicedVerses.isEmpty {
+                    sessionList
                 }
 
                 VStack(spacing: 10) {
-                    if !neededPractice.isEmpty {
+                    // The most useful next step leads: what needed practice, or else a new session.
+                    if neededPractice.isEmpty {
+                        newSessionButton
+                            .buttonStyle(GameProminentButtonStyle(tint: tint))
+                    } else {
                         Button {
                             onPracticeAgain(neededPractice.map(\.persistentModelID))
                         } label: {
@@ -53,10 +57,16 @@ struct FlashcardSummaryView: View {
                         }
                         .buttonStyle(GameProminentButtonStyle(tint: tint))
                     }
-                    Button(action: onNewSession) {
-                        Label("New Session", systemImage: "rectangle.on.rectangle.angled")
+                    Button {
+                        onPracticeAgain(session.cards.map(\.id).filter { favoritesByID[$0] != nil })
+                    } label: {
+                        Label("Replay This Session", systemImage: "arrow.trianglehead.2.clockwise")
                     }
-                    .buttonStyle(neededPractice.isEmpty ? AnyButtonStyle(GameProminentButtonStyle(tint: tint)) : AnyButtonStyle(GameSecondaryButtonStyle(tint: tint)))
+                    .buttonStyle(GameSecondaryButtonStyle(tint: tint))
+                    if !neededPractice.isEmpty {
+                        newSessionButton
+                            .buttonStyle(GameSecondaryButtonStyle(tint: tint))
+                    }
                     Button("Done") { dismiss() }
                         .font(.headline)
                         .tint(tint)
@@ -72,6 +82,12 @@ struct FlashcardSummaryView: View {
             withAnimation(.spring(response: 1.0, dampingFraction: 0.85).delay(0.15)) {
                 ringProgress = firstTryShare
             }
+        }
+    }
+
+    private var newSessionButton: some View {
+        Button(action: onNewSession) {
+            Label("New Session", systemImage: "rectangle.on.rectangle.angled")
         }
     }
 
@@ -105,25 +121,22 @@ struct FlashcardSummaryView: View {
         .padding(.top, 8)
     }
 
-    private var practiceList: some View {
+    /// Every verse finished this session, the ones that needed practice first, each with
+    /// when it comes back.
+    private var practicedVerses: [Favorite] {
+        let needed = session.neededPractice
+        let firstTry = session.finished.filter { !needed.contains($0) }
+        return (needed + firstTry).compactMap { favoritesByID[$0] }
+    }
+
+    private var sessionList: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Needed Practice")
+            Text("This Session")
                 .font(.title3.weight(.semibold))
             VStack(spacing: 0) {
-                ForEach(Array(neededPractice.enumerated()), id: \.element.persistentModelID) { index, favorite in
+                ForEach(Array(practicedVerses.enumerated()), id: \.element.persistentModelID) { index, favorite in
                     if index > 0 { Divider() }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(favorite.reference)
-                            .font(.headline)
-                        Text(favorite.currentVerseText)
-                            .font(.subheadline)
-                            .fontDesign(.serif)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 10)
-                    .accessibilityElement(children: .combine)
+                    sessionRow(favorite)
                 }
             }
             .padding(.horizontal, AppDesignMetrics.cardPadding)
@@ -131,17 +144,34 @@ struct FlashcardSummaryView: View {
             .heroCardSurface()
         }
     }
-}
 
-/// Lets one button switch between two styles.
-private struct AnyButtonStyle: ButtonStyle {
-    private let make: (Configuration) -> AnyView
-
-    init<Style: ButtonStyle>(_ style: Style) {
-        make = { AnyView(style.makeBody(configuration: $0)) }
-    }
-
-    func makeBody(configuration: Configuration) -> some View {
-        make(configuration)
+    private func sessionRow(_ favorite: Favorite) -> some View {
+        let neededPractice = session.outcomes[favorite.persistentModelID] == .neededPractice
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: neededPractice ? "arrow.counterclockwise.circle.fill" : "checkmark.circle.fill")
+                .font(.title3)
+                .foregroundStyle(neededPractice ? .orange : .green)
+                .accessibilityLabel(neededPractice ? "Needed practice" : "First try")
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(favorite.reference)
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    if let due = favorite.memoryDueAt {
+                        Text(FlashcardScheduler.nextReviewText(for: due))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text(favorite.currentVerseText)
+                    .font(.subheadline)
+                    .fontDesign(.serif)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
     }
 }

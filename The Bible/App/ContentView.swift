@@ -130,6 +130,8 @@ struct ContentView: View {
             }
             // Lets study and game time stop counting while the app sits untouched.
             UserActivityCaptureView()
+            // Keeps what's due in flashcards current for Daily Steps and the reminder.
+            FlashcardReviewMonitor()
         }
     }
 

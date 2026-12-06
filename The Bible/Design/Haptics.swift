@@ -14,6 +14,19 @@ enum Haptics {
         gen.impactOccurred()
     }
 
+    /// A crisp tick, for crossing a threshold such as how far a card must be dragged.
+    static func tick() {
+        let gen = UISelectionFeedbackGenerator()
+        gen.prepare()
+        gen.selectionChanged()
+    }
+
+    static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        let gen = UIImpactFeedbackGenerator(style: style)
+        gen.prepare()
+        gen.impactOccurred()
+    }
+
     /// Reserve this for completed actions that have a meaningful user-visible result.
     static func success() {
         notify(.success)

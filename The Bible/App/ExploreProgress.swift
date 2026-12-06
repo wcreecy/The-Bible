@@ -11,6 +11,8 @@ enum ExploreTopic: Hashable, Identifiable {
     case verseActions
     /// The Today's Intention card on Home. Not an `AppFeature`: it lives on its card.
     case todaysIntention
+    /// Flashcards, inside Saved Verses. Not an `AppFeature`, so it has no shortcut.
+    case flashcards
 
     var id: String { storageID }
 
@@ -22,6 +24,7 @@ enum ExploreTopic: Hashable, Identifiable {
         case .backup: "backup"
         case .verseActions: "verseActions"
         case .todaysIntention: "todaysIntention"
+        case .flashcards: "flashcards"
         }
     }
 }

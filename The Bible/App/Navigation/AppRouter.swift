@@ -25,6 +25,8 @@ final class AppRouter {
     enum Destination: Equatable {
         case tab(AppTab)
         case favorites
+        /// Flashcards, inside Saved Verses, such as from its reminder or a Daily Steps task.
+        case flashcards
         /// The Prayer tab, such as from an earlier version's prayer reminder.
         case prayerList
         /// Notes, in the More tab.
@@ -62,7 +64,7 @@ final class AppRouter {
             switch self {
             case .tab(let tab): tab
             case .prayerList: .prayer
-            case .favorites, .notes, .settings, .stats: .more
+            case .favorites, .flashcards, .notes, .settings, .stats: .more
             case .bibleReference, .bibleSearch, .bibleStudy, .bibleStudyDestination: .bible
             case .gameStart: .games
             case .readingPlan: .home

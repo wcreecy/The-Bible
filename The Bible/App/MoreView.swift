@@ -7,6 +7,7 @@ enum MoreDestination: Hashable {
     case exploreTopic(ExploreTopic)
     case notes
     case favorites
+    case flashcards
     case stats
     case settings
 }
@@ -78,6 +79,8 @@ struct MoreView: View {
                 NotesView()
             case .favorites:
                 FavoritesView()
+            case .flashcards:
+                FavoritesFlashcardsView()
             case .stats:
                 StatsView()
             case .settings:

@@ -71,6 +71,24 @@ nonisolated enum AppStorageKey {
     static let pendingVerseOfDayNotification = "pendingVerseOfDayNotification"
     /// When the Verse of the Day last changed, so the widget can feature a new verse for a few hours.
     static let verseOfDayChangedAt = "verseOfDayChangedAt"
+    /// Flashcard practice settings, stored as raw values: `FlashcardMode`, `FlashcardWordsHidden`,
+    /// and `FlashcardSessionSize`.
+    static let flashcardsMode = "flashcardsMode"
+    static let flashcardsWordsHidden = "flashcardsWordsHidden"
+    static let flashcardsSessionSize = "flashcardsSessionSize"
+    /// Whether flashcards ask for a typed answer, where the mode allows one.
+    static let flashcardsTypesAnswer = "flashcardsTypesAnswer"
+    /// Whether a flashcard has been graded by swiping, after which the swipe lesson stops.
+    static let flashcardsHasSwiped = "flashcardsHasSwiped"
+    /// `FlashcardNewPerDay`'s raw value: how many new verses Due & New starts each day.
+    static let flashcardsNewPerDay = "flashcardsNewPerDay"
+    /// The optional reminder when verses are due (`FlashcardReminderScheduler`).
+    static let flashcardsReminderEnabled = "flashcardsReminderEnabled"
+    static let flashcardsReminderHour = "flashcardsReminderHour"
+    static let flashcardsReminderMinute = "flashcardsReminderMinute"
+    /// This device's copy of when practiced verses fall due (`FlashcardReviewSnapshot`), for
+    /// Daily Steps and the reminder, which run away from the Flashcards screens.
+    static let flashcardsReviewSnapshot = "flashcardsReviewSnapshot"
 
     // Widget mirrors, written by the app to the shared app-group defaults
     /// What the Continue Reading widget shows: "bookmark" or "reading".

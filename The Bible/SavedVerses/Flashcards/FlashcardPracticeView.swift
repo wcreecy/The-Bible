@@ -12,8 +12,23 @@ struct FlashcardPracticeView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Set by the first swipe that grades a card, after which the swipe lesson stops showing.
+    @AppStorage(AppStorageKey.flashcardsHasSwiped) private var hasSwiped = false
 
     @State private var dragOffset: CGSize = .zero
+    /// The card nudges left and right once a session, until a swipe has been used.
+    @State private var hasNudged = false
+    @State private var nudgeTask: Task<Void, Never>?
+    /// The side an undone card slides back in from.
+    @State private var undoEdge: Edge?
+    /// The verse Read in Context shows, with the verses around it, in a sheet over the card.
+    @State private var contextPassage: ContextPassage?
+
+    struct ContextPassage: Identifiable {
+        let reference: PassageReference
+        let verse: Int
+        var id: String { reference.id }
+    }
     @State private var isFlyingOff = false
     @State private var isPastThreshold = false
     @State private var typedText = ""
@@ -29,13 +44,21 @@ struct FlashcardPracticeView: View {
         typesAnswer && (session.current?.mode.canTypeAnswer ?? false)
     }
 
+    /// The keyboard is up for a typed answer, so space is short.
+    private var isCompact: Bool {
+        isTyping && isTypingFocused && !session.isShowingAnswer
+    }
+
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: isCompact ? 10 : 18) {
             progressHeader
 
             deck
                 .frame(maxWidth: 560, maxHeight: 600)
                 .padding(.horizontal, 4)
+                // Room for the edges of the cards waiting behind.
+                .padding(.bottom, isCompact ? 0 : 28)
+                .environment(\.flashcardIsCompact, isCompact)
 
             controls
                 .frame(maxWidth: 560)
@@ -45,6 +68,9 @@ struct FlashcardPracticeView: View {
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: session.current?.id) { _, _ in resetTyping() }
+        .sheet(item: $contextPassage) { passage in
+            ScripturePassageSheet(reference: passage.reference, focusVerse: passage.verse)
+        }
         .onAppear { if isTyping { isTypingFocused = true } }
     }
 
@@ -61,17 +87,37 @@ struct FlashcardPracticeView: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.snappy, value: session.finished.count)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Progress")
+                .accessibilityValue("\(session.finished.count) of \(session.total) cards done")
+
+            // Always here, so a wrong swipe is one tap from being taken back.
+            Button(action: undo) {
+                Label("Undo", systemImage: "arrow.uturn.backward")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+            .tint(tint)
+            .disabled(!session.canUndo || isFlyingOff)
+            .keyboardShortcut("z", modifiers: .command)
+            .accessibilityHint(undoHint)
         }
         .frame(maxWidth: 560)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Progress")
-        .accessibilityValue("\(session.finished.count) of \(session.total) cards done")
+    }
+
+    private var undoHint: LocalizedStringKey {
+        switch session.lastGradeWasGotIt {
+        case true?: "Takes back Got It on the last card"
+        case false?: "Takes back Again on the last card"
+        case nil: ""
+        }
     }
 
     // MARK: - Deck
 
     private var deck: some View {
-        let stack = Array(session.queue.prefix(3))
+        // With the keyboard up, the cards behind would only take room from this one.
+        let stack = Array(session.queue.prefix(isCompact ? 1 : 3))
         return ZStack {
             ForEach(Array(stack.enumerated()), id: \.element.id) { depth, card in
                 stackedCard(card, depth: depth)
@@ -89,16 +135,18 @@ struct FlashcardPracticeView: View {
                 isShowingAnswer: isTop && session.isShowingAnswer,
                 tint: tint,
                 onFlip: flip,
-                onRevealBlank: useHint
+                onRevealBlank: revealBlank,
+                onReadInContext: { readInContext(card) }
             )
             .overlay { if isTop { swipeFeedback } }
             .shadow(color: .black.opacity(isTop ? 0.16 : 0.06), radius: isTop ? 20 : 8, y: isTop ? 10 : 4)
             .scaleEffect(1 - 0.05 * CGFloat(depth))
-            .offset(y: 18 * CGFloat(depth))
+            // Far enough down to clear the shrink, so each card's edge shows under the one above.
+            .offset(y: 30 * CGFloat(depth))
             .opacity(depth == 2 ? 0.7 : 1)
             .offset(isTop ? dragOffset : .zero)
             .rotationEffect(.degrees(isTop ? Double(dragOffset.width / 22) : 0), anchor: .bottom)
-            .gesture(isTop ? swipe : nil)
+            .gesture(swipe)
             .allowsHitTesting(isTop)
             .accessibilityHidden(!isTop)
             .accessibilityActions {
@@ -107,7 +155,10 @@ struct FlashcardPracticeView: View {
                     Button("Again") { grade(gotIt: false) }
                 }
             }
-            .transition(.asymmetric(insertion: .opacity, removal: .opacity))
+            .transition(.asymmetric(
+                insertion: undoEdge.map { AnyTransition.move(edge: $0).combined(with: .opacity) } ?? .opacity,
+                removal: .opacity
+            ))
         }
     }
 
@@ -119,7 +170,7 @@ struct FlashcardPracticeView: View {
         return ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: FlashcardMetrics.cornerRadius, style: .continuous)
                 .strokeBorder(color, lineWidth: 4)
-            Label(isGotIt ? "Got It" : "Again", systemImage: isGotIt ? "checkmark" : "arrow.uturn.left")
+            Label(isGotIt ? "Got It" : "Again", systemImage: isGotIt ? "checkmark" : "arrow.counterclockwise")
                 .font(.headline.weight(.bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 16)
@@ -137,6 +188,7 @@ struct FlashcardPracticeView: View {
         DragGesture(minimumDistance: 12)
             .onChanged { value in
                 guard !isFlyingOff else { return }
+                cancelNudge()
                 guard session.isShowingAnswer else {
                     // Only a turned card can be graded; before that it just gives a little.
                     dragOffset = CGSize(width: value.translation.width * 0.12, height: value.translation.height * 0.08)
@@ -146,7 +198,8 @@ struct FlashcardPracticeView: View {
                 let isPast = abs(value.translation.width) > swipeThreshold
                 if isPast != isPastThreshold {
                     isPastThreshold = isPast
-                    if isPast { Haptics.selection() }
+                    // A tick when letting go would grade the card.
+                    if isPast { Haptics.tick() }
                 }
             }
             .onEnded { value in
@@ -155,6 +208,7 @@ struct FlashcardPracticeView: View {
                 let width = value.translation.width
                 let flung = abs(value.predictedEndTranslation.width) > swipeThreshold * 2.5
                 if session.isShowingAnswer, abs(width) > swipeThreshold || flung {
+                    hasSwiped = true
                     grade(gotIt: (flung ? value.predictedEndTranslation.width : width) > 0)
                 } else {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
@@ -181,14 +235,32 @@ struct FlashcardPracticeView: View {
             .frame(minHeight: 52)
             .transition(.blurReplace)
 
-            if session.isShowingAnswer && session.outcomes.isEmpty {
-                Text("Or swipe the card: right for Got It, left for Again.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .transition(.opacity)
+            if session.isShowingAnswer && !hasSwiped {
+                swipeLesson
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
         .animation(.snappy, value: session.isShowingAnswer)
+    }
+
+    /// Until the first swipe, says the card itself can be swiped. The buttons above point
+    /// the same ways, so it only needs the arrows.
+    private var swipeLesson: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.left")
+                .foregroundStyle(.orange)
+            Label("Or swipe the card", systemImage: "hand.draw")
+                .foregroundStyle(.secondary)
+            Image(systemName: "arrow.right")
+                .foregroundStyle(.green)
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(.regularMaterial, in: .capsule)
+        .overlay { Capsule().strokeBorder(.quaternary, lineWidth: 0.5) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Or swipe the card right for Got It, or left for Again")
     }
 
     private var promptButtons: some View {
@@ -224,14 +296,18 @@ struct FlashcardPracticeView: View {
     private var gradeButtons: some View {
         HStack(spacing: 12) {
             Button { grade(gotIt: false) } label: {
-                Label("Again", systemImage: "arrow.uturn.left")
+                Label("Again", systemImage: "arrow.left")
             }
             .buttonStyle(GameSecondaryButtonStyle(tint: .orange))
             .keyboardShortcut(.leftArrow, modifiers: [])
             .accessibilityHint("Brings this card back later in the session")
 
             Button { grade(gotIt: true) } label: {
-                Label("Got It", systemImage: "checkmark")
+                // The arrow after the words, pointing the way the card goes.
+                HStack(spacing: 6) {
+                    Text("Got It")
+                    Image(systemName: "arrow.right")
+                }
             }
             .buttonStyle(GameProminentButtonStyle(tint: .green))
             .keyboardShortcut(.rightArrow, modifiers: [])
@@ -298,11 +374,12 @@ struct FlashcardPracticeView: View {
             chapterNumber: favorite.chapterNumber,
             translation: favorite.translationAbbreviation,
             verseWords: words,
-            hiddenWordIndices: card.mode == .blanks ? FlashcardText.hiddenWordIndices(in: words, amount: wordsHidden) : [],
+            hiddenWordIndices: card.mode == .blanks ? FlashcardText.hiddenWordIndices(in: words, amount: wordsHidden, seed: session.blanksSeed) : [],
             stage: FlashcardScheduler.stage(of: favorite.memory)
         )
         if isCurrent {
             content.hintsUsed = session.hintsUsed
+            content.revealedBlanks = session.revealedBlanks
             content.verseCheck = verseCheck
             content.typedReference = typedReference
             content.referenceWasCorrect = referenceWasCorrect
@@ -321,17 +398,79 @@ struct FlashcardPracticeView: View {
         guard !isFlyingOff else { return }
         Haptics.selection()
         isTypingFocused = false
+        cancelNudge()
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.78)) {
             session.isShowingAnswer.toggle()
         }
+        if session.isShowingAnswer { nudgeIfNeeded() }
     }
 
+    /// Once a session, until the person has swiped, the turned card leans toward Got It and
+    /// then Again, showing each label, before settling back.
+    private func nudgeIfNeeded() {
+        guard !hasSwiped, !hasNudged, !reduceMotion else { return }
+        hasNudged = true
+        nudgeTask = Task {
+            // Let the turn finish first.
+            try? await Task.sleep(for: .milliseconds(600))
+            for width in [70.0, -70.0, 0.0] {
+                guard !Task.isCancelled, session.isShowingAnswer, !isFlyingOff else { return }
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.7)) {
+                    dragOffset = CGSize(width: width, height: 0)
+                }
+                try? await Task.sleep(for: .milliseconds(650))
+            }
+        }
+    }
+
+    private func cancelNudge() {
+        guard let nudgeTask else { return }
+        nudgeTask.cancel()
+        self.nudgeTask = nil
+        if !isFlyingOff {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { dragOffset = .zero }
+        }
+    }
+
+    /// In Blanks, fills the first empty blank; elsewhere, shows a little more.
     private func useHint() {
-        guard canUseHint else { return }
+        guard canUseHint, let card = session.current else { return }
+        if card.mode == .blanks {
+            if let next = content(for: card)?.nextBlank { revealBlank(next) }
+            return
+        }
         Haptics.selection()
         withAnimation(.snappy) {
             session.useHint()
         }
+    }
+
+    private func revealBlank(_ index: Int) {
+        guard !session.isShowingAnswer else { return }
+        Haptics.selection()
+        withAnimation(.snappy) {
+            session.revealBlank(index)
+        }
+    }
+
+    /// Shows the verse with a few on either side, in a sheet, so the session stays put.
+    /// Open in Bible, in the sheet, goes on to the whole chapter.
+    private func readInContext(_ card: FlashcardSession<PersistentIdentifier>.Card) {
+        guard let favorite = favoritesByID[card.id] else { return }
+        let verse = favorite.verseNumber
+        let lastVerse = BibleData.book(named: favorite.bookName)?
+            .chapters.first { $0.number == favorite.chapterNumber }?
+            .verses.last?.number ?? verse
+        contextPassage = ContextPassage(
+            reference: PassageReference(
+                bookName: favorite.bookName,
+                startChapter: favorite.chapterNumber,
+                startVerse: max(1, verse - 4),
+                endChapter: favorite.chapterNumber,
+                endVerse: min(lastVerse, verse + 4)
+            ),
+            verse: verse
+        )
     }
 
     private func checkTypedAnswer() {
@@ -358,7 +497,13 @@ struct FlashcardPracticeView: View {
     /// Sends the card off the side it was graded toward, then brings the next one forward.
     private func grade(gotIt: Bool) {
         guard session.isShowingAnswer, !isFlyingOff, session.current != nil else { return }
-        Haptics.selection()
+        if let nudgeTask {
+            nudgeTask.cancel()
+            self.nudgeTask = nil
+        }
+        undoEdge = nil
+        // A firm tap for Got It, a light one for Again.
+        Haptics.impact(gotIt ? .heavy : .light)
         guard !reduceMotion else {
             withAnimation(.easeInOut(duration: 0.25)) {
                 commitGrade(gotIt: gotIt)
@@ -376,6 +521,23 @@ struct FlashcardPracticeView: View {
                 dragOffset = .zero
             }
             isFlyingOff = false
+        }
+    }
+
+    /// Takes back the last grade, and its saved schedule, with the card sliding back in from
+    /// the side it left.
+    private func undo() {
+        guard let wasGotIt = session.lastGradeWasGotIt, !isFlyingOff else { return }
+        cancelNudge()
+        Haptics.impact(.soft)
+        undoEdge = reduceMotion ? nil : (wasGotIt ? .trailing : .leading)
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(response: 0.45, dampingFraction: 0.82)) {
+            dragOffset = .zero
+            guard let undone = session.undo() else { return }
+            if let memory = undone.memory, let favorite = favoritesByID[undone.id] {
+                favorite.memory = memory
+                modelContext.saveLoggingErrors()
+            }
         }
     }
 
@@ -401,5 +563,47 @@ struct FlashcardPracticeView: View {
         typedReference = nil
         referenceWasCorrect = false
         if isTyping { isTypingFocused = true }
+    }
+}
+
+#Preview("Front") {
+    FlashcardPracticePreview(mode: .blanks, showsAnswer: false)
+}
+
+#Preview("Back") {
+    FlashcardPracticePreview(mode: .verse, showsAnswer: true)
+}
+
+#Preview("First Letters") {
+    FlashcardPracticePreview(mode: .firstLetters, showsAnswer: false)
+}
+
+private struct FlashcardPracticePreview: View {
+    let mode: FlashcardMode
+    let showsAnswer: Bool
+
+    var body: some View {
+        let container = try! ModelContainer(for: Favorite.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let favorites = [
+            Favorite(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."),
+            Favorite(bookName: "Psalms", chapterNumber: 23, verseNumber: 1, verseText: "The LORD is my shepherd; I shall not want."),
+            Favorite(bookName: "Philippians", chapterNumber: 4, verseNumber: 13, verseText: "I can do all things through Christ which strengtheneth me.")
+        ]
+        favorites.forEach(container.mainContext.insert)
+        let session = FlashcardSession(cards: FlashcardSession.cards(for: favorites.map(\.persistentModelID), mode: mode))
+        session.isShowingAnswer = showsAnswer
+        return NavigationStack {
+            FlashcardPracticeView(
+                session: session,
+                favoritesByID: Dictionary(uniqueKeysWithValues: favorites.map { ($0.persistentModelID, $0) }),
+                wordsHidden: .some,
+                typesAnswer: false,
+                tint: FlashcardMetrics.tint
+            )
+            .background(AppBackgroundView(tab: .more))
+            .navigationTitle("Flashcards")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .modelContainer(container)
     }
 }

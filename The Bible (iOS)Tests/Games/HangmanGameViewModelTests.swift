@@ -55,6 +55,17 @@ struct HangmanGameViewModelTests {
         }
     }
 
+    /// "ß" uppercases to two letters, which no key can hold; it used to crash the game.
+    @Test
+    func aLetterThatUppercasesToTwoIsIgnored() async {
+        await withGame { game in
+            game.startGame(with: [word("Moses")])
+            #expect(game.guess("ß") == .ignored)
+            #expect(game.wrongGuesses == 0)
+            #expect(!game.roundOver)
+        }
+    }
+
     @Test
     func findingEveryLetterWinsAndRunningOutLoses() async {
         let missed = MissedGameQuestionStore(entries: [])

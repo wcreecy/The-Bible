@@ -94,7 +94,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .highlights:
             "Every highlight will be removed \(devices). Notes written on highlighted verses stay."
         case .favorites:
-            "Every favorite verse will be removed \(devices)."
+            "Every favorite verse, and its flashcard progress, will be removed \(devices)."
         case .bookmarks:
             "Every bookmark and saved cross reference will be deleted \(devices)."
         case .prayerList:

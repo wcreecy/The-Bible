@@ -52,6 +52,7 @@ struct FavoritesView: View {
     @Query(sort: [SortDescriptor(\Favorite.createdAt, order: .reverse)]) private var favorites: [Favorite]
     @Query(filter: #Predicate<VerseNote> { $0.highlightColor != "" }) private var highlights: [VerseNote]
     @AppStorage(AppStorageKey.favoritesSortOrder) private var sortOrder: SortOrder = .recent
+    @AppStorage(AppStorageKey.flashcardsNewPerDay) private var newPerDay: FlashcardNewPerDay = .five
 
     /// Not saved, so Saved Verses always opens on Favorites.
     @State private var shownList: SavedList = .favorites
@@ -213,17 +214,30 @@ struct FavoritesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Practice as Flashcards")
                             .font(.headline)
-                        Text("Memorize your \(countSubtitle)")
+                        Text(flashcardsSubtitle)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "rectangle.on.rectangle.angled")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(FlashcardMetrics.tint)
                 }
             }
         }
         .listRowBackground(HeroCardListRowBackground())
+    }
+
+    /// What's due once some verses have been practiced; until then, an invitation.
+    private var flashcardsSubtitle: String {
+        let counts = FlashcardDeck.counts(for: favorites.map { FlashcardDeck.Entry($0) }, newPerDay: newPerDay.limit)
+        guard counts.new < counts.total else { return "Memorize your \(countSubtitle)" }
+        if counts.due > 0 {
+            return counts.due == 1 ? "1 verse due for review" : "\(counts.due.formatted()) verses due for review"
+        }
+        if counts.newToday > 0 {
+            return counts.newToday == 1 ? "All caught up · 1 new verse today" : "All caught up · \(counts.newToday.formatted()) new verses today"
+        }
+        return "All caught up"
     }
 
     @ToolbarContentBuilder
@@ -254,8 +268,12 @@ struct FavoritesView: View {
             openInBibleTab(favorite)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(favorite.reference)
-                    .font(.headline)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(favorite.reference)
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    FlashcardStageBadge(favorite: favorite)
+                }
                 Text(favorite.currentVerseText)
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -308,6 +326,7 @@ struct FavoritesView: View {
         ) {
             Label("Share", systemImage: "square.and.arrow.up")
         }
+        FlashcardVerseMenu(favorite: favorite)
         Divider()
         Button("Remove Favorite", systemImage: "heart.slash", role: .destructive) { remove([favorite]) }
     }

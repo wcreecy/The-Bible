@@ -31,7 +31,8 @@ enum AppSettingsReset {
             "prayerSessionSeconds": 0,
             "mindfulSessionStartDate": 0.0,
             AppStorageKey.exploreTriedTopics: "",
-            AppStorageKey.exploreHomeCardAsked: ""
+            AppStorageKey.exploreHomeCardAsked: "",
+            AppStorageKey.flashcardsHasSwiped: false
         ]
     }
 

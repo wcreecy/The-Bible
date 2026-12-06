@@ -50,6 +50,20 @@ struct FlashcardSchedulerTests {
     }
 
     @Test
+    func extraPracticeBeforeADueDateKeepsTheSchedule() {
+        let notDue = FlashcardMemory(level: 4, dueAt: now.addingTimeInterval(86_400 * 10), practicedAt: now.addingTimeInterval(-86_400))
+        let known = FlashcardScheduler.next(after: notDue, grade: .gotIt, now: now, calendar: calendar)
+        #expect(known.level == 4)
+        #expect(known.dueAt == notDue.dueAt)
+        #expect(known.practicedAt == now)
+
+        // Missing it still shows it needs review.
+        let missed = FlashcardScheduler.next(after: notDue, grade: .again, now: now, calendar: calendar)
+        #expect(missed.level == 0)
+        #expect(missed.dueAt == days(after: now, 1))
+    }
+
+    @Test
     func newVersesAreNeverDueAndPracticedOnesAreDueOnTheirDay() {
         #expect(!FlashcardScheduler.isDue(.new, now: now))
         #expect(FlashcardScheduler.isDue(FlashcardMemory(level: 1, dueAt: now, practicedAt: now), now: now))
@@ -82,9 +96,19 @@ struct FlashcardTextTests {
     }
 
     @Test
-    func aShortVerseStillHidesItsLongestWord() {
-        let words = FlashcardText.words("Jesus wept.")
-        #expect(FlashcardText.hiddenWordIndices(in: words, amount: .fewer) == [0])
+    func eachSessionHidesDifferentWordsButASessionKeepsItsOwn() {
+        let words = FlashcardText.words(verse)
+        let first = FlashcardText.hiddenWordIndices(in: words, amount: .some, seed: 41)
+        #expect(first == FlashcardText.hiddenWordIndices(in: words, amount: .some, seed: 41))
+
+        let sessions = Set((1...20).map { FlashcardText.hiddenWordIndices(in: words, amount: .some, seed: $0) })
+        #expect(sessions.count > 5)
+    }
+
+    @Test
+    func aVerseOfShortWordsStillHidesOne() {
+        let words = FlashcardText.words("I am he.")
+        #expect(FlashcardText.hiddenWordIndices(in: words, amount: .fewer).count == 1)
     }
 
     @Test
@@ -106,7 +130,7 @@ struct FlashcardTextTests {
     func missedWordsAreMarked() {
         let check = FlashcardText.check(typed: "The LORD is shepherd I shall not want", against: "The LORD is my shepherd; I shall not want.")
         #expect(check.missedWordIndices == [3])
-        #expect(!check.isCorrect)
+        #expect(check.score < 1)
     }
 
     @Test
@@ -186,7 +210,7 @@ struct FlashcardSessionTests {
     }
 
     @Test
-    func aHintMeansThecardNeededHelp() {
+    func aHintMeansTheCardNeededHelp() {
         let session = session([1])
         let known = FlashcardMemory(level: 3, dueAt: now, practicedAt: now)
         session.useHint()
@@ -210,6 +234,24 @@ struct FlashcardSessionTests {
         #expect(session.finished.isEmpty)
         #expect(session.outcomes.isEmpty)
         #expect(!session.canUndo)
+    }
+
+    @Test
+    func undoKnowsWhichGradeItTakesBack() {
+        let session = session([1, 2])
+        #expect(session.lastGradeWasGotIt == nil)
+        session.grade(gotIt: false, memory: .new, now: now)
+        #expect(session.lastGradeWasGotIt == false)
+        session.grade(gotIt: true, memory: .new, now: now)
+        #expect(session.lastGradeWasGotIt == true)
+    }
+
+    @Test
+    func aSessionRemembersItsCardsForAReplay() {
+        let session = session([1, 2, 3])
+        session.grade(gotIt: true, memory: .new, now: now)
+        session.grade(gotIt: false, memory: .new, now: now)
+        #expect(session.cards.map(\.id) == [1, 2, 3])
     }
 
     @Test
@@ -260,6 +302,16 @@ struct FlashcardDeckTests {
     }
 
     @Test
+    func memorizedTakesOnlyMemorizedVerses() {
+        let entries = [
+            entry(1, due: 86_400, level: FlashcardScheduler.memorizedLevel),
+            entry(2, due: 86_400, level: 1),
+            entry(3, due: nil)
+        ]
+        #expect(FlashcardDeck.select(from: entries, filter: .memorized, limit: nil, now: now) == [1])
+    }
+
+    @Test
     func recentlySavedTakesTheNewest() {
         let entries = (0..<15).map { entry($0, due: nil, savedDaysAgo: Double($0)) }
         let ids = FlashcardDeck.select(from: entries, filter: .recentlySaved, limit: nil, now: now)
@@ -274,7 +326,7 @@ struct FlashcardDeckTests {
             entry(3, due: nil)
         ]
         let counts = FlashcardDeck.counts(for: entries, now: now)
-        #expect(counts == FlashcardDeck.Counts(due: 1, new: 1, memorized: 1, nextDue: nil))
+        #expect(counts == FlashcardDeck.Counts(total: 3, due: 1, new: 1, newToday: 1, memorized: 1, nextDue: nil))
 
         let caughtUp = FlashcardDeck.counts(for: [entries[1]], now: now)
         #expect(caughtUp.nextDue == now.addingTimeInterval(86_400))
@@ -306,6 +358,7 @@ struct FlashcardPersistenceTests {
         let favorite = Favorite(bookName: "John", chapterNumber: 3, verseNumber: 16, verseText: "For God so loved")
         let memory = FlashcardMemory(level: 3, dueAt: now.addingTimeInterval(86_400), practicedAt: now)
         favorite.memory = memory
+        favorite.memorySkipped = true
         source.insert(favorite)
         source.insert(Favorite(bookName: "Psalms", chapterNumber: 23, verseNumber: 1, verseText: "The LORD"))
         try source.save()
@@ -316,7 +369,12 @@ struct FlashcardPersistenceTests {
         _ = try AppBackupRestorer.restore(backup, in: destination, plans: plans)
 
         let restored = try destination.fetch(FetchDescriptor<Favorite>())
-        #expect(restored.first { $0.bookName == "John" }?.memory == memory)
+        // A record without a start date restores with its practice date as the start.
+        var restoredMemory = memory
+        restoredMemory.startedAt = memory.startedAt ?? memory.practicedAt
+        #expect(restored.first { $0.bookName == "John" }?.memory == restoredMemory)
+        #expect(restored.first { $0.bookName == "John" }?.memorySkipped == true)
+        #expect(restored.first { $0.bookName == "Psalms" }?.memorySkipped == false)
         #expect(restored.first { $0.bookName == "Psalms" }?.memory == .new)
     }
 
@@ -345,5 +403,118 @@ struct FlashcardPersistenceTests {
         #expect(remaining.count == 1)
         #expect(remaining.first?.createdAt == older.createdAt)
         #expect(remaining.first?.memory == practiced)
+    }
+}
+
+@MainActor
+struct FlashcardDailyLimitTests {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }()
+    /// 2026-12-06 18:30 UTC.
+    private let now = Date(timeIntervalSince1970: 1_796_581_800)
+
+    private func newEntry(_ id: Int) -> FlashcardDeck.Entry<Int> {
+        .init(id: id, memory: .new, savedAt: now.addingTimeInterval(-Double(id) * 60), bookName: "John")
+    }
+
+    /// Practiced for the first time today, and not due again until tomorrow.
+    private func startedToday(_ id: Int) -> FlashcardDeck.Entry<Int> {
+        let memory = FlashcardMemory(level: 1, dueAt: now.addingTimeInterval(86_400), practicedAt: now, startedAt: now)
+        return .init(id: id, memory: memory, savedAt: now, bookName: "John")
+    }
+
+    @Test
+    func dueAndNewStartsOnlyTodaysShareOfNewVerses() {
+        let entries = (1...10).map(newEntry) + [startedToday(100), startedToday(101)]
+        let ids = FlashcardDeck.select(from: entries, filter: .due, limit: nil, newPerDay: 5, now: now, calendar: calendar)
+        // Five a day, two already started.
+        #expect(ids.count == 3)
+
+        let counts = FlashcardDeck.counts(for: entries, newPerDay: 5, now: now, calendar: calendar)
+        #expect(counts.new == 10)
+        #expect(counts.newToday == 3)
+        #expect(counts.hasWorkToday)
+    }
+
+    @Test
+    func noLimitStartsEveryNewVerse() {
+        let entries = (1...10).map(newEntry)
+        #expect(FlashcardDeck.select(from: entries, filter: .due, limit: nil, newPerDay: nil, now: now).count == 10)
+    }
+
+    @Test
+    func otherDecksIgnoreTheDailyLimit() {
+        let entries = (1...10).map(newEntry)
+        #expect(FlashcardDeck.select(from: entries, filter: .all, limit: nil, newPerDay: 3, now: now).count == 10)
+    }
+
+    @Test
+    func aVerseRemembersWhenItWasFirstPracticed() {
+        let first = FlashcardScheduler.next(after: .new, grade: .gotIt, now: now, calendar: calendar)
+        #expect(first.startedAt == now)
+        let later = FlashcardScheduler.next(after: first, grade: .again, now: now.addingTimeInterval(86_400 * 5), calendar: calendar)
+        #expect(later.startedAt == now)
+    }
+
+    @Test
+    func skippedVersesNeverComeUpOrCount() {
+        var skipped = newEntry(1)
+        skipped.isSkipped = true
+        let entries = [skipped, newEntry(2)]
+
+        #expect(FlashcardDeck.select(from: entries, filter: .all, limit: nil, now: now) == [2])
+        let counts = FlashcardDeck.counts(for: entries, now: now)
+        #expect(counts.total == 1)
+        #expect(counts.skipped == 1)
+        #expect(counts.new == 1)
+    }
+
+    @Test
+    func markingMemorizedSchedulesAMonthOut() {
+        let marked = FlashcardScheduler.markedMemorized(.new, now: now, calendar: calendar)
+        #expect(FlashcardScheduler.stage(of: marked) == .memorized)
+        let expected = calendar.date(byAdding: .day, value: FlashcardScheduler.intervals[FlashcardScheduler.memorizedLevel], to: calendar.startOfDay(for: now))
+        #expect(marked.dueAt == expected)
+    }
+
+    @Test
+    func nextReviewsReadInDays() {
+        let today = calendar.startOfDay(for: now)
+        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today)! }
+        #expect(FlashcardScheduler.nextReviewText(for: day(0), now: now, calendar: calendar) == "Due now")
+        #expect(FlashcardScheduler.nextReviewText(for: day(1), now: now, calendar: calendar) == "Tomorrow")
+        #expect(FlashcardScheduler.nextReviewText(for: day(7), now: now, calendar: calendar) == "In 7 days")
+    }
+
+    @Test
+    func theSnapshotCountsWhatIsDueByAGivenTime() throws {
+        let snapshot = FlashcardReviewSnapshot(dueDates: [now.addingTimeInterval(86_400), now.addingTimeInterval(-60)], newToday: 2)
+        #expect(snapshot.dueCount(at: now) == 1)
+        #expect(snapshot.dueCount(at: now.addingTimeInterval(86_400 * 2)) == 2)
+
+        let defaults = try #require(UserDefaults(suiteName: "FlashcardSnapshot-\(UUID().uuidString)"))
+        snapshot.save(to: defaults)
+        #expect(FlashcardReviewSnapshot.load(from: defaults) == snapshot)
+    }
+}
+
+@MainActor
+struct FlashcardBlankRevealTests {
+    @Test
+    func anyBlankCanBeFilledOnceAndCountsAsAHint() {
+        let session = FlashcardSession(cards: [.init(id: 1, mode: .blanks)])
+        session.revealBlank(7)
+        session.revealBlank(2)
+        session.revealBlank(7)
+
+        #expect(session.revealedBlanks == [2, 7])
+        #expect(session.hintsUsed == 2)
+
+        session.grade(gotIt: true, memory: .new)
+        #expect(session.revealedBlanks.isEmpty)
+        #expect(session.neededPractice == [1])
     }
 }

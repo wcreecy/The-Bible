@@ -27,14 +27,15 @@ enum SwiftDataDeduplicator {
         context.saveLoggingErrors()
     }
 
-    /// Keeps the earliest favorite for each verse.
+    /// Keeps the earliest favorite for each verse, with the flashcard progress of whichever
+    /// copy was practiced most recently.
     private static func dedupeFavorites(in context: ModelContext) -> Bool {
         let descriptor = FetchDescriptor<Favorite>(
             sortBy: [SortDescriptor(\Favorite.createdAt, order: .forward)]
         )
         guard let favorites = try? context.fetch(descriptor), favorites.count > 1 else { return false }
 
-        var seen = Set<VerseKey>()
+        var kept: [VerseKey: Favorite] = [:]
         var removed = false
         for favorite in favorites {
             let key = VerseKey(
@@ -42,9 +43,14 @@ enum SwiftDataDeduplicator {
                 chapterNumber: favorite.chapterNumber,
                 verseNumber: favorite.verseNumber
             )
-            if !seen.insert(key).inserted {
+            if let original = kept[key] {
+                let memory = FlashcardScheduler.newer(original.memory, favorite.memory)
+                if memory != original.memory { original.memory = memory }
+                if favorite.memorySkipped && !original.memorySkipped { original.memorySkipped = true }
                 context.delete(favorite)
                 removed = true
+            } else {
+                kept[key] = favorite
             }
         }
         return removed

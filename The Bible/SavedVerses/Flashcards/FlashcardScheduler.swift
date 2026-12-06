@@ -5,6 +5,8 @@ nonisolated struct FlashcardMemory: Equatable, Sendable {
     var level: Int = 0
     var dueAt: Date?
     var practicedAt: Date?
+    /// When it was first practiced.
+    var startedAt: Date?
 
     static let new = FlashcardMemory()
 
@@ -58,12 +60,20 @@ nonisolated enum FlashcardScheduler {
         return (memory.dueAt ?? .distantPast) <= now
     }
 
+    /// A verse practiced before it's due is extra practice: knowing it leaves its schedule
+    /// alone, so practicing often doesn't push its next review further out. Missing it still
+    /// starts it over, since that shows it needs review.
     static func next(
         after memory: FlashcardMemory,
         grade: FlashcardGrade,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> FlashcardMemory {
+        if !memory.isNew, !isDue(memory, now: now), grade != .again {
+            var practiced = memory
+            practiced.practicedAt = now
+            return practiced
+        }
         let level: Int
         let days: Int
         switch grade {
@@ -79,7 +89,31 @@ nonisolated enum FlashcardScheduler {
         }
         let today = calendar.startOfDay(for: now)
         let due = calendar.date(byAdding: .day, value: days, to: today) ?? now.addingTimeInterval(TimeInterval(days) * 86_400)
-        return FlashcardMemory(level: level, dueAt: due, practicedAt: now)
+        return FlashcardMemory(level: level, dueAt: due, practicedAt: now, startedAt: memory.startedAt ?? now)
+    }
+
+    /// A verse someone already knows by heart, marked from Saved Verses: memorized, with its
+    /// next review a month out.
+    static func markedMemorized(
+        _ memory: FlashcardMemory,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> FlashcardMemory {
+        let level = max(memory.level, memorizedLevel)
+        let due = calendar.date(byAdding: .day, value: intervals[level], to: calendar.startOfDay(for: now))
+        return FlashcardMemory(level: level, dueAt: due, practicedAt: now, startedAt: memory.startedAt ?? now)
+    }
+
+    /// When a verse comes back, in whole days: "Tomorrow", "In 3 days", or past a few weeks
+    /// a date. Reviews fall due at the start of a day, so days, not hours, are what matter.
+    static func nextReviewText(for due: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: due)).day ?? 0
+        switch days {
+        case ..<1: return String(localized: "Due now")
+        case 1: return String(localized: "Tomorrow")
+        case 2...21: return String(localized: "In \(days) days")
+        default: return due.formatted(.dateTime.month(.abbreviated).day())
+        }
     }
 
     /// Of two copies of one verse's progress, the one practiced most recently.
@@ -90,11 +124,14 @@ nonisolated enum FlashcardScheduler {
 
 extension Favorite {
     var memory: FlashcardMemory {
-        get { FlashcardMemory(level: memoryLevel, dueAt: memoryDueAt, practicedAt: memoryPracticedAt) }
+        get {
+            FlashcardMemory(level: memoryLevel, dueAt: memoryDueAt, practicedAt: memoryPracticedAt, startedAt: memoryStartedAt)
+        }
         set {
             memoryLevel = newValue.level
             memoryDueAt = newValue.dueAt
             memoryPracticedAt = newValue.practicedAt
+            memoryStartedAt = newValue.startedAt
         }
     }
 }

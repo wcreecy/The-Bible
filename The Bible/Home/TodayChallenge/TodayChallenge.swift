@@ -25,6 +25,13 @@ struct TodayChallenge: Identifiable, Codable, Equatable {
     var planID: String? = nil
     var planDay: Int? = nil
 
+    /// Set for the "review your due verses" task, which opens Flashcards. It's a `.reflection`
+    /// underneath, as a new kind would stop older versions reading the synced tasks; they
+    /// show it as a task to check off by hand.
+    var flashcardReview: Bool? = nil
+
     /// The monthly "start a reading plan" suggestion: a plan without a day.
     var isStartReadingPlan: Bool { planID != nil && planDay == nil }
+
+    var isFlashcardReview: Bool { flashcardReview == true }
 }
