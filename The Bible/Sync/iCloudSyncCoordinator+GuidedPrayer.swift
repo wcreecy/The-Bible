@@ -7,15 +7,16 @@ import Foundation
 /// - `prayerRemindersSyncV1`: JSON `PrayerRemindersDocument`. Copies merge reminder by
 ///   reminder (see `PrayerRemindersDocument.merged`), so the newest edit wins and deletions
 ///   stick. Whether reminders go off on a device stays with that device.
-/// - `prayThroughSelection` (JSON `PrayThroughSelection`) and `guidedPrayerPresets` (Bool):
-///   what a guided session prays through, and whether presets open the prayer screen. The
-///   most recent change wins, by timestamp.
+/// - `prayThroughSelection` (JSON `PrayThroughSelection`), `guidedPrayerPresets` (Bool), and
+///   `prayerSessionTimeToListen` (Bool): what a guided session prays through, whether presets
+///   open the prayer screen, and whether it has a quiet page before Amen. The most recent
+///   change wins, by timestamp.
 ///
 /// None of these are cleared by a stats reset.
 @MainActor
 extension iCloudSyncCoordinator {
     static var guidedPrayerPreferenceKeys: [String] {
-        [AppStorageKey.prayThroughSelection, AppStorageKey.guidedPrayerPresets]
+        [AppStorageKey.prayThroughSelection, AppStorageKey.guidedPrayerPresets, AppStorageKey.prayerSessionTimeToListen]
     }
 
     static var guidedPrayerKeys: [String] {

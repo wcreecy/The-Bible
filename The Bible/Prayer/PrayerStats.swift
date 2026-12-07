@@ -235,6 +235,23 @@ final class PrayerStatsStore {
         loadContributions().mapValues { devices in devices.values.reduce(0) { $0 + max(0, $1) } }
     }
 
+    /// Seconds this device recorded on `date`'s day and the days after it. Read as a prayer
+    /// starts and again as it ends, the difference is the time the prayer counted, timer and
+    /// untimed alike, exactly as Stats has it.
+    func deviceSeconds(onOrAfter date: Date) -> Int {
+        let firstDay = BibleStatsStore.isoDateString(date, calendar: calendar)
+        let device = BibleStatsStore.shared.installationID
+        // ISO dates sort as strings.
+        return loadContributions()
+            .filter { $0.key >= firstDay }
+            .reduce(0) { $0 + max(0, $1.value[device] ?? 0) }
+    }
+
+    /// Seconds recorded today on every device, as Stats shows it.
+    func secondsToday(now: Date = Date()) -> Int {
+        dailySeconds()[BibleStatsStore.isoDateString(now, calendar: calendar), default: 0]
+    }
+
     /// Every recorded second, including archived days.
     var allTimeSeconds: Int {
         dailySeconds().values.reduce(0, +) + (history.loadArchive()?.totalSeconds ?? 0)

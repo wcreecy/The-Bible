@@ -108,6 +108,12 @@ struct NotesListSectionTests {
     }
 
     @Test
+    func prayerNotesGetTheirOwnTypeSection() {
+        let byType = library([], [userNote(title: "Prayer · Dec 7", category: .prayer), userNote(title: "Journal")], sort: .tag)
+        #expect(headings(byType) == ["Notes", "Prayer Notes"])
+    }
+
+    @Test
     func highlightsWithoutNotesStayOutOfNotes() {
         let notes = library(
             [

@@ -10,7 +10,7 @@ struct UserNotePrefill: Identifiable {
     let passageReference: String
 }
 
-/// Adds or edits a personal, sermon, or Chapter Insights note that isn't attached to a verse.
+/// Adds or edits a personal, sermon, prayer, or Chapter Insights note that isn't attached to a verse.
 @MainActor
 struct UserNoteEditorView: View {
     @Environment(\.dismiss) private var dismiss
@@ -96,8 +96,19 @@ struct UserNoteEditorView: View {
                         sermonDetails
                     }
 
-                    TipView(ScriptureLinksTip())
-                    TipView(CustomNoteTagsTip())
+                    if selectedCategory == .prayer {
+                        // An invitation rather than a claim: not every prayer brings a word.
+                        Text("What did you sense, hear, or want to remember?")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    // Not in a prayer note, written right after praying, where they'd crowd the page.
+                    if selectedCategory != .prayer {
+                        TipView(ScriptureLinksTip())
+                        TipView(CustomNoteTagsTip())
+                    }
 
                     if let passageExcerpt {
                         NotePassageAnchor(excerpt: passageExcerpt)
@@ -172,7 +183,16 @@ struct UserNoteEditorView: View {
 
     private var sermonControls: some View {
         HStack {
-            if isSermon {
+            if selectedCategory == .prayer {
+                // A prayer note stays one; sermon details don't apply.
+                Label("Prayer Note", systemImage: "hands.sparkles")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(existingNote == nil ? "New note" : "Editing")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if isSermon {
                 Spacer()
                 Button("Remove Sermon Details") {
                     selectedCategory = .personal

@@ -27,7 +27,7 @@ struct PrayerListenPage: View {
                 Text("“Be still, and know that I am God.”")
                     .font(.title2.italic())
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Psalm 46:10")
+                Text("Psalms 46:10")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.6))
             }

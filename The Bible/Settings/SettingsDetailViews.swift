@@ -44,6 +44,7 @@ struct SettingsDailyGoalDetailView: View {
 struct SettingsTimerDetailView: View {
     var body: some View {
         SettingsDetailForm(title: "Prayer Timer") {
+            SettingsGuidedPrayerSection()
             SettingsTimerSection()
             SettingsPrayerTimerAccessSection()
         }

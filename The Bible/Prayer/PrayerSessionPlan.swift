@@ -276,12 +276,14 @@ struct PrayerSessionPlan: Identifiable {
         var answeredIDs: Set<String>
         /// Pray Once topics the person chose to keep praying for.
         var keptIDs: Set<String> = []
-        /// Topic pages reached, for the summary's "Did you pray for these?"
+        /// Topic pages reached, which count as prayed for when the session ends.
         var viewedIDs: Set<String> = []
         /// Each topic's verse, by topic identifier.
         var verses: [String: String]
         var startedAt: Date
         var startedWithTimer: Bool
+        /// This device's prayer time on record as the session began; see `PrayerSessionProgress`.
+        var prayerSecondsAtStart = 0
         /// The same scene, in the same light, comes back with the session.
         var scene: PrayerScene
         var timeOfDay: PrayerTimeOfDay

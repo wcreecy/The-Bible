@@ -28,6 +28,37 @@ struct MultiDeviceSyncTests {
         #expect(tablet.cloudPayload().entries.first?.successfulReviews == 1)
     }
 
+    /// Turning off Time to Listen on one device turns it off on the others, and a later
+    /// change on another device wins over it.
+    @Test
+    func timeToListenFollowsTheMostRecentChange() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        let key = AppStorageKey.prayerSessionTimeToListen
+
+        func set(_ isOn: Bool, on device: SimulatedDevice) {
+            device.run {
+                SyncStorage.defaults.set(isOn, forKey: key)
+                iCloudSyncCoordinator.shared.writeLocalTimestampNow(for: key)
+                iCloudSyncCoordinator.shared.mirrorLocalKeyToKVS(key)
+            }
+        }
+        func value(on device: SimulatedDevice) -> Bool? {
+            device.run { SyncStorage.defaults.object(forKey: key) as? Bool }
+        }
+
+        set(false, on: phone)
+        #expect(iCloud.settle() != nil)
+        #expect(value(on: tablet) == false)
+
+        Thread.sleep(forTimeInterval: 0.01)
+        set(true, on: tablet)
+        #expect(iCloud.settle() != nil)
+        #expect(value(on: phone) == true)
+    }
+
     // MARK: - Helpers
 
     private func read(_ seconds: Int, of book: String = "John", on device: SimulatedDevice) {

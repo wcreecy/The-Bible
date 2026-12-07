@@ -86,7 +86,7 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .verseOfTheDay:
             ["Old Testament", "New Testament", "Book", "Favorites", "Auto-Refresh", "Refresh Times", "Verse Notifications"]
         case .prayerTimer:
-            ["Timer Sound", "Alarms", "Live Activities", "Mindful Minutes", "Health"]
+            ["Timer Sound", "Time to Listen", "Alarms", "Live Activities", "Mindful Minutes", "Health", "Guided Prayer", "Be Still"]
         case .prayerReminders:
             ["Reminders", "Guided Prayer", "Schedule", "Prayer Time"]
         case .prayerPrivacy:

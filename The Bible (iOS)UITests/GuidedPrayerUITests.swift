@@ -1,7 +1,7 @@
 import XCTest
 
 /// The guided prayer session from start to summary: the Next Guided Prayer row on Home's card, the setup sheet,
-/// Prayed · Next, Skip, Amen, and Done. Uses the starter prayer, which needs no saved topics,
+/// Next through the pages, Amen, and Done. Uses the starter prayer, which needs no saved topics,
 /// so the test doesn't depend on (or change) what's in the simulator's prayer list.
 final class GuidedPrayerUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -18,6 +18,7 @@ final class GuidedPrayerUITests: XCTestCase {
 
     @MainActor
     func testStarterSessionRunsFromBeginToSummary() throws {
+        app.launchArguments += ["-prayerSessionTimeToListen", "NO"]
         app.launch()
         try openSetupFromHomeCard()
 
@@ -30,28 +31,65 @@ final class GuidedPrayerUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["prayerTimerSetupSummary"].label, "4 topics")
         app.buttons["prayerTimerSetupStartButton"].press(forDuration: 1.5)
 
-        // Welcome, then the first topic.
-        let next = app.buttons["Next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 8))
-        next.tap()
+        // The arrow moves from the welcome page through the 4 topics, then Amen on the closing.
+        try goThroughPages(topicCount: 4)
 
-        // Every topic page has its own buttons; the first is on Gratitude, the second on Confession.
-        let prayedNext = app.buttons.matching(identifier: "prayerSessionPrayedNextButton")
-        let skip = app.buttons.matching(identifier: "prayerSessionSkipButton")
-        XCTAssertTrue(prayedNext.element(boundBy: 0).waitForExistence(timeout: 5))
-        XCTAssertEqual(prayedNext.count, 4, "Each of the 4 starter topics has Prayed · Next.")
-        prayedNext.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Prayed"].waitForExistence(timeout: 5), "Marking a topic shows its Prayed badge.")
-        skip.element(boundBy: 1).tap()
-
-        let amen = app.buttons["prayerSessionAmenButton"]
-        XCTAssertTrue(amen.waitForExistence(timeout: 5))
-        amen.tap()
-
-        // Only the topic marked Prayed · Next counts; Skip never marks.
-        XCTAssertTrue(app.staticTexts["You prayed for 1 topic"].waitForExistence(timeout: 5))
+        // Every topic reached counts; there's nothing to confirm.
+        XCTAssertTrue(app.staticTexts["Amen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(summaryLine.label.hasSuffix("· 4 topics"), summaryLine.label)
+        XCTAssertFalse(app.staticTexts["Up Next When You Pray"].exists, "The starter prayer has no list to preview.")
         let done = app.buttons["prayerSessionDoneButton"]
         XCTAssertTrue(done.exists)
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "Done closes the prayer screen.")
+    }
+
+    /// With saved topics, reaching them counts them, and a Pray Once topic is archived with
+    /// the choice to keep it.
+    @MainActor
+    func testReachedTopicsCountAndPrayOnceCanBeKept() throws {
+        app.launchArguments += ["-UITestPrayerTopics", "-prayerSessionTimeToListen", "YES"]
+        app.launch()
+        try openSetupFromHomeCard()
+
+        let starterToggle = app.switches["prayerSetupStarterToggle"]
+        XCTAssertTrue(starterToggle.waitForExistence(timeout: 5))
+        if starterToggle.value as? String == "1" {
+            starterToggle.switches.firstMatch.tap()
+        }
+        app.buttons["prayerTimerSetupStartButton"].press(forDuration: 1.5)
+
+        // The welcome page lists what this prayer holds.
+        let upcoming = app.descendants(matching: .any)["prayerSessionUpcomingTopics"]
+        XCTAssertTrue(upcoming.waitForExistence(timeout: 8))
+        XCTAssertTrue(upcoming.label.contains("UI Test Topic") && upcoming.label.contains("UI Test Pray Once"), upcoming.label)
+
+        try goThroughPages(topicCount: 2, includeListen: true)
+
+        XCTAssertTrue(app.staticTexts["Amen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(summaryLine.label.hasSuffix("· 2 topics"), summaryLine.label)
+        let prayed = app.descendants(matching: .any)["prayerSessionPrayedList"]
+        XCTAssertTrue(prayed.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "UI Test Topic")).firstMatch.exists,
+                      "The topics prayed for are listed.")
+        XCTAssertTrue(app.staticTexts["Up Next When You Pray"].exists, "Suggested shows what comes up next.")
+        let keep = app.buttons["Keep Praying"]
+        XCTAssertTrue(keep.exists)
+        keep.tap()
+        XCTAssertTrue(app.buttons["Kept"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Answered")).firstMatch.exists,
+                       "The wrap-up doesn't ask about answered prayers.")
+
+        // New Prayer Note saves a prayer note, and the page then says so.
+        app.buttons["prayerSessionWriteButton"].tap()
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["What did you sense, hear, or want to remember?"].exists)
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("Be still.")
+        save.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["prayerSessionReflectionSaved"].waitForExistence(timeout: 5))
+
+        let done = app.buttons["prayerSessionDoneButton"]
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 5), "Done closes the prayer screen.")
     }
@@ -74,6 +112,61 @@ final class GuidedPrayerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["prayerSessionDoneButton"].waitForExistence(timeout: 2),
                        "Nothing was reached, so there's nothing to wrap up.")
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+    }
+
+    /// From the welcome page, taps the arrow through every topic and, when enabled, the Be Still
+    /// page to the closing page, then Amen. The arrow's "Page N of M" checks each step.
+    @MainActor
+    private func goThroughPages(topicCount: Int, includeListen: Bool = false) throws {
+        // Welcome, the topics, optional Be Still page, and the closing.
+        let pageCount = topicCount + (includeListen ? 3 : 2)
+        let arrow = app.buttons["prayerSessionNextButton"]
+        XCTAssertTrue(arrow.waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForValue("Page 1 of \(pageCount)", of: arrow))
+        for page in 1...topicCount {
+            // The arrow ignores taps until the last scroll settles, which takes longer with
+            // larger text, so a tap that lands too soon is tried again, as a person would.
+            let next = "Page \(page + 1) of \(pageCount)"
+            var tries = 0
+            repeat {
+                arrow.tap()
+                tries += 1
+            } while !waitForValue(next, of: arrow, timeout: 2) && tries < 4
+            XCTAssertEqual(arrow.value as? String, next, "The arrow moves on to the next page.")
+        }
+
+        if includeListen {
+            // The last topic leads to Be Still, where the arrow waits a moment before appearing.
+            let listen = app.descendants(matching: .any)["prayerSessionListenPage"]
+            var listenTries = 0
+            repeat {
+                if arrow.exists { arrow.tap() }
+                listenTries += 1
+            } while !arrow.waitForNonExistence(timeout: 2) && listenTries < 4
+            XCTAssertTrue(listen.exists, "Be Still comes after the last topic.")
+            XCTAssertTrue(arrow.waitForExistence(timeout: 15), "The arrow comes back after a moment of stillness.")
+            XCTAssertEqual(arrow.value as? String, "Page \(topicCount + 2) of \(pageCount)")
+        }
+        // The last page before closing leads there, where Amen replaces the arrow.
+        var tries = 0
+        repeat {
+            if arrow.exists { arrow.tap() }
+            tries += 1
+        } while !arrow.waitForNonExistence(timeout: 2) && tries < 4
+        XCTAssertFalse(arrow.exists, "The closing page has Amen instead of the arrow.")
+        let amen = app.buttons["prayerSessionAmenButton"]
+        XCTAssertTrue(amen.waitForExistence(timeout: 5))
+        amen.tap()
+    }
+
+    private func waitForValue(_ value: String, of element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+        return XCTWaiter.wait(for: [matches], timeout: timeout) == .completed
+    }
+
+    /// "12 minutes in prayer · 5 topics" under Amen.
+    private var summaryLine: XCUIElement {
+        app.staticTexts["prayerSessionSummaryLine"]
     }
 
     /// Scrolls Home to the timer card and opens the guided setup sheet from its "Next Guided

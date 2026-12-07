@@ -221,6 +221,7 @@ struct The_Bible__iOS_App: App {
                     for: AppSchema.schema,
                     configurations: testConfig
                 )
+                UITestSupport.seedTestLibrary(in: container.mainContext)
                 return (container, .inMemory)
             } catch {
                 fatalError("Could not create the UI test ModelContainer: \(error)")

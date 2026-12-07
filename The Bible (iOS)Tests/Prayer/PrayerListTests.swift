@@ -157,20 +157,7 @@ struct PrayerSessionBuilderTests {
         #expect(picked.allSatisfy { $0.isPinned })
     }
 
-    @Test func summaryAsksOnlyAboutViewedTopicsThatWerentMarked() throws {
-        let context = try makeContext()
-        let marked = topic("Marked", in: context)
-        let viewed = topic("Viewed", in: context)
-        let unseen = topic("Unseen", in: context)
-        let unmarked = PrayerSessionWrapUp.unmarked(
-            [marked, viewed, unseen],
-            viewed: [marked.identifier, viewed.identifier],
-            prayed: [marked.identifier]
-        )
-        #expect(unmarked.map(\.title) == ["Viewed"])
-    }
-
-    @Test func summaryShowsOnceATopicIsReachedEvenWithNothingMarked() {
+    @Test func summaryShowsOnceATopicIsReached() {
         #expect(!PrayerSessionWrapUp.showsSummary(prayed: [], viewed: []))
         #expect(PrayerSessionWrapUp.showsSummary(prayed: [], viewed: ["a"]))
         #expect(PrayerSessionWrapUp.showsSummary(prayed: ["a"], viewed: []))

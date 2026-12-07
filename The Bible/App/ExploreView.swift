@@ -652,6 +652,11 @@ extension ExploreSection {
                 detail: "A note with the speaker, the church or location, and the date. Choose Sermon Note from +."
             ),
             ExploreDetailRow(
+                systemImage: "hands.sparkles",
+                title: "Prayer Notes",
+                detail: "Anything you sensed, heard, or want to remember from prayer. In a guided prayer, choose New Prayer Note from ⋯ or after Amen."
+            ),
+            ExploreDetailRow(
                 systemImage: "highlighter",
                 title: "Verse Notes and Highlights",
                 detail: "In the reader, touch and hold a verse, then tap a color to highlight it or Note to write about it. They're gathered here with the rest."

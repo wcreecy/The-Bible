@@ -129,7 +129,7 @@ struct NotesLibrary {
             return dateSection(for: item.createdAt, now: now, calendar: calendar)
         case .tag:
             return NotesListSection(
-                id: "kind.\(item.isSermon ? "sermon" : item.isScriptureLinked ? "scripture" : "note")",
+                id: "kind.\(item.isSermon ? "sermon" : item.isPrayer ? "prayer" : item.isScriptureLinked ? "scripture" : "note")",
                 title: String(localized: item.smartKindTitle),
                 systemImage: item.smartKindSystemImage,
                 items: []

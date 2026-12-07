@@ -5,6 +5,9 @@ enum NoteCategory: String, CaseIterable, Identifiable {
     case sermon
     case personal
     case scripture
+    /// Written during or after a guided prayer. Earlier versions don't know this value and
+    /// show these as ordinary notes.
+    case prayer
 
     var id: String { rawValue }
 
@@ -13,6 +16,7 @@ enum NoteCategory: String, CaseIterable, Identifiable {
         case .sermon: "Sermon Notes"
         case .personal: "Personal Notes"
         case .scripture: "Scripture Notes"
+        case .prayer: "Prayer Notes"
         }
     }
 
@@ -22,6 +26,7 @@ enum NoteCategory: String, CaseIterable, Identifiable {
         case .sermon: "Sermon"
         case .personal: "Personal"
         case .scripture: "Scripture"
+        case .prayer: "Prayer"
         }
     }
 }

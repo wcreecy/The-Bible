@@ -274,9 +274,15 @@ nonisolated enum AppStorageKey {
     static let guidedBeginMinutes = "guidedBeginMinutes"
     /// Whether the prayer screen hides the countdown, showing only the timer icon.
     static let prayerSessionHidesTimer = "prayerSessionHidesTimer"
+    /// This device only: how many times the prayer screen's arrow has bounced on the welcome
+    /// page to show that the pages scroll. It stops after a few.
+    static let prayerSessionArrowHintCount = "prayerSessionArrowHintCount"
     /// Whether the timer presets and the Today challenge open the prayer screen. On by default;
     /// it only applies once there are prayer topics.
     static let guidedPrayerPresets = "guidedPrayerPresets"
+    /// Whether a guided prayer has a quiet "Be Still" page before the closing. On by default;
+    /// synced like the other guided prayer choices.
+    static let prayerSessionTimeToListen = "prayerSessionTimeToListen"
 
     // Debug
     static let debugForcedStoreMode = "debugForcedStoreMode"

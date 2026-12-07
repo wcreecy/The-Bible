@@ -5,20 +5,20 @@ extension PrayerSessionView {
     // MARK: Pages
 
     var pagesView: some View {
-        ScrollViewReader { proxy in
         ScrollView(.vertical) {
             // Not lazy: snapping needs every page's height, and a session has few pages.
             VStack(spacing: 0) {
                 ForEach(pages) { page in
                     VStack(alignment: .leading, spacing: 28) {
                         pageContent(page)
-                        pageNavigation(for: page, proxy: proxy)
                     }
                         .padding(.horizontal, 28)
                         // Clear of the top bar, so a page taller than the screen doesn't start
                         // under its buttons.
                         .padding(.top, max(96, topBarBottom + 20))
-                        .padding(.bottom, 56)
+                        // Clear of the arrow at the bottom, so a long page's last lines aren't
+                        // under it.
+                        .padding(.bottom, 120)
                         .frame(maxWidth: 640, alignment: .leading)
                         .frame(maxWidth: .infinity)
                         // At least a screen tall; long notes or passages make a page taller.
@@ -38,6 +38,9 @@ extension PrayerSessionView {
             heights: pages.map { pageHeights[$0.id] ?? pageHeight }
         )))
         .scrollPosition(id: $currentPage, anchor: .center)
+        .onScrollPhaseChange { _, phase in
+            withAnimation(.easeInOut(duration: 0.2)) { isScrolling = phase.isScrolling }
+        }
         .ignoresSafeArea()
         // Content fades out as it passes under the top buttons, so they stay readable over
         // moving text. A page at rest starts below the fade, so nothing is dimmed.
@@ -66,53 +69,14 @@ extension PrayerSessionView {
                 withTransaction(transaction) { currentPage = page }
             }
         }
-        }
     }
 
-    func pageNavigation(for page: Page, proxy: ScrollViewProxy) -> some View {
-        let pageIDs = pages.map(\.id)
-        let index = pageIDs.firstIndex(of: page.id) ?? 0
-        return HStack {
-            if index > 0 {
-                Button {
-                    withAnimation { proxy.scrollTo(pageIDs[index - 1], anchor: .top) }
-                } label: {
-                    // Topic pages carry three buttons; on narrower phones drop
-                    // to the chevron alone rather than wrapping the title.
-                    ViewThatFits(in: .horizontal) {
-                        Label("Previous", systemImage: "chevron.up")
-                        Label("Previous", systemImage: "chevron.up")
-                            .labelStyle(.iconOnly)
-                    }
-                }
-            }
-            Spacer()
-            if index + 1 < pageIDs.count {
-                if case .topic(let topic, _) = page {
-                    Button("Skip") {
-                        withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
-                    }
-                    .accessibilityIdentifier("prayerSessionSkipButton")
-                    Button("Prayed · Next") {
-                        markPrayed(topic) {
-                            withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
-                        }
-                    }
-                    .accessibilityIdentifier("prayerSessionPrayedNextButton")
-                } else {
-                    Button {
-                        withAnimation { proxy.scrollTo(pageIDs[index + 1], anchor: .top) }
-                    } label: {
-                        Label("Next", systemImage: "chevron.down")
-                    }
-                }
-            }
+    /// Scrolls to a page's top through `currentPage`, so the page counts as reached and the
+    /// menu acts on its topic. (`ScrollViewProxy.scrollTo` doesn't update the binding.)
+    func goToPage(_ id: String) {
+        withAnimation {
+            withTransaction(\.scrollTargetAnchor, .top) { currentPage = id }
         }
-        .font(.footnote.weight(.medium))
-        .lineLimit(1)
-        .buttonStyle(.glass)
-        .controlSize(.regular)
-        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -122,6 +86,8 @@ extension PrayerSessionView {
             welcomePage
         case .topic(let topic, let index):
             topicPage(topic, index: index)
+        case .listen:
+            PrayerListenPage(isCurrent: currentPage == Page.listen.id)
         case .closing:
             closingPage
         }
@@ -137,14 +103,42 @@ extension PrayerSessionView {
             if let reference = opening?.reference {
                 verseBlock(reference)
             }
-            Label(
-                progress.topics.count == 1 ? "1 topic · scroll to begin" : "\(progress.topics.count) topics · scroll to begin",
-                systemImage: "chevron.down"
-            )
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.white.opacity(0.6))
-            .padding(.top, 12)
+            upcomingTopics
+                .padding(.top, 12)
         }
+    }
+
+    /// The most topics the welcome page names; the rest are counted.
+    static let welcomeTopicLimit = 8
+
+    /// What this prayer holds, before it begins: the start to the summary's "prayed for" list
+    /// after Amen. The arrow below shows the way in.
+    var upcomingTopics: some View {
+        let topics = progress.topics
+        let shown = topics.prefix(Self.welcomeTopicLimit)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("On your heart today:")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.7))
+            ForEach(shown) { topic in
+                // The bullet stays beside the first line, so a wrapped title lines up under itself.
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("•")
+                        .foregroundStyle(.white.opacity(0.6))
+                        .accessibilityHidden(true)
+                    Text(topic.title)
+                        .lineLimit(2)
+                }
+                .font(.body)
+            }
+            if topics.count > shown.count {
+                Text("and \(topics.count - shown.count) more")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("prayerSessionUpcomingTopics")
     }
 
     func topicPage(_ topic: PrayerTopic, index: Int) -> some View {
@@ -236,48 +230,22 @@ extension PrayerSessionView {
         }
     }
 
-    @ViewBuilder
+    /// Only "Answered", once Mark Answered is chosen. How often a topic comes up (Every Time,
+    /// Mondays, Then Archive) isn't shown here: it's noise while praying.
     func statusBadges(for topic: PrayerTopic) -> some View {
         let isAnswered = progress.isAnswered(topic)
-        let isPrayed = progress.isPrayed(topic)
-        // Keep the row's room from the start, so marking a topic prayed doesn't
+        // Keep the row's room from the start, so marking a topic answered doesn't
         // make the page taller. A page that grew past the screen would snap differently when
         // scrolled back to.
-        ZStack(alignment: .leading) {
-            badge("Prayed", systemImage: "checkmark")
+        return ZStack(alignment: .leading) {
+            badge("Answered", systemImage: "checkmark.seal.fill")
                 .hidden()
                 .accessibilityHidden(true)
-            let reason = inclusionBadge(for: topic, isPrayed: isPrayed)
-            if isAnswered || isPrayed || reason != nil {
-                HStack(spacing: 8) {
-                    if let reason, !isAnswered {
-                        badge(reason.title, systemImage: reason.systemImage)
-                    }
-                    if isAnswered {
-                        badge("Answered", systemImage: "checkmark.seal.fill", tint: .green)
-                    } else if isPrayed {
-                        badge("Prayed", systemImage: "checkmark")
-                    }
-                }
-                .transition(.opacity)
+            if isAnswered {
+                badge("Answered", systemImage: "checkmark.seal.fill", tint: .green)
+                    .transition(.opacity)
             }
         }
-    }
-
-    /// Why the topic is in this session, when it's more than its turn coming up.
-    func inclusionBadge(for topic: PrayerTopic, isPrayed: Bool) -> (title: String, systemImage: String)? {
-        if topic.isPinned { return ("Every Time", "pin.fill") }
-        if topic.archivesWhenPrayed { return ("Then Archive", "1.circle.fill") }
-        // Praying for a Pray Once topic archived it.
-        if isPrayed && topic.isArchived { return ("Archived", "archivebox.fill") }
-        if topic.isForNextSession { return ("Next Time", "bookmark.fill") }
-        let calendar = Calendar.current
-        if topic.isPrayerDay(progress.startedAt, calendar: calendar),
-           let day = topic.prayerMonthly?.summary(calendar: calendar)
-                ?? PrayerWeekdayPicker.summary(of: [calendar.component(.weekday, from: progress.startedAt)], calendar: calendar) {
-            return (day, "repeat")
-        }
-        return nil
     }
 
     func badge(_ title: String, systemImage: String, tint: Color = .white) -> some View {

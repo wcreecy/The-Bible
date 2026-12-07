@@ -1,5 +1,6 @@
 import Foundation
 import os
+import SwiftData
 
 /// Support for UI tests. When launched with `-UITesting`, the app runs isolated from the
 /// person's data:
@@ -14,6 +15,23 @@ enum UITestSupport {
 
     nonisolated static var isActive: Bool {
         ProcessInfo.processInfo.arguments.contains(launchArgument)
+    }
+
+    /// Adds sample prayer topics to the test library, for tests of sessions with saved topics.
+    nonisolated static let prayerTopicsArgument = "-UITestPrayerTopics"
+
+    /// The topics `-UITestPrayerTopics` adds, in list order.
+    static let samplePrayerTopicTitles = ["UI Test Topic", "UI Test Pray Once"]
+
+    /// Fills the in-memory test library with what the launch arguments ask for.
+    static func seedTestLibrary(in context: ModelContext) {
+        guard ProcessInfo.processInfo.arguments.contains(prayerTopicsArgument) else { return }
+        for (index, title) in samplePrayerTopicTitles.enumerated() {
+            let topic = PrayerTopic(title: title)
+            topic.archivesWhenPrayed = index == 1
+            context.insert(topic)
+        }
+        context.saveLoggingErrors()
     }
 
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "The Bible", category: "UITestSupport")

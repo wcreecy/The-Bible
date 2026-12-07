@@ -13,6 +13,16 @@ struct PrayerSessionView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppStorageKey.prayerSessionHidesTimer) var hidesTimer = false
+    /// Bounces of the next-page arrow so far; also what triggers the bounce.
+    @AppStorage(AppStorageKey.prayerSessionArrowHintCount) var arrowHintCount = 0
+    /// A quiet "Be Still" page before the closing (Settings › Prayer Timer).
+    @AppStorage(AppStorageKey.prayerSessionTimeToListen) var timeToListen = false
+    /// On the Be Still page, the arrow waits a moment before it appears, so it doesn't hurry
+    /// anyone on. VoiceOver users get it straight away.
+    @State var listenArrowIsReady = false
+    @Environment(\.accessibilityVoiceOverEnabled) var isVoiceOverRunning
+    /// The pages are moving, so the arrow steps out of the way.
+    @State var isScrolling = false
 
     let plan: PrayerSessionPlan
 
@@ -34,6 +44,9 @@ struct PrayerSessionView: View {
     @State var pageHeights: [String: CGFloat] = [:]
     /// Counts prayer time while no timer is running.
     @State private var clock = PrayerSessionClock()
+    /// This prayer's time and today's, read as it ends, once the timer and clock have recorded.
+    @State var summarySecondsPrayed = 0
+    @State var summarySecondsToday = 0
     /// Lets the screen sleep once the session has gone untouched for `screenAwakeLimit`.
     @State private var screenSleepTask: Task<Void, Never>?
     /// The page to return to when reopening a session, scrolled to once pages have a size.
@@ -65,12 +78,15 @@ struct PrayerSessionView: View {
     enum Page: Identifiable {
         case welcome
         case topic(PrayerTopic, index: Int)
+        /// Quiet, after the last topic: time to be still and listen.
+        case listen
         case closing
 
         var id: String {
             switch self {
             case .welcome: "welcome"
             case .topic(let topic, _): topic.identifier
+            case .listen: "listen"
             case .closing: "closing"
             }
         }
@@ -83,6 +99,8 @@ struct PrayerSessionView: View {
         case answered
         case reminder
         case passage(PassageReference)
+        /// A prayer note: a new one, written on a topic's page or not, or one to open again.
+        case reflection(UserNote?, topic: PrayerTopic?)
 
         var id: String {
             switch self {
@@ -92,12 +110,15 @@ struct PrayerSessionView: View {
             case .answered: "answered"
             case .reminder: "reminder"
             case .passage(let reference): "passage-\(reference.id)"
+            case .reflection(let note, let topic):
+                "reflection-\(note.map { "\($0.persistentModelID)" } ?? topic?.identifier ?? "session")"
             }
         }
     }
 
     var pages: [Page] {
-        [.welcome] + progress.topics.enumerated().map { .topic($1, index: $0) } + [.closing]
+        let listen: [Page] = timeToListen && !progress.topics.isEmpty ? [.listen] : []
+        return [.welcome] + progress.topics.enumerated().map { .topic($1, index: $0) } + listen + [.closing]
     }
 
     var currentTopic: PrayerTopic? {
@@ -152,10 +173,21 @@ struct PrayerSessionView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if showsTimeUp {
-                timeUpBanner
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            VStack(spacing: 12) {
+                if showsTimeUp {
+                    timeUpBanner
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                // Not over verse by verse, which this overlay sits above.
+                if phase == .praying && hasNextPage && readingLocation == nil {
+                    nextPageArrow
+                        .opacity(showsContent ? 1 : 0)
+                        .allowsHitTesting(showsContent)
+                        .transition(.opacity)
+                }
             }
+            .padding(.bottom, 8)
+            .animation(.easeInOut(duration: 0.25), value: hasNextPage)
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
@@ -178,6 +210,16 @@ struct PrayerSessionView: View {
         .onDisappear(perform: end)
         // Any tap counts as the person still being here, not just a page change.
         .simultaneousGesture(TapGesture().onEnded { keepScreenAwake() })
+        .task(id: currentPage) {
+            await hintAtScrollingIfNeeded()
+        }
+        .task(id: currentPage) {
+            listenArrowIsReady = false
+            guard currentPage == Page.listen.id else { return }
+            try? await Task.sleep(for: .seconds(Self.listenArrowDelay))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 1.2)) { listenArrowIsReady = true }
+        }
         .task(id: currentPage) {
             noteActivity()
             if let currentTopic {
@@ -280,6 +322,21 @@ struct PrayerSessionView: View {
         noteActivity()
     }
 
+    /// On the welcome page, the arrow bounces once if the person hasn't moved on after a few
+    /// seconds, for their first few prayers, to show that the pages scroll.
+    private func hintAtScrollingIfNeeded() async {
+        guard phase == .praying, currentPageIndex == 0,
+              arrowHintCount < Self.arrowHintLimit else { return }
+        try? await Task.sleep(for: .seconds(4))
+        guard !Task.isCancelled, phase == .praying, showsContent, currentPageIndex == 0 else { return }
+        arrowHintCount += 1
+    }
+
+    private static let arrowHintLimit = 3
+
+    /// How long the Be Still page stays still before the arrow appears.
+    static let listenArrowDelay: Double = 10
+
     /// How long the screen stays on with no page change or tap: long enough to pray without
     /// touching the phone, short enough that one set down and forgotten doesn't stay lit
     /// until the battery runs out.
@@ -303,34 +360,8 @@ struct PrayerSessionView: View {
         }
     }
 
-    /// Only an explicit completion changes history, rotation, or one-time archival.
-    func markPrayed(_ topic: PrayerTopic, onSuccess: @escaping () -> Void) {
-        guard !progress.isPrayed(topic) else {
-            onSuccess()
-            return
-        }
-        if plan.isStarter {
-            progress.notePrayed(topic)
-            onSuccess()
-            return
-        }
-        ModelContextPersistence.perform(
-            in: modelContext,
-            operation: {
-                topic.markPrayed()
-                try modelContext.save()
-            },
-            onSuccess: {
-                progress.notePrayed(topic)
-                Haptics.selection()
-                onSuccess()
-            },
-            onFailure: { persistenceFailure = $0 }
-        )
-    }
-
-    /// Saves like "Prayed · Next": the badges change only once the save succeeds, and a failed
-    /// save says so.
+    /// Saves right away, counting the topic as prayed for too: the badge changes only once the
+    /// save succeeds, and a failed save says so.
     func markAnswered(_ topic: PrayerTopic) {
         let wasPrayed = progress.isPrayed(topic)
         ModelContextPersistence.perform(
@@ -383,43 +414,56 @@ struct PrayerSessionView: View {
         progress.addTopicsCreatedDuringSession(from: (try? modelContext.fetch(descriptor)) ?? [])
     }
 
-    /// Ends praying: stops this session's timer, then shows the summary if anything was prayed for.
+    /// Ends praying: stops this session's timer, counts every topic reached as prayed for,
+    /// then shows the summary. Closing before reaching a topic just closes.
     func finish() {
         // Ended here, so there's nothing for the timer card to return to.
         PrayerSessionPresenter.shared.discardResumable()
         if showsTimer {
             timer.stop(allowsUndo: false)
         }
-        guard progress.prepareSummary() else {
-            // Closed before reaching a topic: nothing to wrap up.
+        guard PrayerSessionWrapUp.showsSummary(prayed: progress.prayedIDs, viewed: progress.viewedIDs) else {
             dismiss()
             return
         }
         // Praying is over; the summary isn't counted.
         clock.pause()
-        withAnimation(.easeInOut) { phase = .summary }
-    }
-
-    func closeSummary() {
-        guard !plan.isStarter else {
-            dismiss()
+        summarySecondsPrayed = progress.secondsPrayed
+        summarySecondsToday = PrayerStatsStore.shared.secondsToday()
+        let reached = progress.topicsToCount
+        guard !plan.isStarter, !reached.isEmpty else {
+            // The starter prayer's topics aren't saved, so there's nothing to record.
+            progress.didCount(reached)
+            showSummary()
             return
         }
-        let confirmed = progress.topicsToConfirm
-        let answered = progress.topicsToMarkAnswered
         ModelContextPersistence.perform(
             in: modelContext,
             operation: {
-                confirmed.forEach { $0.markPrayed() }
-                answered.forEach { $0.markAnswered() }
+                // Moves each to the back of the rotation, clears Next Time, and archives
+                // Pray Once topics.
+                reached.forEach { $0.markPrayed() }
                 try modelContext.save()
             },
             onSuccess: {
-                progress.didSaveSummary(confirmed: confirmed)
-                dismiss()
+                progress.didCount(reached)
+                showSummary()
             },
-            onFailure: { persistenceFailure = $0 }
+            onFailure: { failure in
+                // The prayer still ended; the alert says the topics weren't recorded.
+                persistenceFailure = failure
+                showSummary()
+            }
         )
+    }
+
+    private func showSummary() {
+        withAnimation(.easeInOut) { phase = .summary }
+    }
+
+    /// Everything was saved as the session ended, and Keep Praying saves as it's tapped.
+    func closeSummary() {
+        dismiss()
     }
 }
 

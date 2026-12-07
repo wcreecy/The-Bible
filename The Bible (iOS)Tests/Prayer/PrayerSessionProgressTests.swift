@@ -34,7 +34,7 @@ struct PrayerSessionProgressTests {
         let progress = PrayerSessionProgress(plan: PrayerSessionPlan(topics: [first]))
 
         #expect(progress.begin(timerIsRunning: true, now: now))
-        progress.notePrayed(first)
+        progress.didCount([first])
 
         #expect(!progress.begin(timerIsRunning: false, now: now.addingTimeInterval(60)))
         #expect(progress.isPrayed(first))
@@ -49,7 +49,7 @@ struct PrayerSessionProgressTests {
         let progress = PrayerSessionProgress(plan: PrayerSessionPlan(topics: [first, second]))
         progress.begin(timerIsRunning: true, now: now)
         progress.noteViewed(first)
-        progress.notePrayed(first)
+        progress.didCount([first])
         progress.noteAnswered(second)
         progress.keptIDs = [second.identifier]
 
@@ -91,30 +91,63 @@ struct PrayerSessionProgressTests {
         #expect(progress.topics.map(\.title) == ["Starter"])
     }
 
-    @Test func theSummaryStartsWithEveryViewedUnmarkedTopicChecked() {
-        let prayed = topic("Prayed")
-        let viewed = topic("Viewed")
+    @Test func everyTopicReachedCountsAsPrayedFor() {
+        let first = topic("First")
+        let skipped = topic("Skipped")
+        let answered = topic("Answered")
         let unseen = topic("Unseen")
-        let progress = PrayerSessionProgress(plan: PrayerSessionPlan(topics: [prayed, viewed, unseen]))
+        let progress = PrayerSessionProgress(plan: PrayerSessionPlan(topics: [first, skipped, answered, unseen]))
         progress.begin(timerIsRunning: false, now: now)
-        progress.noteViewed(prayed)
-        progress.notePrayed(prayed)
-        progress.noteViewed(viewed)
+        progress.noteViewed(first)
+        // Skip for Now takes a reached topic out of the session, so it isn't counted.
+        progress.noteViewed(skipped)
+        progress.remove(skipped)
+        // Answered during the session, it was counted as it was saved.
+        progress.noteViewed(answered)
+        progress.noteAnswered(answered)
 
-        #expect(progress.prepareSummary())
-        #expect(progress.confirmedIDs == [viewed.identifier])
-        #expect(progress.topicsToConfirm.map(\.title) == ["Viewed"])
+        #expect(progress.topicsToCount.map(\.title) == ["First"])
 
-        progress.didSaveSummary(confirmed: progress.topicsToConfirm)
-        #expect(progress.isPrayed(viewed))
-        #expect(progress.confirmedIDs.isEmpty)
+        progress.didCount(progress.topicsToCount)
+        #expect(progress.topicsToCount.isEmpty)
+        #expect(progress.prayedTopics.map(\.title) == ["First", "Answered"])
+    }
+
+    @Test func prayerTimeIsWhatTheSessionAddedAndCarriesOverWhenReopened() {
+        var recorded = 600
+        let progress = PrayerSessionProgress(
+            plan: PrayerSessionPlan(topics: [topic("Only")]),
+            recordedPrayerSeconds: { _ in recorded }
+        )
+        progress.begin(timerIsRunning: true, now: now)
+        recorded += 300
+
+        #expect(progress.secondsPrayed == 300)
+
+        let reopened = PrayerSessionProgress(
+            plan: progress.resumePlan(currentPage: nil),
+            recordedPrayerSeconds: { _ in recorded }
+        )
+        reopened.begin(timerIsRunning: false, now: now.addingTimeInterval(900))
+        recorded += 120
+        #expect(reopened.secondsPrayed == 420)
+
+        // Prayer time deleted mid-session never shows as negative.
+        recorded = 0
+        #expect(reopened.secondsPrayed == 0)
+    }
+
+    @Test func theSummaryNamesUpToThreeTopicsAndCountsTheRest() {
+        #expect(PrayerSessionSummaryView.titlesText(["A", "B"]) == "A and B")
+        #expect(PrayerSessionSummaryView.titlesText(["A", "B", "C", "D", "E"]) == "A, B, C, and 2 more")
     }
 
     @Test func closingBeforeAnyTopicHasNoSummary() {
         let progress = PrayerSessionProgress(plan: PrayerSessionPlan(topics: [topic("Only")]))
         progress.begin(timerIsRunning: false, now: now)
 
-        #expect(!progress.prepareSummary())
+        #expect(!PrayerSessionWrapUp.showsSummary(prayed: progress.prayedIDs, viewed: progress.viewedIDs))
+        #expect(progress.topicsToCount.isEmpty)
     }
 
     @Test func removingATopicTakesItOutOfTheSession() {

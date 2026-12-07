@@ -216,6 +216,10 @@ enum NotesListItem: Identifiable {
         categoryRawValue == NoteCategory.sermon.rawValue
     }
 
+    var isPrayer: Bool {
+        categoryRawValue == NoteCategory.prayer.rawValue
+    }
+
     /// A note is Scripture-linked when it is attached to a verse or has a valid passage.
     var isScriptureLinked: Bool {
         bibleLocation != nil
@@ -223,12 +227,14 @@ enum NotesListItem: Identifiable {
 
     var smartKindTitle: LocalizedStringResource {
         if isSermon { return "Sermon Notes" }
+        if isPrayer { return "Prayer Notes" }
         if isScriptureLinked { return "Scripture-linked Notes" }
         return "Notes"
     }
 
     var smartKindSystemImage: String {
         if isSermon { return "person.wave.2" }
+        if isPrayer { return "hands.sparkles" }
         if isScriptureLinked { return "book.closed" }
         return "note.text"
     }

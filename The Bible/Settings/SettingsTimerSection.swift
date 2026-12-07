@@ -1,6 +1,26 @@
 import SwiftUI
 import AVFAudio
 
+/// Choices for the guided prayer screen.
+struct SettingsGuidedPrayerSection: View {
+    @AppStorage(AppStorageKey.prayerSessionTimeToListen) private var timeToListen = false
+
+    var body: some View {
+        Section(
+            header: Text("Guided Prayer"),
+            footer: Text("A quiet time after the prayer to allow God to speak. Swipe when you're ready to end the prayer.")
+        ) {
+            Toggle(isOn: $timeToListen) {
+                Label("Time to Listen", systemImage: "ear")
+            }
+            .accessibilityIdentifier("timeToListenToggle")
+            .onChange(of: timeToListen) {
+                iCloudSyncCoordinator.shared.pushKey(AppStorageKey.prayerSessionTimeToListen)
+            }
+        }
+    }
+}
+
 struct SettingsTimerSection: View {
     @AppStorage(AppStorageKey.timerSoundSelection) private var timerSoundSelection: String = TimerSound.default.rawValue
     @State private var previewPlayer = TimerSoundPreviewPlayer()
