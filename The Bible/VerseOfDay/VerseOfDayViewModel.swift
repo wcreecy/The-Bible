@@ -83,6 +83,8 @@ final class VerseOfDayViewModel {
         updateFavorites(favorites)
         if verse == nil && !paused {
             loadRandomVerse()
+        } else {
+            refreshIfDue()
         }
         updateNextDescription()
         scheduleNextVerseRefreshTimer()
@@ -93,12 +95,27 @@ final class VerseOfDayViewModel {
         updateFavorites(favorites)
         switch phase {
         case .active:
+            refreshIfDue()
             updateNextDescription()
             scheduleNextVerseRefreshTimer()
             warmSelectionPool()
         default:
             break
         }
+    }
+
+    /// Picks a new verse if a scheduled refresh passed while the app wasn't running. Also called
+    /// when the Bible finishes loading, since a pick before then finds no verses.
+    func refreshIfDue() {
+        guard !paused else { return }
+        let changedAt = sharedDefaults?.object(forKey: AppStorageKey.verseOfDayChangedAt) as? Date
+        guard VOTDSchedule.isRefreshDue(
+            lastChangedAt: changedAt,
+            frequency: VOTDRefreshFrequency(rawValue: refreshFrequencyRaw) ?? .custom,
+            first: (votdRefresh1Hour, votdRefresh1Minute),
+            second: (votdRefresh2Hour, votdRefresh2Minute)
+        ) else { return }
+        loadRandomVerse(excluding: verse)
     }
 
     /// Scores the Bible for the current scope in the background. It does nothing until the Bible

@@ -70,6 +70,47 @@ enum VOTDSchedule {
         return dateForToday(hour: first.hour, minute: first.minute, from: tomorrow, calendar: cal) ?? now
     }
 
+    /// The most recent scheduled refresh at or before `now`, or nil if none can be built.
+    static func previousAutoRefreshDate(
+        frequency: VOTDRefreshFrequency = .custom,
+        first: (hour: Int, minute: Int),
+        second: (hour: Int, minute: Int)? = nil,
+        from now: Date = Date(),
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> Date? {
+        var cal = calendar
+        cal.timeZone = .autoupdatingCurrent
+
+        if frequency == .hourly {
+            return cal.dateInterval(of: .hour, for: now)?.start
+        }
+
+        var times = [first]
+        if frequency == .custom, let second { times.append(second) }
+        let yesterday = cal.date(byAdding: .day, value: -1, to: now) ?? now
+        return [now, yesterday]
+            .flatMap { day in times.compactMap { dateForToday(hour: $0.hour, minute: $0.minute, from: day, calendar: cal) } }
+            .filter { $0 <= now }
+            .max()
+    }
+
+    /// Whether a scheduled refresh has passed since the verse last changed. The in-app timer
+    /// only fires while the app is running, so this catches the refreshes it missed.
+    static func isRefreshDue(
+        lastChangedAt: Date?,
+        frequency: VOTDRefreshFrequency = .custom,
+        first: (hour: Int, minute: Int),
+        second: (hour: Int, minute: Int)? = nil,
+        from now: Date = Date(),
+        calendar: Calendar = .autoupdatingCurrent
+    ) -> Bool {
+        guard let lastChangedAt else { return true }
+        guard let previous = previousAutoRefreshDate(
+            frequency: frequency, first: first, second: second, from: now, calendar: calendar
+        ) else { return false }
+        return lastChangedAt < previous
+    }
+
     // Builds a user-facing description like:
     // "Next auto refresh: Today at 6:00 AM" or "Tomorrow at 6:00 PM" or "Mar 12 at 6:00 AM"
     static func nextAutoRefreshDescription(

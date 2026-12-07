@@ -162,9 +162,12 @@ struct HomeView: View {
                     break
                 }
             }
-            // Score the Bible for the Verse of the Day as soon as it has loaded.
+            // Score the Bible for the Verse of the Day as soon as it has loaded, and catch up
+            // on a refresh that was missed before it could pick a verse.
             .onChange(of: bibleStore.isReady, initial: true) { _, isReady in
-                if isReady { votdVM.warmSelectionPool() }
+                guard isReady else { return }
+                votdVM.warmSelectionPool()
+                votdVM.refreshIfDue()
             }
             .onChange(of: bibleStore.translation) { _, _ in
                 votdVM.translationChanged()
