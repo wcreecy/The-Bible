@@ -64,7 +64,7 @@ enum LegacyStatsImporter {
 
     /// Brings in what older versions hold in iCloud now. Values from before the latest reset
     /// are left out, as they are everywhere else.
-    static func importCloudHistory(coordinator: iCloudSyncCoordinator = .shared) {
+    static func importCloudHistory(coordinator: iCloudSyncCoordinator) {
         var history = LegacyHistory()
         for (key, object) in coordinator.kvs.dictionaryRepresentation where isLegacyCloudKey(key) {
             let scope: StatsResetScope = key == prayerContributionsKey || key == prayerArchiveKey || key.hasPrefix(timeRecordPrefix)
