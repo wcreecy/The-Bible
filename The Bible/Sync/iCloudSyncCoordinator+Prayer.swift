@@ -1,156 +1,23 @@
 import Foundation
 
-/// Prayer and study timer stats sync. Each kind has its own set of keys.
+/// Resetting prayer days. The days themselves sync as `prayerDaysV1` (see
+/// `iCloudSyncCoordinator+ActivityDays`), stamped with the prayer reset epoch.
 ///
-/// - Per-day time syncs as one record per device for all kinds (`TimeLedgerRecord`). Each
-///   kind keeps its per-day time locally under its contributions key, such as
-///   `prayerContributionsV1`. Older versions share that key in iCloud as well; current
-///   versions merge it but never write it, and the retiring device folds it into the
-///   retired record and removes it (see `DeviceLedgerArea`).
-/// - `prayerLastSessionV1` / `studyLastSessionV1`: JSON `{ seconds, endedAt }`. The most
-///   recent session wins.
-/// - `prayerHistoryArchiveV1` / `studyHistoryArchiveV1`: JSON `DailyTimeArchive`, the days
-///   older than the retention cutoff. Merged by maximum; days it covers are dropped from the
-///   per-day records, so a device that hasn't compacted yet can't add them back.
-///
-/// - `studyTimeContributionsV1` / `studyTimeHistoryArchiveV1`: Study Bible time
-///   (`StudyTimeTracker`), in the same forms and synced the same way.
-///
-/// Each is stamped with the prayer reset epoch it was written after (`ResetStampedValue`),
-/// so a reset clears them everywhere without losing time recorded after it.
+/// Older versions kept prayer, study timer, and Study Bible time under the same epoch. Their
+/// keys are only read, to bring that history in as days (`LegacyStatsImporter`), and a reset
+/// leaves them in iCloud: the new epoch already keeps them out, and an older version would
+/// only write them again.
 @MainActor
 extension iCloudSyncCoordinator {
-    /// The shared prayer and study keys. Per-day time isn't here; it syncs through
-    /// `TimeLedgerArea`.
-    static var prayerStatsKeys: [String] {
-        PrayerTimerKind.allCases.flatMap { [$0.lastSessionKey, $0.archiveKey] }
-            + [StudyTimeTracker.archiveKey]
-    }
-
-    /// A synced time record and how to read and write its local per-day copy.
-    struct TimeRecord {
-        let history: DailyTimeHistory
-        let load: () -> DailyTimeArchive.Contributions
-        let save: (DailyTimeArchive.Contributions) -> Void
-    }
-
-    /// Prayer, the study timer, and Study Bible time.
-    var timeRecords: [TimeRecord] {
-        PrayerTimerKind.allCases.compactMap { timeRecord(owningKey: $0.contributionsKey) }
-            + [timeRecord(owningKey: StudyTimeTracker.contributionsKey)].compactMap { $0 }
-    }
-
-    func timeRecord(owningKey key: String) -> TimeRecord? {
-        if key == StudyTimeTracker.contributionsKey || key == StudyTimeTracker.archiveKey {
-            let tracker = StudyTimeTracker.shared
-            return TimeRecord(history: tracker.history, load: tracker.loadContributions, save: tracker.saveContributions)
-        }
-        guard let store = PrayerStatsStore.store(owningKey: key), key != store.lastSessionKey else { return nil }
-        return TimeRecord(history: store.history, load: store.loadContributions, save: store.saveContributions)
-    }
-
-    /// Folds prayer, study timer, and Study Bible days older than the retention cutoff into
-    /// their archives. Run after merging, so each archive is built from every device's days.
-    func compactTimeHistoryIfNeeded() {
-        PrayerStatsStore.all.forEach { $0.compactHistoryIfNeeded() }
-        StudyTimeTracker.shared.compactHistoryIfNeeded()
-    }
-
-    // Local -> KVS
-    func mirrorPrayerStatsKeyToKVS(_ key: String) {
-        catchUpOnReset(.prayer, seenIn: key)
-        if let record = timeRecord(owningKey: key), key == record.history.archiveKey {
-            mergeTimeArchive(record)
-            return
-        }
-
-        guard let store = PrayerStatsStore.store(owningKey: key), key == store.lastSessionKey else { return }
-        let remote = decode(scopedData(forKey: key), as: PrayerStatsStore.LastSession.self)
-        guard let newest = PrayerStatsStore.newer(store.loadLastSession(), remote),
-              newest != remote,
-              let data = try? JSONEncoder().encode(newest) else { return }
-        setScopedData(data, forKey: key)
-    }
-
-    // KVS -> Local
-    func mergePrayerStatsIncoming(forKey key: String) {
-        var changedLocally = catchUpOnReset(.prayer, seenIn: key)
-        // A value from before the latest reset is replaced with this device's copy, or an
-        // out-of-date upload could hide time recorded since the reset.
-        if hasStaleScopedValue(forKey: key) {
-            mirrorPrayerStatsKeyToKVS(key)
-            enqueueKeyForSync(key)
-        }
-
-        if let record = timeRecord(owningKey: key), key == record.history.archiveKey {
-            changedLocally = mergeTimeArchive(record)
-        } else if let store = PrayerStatsStore.store(owningKey: key), key == store.lastSessionKey {
-            guard let remote = decode(scopedData(forKey: key), as: PrayerStatsStore.LastSession.self) else {
-                if changedLocally { AppDataChanges.shared.prayerStatsChanged() }
-                return
-            }
-            let local = store.loadLastSession()
-            let newest = PrayerStatsStore.newer(local, remote)
-            if let newest, newest != local {
-                store.saveLastSession(newest)
-                changedLocally = true
-            }
-            if let newest, newest != remote, let data = try? JSONEncoder().encode(newest) {
-                setScopedData(data, forKey: key)
-                enqueueKeyForSync(key)
-            }
-        }
-
-        // Study Bible time posts its own change when saved.
-        if changedLocally, StudyTimeTracker.contributionsKey != key, StudyTimeTracker.archiveKey != key {
-            AppDataChanges.shared.prayerStatsChanged()
-        }
-    }
-
-    /// Merges this device's archive with the cloud's, folding local days the merged cutoff
-    /// now covers, and publishes the result if the cloud copy lacked anything. Returns
-    /// whether local data changed.
-    @discardableResult
-    private func mergeTimeArchive(_ record: TimeRecord) -> Bool {
-        let key = record.history.archiveKey
-        let local = record.history.loadArchive()
-        guard let remote = decode(scopedData(forKey: key), as: DailyTimeArchive.self), !remote.isEmpty else {
-            // Nothing in the cloud since the latest reset; publish this device's archive, if it has one.
-            if let local, let data = try? JSONEncoder().encode(local) {
-                setScopedData(data, forKey: key)
-            }
-            return false
-        }
-
-        var contributions = record.load()
-        let before = contributions
-        let merged = record.history.mergeIncomingArchive(remote, contributions: &contributions)
-        if contributions != before {
-            record.save(contributions)
-            // Republish without the folded days, which shrinks this device's record.
-            publishOwnTimeLedger()
-        }
-        if merged != remote, let data = try? JSONEncoder().encode(merged) {
-            setScopedData(data, forKey: key)
-            enqueueKeyForSync(key)
-        }
-        return merged != local || contributions != before
-    }
-
-    /// Clears prayer, study timer, and Study Bible time on every device. The reset epoch tells
-    /// other devices to clear their copies, so none of them can restore the deleted time.
-    func resetAllPrayerAndStudyTime() {
+    /// Clears prayer days on every device. The reset epoch tells other devices to clear their
+    /// copies, so none of them can restore the deleted days.
+    func resetAllPrayerDays() {
         // The new epoch comes first, so anything published from here on is stamped with it.
         beginReset(epochKVSKey: prayerStatsResetEpochKVSKey, lastSeenEpochKey: prayerStatsLastSeenEpochLocalKey)
 
         clearPrayerStatsLocally()
-        // Nothing can have been recorded since this reset yet, so the cloud copies are all
-        // old. Removing them frees the space.
-        for key in Self.prayerStatsKeys {
-            kvs.removeObject(forKey: key)
-        }
-        // The per-day shared keys older versions write go with the records.
-        removeAllLedgers(Self.timeLedger)
+        // Nothing can have been recorded since this reset yet, so the cloud copy is old.
+        kvs.removeObject(forKey: ActivityKind.prayer.daysKey)
 
         let _ = Task.detached {
             CloudKeyValueStore.shared.synchronize()
@@ -160,14 +27,24 @@ extension iCloudSyncCoordinator {
         }
     }
 
-    /// Clears prayer, study timer, and Study Bible time on this device only.
+    /// Clears prayer days on this device only, with the time older versions kept here.
     func clearPrayerStatsLocally() {
-        PrayerStatsStore.all.forEach { $0.clearLocal() }
-        // Sessions in progress must not record the deleted time again when they end.
+        ActivityDayStore.prayer.clearLocal()
+        for key in Self.retiredLocalPrayerKeys {
+            defaults.removeObject(forKey: key)
+        }
+        // Sessions in progress must not count the deleted time toward a day again.
         let clearedAt = Date()
         PrayerTimerController.shared.prayerStatsWereCleared(at: clearedAt)
         PrayerSessionClock.statsClearedAt = clearedAt
-        StudyTimeTracker.shared.clearAll()
-        defaults.removeObject(forKey: Self.timeLedger.publishedRecordKey)
     }
+
+    /// Prayer, study timer, and Study Bible time older versions kept on this device.
+    private static let retiredLocalPrayerKeys = [
+        "prayerContributionsV1", "prayerLastSessionV1", "prayerHistoryArchiveV1",
+        "studyContributionsV1", "studyLastSessionV1", "studyHistoryArchiveV1",
+        "studyTimeContributionsV1", "studyTimeHistoryArchiveV1",
+        "prayerDailySecondsV1", "prayerLastSessionSeconds",
+        AppStorageKey.timeLedgerPublishedV1
+    ]
 }
