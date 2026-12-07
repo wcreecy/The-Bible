@@ -597,6 +597,7 @@ struct PrayerListView: View {
         let category = PrayerScriptureCatalog.shared.inferredCategory(for: title) ?? .general
         let sortOrder = ((list.topics ?? []).map(\.sortOrder).max() ?? -1) + 1
         update(onSuccess: {
+            TodayChallengeStore.shared.recordPrayerTopicSaved()
             quickAddDrafts.clear(for: list.identifier)
             quickAddFocus = list.identifier
         }) {

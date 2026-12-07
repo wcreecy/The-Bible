@@ -211,7 +211,9 @@ struct VerseNoteEditorView: View {
     // MARK: Saving
 
     private func save() {
-        let addsHighlight = selectedColor != nil && (existingNote?.highlightColor.isEmpty ?? true)
+        let changesHighlight = TodayChallengeStore.shouldRecordHighlight(
+            previousColor: existingNote?.highlightColor, selectedColor: selectedColor?.rawValue
+        )
 
         ModelContextPersistence.perform(
             in: modelContext,
@@ -250,7 +252,7 @@ struct VerseNoteEditorView: View {
                 if !NoteCustomTags.tags(in: trimmedNote).isEmpty {
                     CustomNoteTagsTip().complete()
                 }
-                if addsHighlight {
+                if changesHighlight {
                     TodayChallengeStore.shared.recordVerseHighlightSaved()
                 }
                 NoteDraftStore.clear(draftKey)

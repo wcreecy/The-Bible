@@ -114,6 +114,54 @@ final class GuidedPrayerUITests: XCTestCase {
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
     }
 
+    @MainActor
+    func testFindVerseStaysOpenWhileSearchingNewTopic() throws {
+        app.launch()
+        let prayerTab = app.tabBars.buttons["Prayer"]
+        XCTAssertTrue(prayerTab.waitForExistence(timeout: 10))
+        prayerTab.tap()
+
+        let addMenu = app.buttons["prayerListAddMenu"]
+        XCTAssertTrue(addMenu.waitForExistence(timeout: 5))
+        addMenu.tap()
+        app.buttons["New Topic"].tap()
+
+        let findVerse = app.buttons["prayerTopicFindVerseButton"]
+        XCTAssertTrue(findVerse.waitForExistence(timeout: 5))
+        findVerse.tap()
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("peace")
+        XCTAssertTrue(app.navigationBars["Add Verses"].exists, "The verse picker stays open while searching.")
+        XCTAssertEqual(search.value as? String, "peace")
+    }
+
+    @MainActor
+    func testFindVerseStaysOpenWhileSearchingExistingTopic() throws {
+        app.launchArguments += ["-UITestPrayerTopics"]
+        app.launch()
+        let prayerTab = app.tabBars.buttons["Prayer"]
+        XCTAssertTrue(prayerTab.waitForExistence(timeout: 10))
+        prayerTab.tap()
+
+        let topic = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "UI Test Topic")).firstMatch
+        XCTAssertTrue(topic.waitForExistence(timeout: 5))
+        topic.tap()
+
+        let findVerse = app.buttons["prayerTopicFindVerseButton"]
+        XCTAssertTrue(findVerse.waitForExistence(timeout: 5))
+        findVerse.tap()
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Psalm 23")
+        XCTAssertTrue(app.navigationBars["Add Verses"].exists, "The verse picker stays open while editing.")
+        XCTAssertEqual(search.value as? String, "Psalm 23")
+    }
+
     /// From the welcome page, taps the arrow through every topic and, when enabled, the Be Still
     /// page to the closing page, then Amen. The arrow's "Page N of M" checks each step.
     @MainActor

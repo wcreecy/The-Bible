@@ -14,11 +14,14 @@ struct PrayerTimerSetupView: View {
     /// Whether the picker offers Guided. Without it, the sheet is a plain prayer timer, with
     /// no picker (Home's Prayer card, whose Begin already starts guided prayer).
     var offersGuided = true
+    /// Lets Daily Steps choose a mode for this session without changing the Prayer card setting.
+    var selectsModeForThisSession = false
     /// Called with what was chosen. The "Pray through" choice is saved first, so the caller
     /// can start the session from it.
     let onStart: (PrayerSetupChoice) -> Void
 
     @State private var selectedMinutes: Int = 15
+    @State private var sessionMode: PrayerTimerMode = .prayer
     @State private var showsTimerSettings = false
     @State private var selection = PrayThroughSelection.saved
     @State private var usesTimer = false
@@ -32,15 +35,18 @@ struct PrayerTimerSetupView: View {
     @Query(filter: #Predicate<PrayerTopic> { $0.answeredAt == nil && $0.archivedAt == nil }) private var activeTopics: [PrayerTopic]
 
     private var mode: PrayerTimerMode {
-        fixedMode ?? PrayerTimerMode.resolve(guidedEnabled: guidedPresets, offersGuided: offersGuided)
+        if let fixedMode { return fixedMode }
+        if selectsModeForThisSession { return sessionMode }
+        return PrayerTimerMode.resolve(guidedEnabled: guidedPresets, offersGuided: offersGuided)
     }
 
-    /// The same choice as the card's picker; changing it here changes the card too.
     private var modeBinding: Binding<PrayerTimerMode> {
         Binding(
             get: { mode },
             set: { newMode in
-                if newMode.guidedSetting != guidedPresets {
+                if selectsModeForThisSession {
+                    sessionMode = newMode
+                } else if newMode.guidedSetting != guidedPresets {
                     guidedPresets = newMode.guidedSetting
                     iCloudSyncCoordinator.shared.pushKey(AppStorageKey.guidedPrayerPresets)
                 }
@@ -71,7 +77,7 @@ struct PrayerTimerSetupView: View {
     }
 
     private var title: String {
-        if fixedMode == .guided { return "Prepare to Pray" }
+        if fixedMode == .guided || selectsModeForThisSession { return "Prepare to Pray" }
         return "\(mode.title) Timer"
     }
 
@@ -87,12 +93,17 @@ struct PrayerTimerSetupView: View {
                 header
 
                 if fixedMode == nil && offersGuided {
-                    Picker("Timer type", selection: modeBinding) {
-                        ForEach(PrayerTimerMode.available(offersGuided: offersGuided)) { mode in
-                            Text(mode.title).tag(mode)
+                    Picker("Prayer type", selection: modeBinding) {
+                        ForEach(selectsModeForThisSession ? [.prayer, .guided] : PrayerTimerMode.available(offersGuided: offersGuided)) { mode in
+                            if selectsModeForThisSession {
+                                Text(mode == .prayer ? "Timed Prayer" : "Guided Prayer").tag(mode)
+                            } else {
+                                Text(mode.title).tag(mode)
+                            }
                         }
                     }
                     .pickerStyle(.segmented)
+                    .accessibilityIdentifier("prayerTimerSetupModePicker")
                 }
 
                 TipView(MindfulMinutesTip()) { _ in
@@ -149,6 +160,9 @@ struct PrayerTimerSetupView: View {
             }
         }
         .onAppear {
+            if selectsModeForThisSession {
+                sessionMode = .prayer
+            }
             usesStarterSession = activeTopics.isEmpty
             // Start from the duration used last time.
             if (1...120).contains(lastMinutes) {

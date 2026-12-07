@@ -1,5 +1,6 @@
 import SwiftUI
 import Foundation
+import SwiftData
 import Observation
 import OSLog
 
@@ -25,6 +26,15 @@ final class TodayChallengeStore {
     private let cloudStorageKey = AppStorageKey.todayChallengesSnapshotV2
     let catalog = TodayChallengeCatalog.load()
     private let cloudStore = CloudKeyValueStore.shared
+    private var prayerContext: ModelContext?
+
+    var activePrayerTopicCount: Int? {
+        guard let prayerContext else { return nil }
+        let descriptor = FetchDescriptor<PrayerTopic>(
+            predicate: #Predicate { $0.answeredAt == nil && $0.archivedAt == nil }
+        )
+        return try? prayerContext.fetchCount(descriptor)
+    }
     @ObservationIgnored private var corpusWaitTask: Task<Void, Never>?
     @ObservationIgnored private var cloudChangeTask: Task<Void, Never>?
     /// Ignores iCloud churn that changes only snapshot metadata, not the actual tasks people see.
@@ -39,6 +49,10 @@ final class TodayChallengeStore {
         }
         cloudStore.synchronize()
         todayChallengesLogger.debug("Initialized Today challenge store.")
+    }
+
+    func configure(modelContainer: ModelContainer) {
+        prayerContext = ModelContext(modelContainer)
         loadOrCreateForToday()
     }
 
@@ -47,6 +61,7 @@ final class TodayChallengeStore {
         // A chapter task is complete when every verse in it is recorded as read.
         syncCompletedReadingChallenges()
         syncStartedReadingPlans()
+        syncPrayerProgress()
         syncGameProgress()
     }
 
@@ -82,22 +97,42 @@ final class TodayChallengeStore {
             snapshot.challenges == previousSnapshot.challenges
     }
 
-    func recordPrayerTimerCompletion(minutes: Int) {
+    func recordPrayerTopicSaved() {
         loadOrCreateForToday()
+        updateChallenges { $0.isAddPrayerTopic }
+    }
 
+    func recordGuidedPrayerStarted() {
+        loadOrCreateForToday()
+        updateChallenges { $0.isGuidedPrayer }
+    }
+
+    /// Uses all prayer time recorded today, across timed and guided sessions.
+    func recordPrayerTimeRecorded() {
+        loadOrCreateForToday()
+        syncPrayerProgress()
+    }
+
+    private func syncPrayerProgress() {
+        let secondsToday = PrayerStatsStore.shared.secondsToday()
         updateChallenges { challenge in
-            challenge.kind == .prayerTimer &&
-            minutes >= (challenge.minimumMinutes ?? .max)
+            guard challenge.kind == .prayerTimer,
+                  let minimumMinutes = challenge.minimumMinutes else { return false }
+            return Self.meetsPrayerGoal(secondsToday: secondsToday, minimumMinutes: minimumMinutes)
         }
+    }
+
+    static func meetsPrayerGoal(secondsToday: Int, minimumMinutes: Int) -> Bool {
+        secondsToday >= minimumMinutes * 60
     }
 
     func toggleManualChallenge(id: UUID) {
         loadOrCreateForToday()
 
-        // A plan suggestion completes by starting the plan, and a flashcard review by finishing
-        // a session, not by a tap.
+        // Prayer, plan, and flashcard steps complete when their actions happen, not by a tap.
         guard let index = challenges.firstIndex(where: {
             $0.id == id && $0.kind == .reflection && !$0.isStartReadingPlan && !$0.isFlashcardReview
+                && $0.prayerTask == nil
         }) else {
             return
         }
@@ -116,6 +151,11 @@ final class TodayChallengeStore {
     func recordFlashcardSessionFinished() {
         loadOrCreateForToday()
         updateChallenges { $0.isFlashcardReview }
+    }
+
+    static func shouldRecordHighlight(previousColor: String?, selectedColor: String?) -> Bool {
+        guard let selectedColor else { return false }
+        return previousColor != selectedColor
     }
 
     /// Marks today's highlight task complete after a verse highlight is successfully saved.
@@ -328,6 +368,11 @@ final class TodayChallengeStore {
         var challenge = challenge
 
         switch challenge.kind {
+        case .highlightVerse where challenge.title == "Highlight a verse to study later":
+            challenge.title = "Highlight a verse"
+        case .reflection where ["Highlight a verse", "Highlight a verse to study later"].contains(challenge.title):
+            challenge.title = "Highlight a verse"
+            challenge.kind = .highlightVerse
         case .readChapter where challenge.title == "Read (book.name) (chapter)":
             if let bookName = challenge.bookName, let chapterNumber = challenge.chapterNumber {
                 challenge = TodayChallenge(

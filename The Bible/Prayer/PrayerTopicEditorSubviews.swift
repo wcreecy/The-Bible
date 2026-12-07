@@ -82,7 +82,7 @@ struct PrayerTopicCategorySection: View {
 /// The topic's own verses, shown on the prayer screen in turn.
 struct PrayerTopicVersesSection: View {
     @Binding var verseReferences: [String]
-    @State private var showsVersePicker = false
+    let onFindVerse: () -> Void
 
     var body: some View {
         Section {
@@ -100,9 +100,7 @@ struct PrayerTopicVersesSection: View {
             }
             .onDelete { verseReferences.remove(atOffsets: $0) }
 
-            Button("Find a Verse…", systemImage: "magnifyingglass") {
-                showsVersePicker = true
-            }
+            Button("Find a Verse…", systemImage: "magnifyingglass", action: onFindVerse)
             .accessibilityIdentifier("prayerTopicFindVerseButton")
         } header: {
             Text("Verses")
@@ -110,11 +108,6 @@ struct PrayerTopicVersesSection: View {
             Text(verseReferences.isEmpty
                  ? "Without verses of your own, the prayer screen shows a verse for the category."
                  : "The prayer screen shows one of these each time, in turn.")
-        }
-        .sheet(isPresented: $showsVersePicker) {
-            NavigationStack {
-                PrayerVersePickerView(references: $verseReferences)
-            }
         }
     }
 }

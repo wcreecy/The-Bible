@@ -116,6 +116,16 @@ struct HomeTodayCard: View {
             Haptics.selection()
             onStartPrayerTimer(minutes)
         case .reflection:
+            if challenge.isAddPrayerTopic {
+                Haptics.selection()
+                AppRouter.shared.open(.prayerList)
+                return
+            }
+            if challenge.isGuidedPrayer {
+                Haptics.selection()
+                AppFeatureLauncher.open(.guidedPrayer)
+                return
+            }
             if challenge.isFlashcardReview {
                 Haptics.selection()
                 AppRouter.shared.open(.flashcards)
@@ -140,7 +150,8 @@ struct TodayChallengeRow: View {
     /// Completed prayer challenges have nothing left to start.
     private var isActionable: Bool {
         ![.favoriteVerse, .highlightVerse].contains(challenge.kind) &&
-            !(challenge.kind == .prayerTimer && challenge.isCompleted)
+            !(challenge.kind == .prayerTimer && challenge.isCompleted) &&
+            !(challenge.prayerTask != nil && challenge.isCompleted)
     }
 
     var body: some View {
@@ -193,6 +204,10 @@ struct TodayChallengeRow: View {
         case .studyChapter: ("Study", "text.book.closed")
         case .playGame: ("Play", "gamecontroller")
         case .prayerTimer: challenge.isCompleted ? nil : ("Start", "timer")
+        case .reflection where challenge.isAddPrayerTopic:
+            challenge.isCompleted ? nil : ("Add", "plus.circle")
+        case .reflection where challenge.isGuidedPrayer:
+            challenge.isCompleted ? nil : ("Start", "hands.sparkles")
         case .reflection where challenge.isFlashcardReview:
             challenge.isCompleted ? nil : ("Practice", "rectangle.on.rectangle.angled")
         case .reflection: challenge.isStartReadingPlan && !challenge.isCompleted ? ("View Plan", "calendar.badge.checkmark") : nil
@@ -215,6 +230,10 @@ struct TodayChallengeRow: View {
             "Opens the game."
         case .prayerTimer:
             challenge.isCompleted ? "" : "Starts a prayer timer."
+        case .reflection where challenge.isAddPrayerTopic:
+            challenge.isCompleted ? "Completed when a prayer request was saved." : "Opens Prayer List. Adding a request completes this."
+        case .reflection where challenge.isGuidedPrayer:
+            challenge.isCompleted ? "Completed when guided prayer began." : "Opens guided prayer setup. Starting a session completes this."
         case .reflection where challenge.isFlashcardReview:
             challenge.isCompleted ? "Completed when a flashcards session was finished." : "Opens Flashcards. Finishing a session completes this."
         case .reflection where challenge.isStartReadingPlan:

@@ -443,13 +443,8 @@ final class PrayerTimerController {
         finishPrayerSession()
         clearUndo()
 
-        let completedMinutes = storedTotalSeconds / 60
         cancelNotification()
         resetTimerState()
-        // "Pray for X minutes" challenges count prayer sessions only.
-        if kind == .prayer {
-            TodayChallengeStore.shared.recordPrayerTimerCompletion(minutes: completedMinutes)
-        }
         PrayerTimerActivityController.shared.finish()
         if isGuidedSessionOpen {
             // The prayer screen says time is up; don't interrupt with an alert or sound loop.
@@ -523,6 +518,9 @@ final class PrayerTimerController {
         let startDate = Date(timeIntervalSince1970: prayerSegmentStartDate)
         guard endDate > startDate else { return }
         PrayerStatsStore.store(for: kind).record(from: startDate, to: endDate)
+        if kind == .prayer {
+            TodayChallengeStore.shared.recordPrayerTimeRecorded()
+        }
         prayerSessionSeconds += Int(endDate.timeIntervalSince(startDate).rounded())
     }
 

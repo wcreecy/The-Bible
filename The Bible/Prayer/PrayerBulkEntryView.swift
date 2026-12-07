@@ -112,6 +112,7 @@ struct PrayerBulkEntryView: View {
             },
             onSuccess: {
                 Haptics.success()
+                TodayChallengeStore.shared.recordPrayerTopicSaved()
                 dismiss()
             },
             onFailure: { persistenceFailure = $0 }

@@ -139,6 +139,7 @@ struct The_Bible__iOS_App: App {
         }
         sharedModelContainer = store.container
         persistenceStoreMode = store.mode
+        TodayChallengeStore.shared.configure(modelContainer: store.container)
     }
 
     // MARK: - SwiftData (CloudKit-backed with local fallback) + diagnostics

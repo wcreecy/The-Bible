@@ -43,6 +43,7 @@ enum HistoryKey {
     /// Shared by reading and study, so a chapter isn't assigned again either way.
     static func chapter(_ bookName: String, _ chapter: Int) -> String { "chapter:\(bookName)-\(chapter)" }
     static func prayer(_ minutes: Int) -> String { "prayer:\(minutes)" }
+    static func prayerTask(_ task: TodayPrayerTask) -> String { "prayerTask:\(task.rawValue)" }
     static let flashcards = "flashcards"
     static func reflection(_ templateTitle: String) -> String { reflectionPrefix + templateTitle }
 }
@@ -78,7 +79,27 @@ struct FreshPicker {
 extension TodayChallengeStore {
     /// The tasks tracked inside the app, which fill the slots after reading (and reflection).
     private enum InAppTask: CaseIterable {
-        case study, prayer, game
+        case study, prayer, game, flashcards
+    }
+
+    enum PrayerOption: Equatable {
+        case timer, addToList, guidedSession
+
+        var historyKey: String {
+            switch self {
+            case .timer: "prayerTimer"
+            case .addToList: HistoryKey.prayerTask(.addToList)
+            case .guidedSession: HistoryKey.prayerTask(.guidedSession)
+            }
+        }
+    }
+
+    static func eligiblePrayerOptions(activeTopicCount: Int?) -> [PrayerOption] {
+        switch activeTopicCount {
+        case .some(0): [.timer, .addToList]
+        case .some: [.timer, .guidedSession]
+        case .none: [.timer]
+        }
     }
 
     /// Builds today's three tasks: one reading every day, a reflection once a week, and
@@ -112,16 +133,15 @@ extension TodayChallengeStore {
         if challenges.count < Self.challengesPerDay, isReflectionDue(on: now, history: history) {
             challenges.append(makeReflectionChallenge(using: &picker))
         }
-        // Verses due for review take one of the in-app slots, so memorizing keeps its rhythm.
+        // Due flashcards are eligible for the random draw, not guaranteed a slot.
         let dueVerses = FlashcardReviewSnapshot.load().dueCount(at: now)
-        if challenges.count < Self.challengesPerDay, dueVerses > 0 {
-            challenges.append(makeFlashcardChallenge(dueCount: dueVerses, using: &picker))
-        }
-        for task in InAppTask.allCases.shuffled().prefix(Self.challengesPerDay - challenges.count) {
+        let availableTasks = InAppTask.allCases.filter { $0 != .flashcards || dueVerses > 0 }
+        for task in availableTasks.shuffled().prefix(Self.challengesPerDay - challenges.count) {
             switch task {
             case .study: challenges.append(makeStudyChallenge(using: &picker))
             case .prayer: challenges.append(makePrayerChallenge(using: &picker))
             case .game: challenges.append(makeGameChallenge())
+            case .flashcards: challenges.append(makeFlashcardChallenge(dueCount: dueVerses, using: &picker))
             }
         }
 
@@ -288,6 +308,28 @@ extension TodayChallengeStore {
     }
 
     private func makePrayerChallenge(using picker: inout FreshPicker) -> TodayChallenge {
+        let options = Self.eligiblePrayerOptions(activeTopicCount: activePrayerTopicCount)
+        let option = picker.pick(from: options, key: \.historyKey) ?? .timer
+        switch option {
+        case .addToList:
+            return TodayChallenge(
+                id: UUID(), kind: .reflection,
+                title: "Add something to your prayer list to pray for",
+                detail: "Add a prayer request you want to bring to God.",
+                bookName: nil, chapterNumber: nil, gameName: nil, minimumMinutes: nil,
+                isCompleted: false, prayerTask: .addToList
+            )
+        case .guidedSession:
+            return TodayChallenge(
+                id: UUID(), kind: .reflection,
+                title: "Start a guided prayer session",
+                detail: "Pray through the requests on your list.",
+                bookName: nil, chapterNumber: nil, gameName: nil, minimumMinutes: nil,
+                isCompleted: false, prayerTask: .guidedSession
+            )
+        case .timer:
+            break
+        }
         let prayerMinutes = picker.pick(from: Array(catalog.prayerMinutes.range), key: HistoryKey.prayer)
             ?? catalog.prayerMinutes.minimum
 
@@ -308,7 +350,7 @@ extension TodayChallengeStore {
         switch title {
         case "Add a verse to your favorites":
             .favoriteVerse
-        case "Highlight a verse to study later":
+        case "Highlight a verse", "Highlight a verse to study later":
             .highlightVerse
         default:
             .reflection
@@ -325,8 +367,9 @@ extension TodayChallengeStore {
 
     private static let monthlySystemTaskTitles = [
         "Add a verse to your favorites",
-        "Highlight a verse to study later"
+        "Highlight a verse"
     ]
+    private static let previousHighlightTaskTitle = "Highlight a verse to study later"
 
     /// A stable pseudo-random date keeps the monthly prompt consistent across devices.
     static func monthlySystemTaskDay(for title: String, on date: Date) -> Int {
@@ -362,7 +405,10 @@ extension TodayChallengeStore {
         return Self.monthlySystemTaskTitles.filter { title in
             let taskKey = HistoryKey.reflection(title)
             let wasShownThisMonth = history.days.contains { day, keys in
-                day >= monthStartKey && keys.contains(taskKey)
+                guard day >= monthStartKey else { return false }
+                return keys.contains(taskKey) ||
+                    (title == Self.monthlySystemTaskTitles[1] &&
+                     keys.contains(HistoryKey.reflection(Self.previousHighlightTaskTitle)))
             }
             return !wasShownThisMonth &&
                 currentDay >= Self.monthlySystemTaskDay(for: title, on: date)

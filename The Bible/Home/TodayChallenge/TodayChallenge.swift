@@ -1,5 +1,10 @@
 import Foundation
 
+enum TodayPrayerTask: String, Codable {
+    case addToList
+    case guidedSession
+}
+
 enum TodayChallengeKind: String, Codable {
     case readChapter
     case studyChapter
@@ -13,7 +18,7 @@ enum TodayChallengeKind: String, Codable {
 struct TodayChallenge: Identifiable, Codable, Equatable {
     let id: UUID
     var kind: TodayChallengeKind
-    let title: String
+    var title: String
     let detail: String
     let bookName: String?
     let chapterNumber: Int?
@@ -29,9 +34,13 @@ struct TodayChallenge: Identifiable, Codable, Equatable {
     /// underneath, as a new kind would stop older versions reading the synced tasks; they
     /// show it as a task to check off by hand.
     var flashcardReview: Bool? = nil
+    /// Kept under `.reflection` so older app versions can still decode synced steps.
+    var prayerTask: TodayPrayerTask? = nil
 
     /// The monthly "start a reading plan" suggestion: a plan without a day.
     var isStartReadingPlan: Bool { planID != nil && planDay == nil }
 
     var isFlashcardReview: Bool { flashcardReview == true }
+    var isAddPrayerTopic: Bool { prayerTask == .addToList }
+    var isGuidedPrayer: Bool { prayerTask == .guidedSession }
 }

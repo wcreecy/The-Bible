@@ -236,12 +236,13 @@ struct HomeView: View {
             .sheet(isPresented: $showPrayerStudySheet, onDismiss: {
                 PrayerSessionPresenter.shared.presentQueued()
             }) {
-                // From the Prayer card's Custom…, a plain prayer timer (the card's Begin is the way
-                // into guided prayer); from a Daily Steps prayer, guided setup.
+                // Daily Steps offers a choice for this session; the Prayer card's Custom…
+                // continues to open its plain timer setup.
                 PrayerTimerSetupView(
-                    fixedMode: prayerSetupMinutes == nil ? nil : .guided,
+                    fixedMode: nil,
                     initialMinutes: prayerSetupMinutes,
-                    offersGuided: prayerSetupMinutes != nil
+                    offersGuided: prayerSetupMinutes != nil,
+                    selectsModeForThisSession: prayerSetupMinutes != nil
                 ) { choice in
                     PrayerSessionLauncher.startFromSetup(choice, context: modelContext)
                     showPrayerStudySheet = false
@@ -273,29 +274,20 @@ struct HomeView: View {
 
     // MARK: - Actions
 
-    /// Starts the prayer timer from a Today challenge and confirms it with a toast.
+    /// Opens the Daily Steps prayer setup with the task's suggested duration.
     func startPrayerChallengeTimer(minutes: Int) {
         if timerController.isRunning {
             verseActionToastSymbol = "timer"
             verseActionToastText = "A prayer timer is already running"
             verseActionToastTint = .orange
-        } else {
-            // The challenge is to pray, so it always starts a prayer session, opening the
-            // prayer screen when the saved "Pray through" choice calls for it.
-            if PrayerSessionLauncher.guidedPresetsEnabled {
-                prayerSetupMinutes = minutes
-                showPrayerStudySheet = true
-                return
+            withAnimation(.spring()) {
+                showCopyToast = true
             }
-            PrayerSessionLauncher.startPreset(minutes: minutes, context: modelContext)
-            verseActionToastSymbol = "timer"
-            verseActionToastText = "Prayer timer started · \(minutes) min"
-            verseActionToastTint = .green
+            return
         }
 
-        withAnimation(.spring()) {
-            showCopyToast = true
-        }
+        prayerSetupMinutes = minutes
+        showPrayerStudySheet = true
     }
 
     /// Refreshes the Verse of the Day. A kept verse doesn't refresh, so say why.

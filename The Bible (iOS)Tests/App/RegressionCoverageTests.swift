@@ -234,6 +234,7 @@ struct RegressionCoverageTests {
     @Test
     func savedVerseChallengesAreSystemTracked() {
         #expect(TodayChallengeStore.kind(forReflectionTaskTitle: "Add a verse to your favorites") == .favoriteVerse)
+        #expect(TodayChallengeStore.kind(forReflectionTaskTitle: "Highlight a verse") == .highlightVerse)
         #expect(TodayChallengeStore.kind(forReflectionTaskTitle: "Highlight a verse to study later") == .highlightVerse)
         #expect(TodayChallengeStore.kind(forReflectionTaskTitle: "Bookmark a verse") == .reflection)
         #expect(TodayChallengeStore.kind(forReflectionTaskTitle: "Add a verse to your bookmarks") == .reflection)
@@ -250,7 +251,7 @@ struct RegressionCoverageTests {
             on: date
         )
         let highlightDay = TodayChallengeStore.monthlySystemTaskDay(
-            for: "Highlight a verse to study later",
+            for: "Highlight a verse",
             on: date
         )
 

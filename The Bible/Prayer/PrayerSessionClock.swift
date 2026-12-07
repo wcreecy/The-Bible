@@ -13,6 +13,7 @@ final class PrayerSessionClock {
     /// Records a stretch of prayer time. Replaceable for tests.
     var recordStretch: (Date, Date) -> Void = { start, end in
         PrayerStatsStore.shared.record(from: start, to: end)
+        TodayChallengeStore.shared.recordPrayerTimeRecorded()
     }
     var beginMindful: (Date) -> Void = { MindfulMinutesTracker.shared.start(.prayerSession, at: $0) }
     var endMindful: (Date) -> Void = { MindfulMinutesTracker.shared.stop(.prayerSession, at: $0) }

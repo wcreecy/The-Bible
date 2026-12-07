@@ -563,7 +563,9 @@ struct VerseActionMenuContent: View {
     /// a highlight-only note, and removing the highlight from one deletes it.
     private func setHighlight(_ color: VerseHighlightColor?) {
         let note = existingNote
-        let addsHighlight = color != nil && (note?.highlightColor.isEmpty ?? true)
+        let changesHighlight = TodayChallengeStore.shouldRecordHighlight(
+            previousColor: note?.highlightColor, selectedColor: color?.rawValue
+        )
 
         ModelContextPersistence.perform(
             in: modelContext,
@@ -591,7 +593,7 @@ struct VerseActionMenuContent: View {
                 try modelContext.save()
             },
             onSuccess: {
-                if addsHighlight {
+                if changesHighlight {
                     TodayChallengeStore.shared.recordVerseHighlightSaved()
                 }
                 Haptics.selection()

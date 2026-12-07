@@ -409,7 +409,8 @@ struct PrayerImportView: View {
         let destination: PrayerRequestImporter.Destination = destinationListID.map { .existingList($0) }
             ?? .newList(newListName)
         do {
-            _ = try PrayerRequestImporter.add(requests, to: destination, in: modelContext)
+            let result = try PrayerRequestImporter.add(requests, to: destination, in: modelContext)
+            if result.added > 0 { TodayChallengeStore.shared.recordPrayerTopicSaved() }
             Haptics.success()
             dismiss()
         } catch {

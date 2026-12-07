@@ -22,6 +22,7 @@ struct PrayerTopicEditorView: View {
     @State private var category: PrayerCategory
     @State private var listID: String?
     @State private var verseReferences: [String]
+    @State private var showsVersePicker = false
     @State private var frequency: PrayerFrequency
     @State private var weekdays: Set<Int>
     @State private var monthly: MonthlyWeekday?
@@ -221,7 +222,9 @@ struct PrayerTopicEditorView: View {
                 }
             }
 
-            PrayerTopicVersesSection(verseReferences: $verseReferences)
+            PrayerTopicVersesSection(verseReferences: $verseReferences) {
+                showsVersePicker = true
+            }
 
             if let topic {
                 Section {
@@ -257,6 +260,11 @@ struct PrayerTopicEditorView: View {
                         isConfirmingDelete = true
                     }
                 }
+            }
+        }
+        .sheet(isPresented: $showsVersePicker) {
+            NavigationStack {
+                PrayerVersePickerView(references: $verseReferences)
             }
         }
         .navigationTitle(topic == nil ? "New Topic" : "Edit Topic")
@@ -302,6 +310,7 @@ struct PrayerTopicEditorView: View {
     /// once this sheet is gone.
     private func save(thenPray: Bool = false) {
         guard !trimmedTitle.isEmpty else { return }
+        let isNewTopic = topic == nil
         ModelContextPersistence.perform(
             in: modelContext,
             operation: {
@@ -346,6 +355,7 @@ struct PrayerTopicEditorView: View {
             },
             onSuccess: {
                 Haptics.success()
+                if isNewTopic { TodayChallengeStore.shared.recordPrayerTopicSaved() }
                 if thenPray, let topic {
                     PrayerSessionPresenter.shared.queue(PrayerSessionPlan(topics: [topic]))
                 }
