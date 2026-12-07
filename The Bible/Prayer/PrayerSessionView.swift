@@ -293,8 +293,7 @@ struct PrayerSessionView: View {
     }
 
     private func end() {
-        // A session without a timer becomes the "last session"; a timer records its own.
-        clock.finish(recordsSession: !progress.startedWithTimer)
+        clock.finish()
         timer.setGuidedSessionOpen(false)
         screenSleepTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
@@ -429,7 +428,7 @@ struct PrayerSessionView: View {
         // Praying is over; the summary isn't counted.
         clock.pause()
         summarySecondsPrayed = progress.secondsPrayed
-        summarySecondsToday = PrayerStatsStore.shared.secondsToday()
+        summarySecondsToday = ActivityDayStore.prayer.secondsToday()
         let reached = progress.topicsToCount
         guard !plan.isStarter, !reached.isEmpty else {
             // The starter prayer's topics aren't saved, so there's nothing to record.

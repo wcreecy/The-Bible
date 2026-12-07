@@ -57,6 +57,9 @@ struct ExploreItem: Identifiable {
     var regularPath: Text? = nil
     /// The Home card that shows this feature, which its page can show or hide.
     var homeCard: HomeCardID? = nil
+    /// Says how `homeCard` relates to this feature when its name doesn't, in place of
+    /// "<card> card" under Show on Home.
+    var homeCardDetail: LocalizedStringResource? = nil
     /// Whether Try It first offers to add `homeCard`, for a feature that lives on Home.
     var asksToAddHomeCard = false
     /// The widget or control for this feature, in a sentence.
@@ -411,10 +414,11 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                 ExploreItem(
                     topic: .feature(.stats),
                     title: "Stats",
-                    detail: "The days you've read, prayed, and studied, the books you've read, and how your games are going.",
+                    detail: "The days you've read and prayed, the chapters and books you've read, and how your games are going.",
                     systemImage: "chart.bar",
                     path: Text("More › Stats"),
                     homeCard: .streaks,
+                    homeCardDetail: "Your Progress card, which opens Stats",
                     tint: .orange,
                     steps: [
                         ExploreStep(title: "More", systemImage: "ellipsis.circle"),
@@ -1274,7 +1278,7 @@ struct ExploreDetailView: View {
                         tint: item.accent,
                         title: "Show on Home",
                         // Not "The …": a title such as Your Progress reads wrong after it.
-                        detail: Text("\(card.title) card")
+                        detail: item.homeCardDetail.map { Text($0) } ?? Text("\(card.title) card")
                     )
                 }
                 .tint(item.tint)

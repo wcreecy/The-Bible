@@ -30,10 +30,8 @@ extension iCloudSyncCoordinator {
 
     // KVS -> Local
     func mergeActivityDaysIncoming(forKey key: String) {
-        guard let kind = ActivityKind(daysKey: key) else { return }
-        if catchUpOnReset(kind.resetScope, seenIn: key) {
-            ActivityDayStore.store(for: kind).clearLocal()
-        }
+        guard ActivityKind(daysKey: key) != nil else { return }
+        // A reset another device made clears this device's days first (`catchUpOnReset`).
         // The union goes back out when this device had days the cloud copy didn't.
         if mirrorActivityDaysToKVS(key) {
             enqueueKeyForSync(key)

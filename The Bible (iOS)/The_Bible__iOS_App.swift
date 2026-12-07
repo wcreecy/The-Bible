@@ -126,9 +126,10 @@ struct The_Bible__iOS_App: App {
         // After the test overrides, so UI tests launch with tips off.
         AppTips.configure()
         BibleAppShortcuts.updateAppShortcutParameters()
-        // Re-bucket old GMT daily keys before any screen reads stats or iCloud sync starts
-        // (sync starts in ContentView's onAppear). It runs once and is local only.
-        BibleStatsStore.shared.migrateDailyKeysFromGMTToLocalIfNeeded()
+        // Bring the reading and prayer time older versions kept on this device in as days,
+        // before any screen reads them or iCloud sync starts (in ContentView's onAppear).
+        // It runs once and is local only.
+        LegacyStatsImporter.importLocalHistoryIfNeeded()
         // Start decoding the bundled corpus while SwiftData initializes. Later callers share
         // this load, so the Bible tab and search have the text sooner on a cold launch.
         Task.detached(priority: .userInitiated) {

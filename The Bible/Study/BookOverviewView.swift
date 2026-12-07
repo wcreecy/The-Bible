@@ -19,7 +19,6 @@ struct BookOverviewView: View {
     @State private var tab: Tab = .chapters
     @State private var details = ChapterOutlineDetails()
     @AppStorage(ChapterListLayout.storageKey) private var chapterLayout: ChapterListLayout = .detailed
-    @State private var studyTimeSourceID = UUID()
 
     private var book: Book? {
         BibleData.books.first { $0.name == bookName }
@@ -70,12 +69,6 @@ struct BookOverviewView: View {
             if let book {
                 details = await ChapterOutlineDetails.load(for: book)
             }
-        }
-        .onAppear {
-            StudyTimeTracker.shared.start(studyTimeSourceID)
-        }
-        .onDisappear {
-            StudyTimeTracker.shared.stop(studyTimeSourceID)
         }
     }
 

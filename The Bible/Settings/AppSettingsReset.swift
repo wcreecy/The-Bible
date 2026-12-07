@@ -77,7 +77,6 @@ enum AppSettingsReset {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         PrayerTimerAlarmScheduler.cancel()
         PrayerTimerActivityController.shared.cancel()
-        iCloudSyncCoordinator.shared.pushKey("dailyGoalMinutes")
         WidgetCenter.shared.reloadAllTimelines()
         Haptics.success()
     }

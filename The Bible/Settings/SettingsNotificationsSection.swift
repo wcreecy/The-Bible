@@ -25,7 +25,7 @@ struct SettingsNotificationsSection: View {
         } header: {
             Text("Reading Streak")
         } footer: {
-            Text("Skipped on days you've already met your daily goal.")
+            Text("Skipped on days you've already read.")
         }
 
         Section {

@@ -6,14 +6,6 @@ extension iCloudSyncCoordinator {
     // MARK: - KVS -> Local dispatch
 
     func mergeIncomingKVSValue(forKey key: String) {
-        if Self.isDeviceLedgerKey(key) || Self.isDeviceLedgerSharedKey(key) {
-            mergeDeviceLedgerIncoming(forKey: key)
-            return
-        }
-        if Self.settingsKeys.contains(key) {
-            mergeSettingsIncoming(forKey: key)
-            return
-        }
         if isGamesDomainKey(key) {
             mergeGamesIncoming(forKey: key)
             return
@@ -22,12 +14,8 @@ extension iCloudSyncCoordinator {
             mergeBibleStatsIncoming(forKey: key)
             return
         }
-        if Self.sessionKeys.contains(key) {
-            mergeSessionsIncoming(forKey: key)
-            return
-        }
-        if Self.prayerStatsKeys.contains(key) {
-            mergePrayerStatsIncoming(forKey: key)
+        if Self.activityDayKeys.contains(key) {
+            mergeActivityDaysIncoming(forKey: key)
             return
         }
         if Self.readingPlanKeys.contains(key) {
@@ -113,17 +101,8 @@ extension iCloudSyncCoordinator {
             }
         }
 
-        // Each device's records have their own keys, so they aren't in the fixed lists.
-        // (The shared keys older versions write are, and were merged above.)
-        let deviceLedgerKeys = kvs.dictionaryRepresentation.keys.filter(Self.isDeviceLedgerKey)
-        for key in deviceLedgerKeys.sorted() {
-            mergeIncomingKVSValue(forKey: key)
-            touchedAny = true
-        }
-        let hasSharedLedgerKey = Self.deviceLedgerSharedKeys.contains { kvs.object(forKey: $0) != nil }
-        if (!deviceLedgerKeys.isEmpty || hasSharedLedgerKey) && isInitialDownloadComplete {
-            retireInactiveDeviceLedgers()
-        }
+        // Reading and prayer time older versions still write comes in as days.
+        LegacyStatsImporter.importCloudHistory(coordinator: self)
 
         if touchedAny {
             BibleStatsStore.shared.resetCaches()

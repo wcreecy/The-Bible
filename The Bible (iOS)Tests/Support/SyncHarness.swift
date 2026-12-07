@@ -103,39 +103,31 @@ final class SimulatedDevice {
             SyncStorage.defaults,
             SyncStorage.cloud,
             SyncStorage.appGroupDefaults,
-            SyncStorage.clearLocalReadingSessions,
             SyncStorage.vendorIdentifier
         )
         SyncStorage.defaults = defaults
         SyncStorage.vendorIdentifier = { [vendorID] in vendorID }
         SyncStorage.cloud = cloud
         SyncStorage.appGroupDefaults = appGroupDefaults
-        SyncStorage.clearLocalReadingSessions = { [defaults] in
-            defaults.removeObject(forKey: iCloudSyncCoordinator.sessionKeys[0])
-        }
         BibleStatsStore.shared.resetCaches()
         defer {
             SyncStorage.defaults = saved.0
             SyncStorage.cloud = saved.1
             SyncStorage.appGroupDefaults = saved.2
-            SyncStorage.clearLocalReadingSessions = saved.3
-            SyncStorage.vendorIdentifier = saved.4
+            SyncStorage.vendorIdentifier = saved.3
             BibleStatsStore.shared.resetCaches()
         }
         return try body()
     }
 
-    /// Does something on this device, then publishes its reading and prayer records to its
+    /// Does something on this device, then publishes its reading progress and days to its
     /// copy of iCloud storage, as the app does after each change. (The app's own push waits
     /// for the launch download, which the harness doesn't simulate.)
     func act(_ body: () -> Void) {
         run {
             body()
             let coordinator = iCloudSyncCoordinator.shared
-            let keys = iCloudSyncCoordinator.bibleStatsKeys
-                + iCloudSyncCoordinator.sessionKeys
-                + iCloudSyncCoordinator.prayerStatsKeys
-                + iCloudSyncCoordinator.deviceLedgerSharedKeys
+            let keys = iCloudSyncCoordinator.bibleStatsKeys + iCloudSyncCoordinator.activityDayKeys
             for key in keys {
                 coordinator.mirrorLocalKeyToKVS(key)
             }

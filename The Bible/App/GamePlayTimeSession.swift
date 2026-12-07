@@ -1,7 +1,6 @@
 import Foundation
 
 /// Counts game time only while a game screen is open in the foreground.
-/// Reading time comes from ReadingTimeTracker, the single source for reading stats.
 @MainActor
 final class GamePlayTimeSession {
     private var start: Date?

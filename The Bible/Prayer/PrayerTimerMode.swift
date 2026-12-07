@@ -5,8 +5,7 @@ import Foundation
 ///
 /// Stored as a setting that predates it: whether prayer presets are guided. Guided is offered
 /// only once there are prayer topics; without any, a guided choice shows and acts as plain
-/// prayer. (There was a Study mode until the study timer was retired; time in the study
-/// screens is counted on its own. See `StudyTimeTracker`.)
+/// prayer. (There was a Study mode until the study timer was retired.)
 nonisolated enum PrayerTimerMode: String, CaseIterable, Identifiable, Hashable, Sendable {
     case prayer
     case guided

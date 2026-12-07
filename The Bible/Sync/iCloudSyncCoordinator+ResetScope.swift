@@ -1,7 +1,8 @@
 import Foundation
 
-/// The stats a reset epoch clears together: reading stats and sessions, or prayer, study
-/// timer, and Study Bible time.
+/// The stats a reset epoch clears together: reading progress and days read, or prayer days.
+/// (Older versions' reading time and sessions, and their prayer, study timer, and Study Bible
+/// time, were stamped with the same two epochs.)
 enum StatsResetScope: CaseIterable {
     case reading
     case prayer
@@ -68,11 +69,10 @@ extension iCloudSyncCoordinator {
 
     /// Which reset clears a key, or nil when no reset epoch covers it.
     func resetScope(forKey key: String) -> StatsResetScope? {
-        if Self.bibleStatsKeys.contains(key) || Self.sessionKeys.contains(key)
-            || Self.readingLedger.isKey(key) || Self.readingLedger.isSharedKey(key) {
+        if Self.bibleStatsKeys.contains(key) || key == ActivityKind.reading.daysKey {
             return .reading
         }
-        if Self.prayerStatsKeys.contains(key) || Self.timeLedger.isKey(key) || Self.timeLedger.isSharedKey(key) {
+        if key == ActivityKind.prayer.daysKey {
             return .prayer
         }
         return nil
@@ -118,9 +118,8 @@ extension iCloudSyncCoordinator {
         // new activity, which must survive.
         switch scope {
         case .reading:
-            SyncStorage.clearLocalReadingSessions()
             BibleStatsStore.shared.clearAllLocal()
-            for key in Self.bibleStatsKeys + Self.sessionKeys {
+            for key in Self.bibleStatsKeys {
                 defaults.removeObject(forKey: tsKey(for: key))
             }
             if let shared = SyncStorage.appGroupDefaults {

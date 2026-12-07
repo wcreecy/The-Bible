@@ -23,7 +23,7 @@ struct PrayerSessionSummaryView: View {
     let isStarter: Bool
     /// Topics counted as prayed for in this prayer, in the order prayed.
     let prayedTopics: [PrayerTopic]
-    /// This prayer's time and today's, as Stats records them.
+    /// This prayer's time and today's, on this device. Prayer minutes aren't synced.
     let secondsPrayed: Int
     let secondsToday: Int
     let startedAt: Date

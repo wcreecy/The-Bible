@@ -107,14 +107,14 @@ final class TodayChallengeStore {
         updateChallenges { $0.isGuidedPrayer }
     }
 
-    /// Uses all prayer time recorded today, across timed and guided sessions.
+    /// Uses all prayer time on this device today, across timed and guided sessions.
     func recordPrayerTimeRecorded() {
         loadOrCreateForToday()
         syncPrayerProgress()
     }
 
     private func syncPrayerProgress() {
-        let secondsToday = PrayerStatsStore.shared.secondsToday()
+        let secondsToday = ActivityDayStore.prayer.secondsToday()
         updateChallenges { challenge in
             guard challenge.kind == .prayerTimer,
                   let minimumMinutes = challenge.minimumMinutes else { return false }

@@ -57,7 +57,6 @@ enum AppTips {
         CustomNoteTagsTip(),
         FavoritesManagementTip(),
         WordleReuseLetterTip(),
-        StatsGenreTip(),
         VerseByVerseTip(),
         GuidedPrayerTip(),
         ExploreFeaturesTip()
@@ -284,14 +283,6 @@ struct WordleReuseLetterTip: AppTip {
         Text("Tap a correctly placed letter from an earlier guess to reuse it in your current guess.")
     }
     var image: Image? { Image(systemName: "hand.tap") }
-}
-
-struct StatsGenreTip: AppTip {
-    static let legacyID: String? = "stats.genre"
-
-    var title: Text { Text("Explore a genre") }
-    var message: Text? { Text("Tap a genre to see its books and reading time.") }
-    var image: Image? { Image(systemName: "chart.bar.xaxis") }
 }
 
 // MARK: - Feature discovery

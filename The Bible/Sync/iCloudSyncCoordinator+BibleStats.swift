@@ -7,16 +7,11 @@ extension iCloudSyncCoordinator {
     static var stats_keyLastRead: String { BibleStatsStore.Defaults.keyLastRead }
     static var stats_keySeenVersesByChapter: String { BibleStatsStore.Defaults.keySeenVersesByChapter }
     static var stats_keyChapterCompletionDates: String { BibleStatsStore.Defaults.keyChapterCompletionDates }
-    static var stats_keyReadingContributions: String { BibleStatsStore.Defaults.keyReadingContributions }
     static var stats_keyChapterResetDates: String { BibleStatsStore.Defaults.keyChapterResetDates }
     static var stats_keySeenVersesUpdatedAt: String { BibleStatsStore.Defaults.keySeenVersesUpdatedAt }
-    static var stats_keyReadingHistoryArchive: String { BibleStatsStore.Defaults.keyReadingHistoryArchive }
-    // Reading sessions (JSON array)
-    static var stats_keyReadingSessions: String { "readingSessions" }
 
-    /// How each reading stats key merges when a copy arrives from iCloud. Reading time
-    /// isn't here: it syncs as one record per device (see `ReadingLedgerArea`), along with
-    /// the shared keys older versions write for it.
+    /// How each reading progress key merges when a copy arrives from iCloud. Days read
+    /// aren't here; they sync on their own (see `iCloudSyncCoordinator+ActivityDays`).
     enum BibleStatsMergeRule {
         /// An array of strings, merged as a set.
         case unionSet
@@ -26,8 +21,6 @@ extension iCloudSyncCoordinator {
         case earliestDateMap
         /// A date per chapter; the later one wins.
         case latestDateMap
-        /// Totals folded out of the retained days.
-        case archive
         /// One reading position; the newest one wins.
         case lastRead
     }
@@ -48,8 +41,7 @@ extension iCloudSyncCoordinator {
         BibleStatsSyncEntry(key: stats_keySeenVersesByChapter, rule: .seenVerses, isChapterProgress: true),
         BibleStatsSyncEntry(key: stats_keyChapterCompletionDates, rule: .earliestDateMap, isChapterProgress: true),
         BibleStatsSyncEntry(key: stats_keyChapterResetDates, rule: .latestDateMap, isChapterProgress: true),
-        BibleStatsSyncEntry(key: stats_keySeenVersesUpdatedAt, rule: .latestDateMap, isChapterProgress: true),
-        BibleStatsSyncEntry(key: stats_keyReadingHistoryArchive, rule: .archive)
+        BibleStatsSyncEntry(key: stats_keySeenVersesUpdatedAt, rule: .latestDateMap, isChapterProgress: true)
     ]
 
     private static let bibleStatsEntriesByKey: [String: BibleStatsSyncEntry] = Dictionary(
@@ -109,23 +101,6 @@ extension iCloudSyncCoordinator {
         let localData = defaults.data(forKey: key)
 
         switch entry.rule {
-        case .archive:
-            guard let remote = decode(remoteData, as: ReadingHistoryArchive.self), !remote.isEmpty else { return }
-            let local = decode(localData, as: ReadingHistoryArchive.self) ?? ReadingHistoryArchive()
-            var contributions = BibleStatsStore.shared.loadReadingContributions()
-            let before = contributions
-            let merged = ReadingHistoryArchive.merged(
-                local: local,
-                remote: remote,
-                localContributions: &contributions
-            )
-            save(merged, forKey: key)
-            if contributions != before {
-                save(contributions, forKey: Self.stats_keyReadingContributions)
-                // The days just archived leave this device's record too.
-                publishOwnReadingLedger()
-            }
-
         case .unionSet:
             save(mergeStringSet(localData: localData, remoteData: remoteData, type: [String].self).sorted(), forKey: key)
 
@@ -168,8 +143,8 @@ extension iCloudSyncCoordinator {
         AppDataChanges.shared.bibleStatsChanged()
     }
 
-    /// Last-read is a single replaceable value, so the newer copy wins outright. Cumulative
-    /// reading history is always merged instead, so a stale device can't replace newer
+    /// Last-read is a single replaceable value, so the newer copy wins outright. Reading
+    /// progress is always merged instead, so a stale device can't replace newer
     /// history wholesale. Copies without timestamps fall back to the merge above.
     private func mergeLastReadIncoming(remoteData: Data) -> Bool {
         let key = Self.stats_keyLastRead
@@ -194,26 +169,6 @@ extension iCloudSyncCoordinator {
     }
 
     // MARK: - Merge helpers (stats)
-
-    /// Seconds filed per device, merged by maximum, so an entry seen in two places counts
-    /// once. Reading contributions and every per-device area's entries use it.
-    func mergeContributionMap(
-        local: BibleStatsStore.ReadingContributions,
-        remote: BibleStatsStore.ReadingContributions
-    ) -> BibleStatsStore.ReadingContributions {
-        var merged = local
-        for (day, books) in remote {
-            for (book, devices) in books {
-                for (device, seconds) in devices {
-                    merged[day, default: [:]][book, default: [:]][device] = max(
-                        merged[day]?[book]?[device] ?? 0,
-                        max(0, seconds)
-                    )
-                }
-            }
-        }
-        return merged
-    }
 
     private func mergeStringSet(localData: Data?, remoteData: Data, type: [String].Type) -> Set<String> {
         let localArr = decode(localData, as: type) ?? []

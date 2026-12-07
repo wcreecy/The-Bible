@@ -8,7 +8,6 @@ struct ChapterInsightsView: View {
     @State private var location: ChapterLocation
     @State private var insights: ChapterInsights?
     @State private var neighborSummaries: [ChapterLocation: String] = [:]
-    @State private var studyTimeSourceID = UUID()
     /// The chapter `insights` was loaded for; returning from a pushed page shouldn't reload.
     /// Until it matches `location`, the page shows loading rather than the previous chapter's
     /// insights under the new chapter's title.
@@ -50,12 +49,6 @@ struct ChapterInsightsView: View {
         .onChange(of: location, initial: true) { _, newLocation in
             lastStudiedBook = newLocation.bookName
             lastStudiedChapter = newLocation.chapterNumber
-        }
-        .onAppear {
-            StudyTimeTracker.shared.start(studyTimeSourceID)
-        }
-        .onDisappear {
-            StudyTimeTracker.shared.stop(studyTimeSourceID)
         }
     }
 

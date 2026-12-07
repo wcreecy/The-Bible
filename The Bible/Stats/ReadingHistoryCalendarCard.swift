@@ -51,7 +51,6 @@ struct ReadingHistoryCalendarCard: View {
     var body: some View {
         // Loaded once per render so each day cell doesn't reload history.
         let summary = StreakTracker.summary()
-        let dailyTotals = BibleStatsStore.shared.loadDailyTotals()
 
         HeroCard(
             title: "Reading History",
@@ -119,13 +118,13 @@ struct ReadingHistoryCalendarCard: View {
                     }
                 }
 
-                Label("Marks days you reached your reading goal.", systemImage: "checkmark")
+                Label("Marks days you read. A day counts after a minute of reading.", systemImage: "checkmark")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if let hoveredDay {
-                    Text(hoverDescription(for: hoveredDay, dailyTotals: dailyTotals))
+                    Text(hoverDescription(for: hoveredDay, summary: summary))
                         .font(.footnote.weight(.semibold))
                         .monospacedDigit()
                         .frame(maxWidth: .infinity)
@@ -136,12 +135,10 @@ struct ReadingHistoryCalendarCard: View {
         }
     }
 
-    /// "Tue, Nov 17 · 12m": the date and what was read that day.
-    private func hoverDescription(for date: Date, dailyTotals: [String: Int]) -> String {
-        let key = BibleStatsStore.isoDateString(date, calendar: calendar)
-        let seconds = max(0, dailyTotals[key, default: 0])
+    /// "Tue, Nov 17 · Read": the date and whether it counted.
+    private func hoverDescription(for date: Date, summary: StreakSummary) -> String {
         let day = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-        return seconds > 0 ? "\(day) · \(BibleStatsStore.shared.format(seconds))" : "\(day) · No reading"
+        return summary.didRead(on: date, calendar: calendar) ? "\(day) · Read" : "\(day) · No reading"
     }
 
     private func changeMonth(by value: Int) {
@@ -169,7 +166,7 @@ private struct ReadingHistoryDay: View {
                     .foregroundStyle(.green)
                     .offset(x: 8, y: -8)
             } else if status == .missed {
-                // A quiet dot marks a day without the goal, as on Home, instead of a red ✗.
+                // A quiet dot marks a day without reading, as on Home, instead of a red ✗.
                 Circle()
                     .fill(Color.secondary.opacity(0.5))
                     .frame(width: 4, height: 4)
@@ -203,10 +200,6 @@ private struct ReadingHistoryDay: View {
 
     private var accessibilityLabel: String {
         let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
-
-        guard let statusLabel = StreakWording.dayStatusAccessibility(status) else {
-            return "\(dateLabel), today, daily goal still in progress"
-        }
-        return "\(dateLabel), \(statusLabel)"
+        return "\(dateLabel), \(StreakWording.dayStatusAccessibility(status))"
     }
 }

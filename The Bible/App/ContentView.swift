@@ -160,6 +160,9 @@ struct ContentView: View {
         }
         .modifier(AppPrayerTimerPresentations())
         .modifier(GuidedPrayerWidgetSync())
+        // Once after the update that counts days instead of minutes, when nothing covers the app.
+        .modifier(StatsChangeNotice(canShow: prayerSessions.activeSession == nil
+            && prayerSessions.setupRequest == nil && wordChallenge == nil && receivedPrayerRequests == nil))
         // Behind a closing Prepare to Pray sheet, so the screen under it isn't seen before the
         // prayer screen opens.
         .overlay {

@@ -51,57 +51,47 @@ enum DeveloperTools {
         return configuration
     }
 
-    // MARK: - Streak and daily goal
+    // MARK: - Reading streak
 
-    /// Reading time added by the streak tools sits under this source name, so it's easy to spot.
-    private static let streakSource = "developer-streak"
-
-    private typealias Contributions = [String: [String: [String: Int]]]
-
-    /// Streaks are derived from reading contributions, so the tools edit those.
-    private static func editContributions(_ change: (inout Contributions) -> Void) {
-        let store = BibleStatsStore.shared
-        var contributions = store.loadReadingContributions()
-        change(&contributions)
-        store.cacheReadingContributions = contributions
-        store.saveJSON(contributions, key: BibleStatsStore.Defaults.keyReadingContributions)
-        AppDataChanges.shared.bibleStatsChanged()
+    /// Streaks come from the days read, so the tools edit this device's copy. Days merge as a
+    /// union, so a day removed here comes back if another device synced it.
+    private static func editDays(_ change: (inout ActivityDayRecord) -> Void) {
+        let store = ActivityDayStore.reading
+        var record = store.load()
+        change(&record)
+        store.clearLocal()
+        store.merge(record)
+        iCloudSyncCoordinator.shared.pushKey(ActivityKind.reading.daysKey)
     }
 
-    /// Adds just enough reading time to a day for it to meet that day's goal.
-    private static func topUp(_ day: Date, in contributions: inout Contributions) {
-        let key = BibleStatsStore.isoDateString(day)
-        let existing = contributions[key]?.values.reduce(0) { $0 + $1.values.reduce(0, +) } ?? 0
-        let shortfall = StreakTracker.dailyGoalSeconds(on: day) - existing
-        guard shortfall > 0 else { return }
-        contributions[key, default: [:]]["Genesis", default: [:]][streakSource, default: 0] += shortfall
-    }
-
-    private static func day(_ offset: Int) -> Date? {
+    private static func dayKey(_ offset: Int) -> String? {
         Calendar.autoupdatingCurrent.date(byAdding: .day, value: -offset, to: Date())
+            .map { BibleStatsStore.isoDateString($0) }
     }
 
-    /// Makes the streak `days` long, ending yesterday. Today then adds one more once its goal is met.
+    /// Makes the streak `days` long, ending yesterday. Today then adds one more once it's read.
     /// The day before the run is cleared so the streak can't be longer than asked.
     static func setStreak(days: Int) {
-        editContributions { contributions in
+        editDays { record in
             for offset in 1...max(1, days) {
-                if let date = day(offset) { topUp(date, in: &contributions) }
+                if let key = dayKey(offset) { record.days.insert(key) }
             }
-            if let before = day(days + 1) {
-                contributions[BibleStatsStore.isoDateString(before)] = nil
+            if let before = dayKey(days + 1) {
+                record.days.remove(before)
             }
         }
     }
 
     /// Clears yesterday's reading so the current streak ends.
     static func breakStreak() {
-        guard let yesterday = day(1) else { return }
-        editContributions { $0[BibleStatsStore.isoDateString(yesterday)] = nil }
+        guard let yesterday = dayKey(1) else { return }
+        editDays { $0.days.remove(yesterday) }
     }
 
-    static func completeTodaysGoal() {
-        editContributions { topUp(Date(), in: &$0) }
+    /// Counts today as read.
+    static func markTodayRead() {
+        guard let today = dayKey(0) else { return }
+        editDays { $0.days.insert(today) }
     }
 
     // MARK: - Onboarding and tips

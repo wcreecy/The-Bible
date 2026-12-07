@@ -13,7 +13,6 @@ enum AppSettingsDefaults {
             AppStorageKey.colorSchemePreference: "system",
             LaunchTabPreference.defaultsKey: LaunchTabPreference.home.rawValue,
             AppShare.includesLinkKey: true,
-            AppStorageKey.dailyGoalMinutes: 30,
             StreakReminderScheduler.enabledKey: false,
             StreakReminderScheduler.hourKey: StreakReminderScheduler.defaultHour,
             StreakReminderScheduler.minuteKey: 0,

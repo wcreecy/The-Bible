@@ -1,34 +1,27 @@
 import Foundation
 
-/// Counts reading time. Nothing observes it directly; views refresh from
-/// `bibleStatsExternallyUpdated` instead.
+/// Times reading while a chapter is open, so a day counts as read once it has a minute
+/// (`ActivityDayStore.reading`). The time itself isn't kept. Nothing observes this directly;
+/// views refresh from `bibleStatsExternallyUpdated` instead.
 @MainActor
 final class ReadingTimeTracker {
     static let shared = ReadingTimeTracker()
-
-    private(set) var lastTotalsVersion: Int = 0
 
     private let clock = ContinuousClock()
     private let persistInterval: TimeInterval = 15
 
     private var currentBook: String?
     private var currentChapterNumber: Int?
-    private var readingSessionID: UUID?
     private var segmentStartDate: Date?
     private var checkpointDate: Date?
     private var checkpointInstant: ContinuousClock.Instant?
     private var fractionalSeconds: Double = 0
-    private var segmentRecordedSeconds: Int = 0
     private var unpersistedSeconds: Int = 0
     private var unpersistedStartDate: Date?
     private var tickerTask: Task<Void, Never>?
     private var lastPersist: Date = .distantPast
 
     private(set) var isPaused = false
-    /// True while a study screen is open (see `StudyTimeTracker`). That time counts as study,
-    /// so reading stops counting without changing `isPaused`; reading picks up again when the
-    /// study screen closes, unless something paused it meanwhile.
-    private(set) var isHeldForStudy = false
 
     private init() {}
 
@@ -45,7 +38,6 @@ final class ReadingTimeTracker {
         closeActiveSegment()
         currentBook = bookName
         currentChapterNumber = chapter
-        readingSessionID = UUID()
         isPaused = false
         beginActiveSegment()
     }
@@ -65,7 +57,6 @@ final class ReadingTimeTracker {
         stopTicker()
         currentBook = nil
         currentChapterNumber = nil
-        readingSessionID = nil
         isPaused = false
     }
 
@@ -82,20 +73,6 @@ final class ReadingTimeTracker {
         beginActiveSegment()
     }
 
-    /// Stops or restarts counting for a study screen, so time is never counted as both
-    /// reading and study.
-    func setHeldForStudy(_ held: Bool) {
-        guard held != isHeldForStudy else { return }
-        if held {
-            closeActiveSegment()
-            stopTicker()
-            isHeldForStudy = true
-        } else {
-            isHeldForStudy = false
-            beginActiveSegment()
-        }
-    }
-
     private func changeLocation(to bookName: String, chapter: Int?) {
         let wasActive = !isPaused
         closeActiveSegment()
@@ -108,12 +85,11 @@ final class ReadingTimeTracker {
     }
 
     private func beginActiveSegment(at date: Date = Date()) {
-        guard currentBook != nil, !isPaused, !isHeldForStudy else { return }
+        guard currentBook != nil, !isPaused else { return }
         segmentStartDate = date
         checkpointDate = date
         checkpointInstant = clock.now
         fractionalSeconds = 0
-        segmentRecordedSeconds = 0
         unpersistedSeconds = 0
         unpersistedStartDate = date
         lastPersist = date
@@ -121,7 +97,7 @@ final class ReadingTimeTracker {
     }
 
     private func startTickerIfNeeded() {
-        guard tickerTask == nil, !isPaused, !isHeldForStudy else { return }
+        guard tickerTask == nil, !isPaused else { return }
         let clock = clock
         tickerTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -147,7 +123,7 @@ final class ReadingTimeTracker {
     }
 
     private func recordElapsed(nowDate: Date = Date()) {
-        guard let book = currentBook,
+        guard currentBook != nil,
               checkpointDate != nil,
               let previousInstant = checkpointInstant,
               !isPaused else { return }
@@ -160,43 +136,24 @@ final class ReadingTimeTracker {
         checkpointInstant = nowInstant
 
         guard wholeSeconds > 0 else { return }
-        segmentRecordedSeconds += wholeSeconds
         unpersistedSeconds += wholeSeconds
 
         if nowDate.timeIntervalSince(lastPersist) >= persistInterval {
-            persistPending(bookName: book, through: nowDate)
+            persistPending(through: nowDate)
             lastPersist = nowDate
-            lastTotalsVersion &+= 1
         }
     }
 
     private func closeActiveSegment() {
-        guard let book = currentBook,
-              let start = segmentStartDate else {
+        guard currentBook != nil, segmentStartDate != nil else {
             clearSegmentState()
             return
         }
 
-        recordElapsed()
-        persistPending(bookName: book, through: checkpointDate ?? Date())
-        if segmentRecordedSeconds >= ReadingSessionsStore.minimumValidSessionSeconds {
-            let activeEnd = start.addingTimeInterval(TimeInterval(segmentRecordedSeconds))
-            for interval in Self.splitAtMidnight(from: start, to: activeEnd) {
-                ReadingSessionsStore.shared.appendSession(.init(
-                    readingSessionID: readingSessionID,
-                    start: interval.start,
-                    end: interval.end,
-                    book: book,
-                    chapter: currentChapterNumber
-                ))
-            }
-        }
-
         // The reading position itself is recorded by the reader (ReadingPositionStore),
-        // which knows the verse; this only reports that totals changed.
-        if segmentRecordedSeconds > 0 {
-            lastTotalsVersion &+= 1
-        }
+        // which knows the verse.
+        recordElapsed()
+        persistPending(through: checkpointDate ?? Date())
         clearSegmentState()
     }
 
@@ -205,22 +162,17 @@ final class ReadingTimeTracker {
         checkpointDate = nil
         checkpointInstant = nil
         fractionalSeconds = 0
-        segmentRecordedSeconds = 0
         unpersistedSeconds = 0
         unpersistedStartDate = nil
     }
 
-    private func persistPending(bookName: String, through end: Date) {
+    private func persistPending(through end: Date) {
         guard unpersistedSeconds > 0, let start = unpersistedStartDate else { return }
-        persist(seconds: unpersistedSeconds, bookName: bookName, from: start, to: end)
+        for allocation in Self.dailyAllocations(seconds: unpersistedSeconds, from: start, to: end) {
+            ActivityDayStore.reading.addTime(allocation.seconds, on: allocation.date)
+        }
         unpersistedSeconds = 0
         unpersistedStartDate = end
-    }
-
-    private func persist(seconds: Int, bookName: String, from start: Date, to end: Date) {
-        for allocation in Self.dailyAllocations(seconds: seconds, from: start, to: end) {
-            BibleStatsStore.shared.addReadingTime(bookName: bookName, seconds: allocation.seconds, on: allocation.date)
-        }
     }
 
     private static func seconds(in duration: Duration) -> Double {

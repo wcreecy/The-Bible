@@ -15,7 +15,6 @@ struct CrossReferenceExplorerView: View {
     @State private var selectedConnectionType: CrossReferenceConnectionType?
     @State private var isShowingSavedOnly = false
     @State private var selectedEntry: CrossReferenceExplorerEntry?
-    @State private var studyTimeSourceID = UUID()
 
     private var sourceBookNames: [String] {
         let availableBooks = Set(entries.map(\.bookName))
@@ -136,12 +135,6 @@ struct CrossReferenceExplorerView: View {
             entries = loaded
             recomputeSections()
             isLoading = false
-        }
-        .onAppear {
-            StudyTimeTracker.shared.start(studyTimeSourceID)
-        }
-        .onDisappear {
-            StudyTimeTracker.shared.stop(studyTimeSourceID)
         }
         .onChange(of: searchText) { _, _ in recomputeSections() }
         .onChange(of: searchScope) { _, _ in recomputeSections() }

@@ -492,10 +492,10 @@ final class PrayerTimerController {
         prayerSegmentStartDate = date.timeIntervalSince1970
     }
 
-    /// Call when prayer and study time are deleted, here or on another device. Time the
-    /// running session counted before the deletion went with it, so the open stretch
-    /// restarts now and the session total starts over; otherwise stopping the timer would
-    /// record the deleted time again. Time already saved to Apple Health is unaffected.
+    /// Call when prayer days are deleted, here or on another device. Time the running session
+    /// counted before the deletion went with it, so the open stretch restarts now and the
+    /// session total starts over; otherwise stopping the timer would count the deleted time
+    /// toward a day again. Time already saved to Apple Health is unaffected.
     func prayerStatsWereCleared(at date: Date = Date()) {
         if prayerSegmentStartDate > 0 {
             prayerSegmentStartDate = date.timeIntervalSince1970
@@ -517,15 +517,16 @@ final class PrayerTimerController {
         guard prayerSegmentStartDate > 0 else { return }
         let startDate = Date(timeIntervalSince1970: prayerSegmentStartDate)
         guard endDate > startDate else { return }
-        PrayerStatsStore.store(for: kind).record(from: startDate, to: endDate)
+        // A study timer left running by an earlier version still finishes, but only prayer
+        // counts toward prayer days.
         if kind == .prayer {
+            ActivityDayStore.prayer.addTime(from: startDate, to: endDate)
             TodayChallengeStore.shared.recordPrayerTimeRecorded()
         }
         prayerSessionSeconds += Int(endDate.timeIntervalSince(startDate).rounded())
     }
 
     private func finishPrayerSession() {
-        PrayerStatsStore.store(for: kind).recordSessionEnded(seconds: prayerSessionSeconds)
         prayerSessionSeconds = 0
     }
 

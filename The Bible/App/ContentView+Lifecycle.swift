@@ -9,7 +9,6 @@ extension ContentView {
         // The only place iCloud key-value sync starts; stats pull and merge on launch.
         iCloudSyncCoordinator.shared.start()
         clearAppIconBadge()
-        ReadingSessionsStore.shared.prewarm()
 
         // One-time cleanup of deprecated keys
         UserDefaults.standard.removeObject(forKey: AppStorageKey.fontFamilyPreference)
@@ -139,15 +138,13 @@ extension ContentView {
         scenePhase == .active && selectedTab == .bible
     }
 
-    /// Writing study notes and highlights counts as study time.
+    /// Writing study notes and highlights counts toward Mindful Minutes.
     private var isOnNotesTab: Bool {
         scenePhase == .active && selectedTab == .more && morePath.last == .notes
     }
 
     /// Keeps Health mindful-session tracking in sync with foreground Bible and game activity.
     func updateMindfulMinutesTracking() {
-        StudyTimeTracker.shared.setApplicationActive(scenePhase == .active)
-
         if isOnBibleTab {
             MindfulMinutesTracker.shared.start(.bibleTab)
         } else {

@@ -163,7 +163,7 @@ struct SettingsDeveloperToolsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This adds sample prayer lists and topics, reading progress, a pinned verse, a bookmark, favorites, notes, and about 90 days of reading and game activity. Sample statistics are added to existing statistics. Clear them later with Delete Data.")
+                Text("This adds sample prayer lists and topics, reading progress, a pinned verse, a bookmark, favorites, notes, and about 90 days of reading, prayer, and game activity. Sample statistics are added to existing statistics. Clear them later with Delete Data.")
             }
             .alert("Sample Data Created", isPresented: $showingSampleDataCompletion) {
                 Button("OK", role: .cancel) {}
@@ -274,12 +274,12 @@ struct SettingsDeveloperToolsView: View {
         }
     }
 
-    // MARK: - Streak and goal
+    // MARK: - Streak
 
     private var streakSection: some View {
         Section {
             LabeledContent("Current streak", value: "\(streak.current) days (best \(streak.best))")
-            LabeledContent("Today", value: "\(streak.todaySeconds / 60) of \(streak.todayGoalSeconds / 60) min")
+            LabeledContent("Today", value: streak.readToday ? "Read" : "Not read yet")
 
             Menu {
                 ForEach([1, 3, 7, 30, 100], id: \.self) { days in
@@ -292,9 +292,9 @@ struct SettingsDeveloperToolsView: View {
                 Label("Set Streak…", systemImage: "flame")
             }
 
-            Button("Complete Today's Goal", systemImage: "checkmark.circle") {
-                DeveloperTools.completeTodaysGoal()
-                refreshStreak("Today's goal completed")
+            Button("Mark Today Read", systemImage: "checkmark.circle") {
+                DeveloperTools.markTodayRead()
+                refreshStreak("Today marked as read")
             }
 
             Button("Break Streak", systemImage: "flame.fill") {
@@ -302,9 +302,9 @@ struct SettingsDeveloperToolsView: View {
                 refreshStreak("Yesterday cleared; streak broken")
             }
         } header: {
-            Label("Streak & Goal", systemImage: "flame")
+            Label("Streak", systemImage: "flame")
         } footer: {
-            Text("Edits reading time to produce the streak, ending yesterday; today adds one more once its goal is met. Reading time added this way appears in Stats too.")
+            Text("Edits this device's days read to produce the streak, ending yesterday; today adds one more once it's read. Days removed here come back if another device synced them.")
         }
     }
 
@@ -320,6 +320,11 @@ struct SettingsDeveloperToolsView: View {
             Button("Reset Welcome Checklist", systemImage: "list.bullet.clipboard") {
                 DeveloperTools.resetWelcomeChecklist()
                 show("Welcome checklist reset")
+            }
+            Button("Show Stats Change Note", systemImage: "calendar.badge.checkmark") {
+                // The update's one-time note; it appears a moment after this.
+                UserDefaults.standard.set(true, forKey: AppStorageKey.statsChangeNoticePendingV1)
+                show("Stats change note will show")
             }
             Button("Reset Tips", systemImage: "lightbulb") {
                 DeveloperTools.resetContextualTips()
@@ -613,7 +618,7 @@ struct SettingsDeveloperToolsView: View {
             "\(device.model), \(device.systemName) \(device.systemVersion)",
             "Store: \(String(describing: persistenceStoreMode)), iCloud account: \(cloudKitManager.accountState.description)",
             "Translation: \(BibleTranslation.saved.abbreviation)",
-            "Streak: \(streak.current) (best \(streak.best)), today \(streak.todaySeconds / 60)/\(streak.todayGoalSeconds / 60) min"
+            "Streak: \(streak.current) (best \(streak.best)), today \(streak.readToday ? "read" : "not read")"
         ]
         lines += libraryCounts.map { "\($0.title): \($0.count)" }
         lines.append("Saved defaults keys: \(UserDefaults.standard.dictionaryRepresentation().count)")

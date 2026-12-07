@@ -32,7 +32,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .prayerList: "Prayer List"
         case .readingData: "Reading Stats"
         case .readingPlans: "Reading Plans"
-        case .prayerAndStudyTime: "Prayer & Study Time"
+        case .prayerAndStudyTime: "Prayer Days"
         case .games: "Game Stats"
         case .recentSearches: "Recent Searches"
         }
@@ -47,7 +47,7 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .prayerList: "hands.and.sparkles"
         case .readingData: "book"
         case .readingPlans: "calendar"
-        case .prayerAndStudyTime: "timer"
+        case .prayerAndStudyTime: "hands.sparkles"
         case .games: "gamecontroller"
         case .recentSearches: "magnifyingglass"
         }
@@ -61,9 +61,9 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .favorites: "Favorite verses"
         case .bookmarks: "Bookmarks and saved cross references"
         case .prayerList: "Prayer lists and topics"
-        case .readingData: "Reading time, sessions, chapters read, and last read"
+        case .readingData: "Days read, chapters read, and last read"
         case .readingPlans: "Plans in progress, finished plans, and your own plans"
-        case .prayerAndStudyTime: "Prayer timer, study timer, and Study Bible time"
+        case .prayerAndStudyTime: "Days prayed and the prayer streak"
         case .games: "Scores, streaks, play time, daily activity, and review questions"
         case .recentSearches: "Recent Bible searches"
         }
@@ -100,11 +100,11 @@ enum AppDataCategory: String, CaseIterable, Identifiable {
         case .prayerList:
             "Every prayer list and topic, including answered and archived prayers, will be deleted \(devices)."
         case .readingData:
-            "Reading time, sessions, chapters read, and your last read position will be deleted on all your devices. Reading plan days already checked off stay."
+            "Days read, chapters read, and your last read position will be deleted on all your devices. Reading plan days already checked off stay."
         case .readingPlans:
             "Every plan in progress or finished will be stopped, and plans you made will be deleted, on all your devices."
         case .prayerAndStudyTime:
-            "Prayer timer, study timer, and Study Bible time will be deleted on all your devices. Time saved to Apple Health stays there."
+            "Days prayed and the prayer streak will be deleted on all your devices. Time saved to Apple Health stays there."
         case .games:
             "All game stats will be deleted on all your devices: all-time counters, play time, daily activity, streaks, best scores, per-game charts, and review questions."
         case .recentSearches:
@@ -187,7 +187,7 @@ enum AppDataEraser {
         case .readingPlans:
             ReadingPlanStore.shared.clearAll()
         case .prayerAndStudyTime:
-            iCloudSyncCoordinator.shared.resetAllPrayerAndStudyTime()
+            iCloudSyncCoordinator.shared.resetAllPrayerDays()
         case .games:
             iCloudSyncCoordinator.shared.resetAllGameDataToZero()
         case .recentSearches:

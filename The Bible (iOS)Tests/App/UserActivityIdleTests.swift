@@ -61,19 +61,4 @@ struct UserActivityIdleTests {
         #expect(monitor.activeSince == returning)
         #expect(monitor.lastInteraction == returning)
     }
-
-    @Test
-    func studyTimeFromTwoDevicesAddsUpWithoutDoubleCounting() {
-        let phone: StudyTimeTracker.Contributions = ["2026-11-02": ["phone": 120]]
-        let iPad: StudyTimeTracker.Contributions = ["2026-11-02": ["ipad": 60], "2026-11-01": ["ipad": 30]]
-
-        let merged = PrayerStatsStore.merged(phone, iPad)
-        #expect(merged["2026-11-02"] == ["phone": 120, "ipad": 60])
-        #expect(merged["2026-11-01"] == ["ipad": 30])
-
-        // Merging again, or merging an older copy of one device, changes nothing.
-        let older: StudyTimeTracker.Contributions = ["2026-11-02": ["phone": 90]]
-        #expect(PrayerStatsStore.merged(merged, older) == merged)
-        #expect(PrayerStatsStore.merged(merged, merged) == merged)
-    }
 }

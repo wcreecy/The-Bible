@@ -241,7 +241,7 @@ private enum DataDeletion: Identifiable, Hashable {
         case .category(let category):
             category.confirmationMessage(storeMode: storeMode)
         case .allStats:
-            "Reading stats, prayer and study time, and game stats will be deleted on all your devices. Your notes, highlights, favorites, bookmarks, prayer list, and reading plans stay."
+            "Reading stats, prayer days, and game stats will be deleted on all your devices. Your notes, highlights, favorites, bookmarks, prayer list, and reading plans stay."
         case .everything:
             if storeMode == .cloudKit {
                 "Your notes, highlights, favorites, bookmarks, prayer list, reading plans, and all stats will be deleted on all your devices, along with prayer reminders set to sync. Your pinned verse, unfinished games, and settings are reset on this device."

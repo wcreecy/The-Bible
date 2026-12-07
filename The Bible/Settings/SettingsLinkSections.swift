@@ -106,7 +106,6 @@ struct ContextualTipsToggle: View {
 struct SettingsBibleLinksSection: View {
     @AppStorage(ReaderDisplaySettings.showsReadProgressKey) private var showsReadProgress = false
     @AppStorage(AppStorageKey.focusReadingEnabled) private var focusReadingEnabled = false
-    @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes = 30
     @AppStorage(AppStorageKey.verseOfDayScope) private var verseScopeRaw = "whole"
 
     var body: some View {
@@ -118,19 +117,6 @@ struct SettingsBibleLinksSection: View {
                     title: "Bible Reader",
                     subtitle: bibleReaderSummary,
                     systemImage: "book"
-                )
-            }
-
-            NavigationLink {
-                SettingsDailyGoalDetailView()
-            } label: {
-                SettingsNavigationRow(
-                    title: "Daily Goal",
-                    subtitle: LocalizedStringResource(
-                        "\(dailyGoalMinutes) minutes of reading per day",
-                        comment: "Daily Goal summary; the value is the configured number of reading minutes."
-                    ),
-                    systemImage: "target"
                 )
             }
 

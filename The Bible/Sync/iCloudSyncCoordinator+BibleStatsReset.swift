@@ -8,33 +8,18 @@ extension iCloudSyncCoordinator {
         // stamped with it, and other devices clear their copies when they see it.
         beginReset(epochKVSKey: bibleStatsResetEpochKVSKey, lastSeenEpochKey: bibleStatsLastSeenEpochLocalKey)
 
-        // 2) Clear local stores (sessions via API so caches/listeners update)
-        SyncStorage.clearLocalReadingSessions()
+        // 2) Clear local stores, days read included.
         BibleStatsStore.shared.clearAllLocal()
-        for key in Self.bibleStatsKeys + Self.sessionKeys {
+        for key in Self.bibleStatsKeys {
             defaults.removeObject(forKey: tsKey(for: key))
         }
 
-        // 3) Remove KVS copies for Bible stats + sessions keys. Nothing can have been recorded
-        // since this reset yet, so they're all old; removing them frees the space.
-        let kvsKeysToRemove: [String] = [
-            BibleStatsStore.Defaults.keyTotals,
-            BibleStatsStore.Defaults.keyDailyTotals,
-            BibleStatsStore.Defaults.keyDailyTotalsByBook,
-            BibleStatsStore.Defaults.keyReadingContributions,
-            BibleStatsStore.Defaults.keyVisitedChapters,
-            BibleStatsStore.Defaults.keyLastRead,
-            BibleStatsStore.Defaults.keySeenVersesByChapter,
-            BibleStatsStore.Defaults.keyChapterCompletionDates,
-            BibleStatsStore.Defaults.keyChapterResetDates,
-            BibleStatsStore.Defaults.keySeenVersesUpdatedAt,
-            BibleStatsStore.Defaults.keyReadingHistoryArchive,
-            "readingSessions"
-        ]
-        for k in kvsKeysToRemove {
-            kvs.removeObject(forKey: k)
+        // 3) Remove the KVS copies. Nothing can have been recorded since this reset yet, so
+        // they're all old; removing them frees the space. Reading time older versions write
+        // stays: the new epoch already keeps it out, and they would only write it again.
+        for key in Self.bibleStatsKeys + [ActivityKind.reading.daysKey] {
+            kvs.removeObject(forKey: key)
         }
-        removeAllLedgers(Self.readingLedger)
 
         // Last Read is also mirrored outside the stats store for the widget.
         for key in Self.lastReadWidgetKeys {

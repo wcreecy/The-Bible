@@ -17,7 +17,7 @@ enum DeveloperSampleData {
         generateGameStats()
         generateMissedQuestions()
         generateAppUsageSplit()
-        generateTimerStats()
+        generatePrayerDays()
 
         do {
             try generateStudyData(books: books, in: context)
@@ -41,7 +41,6 @@ enum DeveloperSampleData {
         AppDataChanges.shared.chapterProgressChanged()
         AppDataChanges.shared.gameStatsChanged()
         AppDataChanges.shared.prayerStatsChanged()
-        AppDataChanges.shared.studyTimeChanged()
     }
 
     /// Seeds prayer lists with a mix of topics: pinned, dated, with verses, and answered.
@@ -238,81 +237,18 @@ enum DeveloperSampleData {
         guard !books.isEmpty else { return }
 
         let now = Date()
-        var contributions = store.loadReadingContributions()
-        var sessions: [ReadingSessionsStore.Session] = []
-
+        var record = ActivityDayRecord()
         for dayOffset in 0..<90 {
-            guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: now) else {
+            // Leave occasional gaps so streaks look believable, but read every day this week.
+            guard dayOffset < 7 || Int.random(in: 0..<10) >= 2,
+                  let date = calendar.date(byAdding: .day, value: -dayOffset, to: now) else {
                 continue
             }
-
-            // Leave occasional gaps so streak and activity charts look believable.
-            if Int.random(in: 0..<10) < 2 {
-                continue
-            }
-
-            let dayKey = BibleStatsStore.isoDateString(date, calendar: calendar)
-            let sessionCount = Int.random(in: 1...3)
-            let startOfDay = calendar.startOfDay(for: date)
-            let latestEnd = dayOffset == 0
-                ? now
-                : calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? date
-
-            for _ in 0..<sessionCount {
-                guard let book = books.randomElement() else { continue }
-                let seconds = Int.random(in: 4...32) * 60
-                let availableStartSeconds = max(
-                    0,
-                    Int(latestEnd.timeIntervalSince(startOfDay)) - seconds
-                )
-                let startOffset = availableStartSeconds > 0
-                    ? Int.random(in: 0...availableStartSeconds)
-                    : 0
-                let sessionStart = startOfDay.addingTimeInterval(TimeInterval(startOffset))
-                let sessionEnd = min(
-                    sessionStart.addingTimeInterval(TimeInterval(seconds)),
-                    latestEnd
-                )
-
-                contributions[dayKey, default: [:]][book.name, default: [:]][
-                    "developer-sample",
-                    default: 0
-                ] += seconds
-                sessions.append(.init(
-                    readingSessionID: UUID(),
-                    start: sessionStart,
-                    end: sessionEnd,
-                    book: book.name,
-                    chapter: book.chapters.randomElement()?.number
-                ))
-            }
+            record.days.insert(BibleStatsStore.isoDateString(date, calendar: calendar))
         }
-
-        // Add a guaranteed valid session on each of the last seven calendar days.
-        // The average-session chart intentionally reads ReadingSessionsStore rather
-        // than the daily reading totals, so these must be persisted as sessions.
-        for dayOffset in 0..<7 {
-            guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: now) else {
-                continue
-            }
-
-            let dayStart = calendar.startOfDay(for: date)
-            let sessionStart = dayOffset == 0
-                ? now.addingTimeInterval(-1_200)
-                : dayStart.addingTimeInterval(9 * 60 * 60)
-            let duration = 10 * 60 + dayOffset * 60
-            sessions.append(.init(
-                readingSessionID: UUID(),
-                start: sessionStart,
-                end: sessionStart.addingTimeInterval(TimeInterval(duration)),
-                book: books[dayOffset % books.count].name,
-                chapter: books[dayOffset % books.count].chapters.first?.number
-            ))
+        if ActivityDayStore.reading.merge(record) {
+            iCloudSyncCoordinator.shared.pushKey(ActivityKind.reading.daysKey)
         }
-
-        store.cacheReadingContributions = contributions
-        store.saveJSON(contributions, key: BibleStatsStore.Defaults.keyReadingContributions)
-        ReadingSessionsStore.shared.appendSessions(sessions)
 
         if store.loadLastRead() == nil,
            let book = books.randomElement(),
@@ -628,10 +564,9 @@ enum DeveloperSampleData {
         let calendar = Calendar.autoupdatingCurrent
         var gamesByDay = loadMap(GameStats.dailyPlaySecondsKey)
         var addedGameSeconds = 0
-        var studyAllocations: [(date: Date, seconds: Int)] = []
 
-        // Add a month of game and study time on top of any existing totals so today's
-        // values are nonzero and the comparison chart has a realistic history.
+        // Add a month of game time on top of any existing totals so today's values are
+        // nonzero and the comparison chart has a realistic history.
         for dayOffset in 0..<30 {
             guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: Date()) else {
                 continue
@@ -641,7 +576,6 @@ enum DeveloperSampleData {
             let gameSeconds = Int.random(in: 15...90) * 60
             gamesByDay[dayKey, default: 0] += gameSeconds
             addedGameSeconds += gameSeconds
-            studyAllocations.append((date, Int.random(in: 8...45) * 60))
         }
 
         saveMap(gamesByDay, key: GameStats.dailyPlaySecondsKey)
@@ -651,49 +585,23 @@ enum DeveloperSampleData {
         )
         // Play time syncs through the game ledger, which records the increase as this device's contribution.
         iCloudSyncCoordinator.shared.pushKey(GameStats.allTimePlaySecondsKey)
-
-        StudyTimeTracker.shared.add(studyAllocations)
     }
 
-    /// Seeds the Prayer & Study Timer card: a month of sessions for each kind, with
-    /// every one of the last seven days filled so this week's bars and streaks show.
-    private static func generateTimerStats() {
+    /// Seeds the prayer days: a month of them, with every one of the last seven filled so
+    /// this week and the streak show.
+    private static func generatePrayerDays() {
         let calendar = Calendar.autoupdatingCurrent
-        let now = Date()
-        let timers: [(store: PrayerStatsStore, minutes: ClosedRange<Int>, hour: Int)] = [
-            (PrayerStatsStore.shared, 5...20, 7),
-            (PrayerStatsStore.study, 10...40, 19)
-        ]
-
-        for timer in timers {
-            var lastSession: (seconds: Int, end: Date)?
-
-            for dayOffset in stride(from: 29, through: 0, by: -1) {
-                // Leave occasional gaps before the last week so best and current streaks differ.
-                if dayOffset >= 7, Int.random(in: 0..<10) < 3 {
-                    continue
-                }
-
-                guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: now) else {
-                    continue
-                }
-
-                let seconds = Int.random(in: timer.minutes) * 60
-                let scheduledStart = calendar.startOfDay(for: date)
-                    .addingTimeInterval(TimeInterval(timer.hour * 3_600))
-                // Today's session must already be finished, so end it shortly before now.
-                let start = dayOffset == 0
-                    ? min(scheduledStart, now.addingTimeInterval(-TimeInterval(seconds + 300)))
-                    : scheduledStart
-                let end = start.addingTimeInterval(TimeInterval(seconds))
-
-                timer.store.record(from: start, to: end)
-                lastSession = (seconds, end)
+        var record = ActivityDayRecord()
+        for dayOffset in 0..<30 {
+            // Leave occasional gaps before the last week so best and current streaks differ.
+            guard dayOffset < 7 || Int.random(in: 0..<10) >= 3,
+                  let date = calendar.date(byAdding: .day, value: -dayOffset, to: Date()) else {
+                continue
             }
-
-            if let lastSession {
-                timer.store.recordSessionEnded(seconds: lastSession.seconds, at: lastSession.end)
-            }
+            record.days.insert(BibleStatsStore.isoDateString(date, calendar: calendar))
+        }
+        if ActivityDayStore.prayer.merge(record) {
+            iCloudSyncCoordinator.shared.pushKey(ActivityKind.prayer.daysKey)
         }
     }
 

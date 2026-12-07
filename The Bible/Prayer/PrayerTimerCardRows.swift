@@ -195,22 +195,24 @@ struct GuidedOpeningVerse: View {
 
 // MARK: - Stats summary
 
-/// This week's time, streak, and last session for the chosen kind of session; or an
-/// invitation before any history.
+/// This week's prayer days and the prayer streak; or an invitation before any.
 struct PrayerStatsSummaryRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let kind: PrayerTimerKind
     let tint: Color
 
-    /// Bumped when prayer stats change (including from another device).
+    /// Bumped when prayer days change (including from another device).
     @State private var revision = 0
 
     var body: some View {
         let _ = revision
-        let summary = PrayerStatsStore.store(for: kind).summary()
+        let calendar = ActivityDayStore.calendar
+        let record = ActivityDayStore.prayer.load()
+        let today = calendar.startOfDay(for: Date())
+        let daysThisWeek = PrayerStatsCard.currentWeek(calendar: calendar)
+            .filter { $0 <= today && record.contains($0, calendar: calendar) }.count
 
-        content(summary)
-            // Refresh on appear too, in case stats changed while Home was hidden.
+        content(record: record, daysThisWeek: daysThisWeek, streak: record.streak(calendar: calendar).current)
+            // Refresh on appear too, in case prayer days changed while Home was hidden.
             .onAppear { revision += 1 }
             .onChange(of: AppDataChanges.shared.prayerStats) {
                 revision += 1
@@ -218,30 +220,19 @@ struct PrayerStatsSummaryRow: View {
     }
 
     @ViewBuilder
-    private func content(_ summary: PrayerStatsSummary) -> some View {
-        if summary.hasHistory {
+    private func content(record: ActivityDayRecord, daysThisWeek: Int, streak: Int) -> some View {
+        if !record.days.isEmpty {
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(spacing: 0))
             layout {
-                stat(prayerMinutesText(summary.weekSeconds), caption: kind == .prayer ? "Prayer this week" : "Study this week", systemImage: "clock.fill")
-                stat(
-                    summary.currentStreak == 1 ? "1 day" : "\(summary.currentStreak) days",
-                    caption: "\(kind.title) streak",
-                    systemImage: "flame.fill"
-                )
-                stat(prayerMinutesText(summary.lastSessionSeconds), caption: "Last session", systemImage: "clock.arrow.circlepath")
+                stat(PrayerStatsCard.daysText(daysThisWeek), caption: "Days this week", systemImage: "calendar")
+                stat(PrayerStatsCard.dayCount(streak), caption: "Prayer streak", systemImage: "flame.fill")
             }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                if kind == .prayer {
-                    Text("Your prayer time will appear here after your first session.")
-                } else {
-                    Text("Your study time will appear here after your first session.")
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            Text("The days you pray will appear here after your first prayer.")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
         }
     }
 

@@ -46,7 +46,6 @@ struct ReaderDefaultsMigrationTests {
         #expect(defaults.string(forKey: LaunchTabPreference.defaultsKey) == LaunchTabPreference.home.rawValue)
         #expect(defaults.bool(forKey: AppStorageKey.contextualTipsEnabled))
         #expect(BibleTranslation.default == .kjv)
-        #expect(defaults.integer(forKey: AppStorageKey.dailyGoalMinutes) == 30)
         #expect(defaults.string(forKey: AppStorageKey.verseOfDayScope) == "whole")
         #expect(defaults.string(forKey: AppStorageKey.verseOfDayRefreshFrequency) == VOTDRefreshFrequency.custom.rawValue)
         #expect(defaults.integer(forKey: AppStorageKey.verseOfDayRefresh1Hour) == 6)

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Home's Your Progress card: the reading streak, this week, and today's goal. Time from other
-/// activities lives on their own Stats cards, so reading isn't compared with games here.
+/// Home's Your Progress card: the reading streak, this week, and whether today counts yet.
+/// Other activities live on their own Stats cards, so reading isn't compared with games here.
 struct StreaksCard: View {
     /// Opens Reading Stats from See All or a tap on the card.
     var onOpenStats: () -> Void = {}
@@ -9,7 +9,6 @@ struct StreaksCard: View {
     var onReadNow: () -> Void = {}
 
     @State private var vm = StreaksViewModel()
-    @State private var isDailyGoalEditorPresented = false
     @State private var celebratingMilestone: Int?
     /// The highest milestone already celebrated for the current streak.
     @AppStorage(AppStorageKey.streakCelebratedMilestone) private var celebratedMilestone = 0
@@ -57,11 +56,10 @@ struct StreaksCard: View {
                 TodayProgressSection(
                     summary: summary,
                     dates: weekDates,
-                    statusForDate: { vm.weekStatus(for: $0, summary: summary) },
-                    onEditGoal: { isDailyGoalEditorPresented = true }
+                    statusForDate: { vm.weekStatus(for: $0, summary: summary) }
                 )
 
-                if !summary.todayGoalMet {
+                if !summary.readToday {
                     Button(action: onReadNow) {
                         Label("Read Now", systemImage: "book.fill")
                             .frame(maxWidth: .infinity)
@@ -81,9 +79,6 @@ struct StreaksCard: View {
         }
         .sensoryFeedback(.success, trigger: celebratingMilestone) { _, newValue in
             newValue != nil
-        }
-        .sheet(isPresented: $isDailyGoalEditorPresented) {
-            DailyGoalEditorView()
         }
     }
 
@@ -105,13 +100,6 @@ struct StreaksCard: View {
 /// "1 day" / "12 days".
 private func dayCount(_ days: Int) -> String {
     days == 1 ? "1 day" : "\(days) days"
-}
-
-/// Goal progress color: orange while reading, warming toward green, then green once met.
-private func goalProgressTint(progress: Double, goalMet: Bool) -> Color {
-    guard !goalMet else { return .green }
-    let clamped = min(max(progress, 0), 1)
-    return Color(hue: 0.08 + (0.14 * clamped), saturation: 0.85, brightness: 0.95)
 }
 
 // MARK: - Headline
@@ -256,52 +244,34 @@ private struct MilestoneBanner: View {
     }
 }
 
-// MARK: - This week and today's goal
+// MARK: - This week and today
 
 private struct TodayProgressSection: View {
     let summary: StreakSummary
     let dates: [Date]
     let statusForDate: (Date) -> ReadingWeekStatus
-    let onEditGoal: () -> Void
 
     private let weekdaySymbols = ["S", "M", "T", "W", "Th", "F", "Sa"]
 
-    private var progress: Double {
-        min(1.0, Double(summary.todaySeconds) / Double(max(1, summary.todayGoalSeconds)))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("This Week")
-                    .font(.subheadline.weight(.semibold))
-
-                Spacer()
-
-                Button(action: onEditGoal) {
-                    Label("Edit Goal", systemImage: "pencil")
-                        .font(.footnote.weight(.semibold))
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("homeDailyGoalEditButton")
-            }
+            Text("This Week")
+                .font(.subheadline.weight(.semibold))
 
             HStack(spacing: 4) {
                 ForEach(Array(dates.enumerated()), id: \.element) { index, date in
                     ReadingWeekDay(
                         weekdaySymbol: weekdaySymbols[index],
                         date: date,
-                        status: statusForDate(date),
-                        todayProgress: progress,
-                        todayTint: goalProgressTint(progress: progress, goalMet: summary.todayGoalMet)
+                        status: statusForDate(date)
                     )
                 }
             }
-            .animation(.easeInOut, value: progress)
+            .animation(.easeInOut, value: summary.readToday)
 
             Divider()
 
-            GoalStatusLine(summary: summary)
+            TodayStatusLine(summary: summary)
         }
         .padding(12)
         .background {
@@ -311,36 +281,25 @@ private struct TodayProgressSection: View {
     }
 }
 
-private struct GoalStatusLine: View {
+/// Whether today counts yet. Any reading does, so there's no amount left to show.
+private struct TodayStatusLine: View {
     let summary: StreakSummary
 
-    private var readMinutes: Int { summary.todaySeconds / 60 }
-    private var goalMinutes: Int { summary.todayGoalSeconds / 60 }
-    /// Rounded up so the label never claims less time than is actually left.
-    private var minutesLeft: Int {
-        max(1, Int((Double(summary.todayRemainingSeconds) / 60).rounded(.up)))
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if summary.todayGoalMet {
-                Label(StreakWording.goalReached(minutesRead: readMinutes), systemImage: "checkmark.circle.fill")
-                    .font(.footnote.weight(.semibold))
+        Group {
+            if summary.readToday {
+                Label(StreakWording.readToday, systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
                 Label {
-                    Text(StreakWording.goalRemaining(minutesLeft: minutesLeft))
+                    Text(StreakWording.notYetToday(current: summary.current))
                 } icon: {
                     Image(systemName: summary.current > 0 ? "flame.fill" : "book.fill")
                         .foregroundStyle(.orange)
                 }
-                .font(.footnote.weight(.semibold))
-
-                Text(StreakWording.goalProgress(minutesRead: readMinutes, goalMinutes: goalMinutes, current: summary.current))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
+        .font(.footnote.weight(.semibold))
         .accessibilityElement(children: .combine)
     }
 }
@@ -349,8 +308,6 @@ private struct ReadingWeekDay: View {
     let weekdaySymbol: String
     let date: Date
     let status: ReadingWeekStatus
-    let todayProgress: Double
-    let todayTint: Color
 
     var body: some View {
         VStack(spacing: 5) {
@@ -394,13 +351,9 @@ private struct ReadingWeekDay: View {
         case .completed:
             Circle().fill(Color.green.opacity(0.18))
         case .today:
-            // Today's ring fills as you read toward the goal.
+            // Today is ringed until it counts, when it turns green like the other days read.
             Circle()
-                .stroke(todayTint.opacity(0.2), lineWidth: 3)
-            Circle()
-                .trim(from: 0, to: todayProgress)
-                .stroke(todayTint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+                .stroke(Color.orange.opacity(0.6), lineWidth: 2)
         case .missed, .future:
             EmptyView()
         }
@@ -419,11 +372,7 @@ private struct ReadingWeekDay: View {
 
     private var accessibilityLabel: String {
         let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
-
-        guard let statusLabel = StreakWording.dayStatusAccessibility(status) else {
-            return "\(dateLabel), today, \(Int(todayProgress * 100)) percent of daily goal"
-        }
-        return "\(dateLabel), \(statusLabel)"
+        return "\(dateLabel), \(StreakWording.dayStatusAccessibility(status))"
     }
 }
 

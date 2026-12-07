@@ -16,7 +16,7 @@ enum GuidedPrayerWidgetMirror {
 
     /// How many days of verses to write, so the widget can change verses at midnight on its own.
     private static let verseDays = 7
-    /// Days of prayer time written, enough for the widget's week of dots for a few days.
+    /// Prayer days written, enough for the widget's week of dots for a few days.
     private static let historyDays = 14
     /// How many topics the widget can list, for the large size.
     private static let maxTopics = 5
@@ -31,11 +31,11 @@ enum GuidedPrayerWidgetMirror {
             let reference: String
         }
 
-        /// Prayer time recorded on one day.
+        /// Whether a day counted as a prayer day.
         struct Day: Codable, Equatable {
             /// The start of the day.
             let day: Date
-            let seconds: Int
+            let prayed: Bool
         }
 
         /// A topic the next session prays through. Written only when titles are allowed.
@@ -73,7 +73,7 @@ enum GuidedPrayerWidgetMirror {
         var nextSessionCount: Int?
         /// The streak as of `lastPrayedDay`, so it holds through the following day.
         var streak: Int?
-        /// The last `historyDays` days of prayer time.
+        /// Whether each of the last `historyDays` days was a prayer day.
         var days: [Day]?
         /// Upcoming prayer reminders, soonest first.
         var reminders: [Date]?
@@ -131,7 +131,6 @@ enum GuidedPrayerWidgetMirror {
             topic.lastPrayedAt.map { calendar.isDate($0, inSameDayAs: now) } ?? false
         })
 
-        let stats = PrayerStatsStore.shared
         var snapshot = Snapshot(
             topicCount: sessionTopics.count,
             lastPrayedDay: lastPrayedDay(),
@@ -140,7 +139,7 @@ enum GuidedPrayerWidgetMirror {
         )
         snapshot.prayThrough = mode.rawValue
         snapshot.nextSessionCount = active.filter(\.isForNextSession).count
-        snapshot.streak = stats.summary(now: now).currentStreak
+        snapshot.streak = ActivityDayStore.prayer.streak(now: now).current
         snapshot.days = days(endingOn: today, calendar: calendar)
         snapshot.reminders = reminderDates(after: now, calendar: calendar)
         snapshot.dated = dated
@@ -162,23 +161,15 @@ enum GuidedPrayerWidgetMirror {
     }
 
     private static func lastPrayedDay() -> Date? {
-        let minimum = PrayerStatsStore.minimumStreakSeconds
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return PrayerStatsStore.shared.dailySeconds()
-            .filter { $0.value >= minimum }
-            .compactMap { formatter.date(from: $0.key) }
-            .max()
+        ActivityDayStore.prayer.load().days.max().flatMap { StatsHistoryRetention.date(fromDayKey: $0) }
     }
 
-    /// Prayer time on each of the last `historyDays` days, oldest first.
+    /// Whether each of the last `historyDays` days was a prayer day, oldest first.
     private static func days(endingOn today: Date, calendar: Calendar) -> [Snapshot.Day] {
-        let totals = PrayerStatsStore.shared.dailySeconds()
+        let record = ActivityDayStore.prayer.load()
         return (0..<historyDays).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            let seconds = totals[BibleStatsStore.isoDateString(day, calendar: calendar), default: 0]
-            return Snapshot.Day(day: day, seconds: seconds)
+            return Snapshot.Day(day: day, prayed: record.contains(day, calendar: calendar))
         }
     }
 
@@ -202,7 +193,7 @@ enum GuidedPrayerWidgetMirror {
 }
 
 /// Keeps the Guided Prayer widget current: when the app opens or goes to the background, when
-/// prayer time is recorded, when topics or reminders change, when a session opens or closes,
+/// prayer days change, when topics or reminders change, when a session opens or closes,
 /// and when the person changes whether titles can be shown.
 struct GuidedPrayerWidgetSync: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase

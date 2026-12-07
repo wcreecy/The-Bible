@@ -4,13 +4,9 @@ import Observation
 @MainActor
 @Observable
 final class StatsViewModel {
-    // Session-derived scoped datasets
-    var perBookAllTimeSessionTotals: [String: Int] = [:] // sessions within retention
-    var perBookMonthTotals: [String: Int] = [:]           // sessions in current month
-    var perBookLast7Totals: [String: Int] = [:]           // sessions in last 7 days
-
-    // Derived
-    var thisWeekSeconds: Int = 0
+    // Your Week
+    var activeReadingDaysThisWeek: Int = 0
+    var chaptersFinishedThisWeek: Int = 0
 
     /// Chapters with every verse read.
     var chaptersCompleted: Int = 0
@@ -27,36 +23,11 @@ final class StatsViewModel {
     // Per-book progress: chapters read of the total, and the share of its verses read
     var bookProgress: [String: (read: Int, total: Int, fraction: Double)] = [:]
 
-    // Charts datasets and consistency
-    var last7Daily: [(date: Date, seconds: Int)] = []
-
     var readingInsights = ReadingInsights()
-
-    // MARK: - Card scopes and the series behind them
-    //
-    // The Totals, Old/New Testament and Genre cards each have their own time scope. Changing a
-    // scope, or any refresh of the underlying data, recomputes that card's numbers.
-
-    var timeScopeTotals: StatsTimeScope = .allTime { didSet { recomputeTotalsCard() } }
-    var timeScopeGenre: StatsTimeScope = .allTime { didSet { recomputeGenreCard() } }
-
-    // Totals card
-    private(set) var totalsDaily: [(date: Date, seconds: Int)] = []
-    private(set) var allTimeAggregation: StatsSeriesBuilder.Aggregation = .daily
-    private(set) var activeDaysInScope: Int = 0
-    private(set) var avgSecondsPerActiveBucketInScope: Int = 0
-    private(set) var topBookInScope: String = "—"
-
-    // Old/New Testament card
-    private(set) var otSeconds: Int = 0
-    private(set) var ntSeconds: Int = 0
-
-    // Genre card
-    private(set) var perGenreTotals: [(genre: String, seconds: Int)] = []
 
     // MARK: - Refresh scheduling
 
-    /// Reading saves its time about every 15 seconds and each save posts a stats
+    /// Reading progress changes often while reading, and each change posts a stats
     /// notification. Rebuilding everything is expensive, so updates are coalesced and only
     /// applied while Stats is on screen; changes made while it's hidden are applied when
     /// it next appears.
@@ -99,7 +70,7 @@ final class StatsViewModel {
         guard observationTask == nil else { return }
         observationTask = Task { [weak self] in
             await withTaskGroup(of: Void.self) { group in
-                // Session appends and reading-time saves both post this notification.
+                // Days read and verses seen both post this notification.
                 for name in [Notification.Name.bibleStatsExternallyUpdated, .chapterProgressChanged] {
                     group.addTask { @MainActor [weak self] in
                         for await _ in NotificationCenter.default.notifications(named: name) {
@@ -137,120 +108,37 @@ final class StatsViewModel {
 
     private func refreshAllImpl() {
         isStale = false
-        var calendar = Calendar.autoupdatingCurrent
-        calendar.timeZone = TimeZone.autoupdatingCurrent
+        let calendar = ActivityDayStore.calendar
         let now = Date()
         lastRefreshDay = calendar.startOfDay(for: now)
         let snapshot = BibleStatsStore.shared.statisticsSnapshot()
-        let sessions = ReadingSessionsStore.shared.allSessions().filter(ReadingSessionsStore.isValid)
+        let days = ActivityDayStore.reading.load()
 
-        refreshTotals(snapshot: snapshot, now: now, calendar: calendar)
-        refreshChartsAndMonth(snapshot: snapshot, now: now, calendar: calendar)
-        refreshSessionScopedPerBook(snapshot: snapshot, now: now, calendar: calendar)
-        computeBibleProgress(snapshot: snapshot)
-        readingInsights = ReadingInsightsCalculator.calculate(
-            dailyTotals: snapshot.dailyTotals,
-            sessions: sessions,
-            hasArchivedHistory: BibleStatsStore.shared.loadReadingHistoryArchive() != nil,
+        activeReadingDaysThisWeek = days.days(inLast: 7, now: now, calendar: calendar)
+        chaptersFinishedThisWeek = Self.chaptersFinished(
+            snapshot.chapterCompletionDates,
+            inLast: 7,
             now: now,
             calendar: calendar
         )
-        recomputeScopedCards()
+        computeBibleProgress(snapshot: snapshot)
+        readingInsights = ReadingInsightsCalculator.calculate(days: days, now: now, calendar: calendar)
     }
 
-    // MARK: - Data refresh internals
-
-    private func refreshTotals(
-        snapshot: BibleStatsStore.StatisticsSnapshot,
+    /// Chapters finished for the first time in the `count` days ending today.
+    static func chaptersFinished(
+        _ completionDates: [String: Date],
+        inLast count: Int,
         now: Date,
         calendar: Calendar
-    ) {
-        let dailyTotals = snapshot.dailyTotals
-        let startOfToday = calendar.startOfDay(for: now)
-
-        // This week (rolling 7 local days including today) from synced daily totals
-        do {
-            var total = 0
-            for i in 0..<7 {
-                if let d = calendar.date(byAdding: .day, value: -i, to: startOfToday) {
-                    let key = BibleStatsStore.isoDateString(d, calendar: calendar)
-                    total += max(0, dailyTotals[key, default: 0])
-                }
-            }
-            thisWeekSeconds = total
+    ) -> Int {
+        guard let start = calendar.date(byAdding: .day, value: -(count - 1), to: calendar.startOfDay(for: now)) else {
+            return 0
         }
+        return completionDates.values.filter { $0 >= start && $0 <= now }.count
     }
 
-    private func refreshChartsAndMonth(
-        snapshot: BibleStatsStore.StatisticsSnapshot,
-        now: Date,
-        calendar: Calendar
-    ) {
-        let dailyTotals = snapshot.dailyTotals
-        let startOfToday = calendar.startOfDay(for: now)
-        // Last 7 days daily bars from synced daily totals
-        do {
-            var days: [(Date, Int)] = []
-            for i in stride(from: 6, through: 0, by: -1) {
-                if let d = calendar.date(byAdding: .day, value: -i, to: startOfToday) {
-                    let key = BibleStatsStore.isoDateString(d, calendar: calendar)
-                    days.append((d, max(0, dailyTotals[key, default: 0])))
-                }
-            }
-            last7Daily = days
-        }
-    }
-
-    private func refreshSessionScopedPerBook(
-        snapshot: BibleStatsStore.StatisticsSnapshot,
-        now: Date,
-        calendar: Calendar
-    ) {
-        // REVISED: Build per-book maps from BibleStatsStore daily totals (not sessions)
-        let startOfToday = calendar.startOfDay(for: now)
-
-        // Daily per-book map: ["yyyy-MM-dd": [book: seconds]]
-        let dailyByBook = snapshot.dailyTotalsByBook
-
-        func sumPerBook(for keys: [String]) -> [String: Int] {
-            var map: [String: Int] = [:]
-            for k in keys {
-                if let perBook = dailyByBook[k] {
-                    for (book, sec) in perBook {
-                        map[book, default: 0] += max(0, sec)
-                    }
-                }
-            }
-            return map
-        }
-
-        // All-time per-book derived by summing all dailyByBook entries (ensures seconds + prevents legacy drift),
-        // plus reading older than the retention cutoff, which is kept in the archive.
-        do {
-            var allTimeMap = BibleStatsStore.shared.archivedBookTotals()
-            for (_, perBook) in dailyByBook {
-                for (book, sec) in perBook {
-                    allTimeMap[book, default: 0] += max(0, sec)
-                }
-            }
-            perBookAllTimeSessionTotals = allTimeMap
-        }
-
-        // Last 7 days (including today)
-        var last7Keys: [String] = []
-        for i in 0..<7 {
-            if let d = calendar.date(byAdding: .day, value: -i, to: startOfToday) {
-                last7Keys.append(BibleStatsStore.isoDateString(d, calendar: calendar))
-            }
-        }
-        perBookLast7Totals = sumPerBook(for: last7Keys)
-
-        // This month
-        let monthKeys = BibleStatsStore.isoKeysForMonth(containing: now, calendar: calendar)
-        perBookMonthTotals = sumPerBook(for: monthKeys)
-    }
-
-    // MARK: - Scoped cards
+    // MARK: - Books
 
     /// Every book in canonical order, falling back to the built-in list before the text loads.
     var orderedBookNames: [String] {
@@ -258,101 +146,6 @@ final class StatsViewModel {
             return BibleData.books.map { $0.name }
         }
         return BibleCanon.canonicalOrder()
-    }
-
-    func perBookTotals(for scope: StatsTimeScope) -> [String: Int] {
-        switch scope {
-        case .allTime: return perBookAllTimeSessionTotals
-        case .thisMonth: return perBookMonthTotals
-        case .last7: return perBookLast7Totals
-        }
-    }
-
-    private var totalsScopedPerBookTotals: [String: Int] { perBookTotals(for: timeScopeTotals) }
-    private var genreScopedPerBookTotals: [String: Int] { perBookTotals(for: timeScopeGenre) }
-
-    var totalsScopedTotalSeconds: Int {
-        totalsScopedPerBookTotals.values.reduce(0, +)
-    }
-
-    /// Every book with its seconds in the Totals scope, in canonical order or most read first.
-    func totalsScopedRows(sortedBy sortMode: StatsSortMode) -> [(book: String, seconds: Int)] {
-        let canonical = orderedBookNames
-        let canonicalPos = Dictionary(uniqueKeysWithValues: canonical.enumerated().map { ($1, $0) })
-        let all: [(book: String, seconds: Int)] = canonical.map { name in
-            (book: name, seconds: totalsScopedPerBookTotals[name, default: 0])
-        }
-
-        switch sortMode {
-        case .canonical:
-            return all
-        case .mostRead:
-            return all.sorted { lhs, rhs in
-                if lhs.seconds == rhs.seconds {
-                    return (canonicalPos[lhs.book] ?? .max) < (canonicalPos[rhs.book] ?? .max)
-                }
-                return lhs.seconds > rhs.seconds
-            }
-        }
-    }
-
-    /// The books in one genre with their seconds in the Genre scope.
-    func genreDetailRows(for genre: BibleBookGroup) -> [(book: String, seconds: Int)] {
-        let totals = genreScopedPerBookTotals
-        return orderedBookNames
-            .filter { BibleBookGroup.containing($0) == genre }
-            .map { name in (book: name, seconds: totals[name, default: 0]) }
-    }
-
-    var topBookThisWeek: String? {
-        guard let topBook = perBookLast7Totals.max(by: { lhs, rhs in
-            if lhs.value == rhs.value { return lhs.key > rhs.key }
-            return lhs.value < rhs.value
-        }), topBook.value > 0 else {
-            return nil
-        }
-
-        return topBook.key
-    }
-
-    var activeReadingDaysThisWeek: Int {
-        last7Daily.reduce(into: 0) { count, day in
-            if day.seconds > 0 {
-                count += 1
-            }
-        }
-    }
-
-    /// Recomputes both scoped cards, after a refresh or when the screen reappears.
-    func recomputeScopedCards() {
-        recomputeTotalsCard()
-        recomputeGenreCard()
-    }
-
-    private func recomputeTotalsCard() {
-        var calendar = Calendar.autoupdatingCurrent
-        calendar.timeZone = TimeZone.autoupdatingCurrent
-        let chart = StatsTotalsSeries.chart(
-            scope: timeScopeTotals,
-            dailyTotals: BibleStatsStore.shared.loadDailyTotals(),
-            yearlyArchive: BibleStatsStore.shared.loadReadingHistoryArchive()?.years ?? [:],
-            now: Date(),
-            calendar: calendar
-        )
-        totalsDaily = chart.points
-        allTimeAggregation = chart.aggregation
-        activeDaysInScope = StatsTotalsSeries.activeBuckets(in: chart.points)
-        avgSecondsPerActiveBucketInScope = StatsTotalsSeries.averageSecondsPerActiveBucket(in: chart.points)
-        topBookInScope = StatsTotalsSeries.topBook(in: totalsScopedPerBookTotals)
-    }
-
-    /// The Genre card also shows the Old and New Testament split, for the same scope.
-    private func recomputeGenreCard() {
-        let totals = genreScopedPerBookTotals
-        perGenreTotals = StatsSeriesBuilder.computeGenreTotals(from: totals).map { ($0.genre, $0.seconds) }
-        let split = BibleStatsStore.shared.splitOTNT(totals: totals)
-        otSeconds = split.ot
-        ntSeconds = split.nt
     }
 
     // MARK: - Compute helpers

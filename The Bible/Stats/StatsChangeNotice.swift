@@ -9,6 +9,8 @@ struct StatsChangeNotice: ViewModifier {
 
     @AppStorage(AppStorageKey.statsChangeNoticePendingV1) private var isPending = false
     @State private var isPresented = false
+    /// Set by See Stats; Stats opens once the sheet has gone.
+    @State private var opensStats = false
 
     func body(content: Content) -> some View {
         content
@@ -19,13 +21,16 @@ struct StatsChangeNotice: ViewModifier {
                 guard !Task.isCancelled else { return }
                 isPresented = true
             }
-            .sheet(isPresented: $isPresented, onDismiss: { isPending = false }) {
+            .sheet(isPresented: $isPresented, onDismiss: {
+                isPending = false
+                if opensStats {
+                    opensStats = false
+                    AppRouter.shared.open(.stats(.reading))
+                }
+            }) {
                 StatsChangeNoticeSheet { openStats in
-                    isPending = false
+                    opensStats = openStats
                     isPresented = false
-                    if openStats {
-                        AppRouter.shared.open(.stats(.reading))
-                    }
                 }
             }
     }

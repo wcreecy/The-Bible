@@ -8,7 +8,6 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
     case launchPage
     case contextualTips
     case bibleReader
-    case dailyGoal
     case verseOfTheDay
     case prayerTimer
     case prayerReminders
@@ -30,7 +29,6 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .launchPage: "Launch Page"
         case .contextualTips: "Tips"
         case .bibleReader: "Bible Reader"
-        case .dailyGoal: "Daily Goal"
         case .verseOfTheDay: "Verse of the Day"
         case .prayerTimer: "Prayer Timer"
         case .prayerReminders: "Prayer Reminders"
@@ -52,7 +50,6 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .launchPage: "rectangle.on.rectangle"
         case .contextualTips: "lightbulb"
         case .bibleReader: "book"
-        case .dailyGoal: "target"
         case .verseOfTheDay: "book.pages"
         case .prayerTimer: "timer"
         case .prayerReminders: "bell"
@@ -81,8 +78,6 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
             ["Hints", "Help", "Contextual Tips", "Reset Tips"]
         case .bibleReader:
             ["Translation", "Verse Markers", "Bookmark", "Pinned Verse", "Favorites", "Notes", "Scripture Connections", "Cross-References", "Read Progress", "Verse by Verse", "Focus Mode", "Supplied Words", "Italics", "KJV"]
-        case .dailyGoal:
-            ["Reading Minutes", "Streak", "Streak Reminder", "Goal"]
         case .verseOfTheDay:
             ["Old Testament", "New Testament", "Book", "Favorites", "Auto-Refresh", "Refresh Times", "Verse Notifications"]
         case .prayerTimer:
@@ -94,13 +89,13 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .games:
             ["Color-Blind Colors", "Colorblind", "Keyboard Layout", "QWERTY", "A–Z", "WORD", "Hard Mode"]
         case .notifications:
-            ["Alerts", "Verse of the Day", "Streak Reminder", "Reading Plan Reminder", "Prayer Reminders", "Timer Alarms"]
+            ["Alerts", "Verse of the Day", "Streak", "Reading Streak", "Streak Reminder", "Reading Plan Reminder", "Prayer Reminders", "Timer Alarms"]
         case .permissions:
             ["Photos", "Photo Access", "Notification Access"]
         case .iCloud:
             ["Sync", "CloudKit", "Stats Sync", "Devices", "Backup"]
         case .resetData:
-            ["Reset Data", "Reset Statistics", "Erase", "Delete All Data", "Notes", "Highlights", "Favorites", "Bookmarks", "Prayer List", "Reading Stats", "Reading Data", "Reading Plans", "Prayer Time", "Study Time", "Game Stats", "Game Data", "Delete All Stats", "Stats", "Recent Searches", "Clear"]
+            ["Reset Data", "Reset Statistics", "Erase", "Delete All Data", "Notes", "Highlights", "Favorites", "Bookmarks", "Prayer List", "Reading Stats", "Reading Data", "Reading Plans", "Prayer Days", "Game Stats", "Game Data", "Delete All Stats", "Stats", "Recent Searches", "Clear"]
         case .feedback:
             ["Contact", "Report a Problem", "Bug", "Suggestion", "Email"]
         case .acknowledgements:
@@ -116,7 +111,6 @@ enum SettingsSearchItem: CaseIterable, Identifiable {
         case .launchPage: SettingsLaunchTabDetailView()
         case .contextualTips: EmptyView()
         case .bibleReader: SettingsBibleReaderDetailView()
-        case .dailyGoal: SettingsDailyGoalDetailView()
         case .verseOfTheDay: SettingsVerseOfTheDayDetailView()
         case .prayerTimer: SettingsTimerDetailView()
         case .prayerReminders: PrayerRemindersView()

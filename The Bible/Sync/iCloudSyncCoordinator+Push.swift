@@ -16,14 +16,6 @@ extension iCloudSyncCoordinator {
     // MARK: - Local -> KVS dispatch
 
     func mirrorLocalKeyToKVS(_ key: String) {
-        if Self.isDeviceLedgerSharedKey(key) {
-            publishOwnDeviceLedger(forKey: key)
-            return
-        }
-        if Self.settingsKeys.contains(key) {
-            mirrorSettingsKeyToKVS(key)
-            return
-        }
         if isGamesDomainKey(key) {
             mirrorGamesKeyToKVS(key)
             return
@@ -32,12 +24,8 @@ extension iCloudSyncCoordinator {
             mirrorBibleStatsKeyToKVS(key)
             return
         }
-        if Self.sessionKeys.contains(key) {
-            mirrorSessionsKeyToKVS(key)
-            return
-        }
-        if Self.prayerStatsKeys.contains(key) {
-            mirrorPrayerStatsKeyToKVS(key)
+        if Self.activityDayKeys.contains(key) {
+            mirrorActivityDaysToKVS(key)
             return
         }
         if Self.readingPlanKeys.contains(key) {
@@ -68,7 +56,7 @@ extension iCloudSyncCoordinator {
         scheduleDebouncedSynchronize()
     }
 
-    /// Schedules a synchronize for values written directly to the store, such as ledgers.
+    /// Schedules a synchronize for values written directly to the store, such as the game ledger.
     func requestSynchronize() {
         pendingKeys.insert(Self.synchronizeRequestKey)
         scheduleDebouncedSynchronize()

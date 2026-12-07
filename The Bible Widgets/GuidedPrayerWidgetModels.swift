@@ -12,9 +12,10 @@ struct GuidedPrayerWidgetSnapshot: Codable, Equatable {
         let reference: String
     }
 
+    /// Whether a day counted as a prayer day. The app no longer records prayer minutes.
     struct Day: Codable, Equatable {
         let day: Date
-        let seconds: Int
+        let prayed: Bool
     }
 
     struct Topic: Codable, Equatable {
@@ -139,22 +140,13 @@ struct GuidedPrayerEntry: TimelineEntry {
         let recorded = snapshot?.days ?? []
         return (0..<7).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            let seconds = recorded.first { calendar.isDate($0.day, inSameDayAs: day) }?.seconds ?? 0
-            return (day, seconds >= 60)
+            return (day, recorded.first { calendar.isDate($0.day, inSameDayAs: day) }?.prayed ?? false)
         }
     }
 
-    private func seconds(on day: Date) -> Int {
-        snapshot?.days?.first { calendar.isDate($0.day, inSameDayAs: day) }?.seconds ?? 0
-    }
-
-    var todaySeconds: Int { seconds(on: today) }
-
-    var weekSeconds: Int {
-        (0..<7).reduce(0) { total, offset in
-            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return total }
-            return total + seconds(on: day)
-        }
+    /// Days prayed in the last seven, ending today.
+    var daysPrayedThisWeek: Int {
+        week.filter(\.prayed).count
     }
 
     /// Today's next prayer reminder, if one is still to come.
@@ -246,7 +238,7 @@ extension GuidedPrayerWidgetSnapshot {
         snapshot.streak = 4
         snapshot.days = (0..<14).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
-            return Day(day: day, seconds: offset == 0 || offset == 5 ? 0 : 600)
+            return Day(day: day, prayed: offset != 0 && offset != 5)
         }
         snapshot.reminders = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: today).map { [$0] }
         snapshot.dated = [Dated(day: today, title: nil)]
@@ -281,7 +273,7 @@ extension GuidedPrayerWidgetSnapshot {
             prayThrough: snapshot.prayThrough,
             nextSessionCount: 0,
             streak: 5,
-            days: snapshot.days?.map { Calendar.current.isDate($0.day, inSameDayAs: today) ? Day(day: $0.day, seconds: 720) : $0 },
+            days: snapshot.days?.map { Calendar.current.isDate($0.day, inSameDayAs: today) ? Day(day: $0.day, prayed: true) : $0 },
             reminders: nil,
             dated: snapshot.dated,
             answeredDays: snapshot.answeredDays,

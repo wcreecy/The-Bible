@@ -115,44 +115,6 @@ struct TwoDeviceSyncScenarioTests {
     }
 
     @Test
-    func concurrentOfflineReadingEditsConvergeOnBothDevices() {
-        let phone = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: ["John": ["phone": 300]],
-            years: ["2025": 300],
-            streakRunAtCutoff: 4,
-            bestStreak: 4
-        )
-        let tablet = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: ["John": ["tablet": 180], "Acts": ["tablet": 120]],
-            years: ["2025": 300],
-            streakRunAtCutoff: 2,
-            bestStreak: 5
-        )
-
-        var phoneContributions: ReadingHistoryArchive.Contributions = [:]
-        var tabletContributions: ReadingHistoryArchive.Contributions = [:]
-        let phoneAfterDelivery = ReadingHistoryArchive.merged(
-            local: phone,
-            remote: tablet,
-            localContributions: &phoneContributions
-        )
-        let tabletAfterDelivery = ReadingHistoryArchive.merged(
-            local: tablet,
-            remote: phone,
-            localContributions: &tabletContributions
-        )
-
-        #expect(phoneAfterDelivery == tabletAfterDelivery)
-        #expect(phoneAfterDelivery.bookTotals == ["John": 480, "Acts": 120])
-        // Year archives represent shared historical snapshots, so they merge by maximum
-        // rather than summing the same history twice across devices.
-        #expect(phoneAfterDelivery.years["2025"] == 300)
-        #expect(phoneAfterDelivery.bestStreak == 5)
-    }
-
-    @Test
     func delayedInitialKVSDownloadDefersWritesUntilCloudMergeIsComplete() {
         let delayed = KVSSyncLifecyclePolicy.initialDownloadAction(
             bootstrapComplete: false,
@@ -203,39 +165,6 @@ struct TwoDeviceSyncScenarioTests {
         #expect(!plan.initialDownloadComplete)
         #expect(plan.pendingKeys.isEmpty)
         #expect(!plan.permitsBootstrap)
-    }
-
-    @Test
-    func repeatedArchiveDeliveryIsIdempotent() {
-        let phone = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: ["John": ["phone": 300]],
-            years: ["2025": 300],
-            streakRunAtCutoff: 4,
-            bestStreak: 4
-        )
-        let tablet = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: ["Acts": ["tablet": 120]],
-            years: ["2025": 300],
-            streakRunAtCutoff: 2,
-            bestStreak: 5
-        )
-        var contributions: ReadingHistoryArchive.Contributions = [:]
-
-        let firstDelivery = ReadingHistoryArchive.merged(
-            local: phone,
-            remote: tablet,
-            localContributions: &contributions
-        )
-        let duplicateDelivery = ReadingHistoryArchive.merged(
-            local: firstDelivery,
-            remote: tablet,
-            localContributions: &contributions
-        )
-
-        #expect(duplicateDelivery == firstDelivery)
-        #expect(duplicateDelivery.bookTotals == ["John": 300, "Acts": 120])
     }
 
     // MARK: - Reading and prayer reset stamps
@@ -452,8 +381,8 @@ struct TwoDeviceSyncScenarioTests {
 
     /// Each reading key keeps the merge rule it shipped with. Changing one changes how
     /// devices combine each other's data, so it should be a deliberate edit here too.
-    /// Reading time isn't in the table: it syncs as a record per device, and the shared
-    /// keys older versions wrote for it are folded into the retired record and removed.
+    /// Days read aren't in the table: they sync on their own, as a union, and the time older
+    /// versions wrote is only read, to bring it in as days.
     @Test
     func everyReadingStatsKeyHasItsMergeRule() {
         typealias Coordinator = iCloudSyncCoordinator
@@ -466,16 +395,10 @@ struct TwoDeviceSyncScenarioTests {
             Coordinator.stats_keySeenVersesByChapter: "seenVerses progress",
             Coordinator.stats_keyChapterCompletionDates: "earliestDateMap progress",
             Coordinator.stats_keyChapterResetDates: "latestDateMap progress",
-            Coordinator.stats_keySeenVersesUpdatedAt: "latestDateMap progress",
-            Coordinator.stats_keyReadingHistoryArchive: "archive"
+            Coordinator.stats_keySeenVersesUpdatedAt: "latestDateMap progress"
         ])
-        #expect(Set(Coordinator.readingLedger.sharedKeys) == [
-            BibleStatsStore.Defaults.keyReadingContributions,
-            BibleStatsStore.Defaults.keyTotals,
-            BibleStatsStore.Defaults.keyDailyTotals,
-            BibleStatsStore.Defaults.keyDailyTotalsByBook
-        ])
-        #expect(Set(Coordinator.readingLedger.sharedKeys).isDisjoint(with: Coordinator.bibleStatsKeys))
+        #expect(!Coordinator.bibleStatsKeys.contains(where: LegacyStatsImporter.isLegacyCloudKey))
+        #expect(!Coordinator.activityDayKeys.contains(where: LegacyStatsImporter.isLegacyCloudKey))
         #expect(Coordinator.bibleStatsKeys.count == rules.count)
     }
 }

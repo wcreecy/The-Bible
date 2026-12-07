@@ -37,7 +37,6 @@ struct StudyBibleView: View {
     @State private var requestedStory: StudyBookOverviewRequest?
     /// The book tile under the Apple Pencil, for its squeeze and double-tap actions.
     @State private var pencilTracker = PencilHoverTracker<String>()
-    @State private var studyTimeSourceID = UUID()
     @State private var searchText = ""
     @State private var continuedBrief: String?
     @State private var testamentFilter: StudyTestamentFilter = .all
@@ -177,7 +176,6 @@ struct StudyBibleView: View {
             BookStoryDestinationView(bookName: request.bookName)
         }
         .onAppear {
-            StudyTimeTracker.shared.start(studyTimeSourceID)
             ExploreProgress.markTried(.study)
 
             switch requestedDestination {
@@ -191,9 +189,6 @@ struct StudyBibleView: View {
             case nil:
                 break
             }
-        }
-        .onDisappear {
-            StudyTimeTracker.shared.stop(studyTimeSourceID)
         }
     }
 }

@@ -44,7 +44,8 @@ enum LegacyStatsImporter {
 
     /// Brings in this device's own history the first time a version with days runs. It holds
     /// everything this device ever merged from the others, too.
-    static func importLocalHistoryIfNeeded(defaults: UserDefaults = SyncStorage.defaults) {
+    static func importLocalHistoryIfNeeded() {
+        let defaults = SyncStorage.defaults
         guard !defaults.bool(forKey: AppStorageKey.didImportLocalStatsHistoryV1) else { return }
         var history = LegacyHistory()
         for key in [readingContributionsKey, readingTotalsByDayAndBookKey, readingTotalsByDayKey, readingArchiveKey,
@@ -52,6 +53,10 @@ enum LegacyStatsImporter {
             if let data = defaults.data(forKey: key) {
                 history.add(data, forKey: key)
             }
+        }
+        // Someone who had stats before this version is told, once, how they've changed.
+        if ActivityKind.allCases.contains(where: { !history.record(for: $0).isEmpty }) {
+            defaults.set(true, forKey: AppStorageKey.statsChangeNoticePendingV1)
         }
         apply(history)
         defaults.set(true, forKey: AppStorageKey.didImportLocalStatsHistoryV1)
@@ -244,8 +249,8 @@ struct LegacyHistory {
 }
 
 /// The parts of an older version's archive that still mean something as days. Reading and
-/// prayer archives both have them, under the same names.
-struct LegacyArchive: Decodable {
+/// prayer archives both have them, under the same names. (Encodable for tests.)
+struct LegacyArchive: Codable {
     var cutoff: String = ""
     var streakRunAtCutoff: Int = 0
     var bestStreak: Int = 0

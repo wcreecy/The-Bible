@@ -116,7 +116,6 @@ nonisolated enum AppStorageKey {
     static let didCleanupKeepScreenOnKey = "didCleanupKeepScreenOnKey"
 
     // Settings
-    static let dailyGoalMinutes = "dailyGoalMinutes"
     static let verseOfDayScope = "verseOfDayScope"
     static let verseOfDayRefreshFrequency = "votdRefreshFrequency"
     static let verseOfDayRefreshNotificationsEnabled = "votdRefreshNotificationsEnabled"
@@ -209,6 +208,19 @@ nonisolated enum AppStorageKey {
     static let statsInstallationVendorID = "readingStatsInstallationVendorID"
     static let didMigrateDailyKeysToLocal = "didMigrateDailyKeysToLocal"
 
+    // Days read and prayed (`ActivityDayStore`), synced. The keys above them hold the time
+    // older versions counted; they're only read, to bring that history in as days.
+    static let readingDaysV1 = "readingDaysV1"
+    static let prayerDaysV1 = "prayerDaysV1"
+    /// This device only: today's time so far, until it reaches a minute and the day counts.
+    static let readingDayProgressV1 = "readingDayProgressV1"
+    static let prayerDayProgressV1 = "prayerDayProgressV1"
+    /// This device only: whether this device's own time history has been brought in as days.
+    static let didImportLocalStatsHistoryV1 = "didImportLocalStatsHistoryV1"
+    /// This device only: set when that import found history, so the update's one-time note
+    /// about days instead of minutes shows once (`StatsChangeNotice`). New installs never see it.
+    static let statsChangeNoticePendingV1 = "statsChangeNoticePendingV1"
+
     // Today challenges
     static let todayChallengesSnapshotV1 = "todayChallengesSnapshotV1"
     static let todayChallengesSnapshotV2 = "todayChallengesSnapshotV2"
@@ -251,7 +263,6 @@ nonisolated enum AppStorageKey {
 
     // Stats
     static let statsSelectedGame = "statsSelectedGame"
-    static let prayerStatsSelectedKind = "prayerStatsSelectedKind"
 
     // Prayer Timer
     static let prayerTimerActiveKind = "prayerTimerActiveKind"

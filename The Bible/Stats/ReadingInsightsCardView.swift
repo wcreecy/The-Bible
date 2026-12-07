@@ -10,13 +10,13 @@ struct ReadingInsightsCardView: View {
             VStack(alignment: .leading, spacing: 14) {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     metric(title: "Days in a row", value: dayCount(insights.currentStreak),
-                           accessibilityTitle: "Days in a row reaching your reading goal")
+                           accessibilityTitle: "Days in a row with reading")
                     metric(title: "Longest run", value: dayCount(insights.bestStreak),
-                           accessibilityTitle: "Longest run of days reaching your reading goal")
-                    metric(title: "Goal reached", value: goalDaysText,
-                           accessibilityTitle: "Days you reached your reading goal in the last 30 days")
-                    metric(title: "Usual time", value: insights.consistentTimeLabel,
-                           accessibilityTitle: "Usual reading time")
+                           accessibilityTitle: "Longest run of days with reading")
+                    metric(title: "Last 30 days", value: recentDaysText,
+                           accessibilityTitle: "Days you read in the last 30 days")
+                    metric(title: "This year", value: dayCount(insights.daysReadThisYear),
+                           accessibilityTitle: "Days you read this year")
                 }
 
                 Text(Self.countingNote)
@@ -31,11 +31,11 @@ struct ReadingInsightsCardView: View {
         days == 1 ? "1 day" : "\(days) days"
     }
 
-    /// How the streak and goal days are counted, shown under the metrics.
-    static let countingNote = "A day counts when you reach that day's reading goal. Changing your goal doesn't rewrite past days."
+    /// How the days are counted, shown under the metrics.
+    static let countingNote = "A day counts after a minute of reading, on any of your devices. A short reading counts as much as a long one."
 
-    private var goalDaysText: String {
-        ReadingInsights.goalDaysText(met: insights.goalDaysMet, evaluated: insights.evaluatedGoalDays)
+    private var recentDaysText: String {
+        ReadingInsights.daysText(read: insights.recentDaysRead, counted: insights.recentDaysCounted)
     }
 
     /// A short label over its value. `accessibilityTitle` is the full name VoiceOver reads.

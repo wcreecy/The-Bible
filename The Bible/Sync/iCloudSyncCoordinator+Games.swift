@@ -26,7 +26,7 @@ extension iCloudSyncCoordinator {
     }
 
     private static let timestampedStatsKeySet: Set<String> = {
-        Set(bibleStatsKeys + sessionKeys + settingsKeys + guidedPrayerPreferenceKeys).union(allKnownGameDataKeySet)
+        Set(bibleStatsKeys + guidedPrayerPreferenceKeys).union(allKnownGameDataKeySet)
     }()
 
     // Identify game counter keys

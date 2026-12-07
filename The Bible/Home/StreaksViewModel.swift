@@ -33,25 +33,17 @@ enum StreakMilestone {
     }
 }
 
-/// Streak and daily-goal copy shared by Home, Reading History and the streak reminder.
-/// It invites rather than warns: no "keep your streak" or "start a new streak", and a day
-/// without the goal is "not reached" rather than "missed".
+/// Streak copy shared by Home, Reading History and the streak reminder. It invites rather
+/// than warns: no "keep your streak" or "start a new streak", and a day without reading is
+/// quiet rather than "missed". Any reading counts; there's no amount to reach.
 enum StreakWording {
-    /// "4 min to today's goal"
-    static func goalRemaining(minutesLeft: Int) -> String {
-        "\(max(1, minutesLeft)) min to today's goal"
-    }
+    /// Once today counts.
+    static let readToday = "You read today"
 
-    /// "Today's goal reached · 12 min"
-    static func goalReached(minutesRead: Int) -> String {
-        "Today's goal reached · \(max(0, minutesRead)) min"
-    }
-
-    /// "3 of 5 min today", followed by "· 12 days in a row so far" while a run is going.
-    static func goalProgress(minutesRead: Int, goalMinutes: Int, current: Int) -> String {
-        let progress = "\(max(0, minutesRead)) of \(max(1, goalMinutes)) min today"
-        guard current > 0 else { return progress }
-        return "\(progress) · \(daysInARow(current)) so far"
+    /// Before today counts: what reading today would do.
+    static func notYetToday(current: Int) -> String {
+        guard current > 0 else { return "Any reading today counts." }
+        return "Read today and it's \(daysInARow(current + 1))."
     }
 
     /// The caption under the streak number while a run is going.
@@ -67,7 +59,7 @@ enum StreakWording {
 
     /// After a run ends: the run in the past tense and an invitation for today, rather than a 0.
     static func endedRunCaption(lastRun: Int) -> String {
-        guard lastRun > 0 else { return "Reach today's goal to begin a streak." }
+        guard lastRun > 0 else { return "Read today to begin a streak." }
         let run = lastRun == 1 ? "1 day" : "\(lastRun) days"
         return "Your last run was \(run). Read today to begin again."
     }
@@ -87,23 +79,23 @@ enum StreakWording {
         return "Next milestone: \(next) days"
     }
 
-    /// What VoiceOver says about a past or future day's goal, after the date.
-    static func dayStatusAccessibility(_ status: ReadingWeekStatus) -> String? {
+    /// What VoiceOver says about a day, after the date.
+    static func dayStatusAccessibility(_ status: ReadingWeekStatus) -> String {
         switch status {
-        case .completed: "daily goal reached"
-        case .missed: "goal not reached"
+        case .completed: "read"
+        case .missed: "no reading"
         case .future: "upcoming day"
-        case .today: nil
+        case .today: "today, not read yet"
         }
     }
 
-    /// The daily reminder's title and body. Only today's reminder knows the current run and
-    /// minutes left; later days get the general invitation.
-    static func reminder(current: Int, minutesLeft: Int?) -> (title: String, body: String) {
-        if current > 0, let minutesLeft {
+    /// The daily reminder's title and body. Only today's reminder knows the current run;
+    /// later days get the general invitation.
+    static func reminder(current: Int) -> (title: String, body: String) {
+        if current > 0 {
             return (
                 String(localized: "A few minutes in the Word"),
-                String(localized: "\(max(1, minutesLeft)) min reaches today's reading goal. \(daysInARow(current)) so far.")
+                String(localized: "Read today and it's \(daysInARow(current + 1)).")
             )
         }
         return (
@@ -142,16 +134,15 @@ final class StreaksViewModel {
         }
     }
 
-    /// Days this week with any reading, up to today.
+    /// Days this week with reading, up to today.
     func daysRead(in dates: [Date], summary: StreakSummary, relativeTo today: Date = Date()) -> Int {
-        Self.daysRead(in: dates, dailyTotals: summary.dailyTotals, calendar: calendar, today: today)
+        Self.daysRead(in: dates, summary: summary, calendar: calendar, today: today)
     }
 
-    static func daysRead(in dates: [Date], dailyTotals: [String: Int], calendar: Calendar, today: Date = Date()) -> Int {
+    static func daysRead(in dates: [Date], summary: StreakSummary, calendar: Calendar, today: Date = Date()) -> Int {
         let endOfToday = calendar.startOfDay(for: today)
         return dates.filter { date in
-            calendar.startOfDay(for: date) <= endOfToday
-                && dailyTotals[BibleStatsStore.isoDateString(date, calendar: calendar), default: 0] > 0
+            calendar.startOfDay(for: date) <= endOfToday && summary.didRead(on: date, calendar: calendar)
         }.count
     }
 
@@ -171,16 +162,16 @@ final class StreaksViewModel {
         calendar: Calendar,
         today: Date = Date()
     ) -> ReadingWeekStatus {
-        let goalMet = StreakTracker.isGoalMet(on: date, dailyTotals: summary.dailyTotals, calendar: calendar)
+        let read = summary.didRead(on: date, calendar: calendar)
 
         if calendar.isDate(date, inSameDayAs: today) {
-            return goalMet ? .completed : .today
+            return read ? .completed : .today
         }
 
         if date > today {
             return .future
         }
 
-        return goalMet ? .completed : .missed
+        return read ? .completed : .missed
     }
 }

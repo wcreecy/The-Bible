@@ -33,14 +33,6 @@ struct SettingsVerseOfTheDayDetailView: View {
     }
 }
 
-struct SettingsDailyGoalDetailView: View {
-    var body: some View {
-        SettingsDetailForm(title: "Daily Goal") {
-            SettingsDailyGoalSection()
-        }
-    }
-}
-
 struct SettingsTimerDetailView: View {
     var body: some View {
         SettingsDetailForm(title: "Prayer Timer") {

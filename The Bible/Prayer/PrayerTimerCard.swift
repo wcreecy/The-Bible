@@ -363,7 +363,7 @@ struct PrayerTimerCard: View {
             if currentMode == .guided {
                 GuidedOpeningVerse()
             } else {
-                PrayerStatsSummaryRow(kind: .prayer, tint: tint)
+                PrayerStatsSummaryRow(tint: tint)
             }
         }
     }

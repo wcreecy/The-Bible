@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 /// Card widths shared by Reading Stats and Game Stats, so switching modes on iPad keeps
 /// the cards the same size.
@@ -12,16 +11,12 @@ private enum StatsLayoutWidth {
 private struct ReadingStatsSections<
     Progress: View,
     Insights: View,
-    Totals: View,
-    Genre: View,
     History: View,
     Prayer: View
 >: View {
     let usesWideLayout: Bool
     let progress: Progress
     let insights: Insights
-    let totals: Totals
-    let genre: Genre
     let history: History
     let prayer: Prayer
 
@@ -31,18 +26,14 @@ private struct ReadingStatsSections<
                 // Reading History and Prayer sit in the columns too, so they don't
                 // stretch across the full width on iPad.
                 HStack(alignment: .top, spacing: 16) {
-                    // Reading History sits with Progress and Insights to keep the columns
-                    // about even.
                     VStack(spacing: 16) {
                         progress
                         insights
-                        history
                     }
                     .frame(maxWidth: StatsLayoutWidth.column, alignment: .topLeading)
 
                     VStack(spacing: 16) {
-                        totals
-                        genre
+                        history
                         prayer
                     }
                     .frame(maxWidth: StatsLayoutWidth.column, alignment: .topLeading)
@@ -52,8 +43,6 @@ private struct ReadingStatsSections<
                 VStack(spacing: 16) {
                     progress
                     insights
-                    totals
-                    genre
                     history
                     prayer
                 }
@@ -115,16 +104,11 @@ struct StatsView: View {
     // View model
     @State private var model = StatsViewModel()
 
-    // Each card's time scope, and the series and totals behind them, live in `model`.
-    @State private var sortMode: StatsSortMode = .canonical
-    @State private var selectedGenre: BibleBookGroup? = nil
-
     // New: selected book for chapter detail sheet — UI-only
     @State private var selectedBookForChapters: String? = nil
 
     // Expand/collapse for existing sections — UI-only
     @State private var showBookProgressDetails: Bool = false
-    @State private var showTotalsSection: Bool = false
 
     // New: filter/search for Book Progress grid — UI-only
     @State private var bookFilter: BookFilter = .all
@@ -139,21 +123,6 @@ struct StatsView: View {
     // Segmented control tint for readability
     private var segmentedTint: Color {
         colorScheme == .light ? Color.black.opacity(0.85) : Color.accentColor
-    }
-
-    // MARK: - Active bucket label for Totals card
-
-    private var activeBucketLabel: String {
-        StatsChartConfig.activeBucketLabel(for: totalsCurrentBarUnit)
-    }
-
-    private var avgPerActiveBucketLabel: String {
-        StatsChartConfig.avgPerActiveBucketLabel(for: totalsCurrentBarUnit)
-    }
-
-    private var activeBucketCount: Int {
-        // Use the already-computed state to keep type-checking simple and fast.
-        model.activeDaysInScope
     }
 
     // Explicit typed bindings to help the type-checker
@@ -204,10 +173,7 @@ struct StatsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             ExploreProgress.markTried(.stats)
-            // A refresh recomputes the scoped cards itself; otherwise bring them up to date.
-            if !model.start() {
-                model.recomputeScopedCards()
-            }
+            model.start()
         }
         .onDisappear {
             model.stop()
@@ -232,48 +198,10 @@ struct StatsView: View {
                     }
             }
         }
-        .sheet(item: $selectedGenre) { genre in
-            NavigationStack {
-                List {
-                    Section {
-                        ForEach(model.genreDetailRows(for: genre), id: \.book) { row in
-                            HStack {
-                                Text(row.book)
-                                Spacer()
-                                Text(BibleStatsStore.shared.format(row.seconds))
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                        }
-                    } header: {
-                        Text(genre.title)
-                    }
-                }
-                .navigationTitle(Text(genre.title))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { selectedGenre = nil }
-                    }
-                }
-            }
-        }
         // Close the chapter sheet when the app navigates somewhere else.
         .onChange(of: AppRouter.shared.latest) { _, request in
             if let request, case .stats = request.destination { return }
             selectedBookForChapters = nil
-        }
-        // Ensure only one expandable card is open at a time
-        .onChange(of: showBookProgressDetails) {
-            if showBookProgressDetails {
-                showTotalsSection = false
-            }
-        }
-        .onChange(of: showTotalsSection) {
-            if showTotalsSection {
-                showBookProgressDetails = false
-            }
         }
     }
 
@@ -291,11 +219,10 @@ struct StatsView: View {
     private var bibleContent: some View {
         VStack(spacing: 16) {
             WeeklyReadingSummaryCard(
-                thisWeekSeconds: model.thisWeekSeconds,
                 activeDays: model.activeReadingDaysThisWeek,
-                topBook: model.topBookThisWeek,
-                prayerDays: prayerDaysLast7,
-                formatSeconds: { BibleStatsStore.shared.format($0) }
+                chaptersFinished: model.chaptersFinishedThisWeek,
+                currentStreak: model.readingInsights.currentStreak,
+                prayerDays: prayerDaysLast7
             )
             .frame(maxWidth: summaryCardMaxWidth)
             .padding(.horizontal, 16)
@@ -304,22 +231,19 @@ struct StatsView: View {
                 usesWideLayout: usesWideStatsLayout,
                 progress: progressCard,
                 insights: readingInsightsCard,
-                totals: totalsCard,
-                genre: genreCard,
                 history: readingHistoryCard,
                 prayer: PrayerStatsCard()
             )
         }
     }
 
-    /// Days with prayer in the last 7 for Your Week, or nil with no prayer history. Activities
-    /// aren't compared by time on Stats; each keeps its minutes on its own card.
+    /// Days with prayer in the last 7 for Your Week, or nil with no prayer days yet.
     private var prayerDaysLast7: Int? {
-        // Reading this redraws Your Week when prayer time changes.
+        // Reading this redraws Your Week when prayer days change.
         let _ = AppDataChanges.shared.prayerStats
-        let store = PrayerStatsStore.shared
-        guard store.summary().hasHistory else { return nil }
-        return PrayerStatsSummary.activeDays(inLast: 7, dailyTotals: store.dailySeconds())
+        let record = ActivityDayStore.prayer.load()
+        guard !record.days.isEmpty else { return nil }
+        return record.days(inLast: 7, calendar: ActivityDayStore.calendar)
     }
 
     private var readingHistoryCard: some View {
@@ -357,44 +281,9 @@ struct StatsView: View {
         .frame(maxWidth: CGFloat.infinity, alignment: Alignment.topLeading)
     }
 
-    private var totalsCard: some View {
-        TotalsCardView(
-            timeScope: $model.timeScopeTotals,
-            totalSeconds: model.totalsScopedTotalSeconds,
-            series: model.totalsDaily,
-            chartSubtitle: totalsChartSubtitle,
-            currentBarUnit: totalsCurrentBarUnit,
-            showValueLabels: totalsShouldShowBarValueLabels,
-            xAxis: { AnyAxisContent(totalsChartXAxisMarks) },
-            activeBucketLabel: activeBucketLabel,
-            activeBucketCount: activeBucketCount,
-            avgPerActiveBucketLabel: avgPerActiveBucketLabel,
-            avgSecondsPerActiveBucket: model.avgSecondsPerActiveBucketInScope,
-            topBook: model.topBookInScope,
-            isExpanded: $showTotalsSection,
-            sortMode: $sortMode,
-            rows: model.totalsScopedRows(sortedBy: sortMode),
-            formatSeconds: { BibleStatsStore.shared.format($0) }
-        )
-        .frame(maxWidth: CGFloat.infinity, alignment: Alignment.topLeading)
-    }
-
     private var readingInsightsCard: some View {
         ReadingInsightsCardView(
             insights: model.readingInsights
-        )
-        .frame(maxWidth: CGFloat.infinity, alignment: Alignment.topLeading)
-    }
-
-    private var genreCard: some View {
-        GenreDistributionCardView(
-            timeScope: $model.timeScopeGenre,
-            perGenreTotals: model.perGenreTotals,
-            otSeconds: model.otSeconds,
-            ntSeconds: model.ntSeconds,
-            selectedGenre: $selectedGenre,
-            genreColor: { genreColor($0) },
-            formatSeconds: { BibleStatsStore.shared.format($0) }
         )
         .frame(maxWidth: CGFloat.infinity, alignment: Alignment.topLeading)
     }
@@ -413,38 +302,6 @@ struct StatsView: View {
             if !complete { return c.number }
         }
         return nil
-    }
-
-    private func genreColor(_ genre: String) -> Color {
-        GameStatsGenreTint.color(for: genre)
-    }
-
-    // MARK: - Totals chart config via helper
-
-    private var totalsChartSubtitle: String {
-        StatsChartConfig.subtitle(for: model.timeScopeTotals, allTimeAggregation: model.allTimeAggregation)
-    }
-
-    private var totalsCurrentXAxisAggregation: StatsSeriesBuilder.Aggregation {
-        StatsChartConfig.currentXAxisAggregation(for: model.timeScopeTotals, allTimeAggregation: model.allTimeAggregation)
-    }
-
-    private var totalsCurrentBarUnit: Calendar.Component {
-        StatsChartConfig.currentBarUnit(for: model.timeScopeTotals, allTimeAggregation: model.allTimeAggregation)
-    }
-
-    private var totalsShouldShowBarValueLabels: Bool {
-        StatsChartConfig.shouldShowBarValueLabels(
-            for: model.timeScopeTotals,
-            allTimeAggregation: model.allTimeAggregation,
-            count: model.totalsDaily.count,
-            isRegular: (hSizeClass == .regular)
-        )
-    }
-
-    @AxisContentBuilder
-    private var totalsChartXAxisMarks: some AxisContent {
-        StatsChartConfig.xAxisMarks(for: totalsCurrentXAxisAggregation)
     }
 }
 

@@ -9,13 +9,10 @@ extension iCloudSyncCoordinator {
     private static let allKnownKeySet: Set<String> = {
         Set(
             bibleStatsKeys
-            + sessionKeys
-            + prayerStatsKeys
-            + deviceLedgerSharedKeys
+            + activityDayKeys
             + readingPlanKeys
             + guidedPrayerKeys
             + missedQuestionKeys
-            + settingsKeys
             + gamePlayTimeCounterKeys
             + gamePlayTimeMapKeys
             + hangmanKeys

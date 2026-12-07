@@ -1,8 +1,8 @@
 import Foundation
 
 /// Counts prayer time on the prayer screen while no timer is running: a session without a
-/// timer, or the time after a timer finishes. The time goes to Prayer Stats (and so the
-/// prayer streak) and to Mindful Minutes, as a timer's does.
+/// timer, or the time after a timer finishes. The time counts toward the day as a prayer day
+/// (and so the prayer streak) and goes to Mindful Minutes, as a timer's does.
 ///
 /// The screen stays awake while praying, so a phone set down and forgotten could count for
 /// hours. Time stops counting `idleLimit` after the last page change, until the next one.
@@ -12,15 +12,14 @@ final class PrayerSessionClock {
 
     /// Records a stretch of prayer time. Replaceable for tests.
     var recordStretch: (Date, Date) -> Void = { start, end in
-        PrayerStatsStore.shared.record(from: start, to: end)
+        ActivityDayStore.prayer.addTime(from: start, to: end)
         TodayChallengeStore.shared.recordPrayerTimeRecorded()
     }
     var beginMindful: (Date) -> Void = { MindfulMinutesTracker.shared.start(.prayerSession, at: $0) }
     var endMindful: (Date) -> Void = { MindfulMinutesTracker.shared.stop(.prayerSession, at: $0) }
-    var recordSession: (Int) -> Void = { PrayerStatsStore.shared.recordSessionEnded(seconds: $0) }
 
-    /// When prayer time was last deleted, here or on another device. Time counted before
-    /// it went with the deletion, so it isn't recorded again.
+    /// When prayer days were last deleted, here or on another device. Time counted before
+    /// it went with the deletion, so it doesn't count toward a day again.
     static var statsClearedAt = Date.distantPast
 
     private var stretchStart: Date?
@@ -79,12 +78,8 @@ final class PrayerSessionClock {
         }
     }
 
-    /// Stops counting. With `recordsSession`, a session prayed without a timer becomes the
-    /// "last session" shown on the timer card and in Stats.
-    func finish(at date: Date = .now, recordsSession: Bool) {
+    /// Stops counting, as the prayer ends.
+    func finish(at date: Date = .now) {
         pause(at: date)
-        if recordsSession && countedSeconds > 0 {
-            recordSession(countedSeconds)
-        }
     }
 }

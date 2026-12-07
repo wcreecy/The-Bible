@@ -24,13 +24,6 @@ struct GuidedPrayerWidgetText {
         count == 1 ? "1 topic" : "\(count) topics"
     }
 
-    static func minutes(_ seconds: Int) -> String {
-        let minutes = max(0, seconds) / 60
-        guard minutes >= 60 else { return "\(minutes) min" }
-        let rest = minutes % 60
-        return rest == 0 ? "\(minutes / 60) hr" : "\(minutes / 60) hr \(rest) min"
-    }
-
     var streak: String? {
         entry.streak > 1 ? "\(entry.streak)-day streak" : nil
     }
@@ -62,9 +55,9 @@ struct GuidedPrayerWidgetText {
                 if let titles = prayedFor.titles, !titles.isEmpty {
                     return "You prayed for \(Self.list(titles, total: prayedFor.count))."
                 }
-                return "You prayed for \(Self.topics(prayedFor.count)) · \(Self.minutes(entry.todaySeconds))"
+                return "You prayed for \(Self.topics(prayedFor.count))."
             }
-            return "\(Self.minutes(entry.todaySeconds)) in prayer today"
+            return "You prayed today."
         }
 
         let datedTitles = entry.datedToday.compactMap(\.title)
@@ -81,7 +74,7 @@ struct GuidedPrayerWidgetText {
     var shortDetail: String {
         if entry.isInSession { return "Tap to return" }
         guard let snapshot = entry.snapshot else { return "Open the app" }
-        if entry.hasPrayedToday { return "\(Self.minutes(entry.todaySeconds)) today" }
+        if entry.hasPrayedToday { return "Prayed today" }
         return snapshot.topicCount > 0 ? Self.topics(snapshot.topicCount) : "A short prayer"
     }
 
@@ -107,11 +100,13 @@ struct GuidedPrayerWidgetText {
         return (named + ["\(more) more"]).formatted(.list(type: .and))
     }
 
-    /// The small line of stats, such as "4-day streak · 35 min this week".
+    /// The small line of stats, such as "4-day streak · 5 days this week". Days only; the
+    /// app doesn't count prayer in minutes.
     var stats: String? {
         var parts: [String] = []
         if let streak { parts.append(streak) }
-        if entry.weekSeconds >= 60 { parts.append("\(Self.minutes(entry.weekSeconds)) this week") }
+        let days = entry.daysPrayedThisWeek
+        if days > 0 { parts.append(days == 1 ? "1 day this week" : "\(days) days this week") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -311,7 +306,7 @@ struct GuidedPrayerWidgetEntryView: View {
     private var chips: [(symbol: String, text: String)] {
         var items: [(String, String)] = []
         if entry.hasPrayedToday {
-            items.append(("clock.fill", "\(GuidedPrayerWidgetText.minutes(entry.todaySeconds)) today"))
+            items.append(("checkmark.circle.fill", "Prayed today"))
         } else if let snapshot = entry.snapshot, snapshot.topicCount > 0, !entry.isInSession {
             items.append(("list.bullet", GuidedPrayerWidgetText.topics(snapshot.topicCount)))
             if let next = snapshot.nextSessionCount, next > 0 {
@@ -360,7 +355,9 @@ struct GuidedPrayerWidgetEntryView: View {
     }
 
     private var weekLine: String? {
-        entry.weekSeconds >= 60 ? "\(GuidedPrayerWidgetText.minutes(entry.weekSeconds)) this week" : nil
+        let days = entry.daysPrayedThisWeek
+        guard days > 0 else { return nil }
+        return days == 1 ? "1 day this week" : "\(days) days this week"
     }
 }
 
@@ -596,7 +593,7 @@ struct GuidedPrayerAccessoryRectangular: View {
     private var detail: String {
         if entry.isInSession { return "Tap to return" }
         if entry.hasPrayedToday {
-            return text.streak ?? "\(GuidedPrayerWidgetText.minutes(entry.todaySeconds)) today"
+            return text.streak ?? "Prayed today"
         }
         return text.reminder ?? text.countSummary
     }

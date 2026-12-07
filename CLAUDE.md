@@ -42,12 +42,14 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
 1. **SwiftData + CloudKit** (private database): notes, highlights, favorites, bookmarks, saved
    cross references, prayer lists and topics. If CloudKit can't open, the store falls back to
    local-only, then in-memory, and a banner says so.
-2. **iCloud key-value store (KVS)**: settings and all stats (reading, prayer, study, games), hand-merged
-   in `Sync/`. Reading and time stats use per-device records (`DeviceLedger.swift`).
+2. **iCloud key-value store (KVS)**: settings and all stats, hand-merged in `Sync/`. Reading and
+   prayer are counted in **days, not minutes**: `readingDaysV1` and `prayerDaysV1`
+   (`ActivityDayStore`), each one shared key merged as a union. A day counts after a minute of
+   reading or prayer on one device. There's no daily goal; the streak is days in a row with reading.
    - Extend `MultiDeviceSyncTests` before changing sync behavior.
-   - **Size budget:** synced data must stay under 512 KB, half of the KVS 1 MB limit. Any new per-day
-     synced record needs a retention cutoff and a place in `TimeHistoryRetentionTests`. That's why prayer
-     and study history keep 6 months, Daily WORD results (and so its calendar) 12, and reading 24.
+   - **Size budget:** synced data must stay under 512 KB, half of the KVS 1 MB limit. Days are kept
+     in full (ten years of both is under 64 KB); any other per-day synced record needs a retention
+     cutoff and a place in `TimeHistoryRetentionTests`. Daily WORD results (and so its calendar) keep 12 months.
    - **Key budget:** KVS also allows only 1,024 keys, and past that a new key fails silently while
      sync still reports success. Don't sync one key per mode, section, or difficulty; group them in one
      value. Every game's streaks, best scores, and best times sync together as `gameRecords_v1`
@@ -56,10 +58,14 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
      record as its own key; each launch merges and removes those (never in reply to an upload, or the two
      versions would keep undoing each other). Developer Tools › iCloud Sync shows the count by kind, and
      sync logs a warning above 768.
-   - Devices on release N (8.8) still write the old shared stats keys and can never clear them, so newer
-     builds keep a read-only merge of them (`mergeLedgerIncoming`). Remove it only once no device runs N.
-   - The study timer was retired (every new timer is prayer), but keep `PrayerTimerKind.study` and its
-     stats keys: older devices still record study timer time, and Stats shows it to people who have some.
+   - **Older versions' minutes:** releases up to 8.8 counted reading, prayer, and Study Bible time in
+     per-device records (`readingLedger_v1_*`, `timeLedger_v1_*`) and shared keys. `LegacyStatsImporter`
+     only reads them: this device's history once at launch, and iCloud's whenever an older device
+     uploads, turning them into days. Nothing removes those keys (an older device would write them
+     again, and up to ~550 KB of them can still sit in iCloud); a later release can delete them once no
+     device runs 8.8. Archived history kept only totals, so only its last streak and best streak carry over.
+   - `PrayerTimerKind.study` stays so a study timer started on an older version still finishes and its
+     Live Activity reads; it doesn't count toward prayer days.
 
 ## CloudKit environments
 

@@ -640,91 +640,85 @@ struct PrayerSessionBuilderTests {
 struct PrayerSessionClockTests {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private func clock() -> (PrayerSessionClock, () -> [(Date, Date)], () -> [Int]) {
+    private func clock() -> (PrayerSessionClock, () -> [(Date, Date)]) {
         let clock = PrayerSessionClock()
         var recorded: [(Date, Date)] = []
-        var sessions: [Int] = []
         clock.recordStretch = { recorded.append(($0, $1)) }
         clock.beginMindful = { _ in }
         clock.endMindful = { _ in }
-        clock.recordSession = { sessions.append($0) }
-        return (clock, { recorded }, { sessions })
+        return (clock, { recorded })
     }
 
     @Test func countsTimeBetweenResumeAndFinish() {
-        let (clock, stretches, sessions) = clock()
+        let (clock, stretches) = clock()
         clock.resume(at: start)
         clock.noteActivity(at: start.addingTimeInterval(120))
-        clock.finish(at: start.addingTimeInterval(300), recordsSession: true)
+        clock.finish(at: start.addingTimeInterval(300))
 
         #expect(clock.countedSeconds == 300)
         #expect(stretches().count == 1)
-        #expect(sessions() == [300])
     }
 
     @Test func stopsCountingAfterTheIdleLimit() {
-        let (clock, _, _) = clock()
+        let (clock, _) = clock()
         clock.resume(at: start)
-        clock.finish(at: start.addingTimeInterval(3 * 60 * 60), recordsSession: false)
+        clock.finish(at: start.addingTimeInterval(3 * 60 * 60))
 
         #expect(clock.countedSeconds == Int(PrayerSessionClock.idleLimit))
     }
 
     @Test func activityAfterIdlingStartsANewStretch() {
-        let (clock, stretches, _) = clock()
+        let (clock, stretches) = clock()
         clock.resume(at: start)
         let back = start.addingTimeInterval(PrayerSessionClock.idleLimit + 600)
         clock.noteActivity(at: back)
-        clock.finish(at: back.addingTimeInterval(60), recordsSession: false)
+        clock.finish(at: back.addingTimeInterval(60))
 
         #expect(stretches().count == 2)
         #expect(clock.countedSeconds == Int(PrayerSessionClock.idleLimit) + 60)
     }
 
     @Test func pausedTimeIsNotCounted() {
-        let (clock, _, sessions) = clock()
+        let (clock, _) = clock()
         clock.resume(at: start)
         clock.pause(at: start.addingTimeInterval(60))
         clock.resume(at: start.addingTimeInterval(600))
-        clock.finish(at: start.addingTimeInterval(660), recordsSession: false)
+        clock.finish(at: start.addingTimeInterval(660))
 
         #expect(clock.countedSeconds == 120)
-        #expect(sessions().isEmpty)
     }
 
     @Test func timeBeforeAStatsDeletionIsNotRecordedAgain() {
         defer { PrayerSessionClock.statsClearedAt = .distantPast }
-        let (clock, stretches, sessions) = clock()
+        let (clock, stretches) = clock()
         clock.resume(at: start)
         PrayerSessionClock.statsClearedAt = start.addingTimeInterval(200)
-        clock.finish(at: start.addingTimeInterval(300), recordsSession: true)
+        clock.finish(at: start.addingTimeInterval(300))
 
         #expect(stretches().map(\.0) == [start.addingTimeInterval(200)])
         #expect(clock.countedSeconds == 100)
-        #expect(sessions() == [100])
     }
 
     @Test func aStatsDeletionStartsTheSessionTotalOver() {
         defer { PrayerSessionClock.statsClearedAt = .distantPast }
-        let (clock, _, sessions) = clock()
+        let (clock, _) = clock()
         clock.resume(at: start)
         clock.pause(at: start.addingTimeInterval(60))
         PrayerSessionClock.statsClearedAt = start.addingTimeInterval(120)
         clock.resume(at: start.addingTimeInterval(600))
-        clock.finish(at: start.addingTimeInterval(660), recordsSession: true)
+        clock.finish(at: start.addingTimeInterval(660))
 
         #expect(clock.countedSeconds == 60)
-        #expect(sessions() == [60])
     }
 
     @Test func healthKeepsTheWholeStretchAfterADeletion() {
         defer { PrayerSessionClock.statsClearedAt = .distantPast }
-        let (clock, _, _) = clock()
+        let (clock, _) = clock()
         var mindfulEnds: [Date] = []
         clock.endMindful = { mindfulEnds.append($0) }
         clock.resume(at: start)
         PrayerSessionClock.statsClearedAt = start.addingTimeInterval(200)
-        clock.finish(at: start.addingTimeInterval(300), recordsSession: false)
+        clock.finish(at: start.addingTimeInterval(300))
 
         #expect(mindfulEnds == [start.addingTimeInterval(300)])
     }
@@ -920,12 +914,6 @@ struct PrayerTimerModeTests {
     @Test func eachModeImpliesItsGuidedSetting() {
         #expect(PrayerTimerMode.guided.guidedSetting == true)
         #expect(PrayerTimerMode.prayer.guidedSetting == false)
-    }
-
-    @Test func studyTimerStatsShowOnlyForPeopleWhoUsedIt() {
-        // The study timer was retired; its past time stays viewable.
-        #expect(PrayerStatsCardSource.offered(hasStudyTimerHistory: false) == [.prayer, .studyBible])
-        #expect(PrayerStatsCardSource.offered(hasStudyTimerHistory: true) == [.prayer, .study, .studyBible])
     }
 }
 

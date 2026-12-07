@@ -21,9 +21,9 @@ struct AppTipsTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(2, forKey: "contextualTipsResetGeneration")
         defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(ReaderShortcutsTip.legacyID)))
-        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(StatsGenreTip.legacyID)))
+        defaults.set(2, forKey: AppTips.legacyDismissedGenerationKey(for: try #require(WordleReuseLetterTip.legacyID)))
 
-        #expect(AppTips.legacyDismissedIDs(defaults: defaults) == ["reader.shortcuts", "stats.genre"])
+        #expect(AppTips.legacyDismissedIDs(defaults: defaults) == ["reader.shortcuts", "wordle.reuseLetter"])
     }
 
     @Test

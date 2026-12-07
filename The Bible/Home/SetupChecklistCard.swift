@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// A short first-use checklist that walks someone through the few actions that make the app
-/// useful: reading, saving a verse, setting a goal, trying a game, and arranging Home.
+/// useful: reading, saving a verse, trying a game, and arranging Home.
 struct SetupChecklistCard: View {
     let onEditHome: () -> Void
     let onDismiss: () -> Void
@@ -10,7 +10,6 @@ struct SetupChecklistCard: View {
     fileprivate enum Step: String, CaseIterable, Identifiable {
         case readVerse
         case saveVerse
-        case dailyGoal
         case playGame
         case customizeHome
 
@@ -20,7 +19,6 @@ struct SetupChecklistCard: View {
             switch self {
             case .readVerse: "Read today’s verse"
             case .saveVerse: "Save or highlight a verse"
-            case .dailyGoal: "Set a daily reading goal"
             case .playGame: "Play a Bible game"
             case .customizeHome: "Make Home yours"
             }
@@ -30,7 +28,6 @@ struct SetupChecklistCard: View {
             switch self {
             case .readVerse: "Open the Verse of the Day in the reader"
             case .saveVerse: "Tap a verse to select it, then tap it again to highlight or favorite it"
-            case .dailyGoal: "Choose your daily minutes, then tap Confirm Goal"
             case .playGame: "Answer a quick quiz question"
             case .customizeHome: "Rearrange the cards on this page"
             }
@@ -40,7 +37,6 @@ struct SetupChecklistCard: View {
             switch self {
             case .readVerse: "book.pages"
             case .saveVerse: "highlighter"
-            case .dailyGoal: "target"
             case .playGame: "gamecontroller"
             case .customizeHome: "rectangle.grid.1x2"
             }
@@ -49,14 +45,13 @@ struct SetupChecklistCard: View {
         var canSkip: Bool {
             switch self {
             case .readVerse, .saveVerse: false
-            case .dailyGoal, .playGame, .customizeHome: true
+            case .playGame, .customizeHome: true
             }
         }
     }
 
     private static let skippedStepsKey = "homeOnboardingSkippedStepsV2"
     private static let readStartedKey = "homeOnboardingReadStartedV2"
-    private static let dailyGoalReviewedKey = "homeOnboardingDailyGoalReviewedV3"
     private static let savedVerseBaselineKey = "homeOnboardingSavedVerseBaselineV2"
     private static let highlightBaselineKey = "homeOnboardingHighlightBaselineV2"
     private static let gameBaselineKey = "homeOnboardingGameBaselineV2"
@@ -70,7 +65,6 @@ struct SetupChecklistCard: View {
 
     @AppStorage(Self.skippedStepsKey) private var skippedStepsRaw = ""
     @AppStorage(Self.readStartedKey) private var readStarted = false
-    @AppStorage(Self.dailyGoalReviewedKey) private var dailyGoalReviewed = false
     @AppStorage(AppStorageKey.homeCardOrder) private var homeCardOrderRaw = ""
     @AppStorage(AppStorageKey.verseOfDayBook) private var verseOfDayBook = ""
     @AppStorage(AppStorageKey.verseOfDayChapter) private var verseOfDayChapter = 0
@@ -85,7 +79,6 @@ struct SetupChecklistCard: View {
     /// Set once the finished card has left Home on its own, so it only ever does that once.
     @AppStorage(Self.didAutoHideKey) private var didAutoHide = false
 
-    @State private var isShowingDailyGoal = false
     @State private var isShowingResetConfirmation = false
 
     private let steps = Step.allCases
@@ -188,19 +181,6 @@ struct SetupChecklistCard: View {
         .onChange(of: isAllComplete, initial: true) { _, isComplete in
             updateAutomaticDismissal(isComplete: isComplete)
         }
-        .sheet(isPresented: $isShowingDailyGoal) {
-            NavigationStack {
-                SettingsDailyGoalDetailView()
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Confirm Goal", systemImage: "checkmark", role: .confirm) {
-                                dailyGoalReviewed = true
-                                isShowingDailyGoal = false
-                            }
-                        }
-                    }
-            }
-        }
         .confirmationDialog(
             "Reset this checklist?",
             isPresented: $isShowingResetConfirmation,
@@ -271,8 +251,6 @@ struct SetupChecklistCard: View {
         case .saveVerse:
             // Highlighting counts too, since the step invites either.
             return savedVerseCount > savedVerseBaseline || highlightCount > highlightBaseline
-        case .dailyGoal:
-            return dailyGoalReviewed
         case .playGame:
             return gamesAnswered > gameBaseline
         case .customizeHome:
@@ -286,7 +264,6 @@ struct SetupChecklistCard: View {
         withAnimation(.snappy) {
             skippedStepsRaw = ""
             readStarted = false
-            dailyGoalReviewed = false
         }
         Haptics.selection()
     }
@@ -336,8 +313,6 @@ struct SetupChecklistCard: View {
             }
         case .saveVerse:
             AppRouter.shared.openBibleReference(book: "John", chapter: 3, verse: 16)
-        case .dailyGoal:
-            isShowingDailyGoal = true
         case .playGame:
             GameLaunchRequest.open(gameName: selectedGameName)
         case .customizeHome:

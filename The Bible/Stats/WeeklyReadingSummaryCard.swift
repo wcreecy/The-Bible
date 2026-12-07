@@ -1,14 +1,14 @@
 import SwiftUI
 
+/// The last 7 days of reading, in days and chapters. Minutes aren't counted, so a short
+/// reading counts as much as a long one.
 struct WeeklyReadingSummaryCard: View {
-    let thisWeekSeconds: Int
     let activeDays: Int
-    let topBook: String?
+    /// Chapters finished for the first time in the last 7 days.
+    let chaptersFinished: Int
+    let currentStreak: Int
     /// Days with prayer in the last 7, or nil when there's no prayer history to mention.
     var prayerDays: Int? = nil
-    let formatSeconds: (Int) -> String
-
-    private var weekSeconds: Int { max(0, thisWeekSeconds) }
 
     var body: some View {
         HeroCard(
@@ -30,14 +30,14 @@ struct WeeklyReadingSummaryCard: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
                         daysReadMetric
-                        topBookMetric
-                        timeMetric
+                        chaptersMetric
+                        streakMetric
                     }
 
                     VStack(spacing: 10) {
                         daysReadMetric
-                        topBookMetric
-                        timeMetric
+                        chaptersMetric
+                        streakMetric
                     }
                 }
 
@@ -51,18 +51,17 @@ struct WeeklyReadingSummaryCard: View {
 
     // MARK: - Wording
 
-    /// How the card's days and time are counted, shown under the tiles.
-    static let countingNote = "A day counts if you read at all. Reading time counts while a chapter is open and pauses after 5 minutes without a touch."
+    /// How the card's days are counted, shown under the tiles.
+    static let countingNote = "A day counts after a minute of reading. A chapter counts the first time you've read every verse."
 
-    /// "You read on 5 of the last 7 days." Days lead rather than minutes, so a short reading
-    /// counts as much as a long one.
+    /// "You read on 5 of the last 7 days." A short reading counts as much as a long one.
     static func headline(activeDays: Int) -> String {
         "You read on \(min(max(0, activeDays), 7)) of the last 7 days."
     }
 
-    /// The Days Read tile's value: "—" rather than a large 0, like the other tiles when empty.
-    static func daysReadValue(_ days: Int) -> String {
-        days > 0 ? "\(min(days, 7))" : "—"
+    /// Tile values: "—" rather than a large 0.
+    static func countValue(_ count: Int) -> String {
+        count > 0 ? "\(count)" : "—"
     }
 
     /// "You prayed on 3 of the last 7 days."
@@ -70,21 +69,24 @@ struct WeeklyReadingSummaryCard: View {
         "You prayed on \(min(max(0, days), 7)) of the last 7 days."
     }
 
-    static func headlineDetail(topBook: String?) -> String {
-        guard let topBook else { return "Keep reading to discover your most-read book." }
-        return "Most of your time was in \(topBook)."
+    static func headlineDetail(chaptersFinished: Int) -> String {
+        switch chaptersFinished {
+        case 0: "Every day in the Word counts, whatever you read."
+        case 1: "You finished a chapter this week."
+        default: "You finished \(chaptersFinished) chapters this week."
+        }
     }
 
     // MARK: - Views
 
     private var summaryHeadline: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if weekSeconds > 0 {
+            if activeDays > 0 {
                 Text(Self.headline(activeDays: activeDays))
                     .font(.title3.weight(.bold))
                     .monospacedDigit()
 
-                Text(Self.headlineDetail(topBook: topBook))
+                Text(Self.headlineDetail(chaptersFinished: chaptersFinished))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -101,29 +103,29 @@ struct WeeklyReadingSummaryCard: View {
     private var daysReadMetric: some View {
         WeeklyReadingMetric(
             title: "Days Read",
-            value: Self.daysReadValue(activeDays),
+            value: Self.countValue(min(activeDays, 7)),
             detail: activeDays > 0 ? "of the last 7" : "last 7 days",
             systemImage: "calendar",
             tint: .blue
         )
     }
 
-    private var topBookMetric: some View {
+    private var chaptersMetric: some View {
         WeeklyReadingMetric(
-            title: "Most Read",
-            value: topBook ?? "—",
-            detail: topBook == nil ? "Keep reading to see it" : "last 7 days",
+            title: "Chapters",
+            value: Self.countValue(chaptersFinished),
+            detail: "finished",
             systemImage: "book.closed.fill",
             tint: .orange
         )
     }
 
-    private var timeMetric: some View {
+    private var streakMetric: some View {
         WeeklyReadingMetric(
-            title: "Time",
-            value: weekSeconds > 0 ? formatSeconds(weekSeconds) : "—",
-            detail: "last 7 days",
-            systemImage: "clock",
+            title: "Streak",
+            value: Self.countValue(currentStreak),
+            detail: currentStreak == 1 ? "day in a row" : "days in a row",
+            systemImage: "flame.fill",
             tint: .teal
         )
     }
@@ -168,19 +170,8 @@ private struct WeeklyReadingMetric: View {
 #Preview("Your Week") {
     ScrollView {
         VStack(spacing: 16) {
-            WeeklyReadingSummaryCard(
-                thisWeekSeconds: 3_900,
-                activeDays: 5,
-                topBook: "John",
-                prayerDays: 3,
-                formatSeconds: { "\($0 / 3_600)h \(($0 % 3_600) / 60)m" }
-            )
-            WeeklyReadingSummaryCard(
-                thisWeekSeconds: 0,
-                activeDays: 0,
-                topBook: nil,
-                formatSeconds: { "\($0 / 60)m" }
-            )
+            WeeklyReadingSummaryCard(activeDays: 5, chaptersFinished: 9, currentStreak: 4, prayerDays: 3)
+            WeeklyReadingSummaryCard(activeDays: 0, chaptersFinished: 0, currentStreak: 0)
         }
         .padding()
     }

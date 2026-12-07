@@ -9,7 +9,7 @@ import Observation
 final class PrayerSessionProgress {
     let plan: PrayerSessionPlan
     @ObservationIgnored private let catalog: PrayerScriptureCatalog
-    /// This device's prayer time on record from a day on. Replaceable for tests.
+    /// This device's prayer time so far, a running total. Replaceable for tests.
     @ObservationIgnored private let recordedPrayerSeconds: @MainActor (Date) -> Int
 
     private(set) var topics: [PrayerTopic] = []
@@ -37,7 +37,7 @@ final class PrayerSessionProgress {
     init(
         plan: PrayerSessionPlan,
         catalog: PrayerScriptureCatalog = .shared,
-        recordedPrayerSeconds: @escaping @MainActor (Date) -> Int = { PrayerStatsStore.shared.deviceSeconds(onOrAfter: $0) }
+        recordedPrayerSeconds: @escaping @MainActor (Date) -> Int = { _ in ActivityDayStore.prayer.localTotalSeconds() }
     ) {
         self.plan = plan
         self.catalog = catalog

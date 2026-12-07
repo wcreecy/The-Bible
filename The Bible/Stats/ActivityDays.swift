@@ -129,8 +129,9 @@ struct ActivityStreak: Equatable {
 ///
 /// A day counts once this device has a minute of reading (or prayer) on it, the same rule
 /// prayer days always had, so opening the app to the reader doesn't count as reading.
-/// The minutes themselves are never saved or shown; only today's running time is kept here,
-/// until it reaches the minute.
+/// The minutes are never synced or shown on Stats. This device keeps only today's time, for
+/// the minute and Today's "pray for N minutes" step, and a running total that the Amen
+/// screen uses to tell how long a prayer was.
 @MainActor
 final class ActivityDayStore {
     static let reading = ActivityDayStore(kind: .reading)
@@ -144,7 +145,6 @@ final class ActivityDayStore {
     static let minimumSeconds = 60
 
     let kind: ActivityKind
-    private var cache: ActivityDayRecord?
 
     private init(kind: ActivityKind) {
         self.kind = kind
@@ -154,13 +154,11 @@ final class ActivityDayStore {
 
     // MARK: - Reading
 
+    /// Read fresh each time: a few hundred dates decode quickly, and nothing can go stale.
     func load() -> ActivityDayRecord {
-        if let cache { return cache }
-        let record = defaults.data(forKey: kind.daysKey).flatMap {
+        defaults.data(forKey: kind.daysKey).flatMap {
             PersistedDecoding.decode(ActivityDayRecord.self, from: $0, key: kind.daysKey, keepingUnreadableIn: defaults)
         } ?? ActivityDayRecord()
-        cache = record
-        return record
     }
 
     func streak(now: Date = Date()) -> ActivityStreak {
@@ -172,7 +170,7 @@ final class ActivityDayStore {
     }
 
     /// Weeks start on Sunday, matching the day labels on Home and Stats.
-    static var calendar: Calendar {
+    nonisolated static var calendar: Calendar {
         var calendar = Calendar.autoupdatingCurrent
         calendar.timeZone = .autoupdatingCurrent
         calendar.firstWeekday = 1
@@ -188,23 +186,37 @@ final class ActivityDayStore {
         }
     }
 
-    /// Adds `seconds` toward `date`'s minute, and counts the day once it's reached.
+    /// Adds `seconds` to `date`'s time on this device, and counts the day once it has a
+    /// minute.
     func addTime(_ seconds: Int, on date: Date) {
         guard seconds > 0 else { return }
         let day = BibleStatsStore.isoDateString(date, calendar: Self.calendar)
-        guard !load().days.contains(day) else { return }
-
         var progress = loadProgress()
+        // Only the latest day is kept; earlier days have counted or never will.
+        guard progress.day <= day else { return }
         if progress.day != day {
-            progress = DayProgress(day: day, seconds: 0)
+            progress = DayProgress(day: day, seconds: 0, total: progress.total)
         }
         progress.seconds += seconds
-        if progress.seconds >= Self.minimumSeconds {
-            defaults.removeObject(forKey: kind.progressKey)
-            record(dayKey: day)
-        } else if let data = try? JSONEncoder().encode(progress) {
+        progress.total = (progress.total ?? 0) + seconds
+        if let data = try? JSONEncoder().encode(progress) {
             defaults.set(data, forKey: kind.progressKey)
         }
+        if progress.seconds >= Self.minimumSeconds {
+            record(dayKey: day)
+        }
+    }
+
+    /// This device's time ever recorded, since the last deletion. Read as a prayer starts
+    /// and again as it ends, the difference is how long it was.
+    func localTotalSeconds() -> Int {
+        loadProgress().total ?? 0
+    }
+
+    /// This device's time today, for Today's "pray for N minutes" step and the Amen screen.
+    func secondsToday(now: Date = Date()) -> Int {
+        let progress = loadProgress()
+        return progress.day == BibleStatsStore.isoDateString(now, calendar: Self.calendar) ? progress.seconds : 0
     }
 
     /// Counts a day, such as one older versions recorded or Developer Tools fills in.
@@ -230,12 +242,10 @@ final class ActivityDayStore {
     func clearLocal() {
         defaults.removeObject(forKey: kind.daysKey)
         defaults.removeObject(forKey: kind.progressKey)
-        cache = nil
         notifyChanged()
     }
 
     private func save(_ record: ActivityDayRecord) {
-        cache = record
         if let data = try? BibleStatsStore.encoder.encode(record) {
             defaults.set(data, forKey: kind.daysKey)
         }
@@ -254,6 +264,8 @@ final class ActivityDayStore {
     private struct DayProgress: Codable {
         var day: String
         var seconds: Int
+        /// Every second added on this device; absent in copies saved before it was kept.
+        var total: Int?
     }
 
     private func loadProgress() -> DayProgress {

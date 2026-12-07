@@ -131,18 +131,6 @@ struct The_Bible__iOS_Tests {
     }
 
     @Test
-    func sevenDayWindowStartsSixDatesBeforeToday() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
-        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 29, hour: 12)))
-        let expected = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 23)))
-
-        let cutoff = ReadingSessionsStore.startDate(forLastDays: 7, now: now, calendar: calendar)
-
-        #expect(cutoff == expected)
-    }
-
-    @Test
     func elapsedSecondsAreAllocatedAcrossMidnight() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
@@ -159,119 +147,6 @@ struct The_Bible__iOS_Tests {
         #expect(allocations.count == 2)
         #expect(allocations.map(\.seconds) == [10, 10])
         #expect(allocations.reduce(0) { $0 + $1.seconds } == 20)
-    }
-
-    @Test
-    func sessionAnalyticsRequireAtLeastOneMinute() {
-        let start = Date(timeIntervalSince1970: 1_000)
-        let tooShort = ReadingSessionsStore.Session(
-            start: start,
-            end: start.addingTimeInterval(59),
-            book: "John",
-            chapter: 1
-        )
-        let valid = ReadingSessionsStore.Session(
-            start: start,
-            end: start.addingTimeInterval(60),
-            book: "John",
-            chapter: 1
-        )
-
-        #expect(!ReadingSessionsStore.isValid(tooShort))
-        #expect(ReadingSessionsStore.isValid(valid))
-        #expect(StatsSeriesBuilder.averageSessionLength(sessions: [tooShort, valid]) == 60)
-    }
-
-    @Test
-    func chapterSegmentsWithTheSameReadingSessionAreCombined() {
-        let sessionID = UUID()
-        let start = Date(timeIntervalSince1970: 2_000)
-        let firstChapter = ReadingSessionsStore.Session(
-            readingSessionID: sessionID,
-            start: start,
-            end: start.addingTimeInterval(120),
-            book: "John",
-            chapter: 1
-        )
-        let secondChapter = ReadingSessionsStore.Session(
-            readingSessionID: sessionID,
-            start: start.addingTimeInterval(120),
-            end: start.addingTimeInterval(300),
-            book: "John",
-            chapter: 2
-        )
-
-        let durations = StatsSeriesBuilder.sessionDurations(sessions: [firstChapter, secondChapter])
-
-        #expect(durations == [300])
-        #expect(StatsSeriesBuilder.averageSessionLength(sessions: [firstChapter, secondChapter]) == 300)
-    }
-
-    @Test
-    func dailySessionAveragesAreGroupedByCalendarDay() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
-        let firstDay = try #require(
-            calendar.date(from: DateComponents(year: 2026, month: 9, day: 28, hour: 10))
-        )
-        let secondDay = try #require(
-            calendar.date(from: DateComponents(year: 2026, month: 9, day: 29, hour: 10))
-        )
-        let sessions = [
-            ReadingSessionsStore.Session(
-                start: firstDay,
-                end: firstDay.addingTimeInterval(600),
-                book: "John",
-                chapter: 1
-            ),
-            ReadingSessionsStore.Session(
-                start: firstDay.addingTimeInterval(3_600),
-                end: firstDay.addingTimeInterval(4_800),
-                book: "John",
-                chapter: 2
-            ),
-            ReadingSessionsStore.Session(
-                start: secondDay,
-                end: secondDay.addingTimeInterval(1_800),
-                book: "Acts",
-                chapter: 1
-            )
-        ]
-
-        let averages = StatsSeriesBuilder.dailyAverageSessionLengths(
-            sessions: sessions,
-            days: 7,
-            now: secondDay.addingTimeInterval(3_600),
-            calendar: calendar
-        )
-
-        #expect(averages.count == 2)
-        #expect(averages.map(\.seconds) == [900, 1_800])
-        #expect(averages.map(\.date) == [
-            calendar.startOfDay(for: firstDay),
-            calendar.startOfDay(for: secondDay)
-        ])
-    }
-
-    @Test
-    func cloudSessionPayloadIsBoundedAndKeepsRecentHistory() throws {
-        let firstStart = Date().addingTimeInterval(-TimeInterval(3_000 * 60))
-        let sessions = (0..<3_000).map { index in
-            let start = firstStart.addingTimeInterval(TimeInterval(index * 60))
-            return ReadingSessionsStore.Session(
-                start: start,
-                end: start.addingTimeInterval(60),
-                book: "John",
-                chapter: 1
-            )
-        }
-
-        let payload = iCloudSyncCoordinator.cloudSessionPayload(from: sessions)
-        let decoded = try JSONDecoder().decode([ReadingSessionsStore.Session].self, from: payload)
-
-        #expect(payload.count <= iCloudSyncCoordinator.maximumCloudSessionBytes)
-        #expect(decoded.count <= iCloudSyncCoordinator.maximumCloudSessions)
-        #expect(decoded.first?.end == sessions.last?.end)
     }
 
     // MARK: - Streaks
@@ -311,52 +186,6 @@ struct The_Bible__iOS_Tests {
     }
 
     // MARK: - Prayer stats sync
-
-    @Test
-    func prayerContributionsMergeKeepsEachDevicesLargestValue() {
-        let phone: PrayerStatsStore.Contributions = ["2026-10-10": ["phone": 600, "ipad": 120]]
-        let cloud: PrayerStatsStore.Contributions = [
-            "2026-10-10": ["phone": 300, "ipad": 900],
-            "2026-10-09": ["ipad": 60]
-        ]
-
-        let merged = PrayerStatsStore.merged(phone, cloud)
-
-        #expect(merged["2026-10-10"] == ["phone": 600, "ipad": 900])
-        #expect(merged["2026-10-09"] == ["ipad": 60])
-        // Merging again changes nothing, so devices settle on the same copy.
-        #expect(PrayerStatsStore.merged(merged, cloud) == merged)
-        #expect(PrayerStatsStore.merged(cloud, phone) == merged)
-    }
-
-    @Test
-    func prayerAndStudyStatsSyncUnderSeparateKeys() {
-        let keys = PrayerTimerKind.allCases.flatMap { [$0.contributionsKey, $0.lastSessionKey] }
-
-        #expect(Set(keys).count == keys.count)
-        // Prayer keeps the keys it always used, so existing history stays prayer.
-        #expect(PrayerTimerKind.prayer.contributionsKey == "prayerContributionsV1")
-        #expect(PrayerTimerKind.prayer.lastSessionKey == "prayerLastSessionV1")
-
-        for kind in PrayerTimerKind.allCases {
-            let store = PrayerStatsStore.store(for: kind)
-            #expect(store.kind == kind)
-            #expect(PrayerStatsStore.store(owningKey: kind.contributionsKey) === store)
-            #expect(PrayerStatsStore.store(owningKey: kind.lastSessionKey) === store)
-        }
-        #expect(PrayerStatsStore.store(owningKey: "readingSessions") == nil)
-    }
-
-    @Test
-    func prayerLastSessionMergeKeepsTheMostRecent() {
-        let older = PrayerStatsStore.LastSession(seconds: 600, endedAt: Date(timeIntervalSince1970: 100))
-        let newer = PrayerStatsStore.LastSession(seconds: 300, endedAt: Date(timeIntervalSince1970: 200))
-
-        #expect(PrayerStatsStore.newer(older, newer) == newer)
-        #expect(PrayerStatsStore.newer(newer, older) == newer)
-        #expect(PrayerStatsStore.newer(nil, older) == older)
-        #expect(PrayerStatsStore.newer(nil, nil) == nil)
-    }
 
     // MARK: - Scripture data and references
 
@@ -458,51 +287,6 @@ struct The_Bible__iOS_Tests {
     }
 
     // MARK: - History and game configuration
-
-    @Test
-    func readingHistoryArchiveTotalsIgnoreNegativeDeviceValues() {
-        let archive = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: [
-                "John": ["phone": 120, "tablet": -30],
-                "Acts": ["phone": 60]
-            ]
-        )
-
-        #expect(!archive.isEmpty)
-        #expect(archive.bookTotals == ["John": 120, "Acts": 60])
-    }
-
-    @Test
-    func readingHistoryArchiveMergeKeepsTheMostCompleteCopy() {
-        var contributions: ReadingHistoryArchive.Contributions = [:]
-        let local = ReadingHistoryArchive(
-            cutoff: "2025-01-01",
-            books: ["John": ["phone": 100]],
-            years: ["2024": 100],
-            streakRunAtCutoff: 4,
-            bestStreak: 8
-        )
-        let remote = ReadingHistoryArchive(
-            cutoff: "2025-02-01",
-            books: ["John": ["phone": 80, "tablet": 70]],
-            years: ["2024": 150],
-            streakRunAtCutoff: 5,
-            bestStreak: 7
-        )
-
-        let merged = ReadingHistoryArchive.merged(
-            local: local,
-            remote: remote,
-            localContributions: &contributions
-        )
-
-        #expect(merged.cutoff == "2025-02-01")
-        #expect(merged.books == ["John": ["phone": 100, "tablet": 70]])
-        #expect(merged.years == ["2024": 150])
-        #expect(merged.streakRunAtCutoff == 5)
-        #expect(merged.bestStreak == 8)
-    }
 
     @Test
     func historyDayKeysParseAndCompareInCalendarOrder() throws {

@@ -1,48 +1,7 @@
 import SwiftUI
 import UserNotifications
 
-struct SettingsDailyGoalSection: View {
-    @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes: Int = 30
-
-    @State private var isDailyGoalSheetPresented: Bool = false
-
-    var body: some View {
-        Section(
-            header: Text("Daily Goal"),
-            footer: Text("Set the number of minutes you want to spend reading each day. Your reading streak is based on meeting this goal. The reminder is skipped on days you've already met your goal.")
-        ) {
-            // Wrap in a container and attach .sheet here to avoid Section-hosting conflicts
-            VStack(spacing: 0) {
-                Button {
-                    guard !isDailyGoalSheetPresented else { return }
-                    isDailyGoalSheetPresented = true
-                } label: {
-                    LabeledContent {
-                        Text("\(dailyGoalMinutes) min")
-                            .foregroundStyle(.secondary)
-                    } label: {
-                        Label("Daily Goal", systemImage: "target")
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("dailyGoalMinutesPickerLink")
-            }
-            .sheet(isPresented: $isDailyGoalSheetPresented) {
-                DailyGoalEditorView()
-            }
-
-            StreakReminderRows()
-        }
-        .onAppear {
-            // Ensure there is a baseline history so older days evaluate consistently
-            DailyGoalHistoryStore.shared.ensureSeededIfNeeded()
-        }
-    }
-}
-
-/// The Streak Reminder toggle and its time. Shown in Daily Goal settings and on the
-/// Notifications page; both use the same saved settings.
+/// The Streak Reminder toggle and its time, on the Notifications page.
 struct StreakReminderRows: View {
     @AppStorage(StreakReminderScheduler.enabledKey) private var reminderEnabled = false
     @AppStorage(StreakReminderScheduler.hourKey) private var reminderHour = StreakReminderScheduler.defaultHour
@@ -113,11 +72,11 @@ struct StreakReminderRows: View {
     }
 }
 
-/// Schedules an evening reminder on days the reading goal isn't met yet.
+/// Schedules an evening reminder on days without reading yet.
 ///
-/// Local notifications can't check the goal when they fire, so one is scheduled for
-/// each of the next few days, and today's is left out once the goal is met. The app
-/// calls `refresh()` whenever it becomes active or moves to the background.
+/// Local notifications can't check for reading when they fire, so one is scheduled for
+/// each of the next few days, and today's is left out once today counts. The app calls
+/// `refresh()` whenever it becomes active or moves to the background.
 @MainActor
 enum StreakReminderScheduler {
     static let enabledKey = "streakReminderEnabled"
@@ -154,14 +113,11 @@ enum StreakReminderScheduler {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today),
                   let fireDate = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day),
                   fireDate > now else { continue }
-            if offset == 0 && summary.todayGoalMet { continue }
+            if offset == 0 && summary.readToday { continue }
 
             let content = UNMutableNotificationContent()
-            // Today's progress is known, so today's reminder can be specific.
-            let minutesLeft = offset == 0
-                ? max(1, Int((Double(summary.todayRemainingSeconds) / 60).rounded(.up)))
-                : nil
-            let wording = StreakWording.reminder(current: offset == 0 ? summary.current : 0, minutesLeft: minutesLeft)
+            // Today's streak is known, so today's reminder can be specific.
+            let wording = StreakWording.reminder(current: offset == 0 ? summary.current : 0)
             content.title = wording.title
             content.body = wording.body
             content.sound = .default
@@ -180,45 +136,5 @@ enum StreakReminderScheduler {
             .map(\.identifier)
             .filter { $0.hasPrefix(identifierPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
-    }
-}
-
-struct DailyGoalEditorView: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(AppStorageKey.dailyGoalMinutes) private var dailyGoalMinutes: Int = 30
-
-    @State private var selectedMinutes: Int = 30
-
-    var body: some View {
-        NavigationStack {
-            Picker("Daily Goal", selection: $selectedMinutes) {
-                ForEach(1...240, id: \.self) { minutes in
-                    Text("\(minutes) minute\(minutes == 1 ? "" : "s")").tag(minutes)
-                }
-            }
-            .pickerStyle(.wheel)
-            .accessibilityIdentifier("dailyGoalMinutesWheel")
-            .navigationTitle("Daily Goal")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dailyGoalMinutes = selectedMinutes
-                        DailyGoalHistoryStore.shared.recordChange(minutes: selectedMinutes, at: Date())
-                        iCloudSyncCoordinator.shared.pushKey("dailyGoalMinutes")
-                        dismiss()
-                    }
-                }
-            }
-            .onAppear {
-                selectedMinutes = dailyGoalMinutes
-            }
-        }
-        .presentationDetents([.medium, .large])
     }
 }

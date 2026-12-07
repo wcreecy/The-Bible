@@ -89,7 +89,7 @@ final class iCloudSyncCoordinator {
     let gameStatsResetEpochKVSKey = "gameStatsResetEpoch"            // in KVS
     let gameStatsLastSeenEpochLocalKey = "gameStatsLastSeenResetEpoch" // in local defaults
 
-    // MARK: - Reset epoch for prayer and study time
+    // MARK: - Reset epoch for prayer days
 
     let prayerStatsResetEpochKVSKey = "prayerStatsResetEpoch"            // in KVS
     let prayerStatsLastSeenEpochLocalKey = "prayerStatsLastSeenResetEpoch" // in local defaults
@@ -172,8 +172,6 @@ final class iCloudSyncCoordinator {
         guard succeeded else { return }
         if hasCompletedInitialDownload {
             reconcileAllKeysFromKVS()
-            BibleStatsStore.shared.compactReadingHistoryIfNeeded()
-            compactTimeHistoryIfNeeded()
             updateStoreMetrics()
         }
     }
@@ -233,10 +231,6 @@ final class iCloudSyncCoordinator {
         if MissedGameQuestionStore.shared.takePendingMigrationPublish() {
             pushKey(MissedGameQuestionStore.storageKey)
         }
-        // Fold reading, prayer, and study history older than ~2 years into their archives,
-        // after merging, so each archive is built from every device's days.
-        BibleStatsStore.shared.compactReadingHistoryIfNeeded()
-        compactTimeHistoryIfNeeded()
         updateStoreMetrics()
         AppDataChanges.shared.syncStatusChanged()
     }
@@ -356,8 +350,13 @@ final class iCloudSyncCoordinator {
 
         // A timestamp and its value may arrive in separate notifications. Resolve
         // timestamp companion keys back to their data keys so neither update is lost.
+        // A device on an older version recorded reading or prayer time; it comes in as days.
+        if changedKeys.contains(where: LegacyStatsImporter.isLegacyCloudKey) {
+            LegacyStatsImporter.importCloudHistory(coordinator: self)
+        }
+
         let keysToProcess = Set(changedKeys.compactMap { changedKey -> String? in
-            if allKnownKeys.contains(changedKey) || Self.isDeviceLedgerKey(changedKey) {
+            if allKnownKeys.contains(changedKey) {
                 return changedKey
             }
             let prefix = "__ts__"
@@ -375,12 +374,9 @@ final class iCloudSyncCoordinator {
                 mergedGameKey = true
             }
             // Merge only for domains we own in coordinator
-            if allKnownKeys.contains(key) || Self.isDeviceLedgerKey(key) {
+            if allKnownKeys.contains(key) {
                 mergeIncomingKVSValue(forKey: key)
             }
-        }
-        if keysToProcess.contains(where: { Self.isDeviceLedgerKey($0) || Self.isDeviceLedgerSharedKey($0) }) {
-            retireInactiveDeviceLedgers()
         }
 
         // Invalidate caches so subsequent reads reflect merged values
@@ -554,9 +550,10 @@ final class iCloudSyncCoordinator {
     /// iCloud key-value storage allows 1,024 keys, separately from its 1 MB.
     nonisolated static let keyValueStoreKeyLimit = 1024
 
-    /// The prefixes of the per-device records (reading, time, games): one key per install.
+    /// The prefixes of the per-device records: one key per install. Games use one now;
+    /// older versions also wrote reading and prayer time this way, and still may.
     static var deviceRecordKeyPrefixes: [String] {
-        [readingLedger.keyPrefix, timeLedger.keyPrefix, GameStatsLedger.kvsKeyPrefix]
+        [GameStatsLedger.kvsKeyPrefix, LegacyStatsImporter.readingRecordPrefix, LegacyStatsImporter.timeRecordPrefix]
     }
 
     /// How many cloud keys each kind of data uses, most first, to see what fills the key

@@ -14,9 +14,6 @@ enum SyncStorage {
     static var cloud: NSUbiquitousKeyValueStore = CloudKeyValueStore.shared
     /// The widgets' shared settings, where Last Read is mirrored.
     static var appGroupDefaults: UserDefaults? = UserDefaults(suiteName: AppIdentifiers.appGroup)
-    /// Clears this device's reading sessions. Sessions persist through their own store, so a
-    /// test replaces this to clear just the simulated device's copy.
-    static var clearLocalReadingSessions: () -> Void = { ReadingSessionsStore.shared.clearAll() }
     /// This device's `identifierForVendor`, which differs on every device and isn't restored
     /// from backups. Nil when the system can't provide it yet, such as just after a restart.
     static var vendorIdentifier: () -> String? = {
