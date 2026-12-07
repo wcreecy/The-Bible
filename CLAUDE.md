@@ -64,6 +64,8 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
      uploads, turning them into days. Nothing removes those keys (an older device would write them
      again, and up to ~550 KB of them can still sit in iCloud); a later release can delete them once no
      device runs 8.8. Archived history kept only totals, so only its last streak and best streak carry over.
+     Game time (`allTimeUsageGameSeconds`, `gamesDailyPlaySeconds`) is no longer recorded or managed by
+     the game ledger; entries already in a device's ledger are left there because 8.8 still shows them.
    - `PrayerTimerKind.study` stays so a study timer started on an older version still finishes and its
      Live Activity reads; it doesn't count toward prayer days.
 

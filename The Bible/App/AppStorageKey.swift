@@ -7,14 +7,12 @@ import Foundation
 nonisolated enum AppStorageKey {
     // Appearance and reading
     static let colorSchemePreference = "colorSchemePreference"
-    static let fontFamilyPreference = "fontFamilyPreference"
     static let readerFontSize = "readerFontSize"
     /// Text size used only by the Verse by Verse reader.
     static let verseByVerseFontSize = "verseByVerseFontSize"
     static let readerShowsFullReferences = "readerShowsFullReferences"
     static let contextualTipsEnabled = "contextualTipsEnabled"
     static let focusReadingEnabled = "focusReadingEnabled"
-    static let keepScreenOn = "keepScreenOn"
     /// A new name when the hint gained "Hold and drag to jump", so everyone sees it once more.
     static let hasSeenVerseByVerseHintV2 = "hasSeenVerseByVerseHintV2"
     /// How many hold-and-drag jumps have shown their tips; they stop after a few.
@@ -109,11 +107,10 @@ nonisolated enum AppStorageKey {
     static let focusTitle = "focusTitle"
     static let focusBody = "focusBody"
     static let focusSavedAt = "focusSavedAt"
-    static let appActiveStart = "appActiveStart"
-    static let appTotalActiveSeconds = "appTotalActiveSeconds"
     static let lastBackgroundedAt = "lastBackgroundedAt"
+    /// Set the first time the app opens. The name is from a long-removed cleanup; it now
+    /// tells `AppSettingsDefaults` that an install has opened the app before.
     static let didCleanupAppTimeKeys = "didCleanupAppTimeKeys"
-    static let didCleanupKeepScreenOnKey = "didCleanupKeepScreenOnKey"
 
     // Settings
     static let verseOfDayScope = "verseOfDayScope"

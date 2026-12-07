@@ -76,9 +76,8 @@ enum MindfulMinutesSource: Hashable {
     case prayerTimer
     /// The prayer screen while no timer is running.
     case prayerSession
+    /// Reading on the Bible tab.
     case bibleTab
-    case notesTab
-    case game
 }
 
 /// Tracks the boundaries of a combined mindful session without any HealthKit side effects.

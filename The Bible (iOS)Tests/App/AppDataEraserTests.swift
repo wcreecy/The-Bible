@@ -82,7 +82,5 @@ struct AppDataEraserTests {
 
         #expect(ledgerKeys.subtracting(resetKeys).isEmpty, "Not reset: \(ledgerKeys.subtracting(resetKeys).sorted())")
         #expect(resetKeys.contains("gamesDailyAnswered_trivia"))
-        #expect(resetKeys.contains(GameStats.allTimePlaySecondsKey))
-        #expect(resetKeys.contains(GameStats.dailyPlaySecondsKey))
     }
 }

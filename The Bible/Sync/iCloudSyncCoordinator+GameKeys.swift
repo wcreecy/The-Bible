@@ -172,10 +172,6 @@ extension iCloudSyncCoordinator {
         "versematchPerBookDailyCorrect"
     ]
 
-    // Time spent with a game screen open: all-time seconds and a per-day map.
-    static let gamePlayTimeCounterKeys: [String] = ["allTimeUsageGameSeconds"]
-    static let gamePlayTimeMapKeys: [String] = ["gamesDailyPlaySeconds"]
-
     // Game keys: Word Search (easy/normal/hard + combined "all")
     static let wordSearchKeys: [String] = {
         var keys: [String] = []
@@ -298,15 +294,14 @@ extension iCloudSyncCoordinator {
     // Both reset paths in iCloudSyncCoordinator+GameResets read these lists, so a key added
     // here is cleared everywhere a reset runs.
 
-    /// All-time game counters, including total play time, which a reset sets to zero.
+    /// All-time game counters, which a reset sets to zero.
     static let allGameCounterKeys: [String] =
         hangmanKeys + beatClockKeys + refMatchKeys + verseMatchKeys + quizKeys + bibleTriviaKeys
             + bookOrderKeys + whoAmIKeys + wordleKeys + wordSearchKeys + scrambleKeys + crosswordKeys
-            + gamePlayTimeCounterKeys
 
     /// Game history a reset deletes on this device and in iCloud.
     static let resettableSyncedGameDataKeys: [String] =
-        gameDailyAndLastPlayedKeys + perGameDailyMapKeys + gamePlayTimeMapKeys
+        gameDailyAndLastPlayedKeys + perGameDailyMapKeys
             + wordleSolvedMapKeys + wordleDailyResultKeys
             + quizPerBookMapKeys + triviaPerBookMapKeys + verseMatchPerBookMapKeys
             + hangmanPerCategoryMapKeys + beatClockPerTypeMapKeys + gameModeMapKeys
@@ -327,7 +322,6 @@ extension iCloudSyncCoordinator {
                 + verseMatchKeys + quizKeys + bibleTriviaKeys + bookOrderKeys
                 + whoAmIKeys + wordleKeys + wordSearchKeys + scrambleKeys + crosswordKeys
                 + bibleTriviaProgressKeys
-                + gamePlayTimeCounterKeys + gamePlayTimeMapKeys
                 + gameDailyAndLastPlayedKeys + quizPerBookMapKeys + triviaPerBookMapKeys
                 + quizPerBookDailyMapKeys + triviaPerBookDailyMapKeys + verseMatchPerBookDailyMapKeys
                 + verseMatchPerBookMapKeys + beatClockPerTypeMapKeys + gameModeMapKeys

@@ -13,8 +13,6 @@ extension iCloudSyncCoordinator {
             + readingPlanKeys
             + guidedPrayerKeys
             + missedQuestionKeys
-            + gamePlayTimeCounterKeys
-            + gamePlayTimeMapKeys
             + hangmanKeys
             + beatClockKeys
             + refMatchKeys

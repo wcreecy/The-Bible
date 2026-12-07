@@ -11,8 +11,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-// Tab reselection lives in TabReselection.swift, game time in GamePlayTimeSession.swift,
-// and widget/custom URL parsing in AppDeepLink.swift.
+// Tab reselection lives in TabReselection.swift, and widget/custom URL parsing in AppDeepLink.swift.
 struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.modelContext) var modelContext
@@ -46,15 +45,7 @@ struct ContentView: View {
     /// Settings > Games > Color-Blind Colors.
     @AppStorage(AppStorageKey.gameColorBlindMode) private var gameColorBlindMode = false
     
-    // One-time cleanup flag for deprecated app time keys
-    @AppStorage(AppStorageKey.didCleanupAppTimeKeys) var didCleanupAppTimeKeys: Bool = false
-    // One-time cleanup for deprecated keepScreenOn setting
-    @AppStorage(AppStorageKey.didCleanupKeepScreenOnKey) var didCleanupKeepScreenOnKey: Bool = false
-
     @Environment(\.scenePhase) var scenePhase
-
-    // Game time is counted only while a game screen is open in the foreground.
-    @State var gameTime = GamePlayTimeSession()
 
     private var preferredScheme: ColorScheme? { (ColorSchemePreference(rawValue: colorSchemePreferenceRaw) ?? .system).colorScheme }
     var usesWideLayout: Bool { horizontalSizeClass == .regular }
@@ -194,18 +185,6 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, newValue in
             handleScenePhaseChange(newValue)
-        }
-        // Notes lives in More, so time there is tracked from More's stack.
-        .onChange(of: morePath) { _, _ in
-            updateMindfulMinutesTracking()
-        }
-        .onChange(of: gamesPath) { _, _ in
-            updateGameTimeTracking()
-            updateMindfulMinutesTracking()
-        }
-        .onChange(of: wordChallenge) { _, _ in
-            updateGameTimeTracking()
-            updateMindfulMinutesTracking()
         }
         .fullScreenCover(item: $wordChallenge) { challenge in
             NavigationStack {

@@ -86,7 +86,6 @@ final class GameStatsLedger {
                 + iCloudSyncCoordinator.wordSearchKeys
                 + iCloudSyncCoordinator.scrambleKeys
                 + iCloudSyncCoordinator.crosswordKeys
-                + iCloudSyncCoordinator.gamePlayTimeCounterKeys
         )
     }()
 
@@ -101,7 +100,6 @@ final class GameStatsLedger {
                 + iCloudSyncCoordinator.hangmanPerCategoryMapKeys
                 + iCloudSyncCoordinator.beatClockPerTypeMapKeys
                 + GameModeStatsGame.allSumMapKeys
-                + iCloudSyncCoordinator.gamePlayTimeMapKeys
         )
     }()
 
@@ -125,8 +123,7 @@ final class GameStatsLedger {
     /// are kept in full because its streak is counted from them.
     static let dayKeyedMapKeys: Set<String> = {
         Set(["gamesDailyAnswered", "gamesDailyCorrect"]
-            + iCloudSyncCoordinator.perGameDailyMapKeys
-            + iCloudSyncCoordinator.gamePlayTimeMapKeys)
+            + iCloudSyncCoordinator.perGameDailyMapKeys)
     }()
 
     static let managedKeys: Set<String> = {

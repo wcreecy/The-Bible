@@ -39,18 +39,18 @@ struct MindfulMinutesTrackingTests {
     func overlappingSourcesProduceOneCombinedSession() {
         var coordinator = MindfulMinutesSessionCoordinator()
         let start = Date(timeIntervalSince1970: 2_000)
-        let gameStart = start.addingTimeInterval(15)
+        let timerStart = start.addingTimeInterval(15)
         let bibleEnd = start.addingTimeInterval(30)
-        let gameEnd = start.addingTimeInterval(60)
+        let timerEnd = start.addingTimeInterval(60)
 
         coordinator.start(.bibleTab, at: start)
-        coordinator.start(.game, at: gameStart)
+        coordinator.start(.prayerTimer, at: timerStart)
 
         #expect(coordinator.stop(.bibleTab, at: bibleEnd) == nil)
-        let session = coordinator.stop(.game, at: gameEnd)
+        let session = coordinator.stop(.prayerTimer, at: timerEnd)
 
         #expect(session?.start == start)
-        #expect(session?.end == gameEnd)
+        #expect(session?.end == timerEnd)
     }
 
     @Test

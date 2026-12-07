@@ -2,26 +2,15 @@ import SwiftData
 import SwiftUI
 import UserNotifications
 
-// Launch work, scene-phase and tab changes, and the game and mindful-minutes time tracking
-// they drive.
+// Launch work, scene-phase and tab changes, and the mindful-minutes tracking they drive.
 extension ContentView {
     func handleAppear() {
         // The only place iCloud key-value sync starts; stats pull and merge on launch.
         iCloudSyncCoordinator.shared.start()
         clearAppIconBadge()
 
-        // One-time cleanup of deprecated keys
-        UserDefaults.standard.removeObject(forKey: AppStorageKey.fontFamilyPreference)
-
-        if !didCleanupAppTimeKeys {
-            UserDefaults.standard.removeObject(forKey: AppStorageKey.appTotalActiveSeconds)
-            UserDefaults.standard.removeObject(forKey: AppStorageKey.appActiveStart)
-            didCleanupAppTimeKeys = true
-        }
-        if !didCleanupKeepScreenOnKey {
-            UserDefaults.standard.removeObject(forKey: AppStorageKey.keepScreenOn)
-            didCleanupKeepScreenOnKey = true
-        }
+        // Marks this install as opened before, for AppSettingsDefaults' upgrade steps.
+        UserDefaults.standard.set(true, forKey: AppStorageKey.didCleanupAppTimeKeys)
 
         bibleStore.ensureLoaded()
         // Seeds the single reading position from the records it replaced (runs once).
@@ -43,7 +32,6 @@ extension ContentView {
         }
 
         UserDefaults.standard.removeObject(forKey: AppStorageKey.lastBackgroundedAt)
-        updateGameTimeTracking()
         updateMindfulMinutesTracking()
 
         // Initialize previousTab at launch
@@ -75,7 +63,6 @@ extension ContentView {
     }
 
     func handleSelectedTabChange(from oldValue: AppTab, to newValue: AppTab) {
-        updateGameTimeTracking()
         updateMindfulMinutesTracking()
 
         // Leaving Games ends any active round and returns its navigation stack to the game list.
@@ -109,14 +96,11 @@ extension ContentView {
             PrayerTopic.archivePastEvents(in: modelContext)
             // Duplicates only arrive with CloudKit imports, which post
             // NSPersistentStoreRemoteChange; that runs the deduplicator off this path.
-            updateGameTimeTracking()
-            updateMindfulMinutesTracking()
+                updateMindfulMinutesTracking()
         case .inactive:
-            updateGameTimeTracking()
-            updateMindfulMinutesTracking()
+                updateMindfulMinutesTracking()
         case .background:
-            updateGameTimeTracking()
-            updateMindfulMinutesTracking()
+                updateMindfulMinutesTracking()
             ReadingPositionStore.shared.flush()
             // An open game stays open: switching apps or taking a call pauses it, and the
             // player comes back to the same round.
@@ -130,43 +114,18 @@ extension ContentView {
         gamesPath = NavigationPath()
     }
 
-    private var isPlayingGame: Bool {
-        scenePhase == .active && selectedTab == .games && !gamesPath.isEmpty && wordChallenge == nil
-    }
-
     private var isOnBibleTab: Bool {
         scenePhase == .active && selectedTab == .bible
     }
 
-    /// Writing study notes and highlights counts toward Mindful Minutes.
-    private var isOnNotesTab: Bool {
-        scenePhase == .active && selectedTab == .more && morePath.last == .notes
-    }
-
-    /// Keeps Health mindful-session tracking in sync with foreground Bible and game activity.
+    /// Keeps Health mindful-session tracking in sync with reading on the Bible tab. The prayer
+    /// timer and guided prayer start and stop their own sources; nothing else counts.
     func updateMindfulMinutesTracking() {
         if isOnBibleTab {
             MindfulMinutesTracker.shared.start(.bibleTab)
         } else {
             MindfulMinutesTracker.shared.stop(.bibleTab)
         }
-
-        if isOnNotesTab {
-            MindfulMinutesTracker.shared.start(.notesTab)
-        } else {
-            MindfulMinutesTracker.shared.stop(.notesTab)
-        }
-
-        if isPlayingGame {
-            MindfulMinutesTracker.shared.start(.game)
-        } else {
-            MindfulMinutesTracker.shared.stop(.game)
-        }
-    }
-
-    /// Call after any change to the scene phase, selected tab, or Games navigation.
-    func updateGameTimeTracking() {
-        gameTime.update(isPlaying: isPlayingGame)
     }
 
     /// A Verse of the Day badge only indicates that the app has not been opened since it arrived.

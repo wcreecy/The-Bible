@@ -16,7 +16,6 @@ enum DeveloperSampleData {
         await generateReadingProgressSamples(books: books)
         generateGameStats()
         generateMissedQuestions()
-        generateAppUsageSplit()
         generatePrayerDays()
 
         do {
@@ -557,34 +556,6 @@ enum DeveloperSampleData {
                 date: Date().addingTimeInterval(-Double((offset + 1) * 3_600))
             )
         }
-    }
-
-    private static func generateAppUsageSplit() {
-        let defaults = UserDefaults.standard
-        let calendar = Calendar.autoupdatingCurrent
-        var gamesByDay = loadMap(GameStats.dailyPlaySecondsKey)
-        var addedGameSeconds = 0
-
-        // Add a month of game time on top of any existing totals so today's values are
-        // nonzero and the comparison chart has a realistic history.
-        for dayOffset in 0..<30 {
-            guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: Date()) else {
-                continue
-            }
-
-            let dayKey = BibleStatsStore.isoDateString(date, calendar: calendar)
-            let gameSeconds = Int.random(in: 15...90) * 60
-            gamesByDay[dayKey, default: 0] += gameSeconds
-            addedGameSeconds += gameSeconds
-        }
-
-        saveMap(gamesByDay, key: GameStats.dailyPlaySecondsKey)
-        defaults.set(
-            max(0, defaults.integer(forKey: GameStats.allTimePlaySecondsKey)) + addedGameSeconds,
-            forKey: GameStats.allTimePlaySecondsKey
-        )
-        // Play time syncs through the game ledger, which records the increase as this device's contribution.
-        iCloudSyncCoordinator.shared.pushKey(GameStats.allTimePlaySecondsKey)
     }
 
     /// Seeds the prayer days: a month of them, with every one of the last seven filled so
