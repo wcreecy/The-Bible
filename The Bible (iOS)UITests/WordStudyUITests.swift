@@ -72,10 +72,9 @@ final class WordStudyUITests: XCTestCase {
         try openInterlinearFromSearch()
 
         damascusTile().tap()
-        // A sheet of its own over the interlinear sheet, never docked beside the tiles.
+        // A sheet of its own over the interlinear sheet.
         let entry = app.navigationBars["Word Meaning"]
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Close Entry"].exists, "The entry must not dock beside the tiles.")
 
         let usageRow = app.buttons["wordUsageRow"]
         XCTAssertTrue(usageRow.waitForExistence(timeout: 5))
@@ -102,7 +101,6 @@ final class WordStudyUITests: XCTestCase {
         tile.tap()
 
         // The entry is its own sheet with its own Done button, as at every size.
-        XCTAssertFalse(app.buttons["Close Entry"].exists, "The entry must not dock beside the tiles.")
         let usageRow = app.buttons["wordUsageRow"]
         XCTAssertTrue(usageRow.waitForExistence(timeout: 8))
         scrollUntilHittable(usageRow)

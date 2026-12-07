@@ -97,52 +97,22 @@ struct NameCard: View {
     }
 }
 
-/// The dictionary entry for the chosen word. Docked at the bottom of the sheet, a long entry
-/// scrolls inside the panel instead of pushing the verse off screen. With no `maximumHeight` it
-/// fills a sheet of its own, which is how it appears at accessibility text sizes.
+/// The dictionary entry for the chosen word, filling a sheet of its own over the interlinear.
 struct WordEntryPanel: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let word: OriginalWord
     /// Nil until the count has loaded, or when the word has no Strong's number.
     let usage: OriginalWordUsage?
     /// Who the word is when it's a name in this verse; empty for any other word.
     let names: [OriginalName]
     let currentVerse: VerseLocation
-    /// The height the docked panel may take; nil when the entry fills a sheet of its own.
-    let maximumHeight: CGFloat?
     let onShowVerses: () -> Void
-    let onClose: () -> Void
 
     var body: some View {
-        if let maximumHeight {
-            VStack(alignment: .leading, spacing: 8) {
-                top
-                ViewThatFits(in: .vertical) {
-                    details
-                    ScrollView {
-                        details
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    // Shows that a long entry continues below the panel's edge.
-                    .scrollIndicatorsFlash(trigger: word.id)
-                    .scrollIndicatorsFlash(onAppear: true)
-                }
-            }
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: maximumHeight, alignment: .topLeading)
-            .fixedSize(horizontal: false, vertical: true)
-            .background(.regularMaterial, in: UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
-            .overlay(alignment: .top) {
-                Divider()
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                top
-                details
-            }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+        VStack(alignment: .leading, spacing: 12) {
+            top
+            details
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     /// The word, why it may be missing from some texts, and how often it's used.
@@ -159,31 +129,12 @@ struct WordEntryPanel: View {
         }
     }
 
-    @ViewBuilder
+    /// The word, then its transliteration and number below it.
     private var header: some View {
-        if maximumHeight == nil || dynamicTypeSize.isAccessibilitySize {
-            // Too wide for one row: the word and close button, then its transliteration and number.
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 8) {
-                    lemma
-                    Spacer(minLength: 8)
-                    if maximumHeight != nil {
-                        closeButton
-                    }
-                }
-                transliteration
-                strongsChip
-            }
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                lemma
-                transliteration
-                strongsChip
-                Spacer(minLength: 8)
-                if maximumHeight != nil {
-                    closeButton
-                }
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            lemma
+            transliteration
+            strongsChip
         }
     }
 
@@ -217,17 +168,6 @@ struct WordEntryPanel: View {
                 .background(Color.accentColor.opacity(0.15), in: Capsule())
                 .foregroundStyle(.wordStudyNumber)
         }
-    }
-
-    private var closeButton: some View {
-        Button(action: onClose) {
-            Image(systemName: "xmark.circle.fill")
-                .font(.title2)
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.wordStudySecondary)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Close Entry")
     }
 
     /// The meanings, labeled: the English the KJV uses for the word here, how the word reads in
