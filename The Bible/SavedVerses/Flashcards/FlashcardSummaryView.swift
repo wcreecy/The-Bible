@@ -49,6 +49,7 @@ struct FlashcardSummaryView: View {
                     if neededPractice.isEmpty {
                         newSessionButton
                             .buttonStyle(GameProminentButtonStyle(tint: tint))
+                            .hoverEffect(.lift)
                     } else {
                         Button {
                             onPracticeAgain(neededPractice.map(\.persistentModelID))
@@ -56,6 +57,7 @@ struct FlashcardSummaryView: View {
                             Label("Practice These Again", systemImage: "arrow.counterclockwise")
                         }
                         .buttonStyle(GameProminentButtonStyle(tint: tint))
+                        .hoverEffect(.lift)
                     }
                     Button {
                         onPracticeAgain(session.cards.map(\.id).filter { favoritesByID[$0] != nil })
@@ -63,9 +65,11 @@ struct FlashcardSummaryView: View {
                         Label("Replay This Session", systemImage: "arrow.trianglehead.2.clockwise")
                     }
                     .buttonStyle(GameSecondaryButtonStyle(tint: tint))
+                    .hoverEffect(.lift)
                     if !neededPractice.isEmpty {
                         newSessionButton
                             .buttonStyle(GameSecondaryButtonStyle(tint: tint))
+                            .hoverEffect(.lift)
                     }
                     Button("Done") { dismiss() }
                         .font(.headline)

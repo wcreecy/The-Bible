@@ -76,6 +76,7 @@ struct FlashcardCardView: View {
             }
         }
         .contentShape(.rect(cornerRadius: FlashcardMetrics.cornerRadius))
+        .hoverEffect(.highlight)
         .onTapGesture(perform: onFlip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isShowingAnswer ? content.spokenAnswer : content.spokenPrompt)
@@ -316,6 +317,8 @@ private struct FlashcardBlank: View {
                         .overlay {
                             Capsule().strokeBorder(tint.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         }
+                        .contentShape(.hoverEffect, .capsule)
+                        .hoverEffect(.highlight)
                         // Any blank can be tapped; Hint fills them in reading order.
                         .onTapGesture(perform: onReveal)
                 }

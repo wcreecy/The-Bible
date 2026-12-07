@@ -37,6 +37,8 @@ struct ReadingView: View {
     @State var isFocusModePresented = false
     /// Tells whoever opened this reader that Focus Mode is now covering it.
     @Environment(\.focusModeDidAppear) var focusModeDidAppear
+    /// Tells the iPad split view when Focus Mode shows or hides, so it can give it the full screen.
+    @Environment(\.focusModeVisibilityChanged) private var focusModeVisibilityChanged
     // The Focus Reading setting opens Focus Mode once per visit, not every time the
     // reader reappears (for example after Focus Mode is dismissed).
     @State private var didAutoPresentFocusMode = false
@@ -158,6 +160,8 @@ struct ReadingView: View {
             // it's shared by every tab, so hiding it here hid it in whichever tab came next.
             .toolbarVisibility(hidesReaderForFocusMode ? .hidden : .automatic, for: .navigationBar)
             .onAppear {
+                // Back from another tab with Focus Mode still up.
+                if isFocusModePresented { focusModeVisibilityChanged?(true) }
                 viewModel.onAppear()
                 if !autoPresentFocusModeIfNeeded() && !isFocusModePresented {
                     hidesReaderForFocusMode = false
@@ -184,6 +188,8 @@ struct ReadingView: View {
                 isInitialPositionReady = true
             }
             .onDisappear {
+                // Left by Back or for another tab: the split view gets its columns back.
+                if isFocusModePresented { focusModeVisibilityChanged?(false) }
                 // Verse by Verse records its own place; the reader under it is behind.
                 if !isFocusModePresented { saveVisibleReaderPosition() }
                 ReadingPositionStore.shared.flush()
@@ -250,6 +256,7 @@ struct ReadingView: View {
                 withAnimation(.spring()) { showFavoriteToast = true }
             }
             .onChange(of: isFocusModePresented) { _, isPresented in
+                focusModeVisibilityChanged?(isPresented)
                 viewModel.setFocusModeActive(isPresented)
                 guard !isPresented else { return }
                 // Back in the reader by Full Chapter: mark the verse Focus Mode was on
@@ -421,6 +428,24 @@ struct FocusModeDidAppearAction: Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
 }
 
+/// Called with `true` when a reader's Focus Mode shows and `false` when it goes, so the iPad
+/// split view can hide the Books column meanwhile.
+struct FocusModeVisibilityAction: Equatable {
+    fileprivate let handler: (Bool) -> Void
+
+    init(_ handler: @escaping (Bool) -> Void) {
+        self.handler = handler
+    }
+
+    func callAsFunction(_ isVisible: Bool) {
+        handler(isVisible)
+    }
+
+    // Always does the same thing, so readers aren't invalidated when only the closure differs.
+    static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
 extension EnvironmentValues {
     @Entry var focusModeDidAppear: FocusModeDidAppearAction? = nil
+    @Entry var focusModeVisibilityChanged: FocusModeVisibilityAction? = nil
 }

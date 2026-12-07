@@ -50,6 +50,7 @@ struct FlashcardsGameCard: View {
             .contentShape(.rect(cornerRadius: AppDesignMetrics.cardCornerRadius))
         }
         .buttonStyle(.plain)
+        .pencilHoverCard()
         .accessibilityElement(children: .combine)
         .accessibilityHint(favorites.isEmpty ? "Opens Saved Verses" : "Opens Flashcards")
     }

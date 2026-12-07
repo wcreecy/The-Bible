@@ -29,6 +29,8 @@ struct BibleSplitView: View {
     @State private var detailPath = NavigationPath()
     @State private var isShowingBookOverview = false
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    /// The columns shown before Verse by Verse took the full screen, restored when it closes.
+    @State private var columnsBeforeFocusMode: NavigationSplitViewVisibility?
     @State private var searchModel = BibleSearchModel()
     /// While on, choosing a book opens its study page instead of its chapter grid. Not
     /// saved, so the tab always opens for reading.
@@ -85,6 +87,18 @@ struct BibleSplitView: View {
         // With Focus Reading on, the cover lifts once Focus Mode is over everything.
         .environment(\.focusModeDidAppear, FocusModeDidAppearAction(id: initialReaderLocation) {
             installedReaderLocation = initialReaderLocation
+        })
+        // Verse by Verse fills the screen, as on iPhone, rather than sharing it with the Books column.
+        .environment(\.focusModeVisibilityChanged, FocusModeVisibilityAction { isVisible in
+            withAnimation(.snappy) {
+                if isVisible {
+                    if columnsBeforeFocusMode == nil { columnsBeforeFocusMode = columnVisibility }
+                    columnVisibility = .detailOnly
+                } else if let columns = columnsBeforeFocusMode {
+                    columnsBeforeFocusMode = nil
+                    columnVisibility = columns
+                }
+            }
         })
         .onAppear {
             openStudyIfRequested()

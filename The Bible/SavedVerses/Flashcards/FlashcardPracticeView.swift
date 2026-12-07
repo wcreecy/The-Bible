@@ -274,6 +274,7 @@ struct FlashcardPracticeView: View {
                 Label("Show Answer", systemImage: "arrow.trianglehead.2.counterclockwise.rotate.90")
             }
             .buttonStyle(GameProminentButtonStyle(tint: tint))
+            .hoverEffect(.lift)
             .keyboardShortcut(.space, modifiers: [])
         }
     }
@@ -283,6 +284,7 @@ struct FlashcardPracticeView: View {
             Label("Hint", systemImage: "lightbulb")
         }
         .buttonStyle(GameSecondaryButtonStyle(tint: tint))
+        .hoverEffect(.lift)
         .frame(width: 120)
         .disabled(!canUseHint)
         .keyboardShortcut("h", modifiers: isTyping ? .command : [])
@@ -303,6 +305,7 @@ struct FlashcardPracticeView: View {
                 Label("Again", systemImage: "arrow.left")
             }
             .buttonStyle(GameSecondaryButtonStyle(tint: .orange))
+            .hoverEffect(.lift)
             .keyboardShortcut(.leftArrow, modifiers: [])
             .accessibilityHint("Brings this card back later in the session")
 
@@ -314,6 +317,7 @@ struct FlashcardPracticeView: View {
                 }
             }
             .buttonStyle(GameProminentButtonStyle(tint: .green))
+            .hoverEffect(.lift)
             .keyboardShortcut(.rightArrow, modifiers: [])
             .accessibilityHint("Sets this card aside")
         }

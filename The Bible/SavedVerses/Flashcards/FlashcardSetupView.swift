@@ -194,6 +194,8 @@ struct FlashcardSetupView: View {
             .contentShape(.rect(cornerRadius: 14))
         }
         .buttonStyle(.plain)
+        // A plain button has no hover effect of its own.
+        .pencilHoverCard(cornerRadius: 14)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
