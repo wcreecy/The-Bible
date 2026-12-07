@@ -67,26 +67,29 @@ final class WordStudyUITests: XCTestCase {
     }
 
     @MainActor
-    func testWordEntryDocksAndOpensItsVerseListInANestedSheet() throws {
+    func testWordEntryOpensInItsOwnSheetWithItsVerseListNestedOverIt() throws {
         app.launch()
         try openInterlinearFromSearch()
 
         damascusTile().tap()
-        // Docked beside the tiles, not a sheet of its own.
-        XCTAssertTrue(app.buttons["Close Entry"].waitForExistence(timeout: 5))
+        // A sheet of its own over the interlinear sheet, never docked beside the tiles.
+        let entry = app.navigationBars["Word Meaning"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Close Entry"].exists, "The entry must not dock beside the tiles.")
 
         let usageRow = app.buttons["wordUsageRow"]
         XCTAssertTrue(usageRow.waitForExistence(timeout: 5))
         usageRow.tap()
 
-        // The verse list opens over the interlinear sheet, which stays underneath.
+        // The verse list opens over the entry sheet, which stays underneath.
         let verseList = app.navigationBars["H1834 · Damascus"]
         XCTAssertTrue(verseList.waitForExistence(timeout: 5))
         verseList.buttons["Done"].tap()
-        XCTAssertTrue(app.buttons["Close Entry"].waitForExistence(timeout: 5), "Closing the list must return to the entry.")
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), "Closing the list must return to the entry.")
 
-        app.buttons["Close Entry"].tap()
-        XCTAssertFalse(app.buttons["Close Entry"].waitForExistence(timeout: 1))
+        entry.buttons["Done"].tap()
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(damascusTile().exists, "Closing the entry must return to the interlinear sheet.")
     }
 
     @MainActor
@@ -98,8 +101,8 @@ final class WordStudyUITests: XCTestCase {
         scrollUntilHittable(tile)
         tile.tap()
 
-        // Too big to dock, so the entry is its own sheet with its own Done button.
-        XCTAssertFalse(app.buttons["Close Entry"].exists, "The docked panel must not appear at accessibility sizes.")
+        // The entry is its own sheet with its own Done button, as at every size.
+        XCTAssertFalse(app.buttons["Close Entry"].exists, "The entry must not dock beside the tiles.")
         let usageRow = app.buttons["wordUsageRow"]
         XCTAssertTrue(usageRow.waitForExistence(timeout: 8))
         scrollUntilHittable(usageRow)
