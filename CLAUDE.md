@@ -50,10 +50,12 @@ Combine. Folders are synchronized with the Xcode project, so new files join the 
      and study history keep 6 months, Daily WORD results (and so its calendar) 12, and reading 24.
    - **Key budget:** KVS also allows only 1,024 keys, and past that a new key fails silently while
      sync still reports success. Don't sync one key per mode, section, or difficulty; group them in one
-     value, as Book Order's streaks are (`iCloudSyncCoordinator+BookOrderStreaks.swift`). Never publish a
-     key for a value that's 0 everywhere. Developer Tools › iCloud Sync shows the count by kind, and sync
-     logs a warning above 768. Older versions still write Book Order's separate streak keys and re-upload
-     any that are removed, so they stay in iCloud (merged, never written) until no device runs one.
+     value. Every game's streaks, best scores, and best times sync together as `gameRecords_v1`
+     (`iCloudSyncCoordinator+GameRecords.swift`); a new record joins `allPersistentStreakKeys` and needs
+     no key of its own. Never publish a key for a value that's 0 everywhere. Older versions wrote each
+     record as its own key; each launch merges and removes those (never in reply to an upload, or the two
+     versions would keep undoing each other). Developer Tools › iCloud Sync shows the count by kind, and
+     sync logs a warning above 768.
    - Devices on release N (8.8) still write the old shared stats keys and can never clear them, so newer
      builds keep a read-only merge of them (`mergeLedgerIncoming`). Remove it only once no device runs N.
    - The study timer was retired (every new timer is prayer), but keep `PrayerTimerKind.study` and its

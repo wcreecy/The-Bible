@@ -227,6 +227,9 @@ final class iCloudSyncCoordinator {
 
         // Join (or migrate into) the per-device game ledger now that cloud values are known.
         GameStatsLedger.shared.reconcile()
+        // Game records older versions wrote one key each move into the shared key. Done
+        // once per launch, so an older device that uploads them again isn't answered in kind.
+        sweepRetiredGameRecordKeys()
         if MissedGameQuestionStore.shared.takePendingMigrationPublish() {
             pushKey(MissedGameQuestionStore.storageKey)
         }

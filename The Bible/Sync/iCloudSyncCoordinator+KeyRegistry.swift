@@ -40,7 +40,7 @@ extension iCloudSyncCoordinator {
             + wordleDailyFlagKeys
             + perGameDailyMapKeys
             + allPersistentStreakKeys
-            + [bookOrderStreaksKVSKey]
+            + [gameRecordsKVSKey]
         )
     }()
 }

@@ -54,7 +54,7 @@ extension iCloudSyncCoordinator {
                 + quizPerBookDailyMapKeys + triviaPerBookDailyMapKeys
                 + verseMatchPerBookMapKeys + beatClockPerTypeMapKeys + hangmanPerCategoryMapKeys
                 + gameModeMapKeys + perGameDailyMapKeys + wordleSolvedMapKeys + wordleDailyResultKeys
-                + wordleDailyFlagKeys + bibleTriviaProgressKeys + [bookOrderStreaksKVSKey]
+                + wordleDailyFlagKeys + bibleTriviaProgressKeys + [gameRecordsKVSKey]
         )
     }()
 
@@ -64,10 +64,10 @@ extension iCloudSyncCoordinator {
         // shared keys stay frozen so devices migrating later read a stable baseline.
         guard !GameStatsLedger.isManaged(key) else { return }
 
-        // Book Order's streaks are published together, each as it's pushed.
-        if key == Self.bookOrderStreaksKVSKey { return }
-        if Self.bookOrderStreakKeySet.contains(key) {
-            publishBookOrderStreaks([key])
+        // Streaks, best scores, and best times are published together, each as it's pushed.
+        if key == Self.gameRecordsKVSKey { return }
+        if Self.gameRecordKeySet.contains(key) {
+            publishGameRecords([key])
             return
         }
 
@@ -82,11 +82,6 @@ extension iCloudSyncCoordinator {
             } else {
                 kvs.removeObject(forKey: key)
             }
-            return
-        }
-
-        if GameBestTime.keySet.contains(key) {
-            mergeBestTime(forKey: key)
             return
         }
 
@@ -185,33 +180,16 @@ extension iCloudSyncCoordinator {
     }
 
     // KVS -> Local for games
-    /// A best time keeps the faster of this device's and iCloud's, in both directions, so a
-    /// slower time saved elsewhere before the devices synced never replaces it.
-    func mergeBestTime(forKey key: String) {
-        let local = defaults.integer(forKey: key)
-        let remote = Int(kvs.longLong(forKey: key))
-        let merged = GameBestTime.merged(local, remote)
-        guard merged > 0 else { return }
-        if local != merged {
-            defaults.set(merged, forKey: key)
-            AppDataChanges.shared.gameStatsChanged()
-        }
-        if remote != merged {
-            kvs.set(merged, forKey: key)
-            enqueueKeyForSync(key)
-        }
-    }
-
     func mergeGamesIncoming(forKey key: String) {
         // Ledger-managed values are rebuilt from every device's ledger instead.
         guard !GameStatsLedger.isManaged(key) else { return }
 
-        if key == Self.bookOrderStreaksKVSKey {
-            mergeBookOrderStreaksIncoming()
+        if key == Self.gameRecordsKVSKey {
+            mergeGameRecordsIncoming()
             return
         }
-        if Self.bookOrderStreakKeySet.contains(key) {
-            mergeLegacyBookOrderStreakIncoming(forKey: key)
+        if Self.gameRecordKeySet.contains(key) {
+            mergeRetiredGameRecordIncoming(forKey: key)
             return
         }
 
@@ -230,11 +208,6 @@ extension iCloudSyncCoordinator {
                 defaults.removeObject(forKey: key)
             }
             AppDataChanges.shared.gameStatsChanged()
-            return
-        }
-
-        if GameBestTime.keySet.contains(key) {
-            mergeBestTime(forKey: key)
             return
         }
 

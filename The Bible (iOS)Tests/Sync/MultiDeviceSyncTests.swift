@@ -1183,13 +1183,15 @@ struct MultiDeviceSyncTests {
         #expect(readingSeconds(on: [phone, laptop]) == [0, 0])
     }
 
-    // MARK: - Game streaks and iCloud's key limit
+    // MARK: - Game records and iCloud's key limit
 
     private let tapStreak = "bookorderPersistentStreak_tap_ot_easy"
     private let tapBestStreak = "bookorderPersistentBestStreak_tap_ot_easy"
+    private let bestScore = GameBestScore.Kind.quiz.key(difficulty: "easy")
+    private let bestTime = GameBestTime.crosswordKey(difficulty: "easy", largeBoard: false)
 
-    /// Saves a streak on a device, stamped as `PersistentGameStreak` would, and pushes it.
-    private func saveStreak(_ value: Int, forKey key: String, updated: Double, on device: SimulatedDevice) {
+    /// Saves a record on a device, stamped as the games stamp it, and pushes it.
+    private func saveRecord(_ value: Int, forKey key: String, updated: Double, on device: SimulatedDevice) {
         device.run {
             let coordinator = iCloudSyncCoordinator.shared
             coordinator.defaults.set(value, forKey: key)
@@ -1198,13 +1200,13 @@ struct MultiDeviceSyncTests {
         }
     }
 
-    private func streak(_ key: String, on device: SimulatedDevice) -> Int {
+    private func record(_ key: String, on device: SimulatedDevice) -> Int {
         device.run { iCloudSyncCoordinator.shared.defaults.integer(forKey: key) }
     }
 
-    private func cloudBookOrderStreaks(in iCloud: SimulatedICloud) throws -> iCloudSyncCoordinator.BookOrderStreaks {
-        let data = try #require(iCloud.server[iCloudSyncCoordinator.bookOrderStreaksKVSKey] as? Data)
-        return try JSONDecoder().decode(iCloudSyncCoordinator.BookOrderStreaks.self, from: data)
+    private func cloudGameRecords(in iCloud: SimulatedICloud) throws -> iCloudSyncCoordinator.GameRecords {
+        let data = try #require(iCloud.server[iCloudSyncCoordinator.gameRecordsKVSKey] as? Data)
+        return try JSONDecoder().decode(iCloudSyncCoordinator.GameRecords.self, from: data)
     }
 
     /// iCloud allows 1,024 keys. A streak, best score, or best time that's 0 everywhere
@@ -1220,7 +1222,7 @@ struct MultiDeviceSyncTests {
             for key in iCloudSyncCoordinator.allPersistentStreakKeys {
                 coordinator.mirrorLocalKeyToKVS(key)
             }
-            // Devices also hold zeros downloaded before this fix.
+            // Devices also hold zeros downloaded before records were grouped.
             for key in iCloudSyncCoordinator.allPersistentStreakKeys {
                 coordinator.defaults.set(0, forKey: key)
                 coordinator.mirrorLocalKeyToKVS(key)
@@ -1231,38 +1233,41 @@ struct MultiDeviceSyncTests {
         #expect(iCloud.server.isEmpty)
     }
 
-    /// Book Order keeps about 330 streaks; they sync in one key rather than one each.
+    /// Every game, mode, section, and difficulty has its own records, several hundred in
+    /// all. However many there are, or are added later, they sync in one key.
     @Test
-    func bookOrderStreaksSyncInOneKey() throws {
+    func everyGameRecordSyncsInOneKey() throws {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
         let phone = iCloud.addDevice("phone")
         let tablet = iCloud.addDevice("tablet")
-
-        saveStreak(4, forKey: tapStreak, updated: 100, on: phone)
-        saveStreak(6, forKey: tapBestStreak, updated: 100, on: phone)
+        let keys = iCloudSyncCoordinator.gameRecordKeySet
+        for key in keys {
+            saveRecord(3, forKey: key, updated: 100, on: phone)
+        }
 
         #expect(iCloud.settle() != nil)
-        #expect(streak(tapStreak, on: tablet) == 4)
-        #expect(streak(tapBestStreak, on: tablet) == 6)
-        #expect(Set(iCloud.server.keys) == [iCloudSyncCoordinator.bookOrderStreaksKVSKey])
-        #expect(try cloudBookOrderStreaks(in: iCloud).count == 2)
+        #expect(Set(iCloud.server.keys) == [iCloudSyncCoordinator.gameRecordsKVSKey])
+        #expect(try cloudGameRecords(in: iCloud).count == keys.count)
+        #expect(keys.filter { record($0, on: tablet) != 3 }.isEmpty)
     }
 
     @Test
-    func aBrokenBookOrderStreakReplacesAnOlderLongerOne() {
+    func aBrokenStreakReplacesAnOlderLongerOne() {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
         let phone = iCloud.addDevice("phone")
         let tablet = iCloud.addDevice("tablet")
-        saveStreak(5, forKey: tapStreak, updated: 100, on: phone)
+        saveRecord(5, forKey: tapStreak, updated: 100, on: phone)
+        saveRecord(5, forKey: tapBestStreak, updated: 100, on: phone)
         iCloud.settle()
 
-        saveStreak(0, forKey: tapStreak, updated: 200, on: tablet)
+        saveRecord(0, forKey: tapStreak, updated: 200, on: tablet)
 
         #expect(iCloud.settle() != nil)
-        #expect(streak(tapStreak, on: phone) == 0)
-        #expect(streak(tapStreak, on: tablet) == 0)
+        #expect(record(tapStreak, on: phone) == 0)
+        #expect(record(tapStreak, on: tablet) == 0)
+        #expect(record(tapBestStreak, on: phone) == 5)
     }
 
     @Test
@@ -1273,49 +1278,88 @@ struct MultiDeviceSyncTests {
         let tablet = iCloud.addDevice("tablet")
         phone.isOnline = false
         tablet.isOnline = false
-        saveStreak(3, forKey: tapStreak, updated: 300, on: phone)
-        saveStreak(7, forKey: tapStreak, updated: 250, on: tablet)
+        saveRecord(3, forKey: tapStreak, updated: 300, on: phone)
+        saveRecord(7, forKey: tapStreak, updated: 250, on: tablet)
         phone.isOnline = true
         tablet.isOnline = true
 
         #expect(iCloud.settle() != nil)
-        #expect(streak(tapStreak, on: phone) == 3)
-        #expect(streak(tapStreak, on: tablet) == 3)
+        #expect(record(tapStreak, on: phone) == 3)
+        #expect(record(tapStreak, on: tablet) == 3)
     }
 
-    /// Versions before the shared key upload each streak as its own key. A current device
-    /// merges it, but never writes or removes it: an older version would upload a removed
-    /// key again, and the two would go back and forth.
+    /// Bests never go down in a merge, whichever device saved last.
     @Test
-    func aStreakFromAnOlderVersionIsMergedAndItsKeyLeftAlone() throws {
+    func bestsKeepTheHigherScoreAndStreakAndTheFasterTime() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        phone.isOnline = false
+        tablet.isOnline = false
+        saveRecord(10, forKey: bestScore, updated: 300, on: phone)
+        saveRecord(8, forKey: tapBestStreak, updated: 300, on: phone)
+        saveRecord(90, forKey: bestTime, updated: 300, on: phone)
+        saveRecord(15, forKey: bestScore, updated: 200, on: tablet)
+        saveRecord(12, forKey: tapBestStreak, updated: 200, on: tablet)
+        saveRecord(60, forKey: bestTime, updated: 200, on: tablet)
+        phone.isOnline = true
+        tablet.isOnline = true
+
+        #expect(iCloud.settle() != nil)
+        for device in [phone, tablet] {
+            #expect(record(bestScore, on: device) == 15)
+            #expect(record(tapBestStreak, on: device) == 12)
+            #expect(record(bestTime, on: device) == 60)
+        }
+    }
+
+    /// Versions before the shared key upload each record as its own key. A current device
+    /// merges them as they arrive, but only removes them in its launch sweep, so it never
+    /// answers an older device's upload with a removal it would upload again.
+    @Test
+    func recordsAnOlderVersionUploadedAreMergedThenSweptAtLaunch() throws {
         let iCloud = SimulatedICloud()
         defer { iCloud.tearDown() }
         let tablet = iCloud.addDevice("tablet")
         iCloud.server[tapStreak] = NSNumber(value: 7)
         iCloud.server["__ts__" + tapStreak] = NSNumber(value: 50.0)
+        iCloud.server[bestTime] = NSNumber(value: 80)
+        iCloud.server["bookorderStreaks_v1"] = Data("{}".utf8)
 
         #expect(iCloud.settle() != nil)
-        #expect(streak(tapStreak, on: tablet) == 7)
-        #expect(try cloudBookOrderStreaks(in: iCloud)[tapStreak] == BookOrderStreakEntry(value: 7, updated: 50))
+        #expect(record(tapStreak, on: tablet) == 7)
+        #expect(record(bestTime, on: tablet) == 80)
+        #expect(iCloud.server[tapStreak] != nil)
 
-        // A later streak isn't replaced by the older version's, here or on a new device.
-        saveStreak(0, forKey: tapStreak, updated: 100, on: tablet)
-        iCloud.settle()
+        tablet.run { iCloudSyncCoordinator.shared.sweepRetiredGameRecordKeys() }
+        #expect(iCloud.settle() != nil)
+        #expect(Set(iCloud.server.keys) == [iCloudSyncCoordinator.gameRecordsKVSKey])
+        #expect(try cloudGameRecords(in: iCloud)[tapStreak] == GameRecordEntry(value: 7, updated: 50))
+
+        // A new device gets them from the shared key alone.
         let phone = iCloud.addDevice("phone")
-
         #expect(iCloud.settle() != nil)
-        #expect(streak(tapStreak, on: tablet) == 0)
-        #expect(streak(tapStreak, on: phone) == 0)
-        #expect(iCloud.server[tapStreak] as? NSNumber == NSNumber(value: 7))
-        #expect(iCloud.server["__ts__" + tapStreak] as? NSNumber == NSNumber(value: 50.0))
+        #expect(record(tapStreak, on: phone) == 7)
+        #expect(record(bestTime, on: phone) == 80)
+
+        // An older device uploads a slower time again: it changes nothing, and goes at the
+        // next sweep.
+        iCloud.server[bestTime] = NSNumber(value: 120)
+        #expect(iCloud.settle() != nil)
+        #expect(record(bestTime, on: phone) == 80)
+        #expect(record(bestTime, on: tablet) == 80)
+        phone.run { iCloudSyncCoordinator.shared.sweepRetiredGameRecordKeys() }
+        #expect(iCloud.settle() != nil)
+        #expect(Set(iCloud.server.keys) == [iCloudSyncCoordinator.gameRecordsKVSKey])
     }
 
     /// A reset here removes the shared key from iCloud, and a reset from another device
     /// removes it here. (A full reset also clears the game ledger, which uses the real
     /// store, so it isn't run here.)
     @Test
-    func bothGameResetsRemoveTheBookOrderStreaks() {
-        let key = iCloudSyncCoordinator.bookOrderStreaksKVSKey
+    func bothGameResetsRemoveTheGameRecords() {
+        let key = iCloudSyncCoordinator.gameRecordsKVSKey
         #expect(iCloudSyncCoordinator.resettableSyncedGameDataKeys.contains(key))
         #expect(iCloudSyncCoordinator.allKnownGameDataKeySet.contains(key))
     }
