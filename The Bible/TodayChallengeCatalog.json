@@ -55,8 +55,8 @@
       "detail": "Take a few quiet minutes to notice what is good."
     },
     {
-      "title": "Research the author of {{bookName}}",
-      "detail": "Learn a little about the person behind the book."
+      "title": "Explore the story behind {{bookName}}",
+      "detail": "Learn a little about when and why this book was written."
     },
     {
       "title": "Take a prayer walk",
@@ -75,8 +75,8 @@
       "detail": "Choose someone you do not normally pray for."
     },
     {
-      "title": "Start something you have been putting off",
-      "detail": "Take one small first step."
+      "title": "Take one small step",
+      "detail": "Choose something on your mind and do the first little part."
     },
     {
       "title": "Text someone a scripture",
@@ -87,8 +87,8 @@
       "detail": "Take a sincere step toward making things right."
     },
     {
-      "title": "Memorize a Bible verse",
-      "detail": "Choose a short or long verse to carry with you."
+      "title": "Spend time with a verse",
+      "detail": "Read a verse a few times and notice what stays with you."
     },
     {
       "title": "Write down a Bible verse",
@@ -151,12 +151,12 @@
       "detail": "Care for a space that could use your attention."
     },
     {
-      "title": "Let it go",
-      "detail": "Release one worry, frustration, or resentment to God."
+      "title": "Bring a worry to God",
+      "detail": "Take a moment to name something weighing on you."
     },
     {
-      "title": "Start to forgive someone",
-      "detail": "Take one small step toward forgiveness."
+      "title": "Pray about a difficult relationship",
+      "detail": "Bring your feelings to God without rushing yourself to resolve them."
     },
     {
       "title": "Volunteer for something",
@@ -171,8 +171,8 @@
       "detail": "Pray for their learning, safety, and growth."
     },
     {
-      "title": "Abstain from social media for 5 hours",
-      "detail": "Use that time for something life-giving."
+      "title": "Take a break from social media",
+      "detail": "Use some of that time for rest, prayer, or someone you care about."
     },
     {
       "title": "Listen to or watch a sermon",

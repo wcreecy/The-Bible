@@ -419,6 +419,61 @@ final class TodayChallengeStore {
             break
         }
 
+        return Self.rewordedChallenge(challenge)
+    }
+
+    /// Updates wording in today's saved steps without changing their identity or progress.
+    private static func rewordedChallenge(_ existing: TodayChallenge) -> TodayChallenge {
+        var challenge = existing
+
+        switch challenge.title {
+        case "Review your due verses":
+            challenge.title = "Revisit your saved verses"
+            if let count = Int(challenge.detail.prefix(while: { $0.isNumber })) {
+                challenge.detail = count == 1
+                    ? "You have 1 saved verse ready to practice in Flashcards."
+                    : "You have \(count) saved verses ready to practice in Flashcards."
+            }
+        case "Add something to your prayer list to pray for":
+            challenge.title = "Add a prayer request"
+            challenge.detail = "Write down someone or something you’d like to pray about."
+        case "Memorize a Bible verse":
+            challenge.title = "Spend time with a verse"
+            challenge.detail = "Read a verse a few times and notice what stays with you."
+        case "Start something you have been putting off":
+            challenge.title = "Take one small step"
+            challenge.detail = "Choose something on your mind and do the first little part."
+        case "Let it go":
+            challenge.title = "Bring a worry to God"
+            challenge.detail = "Take a moment to name something weighing on you."
+        case "Start to forgive someone":
+            challenge.title = "Pray about a difficult relationship"
+            challenge.detail = "Bring your feelings to God without rushing yourself to resolve them."
+        case "Abstain from social media for 5 hours":
+            challenge.title = "Take a break from social media"
+            challenge.detail = "Use some of that time for rest, prayer, or someone you care about."
+        default:
+            if challenge.title.hasPrefix("Research the author of ") {
+                challenge.title = challenge.title.replacingOccurrences(
+                    of: "Research the author of ",
+                    with: "Explore the story behind "
+                )
+                challenge.detail = "Learn a little about when and why this book was written."
+            }
+        }
+
+        if challenge.kind == .readChapter,
+           challenge.detail == "Open the chapter to complete this." {
+            challenge.detail = "Spend a few minutes reading and noticing what stands out."
+        } else if challenge.kind == .playGame,
+                  challenge.detail == "Finish a round to complete this.",
+                  let gameName = challenge.gameName {
+            challenge.detail = "Enjoy a quick round of \(gameName)"
+        } else if challenge.kind == .prayerTimer,
+                  challenge.detail == "Complete a prayer timer to finish this." {
+            challenge.detail = "Set aside a few quiet minutes to talk with God."
+        }
+
         return challenge
     }
 

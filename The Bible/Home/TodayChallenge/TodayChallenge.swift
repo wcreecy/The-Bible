@@ -19,7 +19,7 @@ struct TodayChallenge: Identifiable, Codable, Equatable {
     let id: UUID
     var kind: TodayChallengeKind
     var title: String
-    let detail: String
+    var detail: String
     let bookName: String?
     let chapterNumber: Int?
     let gameName: String?
@@ -30,7 +30,7 @@ struct TodayChallenge: Identifiable, Codable, Equatable {
     var planID: String? = nil
     var planDay: Int? = nil
 
-    /// Set for the "review your due verses" task, which opens Flashcards. It's a `.reflection`
+    /// Set for the saved-verses practice task, which opens Flashcards. It's a `.reflection`
     /// underneath, as a new kind would stop older versions reading the synced tasks; they
     /// show it as a task to check off by hand.
     var flashcardReview: Bool? = nil

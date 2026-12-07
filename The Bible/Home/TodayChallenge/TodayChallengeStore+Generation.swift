@@ -214,7 +214,7 @@ extension TodayChallengeStore {
             id: UUID(),
             kind: .readChapter,
             title: "Read \(bookName) \(chapter)",
-            detail: "Open the chapter to complete this.",
+            detail: "Spend a few minutes reading and noticing what stands out.",
             bookName: bookName,
             chapterNumber: chapter,
             gameName: nil,
@@ -248,7 +248,7 @@ extension TodayChallengeStore {
             id: UUID(),
             kind: .playGame,
             title: Self.gameChallengeTitle(for: gameName),
-            detail: "Finish a round to complete this.",
+            detail: "Enjoy a quick round of \(gameName)",
             bookName: nil,
             chapterNumber: nil,
             gameName: gameName,
@@ -294,10 +294,10 @@ extension TodayChallengeStore {
         return TodayChallenge(
             id: UUID(),
             kind: .reflection,
-            title: String(localized: "Review your due verses"),
+            title: String(localized: "Revisit your saved verses"),
             detail: dueCount == 1
-                ? String(localized: "1 saved verse is due in Flashcards.")
-                : String(localized: "\(dueCount) saved verses are due in Flashcards."),
+                ? String(localized: "You have 1 saved verse ready to practice in Flashcards.")
+                : String(localized: "You have \(dueCount) saved verses ready to practice in Flashcards."),
             bookName: nil,
             chapterNumber: nil,
             gameName: nil,
@@ -314,8 +314,8 @@ extension TodayChallengeStore {
         case .addToList:
             return TodayChallenge(
                 id: UUID(), kind: .reflection,
-                title: "Add something to your prayer list to pray for",
-                detail: "Add a prayer request you want to bring to God.",
+                title: "Add a prayer request",
+                detail: "Write down someone or something you’d like to pray about.",
                 bookName: nil, chapterNumber: nil, gameName: nil, minimumMinutes: nil,
                 isCompleted: false, prayerTask: .addToList
             )
@@ -337,7 +337,7 @@ extension TodayChallengeStore {
             id: UUID(),
             kind: .prayerTimer,
             title: "Pray for \(prayerMinutes) minutes",
-            detail: "Complete a prayer timer to finish this.",
+            detail: "Set aside a few quiet minutes to talk with God.",
             bookName: nil,
             chapterNumber: nil,
             gameName: nil,
