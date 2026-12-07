@@ -346,8 +346,10 @@ struct VerseActionMenuContent: View {
 
         case .focus:
             // Verse by Verse floats a few round glass buttons under the verse: Highlight,
-            // Favorite, and Share, the likeliest actions while sitting with a verse, beside one
-            // menu whose study actions share a submenu. Highlight opens the colors above them.
+            // Favorite, Bookmark, and Share, the likeliest actions while sitting with a verse,
+            // in the same order as `.buttons`. Five round buttons fit the narrowest iPhone; a
+            // sixth wouldn't. They sit beside one menu with everything else, study actions
+            // included. Highlight opens the colors above them.
             GlassEffectContainer(spacing: 12) {
                 VStack(spacing: 12) {
                     if isShowingFocusHighlightColors {
@@ -377,6 +379,13 @@ struct VerseActionMenuContent: View {
                         }
                         .accessibilityLabel(favoriteActionTitle)
 
+                        Button(action: bookmark) {
+                            Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                                .foregroundStyle(isBookmarked ? AnyShapeStyle(Color.bookmarkTint) : AnyShapeStyle(.primary))
+                                .frame(width: 24, height: 24)
+                        }
+                        .accessibilityLabel(bookmarkActionTitle)
+
                         VerseShareMenu(verse: verse, onCopy: copy, onCreateImage: showImageComposer) {
                             Image(systemName: "square.and.arrow.up")
                                 .frame(width: 24, height: 24)
@@ -384,7 +393,7 @@ struct VerseActionMenuContent: View {
                         .accessibilityLabel("Share")
 
                         Menu {
-                            menuItems(omitting: [.favorite, .copy, .share], groupsStudyActions: true)
+                            menuItems(omitting: [.favorite, .bookmark, .copy, .share])
                         } label: {
                             Image(systemName: "ellipsis")
                                 .frame(width: 24, height: 24)
@@ -607,9 +616,8 @@ struct VerseActionMenuContent: View {
 
     /// Every verse action, in the one order all verse menus share: keeping the verse, sharing
     /// it, studying it, then the widget. Actions already shown as buttons are left out.
-    /// `groupsStudyActions` puts the study actions in a "Study" submenu, for a shorter menu.
     @ViewBuilder
-    private func menuItems(omitting shown: Set<InlineAction> = [], groupsStudyActions: Bool = false) -> some View {
+    private func menuItems(omitting shown: Set<InlineAction> = []) -> some View {
         Section {
             if !shown.contains(.note) { noteMenuButton }
             if !shown.contains(.favorite) { favoriteMenuButton }
@@ -623,15 +631,7 @@ struct VerseActionMenuContent: View {
             if !shown.contains(.share) { shareMenuButton }
         }
         Section {
-            if groupsStudyActions {
-                Menu {
-                    studyMenuItems(omitting: shown)
-                } label: {
-                    Label("Study", systemImage: "book")
-                }
-            } else {
-                studyMenuItems(omitting: shown)
-            }
+            studyMenuItems(omitting: shown)
         }
         Section {
             pinMenuButton

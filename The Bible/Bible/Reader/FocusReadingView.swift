@@ -2,9 +2,9 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Whether Verse by Verse in the Bible tab wants the tab bar out of the way. ContentView applies
-/// it only while the Bible tab is selected: hiding the tab bar from inside a tab once left it
-/// hidden in whichever tab came next.
+/// Whether Verse by Verse in the Bible tab wants the tab bar and status bar out of the way.
+/// ContentView applies it only while the Bible tab is selected: hiding the tab bar from inside a
+/// tab once left it hidden in whichever tab came next.
 @Observable
 final class VerseByVerseTabBar {
     static let shared = VerseByVerseTabBar()
@@ -187,6 +187,9 @@ struct FocusReadingView: View {
                     .opacity(isPlaced ? (scrub == nil ? 1 : 0.12) : 0)
             }
             .scrollPosition($position)
+            // Edge to edge in the reader, where the status bar and tab bar come and go with the
+            // controls: pages stay one screen tall, so the verse doesn't move when they do.
+            .ignoresSafeArea(.container, edges: hidesTabBarWithControls ? .vertical : [])
             // Snaps to the pages themselves, one per swipe. `.paging` snapped to a grid a little
             // larger than a page, and it also rounded jumps made in code onto that grid, so they
             // landed off center (or on the verse before).
@@ -394,7 +397,8 @@ struct FocusReadingView: View {
             } catch { /* Lifting or moving away cancels the edge hold. */ }
         }
         .onDisappear(perform: allowScreenSleep)
-        // Hidden with the controls, so the page stays clear; tapping brings both back.
+        // The tab bar and status bar hide with the controls, so the page stays clear; tapping
+        // brings them all back.
         .onChange(of: showsControls) { _, shows in
             if hidesTabBarWithControls { VerseByVerseTabBar.shared.isHidden = !shows }
         }

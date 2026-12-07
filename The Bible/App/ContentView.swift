@@ -137,14 +137,19 @@ struct ContentView: View {
         }
     }
 
-    /// Verse by Verse hides the tab bar with its controls, only while the Bible tab is showing,
-    /// so no other tab is left without it.
+    /// Verse by Verse hides the tab bar and status bar with its controls, only while the Bible
+    /// tab is showing, so no other tab is left without them.
+    private var hidesBarsForVerseByVerse: Bool {
+        VerseByVerseTabBar.shared.isHidden && selectedTab == .bible
+    }
+
     private var bibleTabBarVisibility: Visibility {
-        VerseByVerseTabBar.shared.isHidden && selectedTab == .bible ? .hidden : .visible
+        hidesBarsForVerseByVerse ? .hidden : .visible
     }
 
     var body: some View {
         tabs
+        .statusBarHidden(hidesBarsForVerseByVerse)
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
                 StoreFallbackBanner(mode: persistenceStoreMode)

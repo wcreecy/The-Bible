@@ -188,25 +188,48 @@ struct BookOrderQuickRoundView: View {
     @Environment(\.gameColorBlindMode) private var colorBlind
     let round: BookOrderQuickRound
 
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                header
+    /// The answer's result line, kept in view above the pinned Next button.
+    private static let resultScrollID = "bookOrderQuickRoundResult"
 
-                if let question = round.current {
-                    switch question.kind {
-                    case .beforeAfter(let first, let second):
-                        beforeAfter(first: first, second: second, question: question)
-                    case .missingBook(let run):
-                        missingBook(run: run, question: question)
-                    case .whichSection(let book):
-                        whichSection(book: book, question: question)
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 16) {
+                    header
+
+                    if let question = round.current {
+                        switch question.kind {
+                        case .beforeAfter(let first, let second):
+                            beforeAfter(first: first, second: second, question: question)
+                        case .missingBook(let run):
+                            missingBook(run: run, question: question)
+                        case .whichSection(let book):
+                            whichSection(book: book, question: question)
+                        }
                     }
                 }
+                .frame(maxWidth: 680)
+                .frame(maxWidth: .infinity)
+                .padding()
             }
-            .frame(maxWidth: 680)
-            .frame(maxWidth: .infinity)
-            .padding()
+            // Pinned like Quiz's, so a long answer (Which Section?'s book list) never pushes
+            // Next out of reach. A timed round moves on by itself and never shows it.
+            .pinnedNextQuestionButton(
+                isShown: round.isAnswered && !round.isTimed,
+                isLastQuestion: round.isLastQuestion,
+                tint: .purple,
+                action: round.next
+            )
+            // Once answered, keep the result in view above the pinned Next button: when the
+            // content grows and when the button's inset arrives.
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentSize.height + geometry.contentInsets.bottom
+            } action: { _, _ in
+                guard round.isAnswered else { return }
+                withAnimation(.snappy) {
+                    proxy.scrollTo(Self.resultScrollID, anchor: .bottom)
+                }
+            }
         }
         // A hardware keyboard answers with the displayed letter or number (or ← → for Before or After?).
         .gameKeyboardInput(isActive: !round.isFinished, onKey: handleKeyPress)
@@ -399,8 +422,7 @@ struct BookOrderQuickRoundView: View {
                   systemImage: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.headline)
                 .foregroundStyle(GameFeedbackColor.result(isCorrect: isCorrect, colorBlind: colorBlind))
-
-            GameNextQuestionButton(isLastQuestion: round.isLastQuestion, tint: .purple, action: round.next)
+                .id(Self.resultScrollID)
         }
     }
 
