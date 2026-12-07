@@ -1151,4 +1151,141 @@ struct MultiDeviceSyncTests {
         #expect(iCloud.settle() != nil)
         #expect(readingSeconds(on: [phone, laptop]) == [0, 0])
     }
+
+    // MARK: - Game streaks and iCloud's key limit
+
+    private let tapStreak = "bookorderPersistentStreak_tap_ot_easy"
+    private let tapBestStreak = "bookorderPersistentBestStreak_tap_ot_easy"
+
+    /// Saves a streak on a device, stamped as `PersistentGameStreak` would, and pushes it.
+    private func saveStreak(_ value: Int, forKey key: String, updated: Double, on device: SimulatedDevice) {
+        device.run {
+            let coordinator = iCloudSyncCoordinator.shared
+            coordinator.defaults.set(value, forKey: key)
+            coordinator.defaults.set(updated, forKey: coordinator.tsKey(for: key))
+            coordinator.mirrorLocalKeyToKVS(key)
+        }
+    }
+
+    private func streak(_ key: String, on device: SimulatedDevice) -> Int {
+        device.run { iCloudSyncCoordinator.shared.defaults.integer(forKey: key) }
+    }
+
+    private func cloudBookOrderStreaks(in iCloud: SimulatedICloud) throws -> iCloudSyncCoordinator.BookOrderStreaks {
+        let data = try #require(iCloud.server[iCloudSyncCoordinator.bookOrderStreaksKVSKey] as? Data)
+        return try JSONDecoder().decode(iCloudSyncCoordinator.BookOrderStreaks.self, from: data)
+    }
+
+    /// iCloud allows 1,024 keys. A streak, best score, or best time that's 0 everywhere
+    /// reads the same as a missing one, so pushing it, as every push to the background does,
+    /// writes no key.
+    @Test
+    func recordsNeverPlayedTakeNoICloudKeys() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        phone.run {
+            let coordinator = iCloudSyncCoordinator.shared
+            for key in iCloudSyncCoordinator.allPersistentStreakKeys {
+                coordinator.mirrorLocalKeyToKVS(key)
+            }
+            // Devices also hold zeros downloaded before this fix.
+            for key in iCloudSyncCoordinator.allPersistentStreakKeys {
+                coordinator.defaults.set(0, forKey: key)
+                coordinator.mirrorLocalKeyToKVS(key)
+            }
+        }
+
+        iCloud.settle()
+        #expect(iCloud.server.isEmpty)
+    }
+
+    /// Book Order keeps about 330 streaks; they sync in one key rather than one each.
+    @Test
+    func bookOrderStreaksSyncInOneKey() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+
+        saveStreak(4, forKey: tapStreak, updated: 100, on: phone)
+        saveStreak(6, forKey: tapBestStreak, updated: 100, on: phone)
+
+        #expect(iCloud.settle() != nil)
+        #expect(streak(tapStreak, on: tablet) == 4)
+        #expect(streak(tapBestStreak, on: tablet) == 6)
+        #expect(Set(iCloud.server.keys) == [iCloudSyncCoordinator.bookOrderStreaksKVSKey])
+        #expect(try cloudBookOrderStreaks(in: iCloud).count == 2)
+    }
+
+    @Test
+    func aBrokenBookOrderStreakReplacesAnOlderLongerOne() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        saveStreak(5, forKey: tapStreak, updated: 100, on: phone)
+        iCloud.settle()
+
+        saveStreak(0, forKey: tapStreak, updated: 200, on: tablet)
+
+        #expect(iCloud.settle() != nil)
+        #expect(streak(tapStreak, on: phone) == 0)
+        #expect(streak(tapStreak, on: tablet) == 0)
+    }
+
+    @Test
+    func devicesPlayingOfflineAgreeOnTheLaterStreak() {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let phone = iCloud.addDevice("phone")
+        let tablet = iCloud.addDevice("tablet")
+        phone.isOnline = false
+        tablet.isOnline = false
+        saveStreak(3, forKey: tapStreak, updated: 300, on: phone)
+        saveStreak(7, forKey: tapStreak, updated: 250, on: tablet)
+        phone.isOnline = true
+        tablet.isOnline = true
+
+        #expect(iCloud.settle() != nil)
+        #expect(streak(tapStreak, on: phone) == 3)
+        #expect(streak(tapStreak, on: tablet) == 3)
+    }
+
+    /// Versions before the shared key upload each streak as its own key. A current device
+    /// merges it, but never writes or removes it: an older version would upload a removed
+    /// key again, and the two would go back and forth.
+    @Test
+    func aStreakFromAnOlderVersionIsMergedAndItsKeyLeftAlone() throws {
+        let iCloud = SimulatedICloud()
+        defer { iCloud.tearDown() }
+        let tablet = iCloud.addDevice("tablet")
+        iCloud.server[tapStreak] = NSNumber(value: 7)
+        iCloud.server["__ts__" + tapStreak] = NSNumber(value: 50.0)
+
+        #expect(iCloud.settle() != nil)
+        #expect(streak(tapStreak, on: tablet) == 7)
+        #expect(try cloudBookOrderStreaks(in: iCloud)[tapStreak] == BookOrderStreakEntry(value: 7, updated: 50))
+
+        // A later streak isn't replaced by the older version's, here or on a new device.
+        saveStreak(0, forKey: tapStreak, updated: 100, on: tablet)
+        iCloud.settle()
+        let phone = iCloud.addDevice("phone")
+
+        #expect(iCloud.settle() != nil)
+        #expect(streak(tapStreak, on: tablet) == 0)
+        #expect(streak(tapStreak, on: phone) == 0)
+        #expect(iCloud.server[tapStreak] as? NSNumber == NSNumber(value: 7))
+        #expect(iCloud.server["__ts__" + tapStreak] as? NSNumber == NSNumber(value: 50.0))
+    }
+
+    /// A reset here removes the shared key from iCloud, and a reset from another device
+    /// removes it here. (A full reset also clears the game ledger, which uses the real
+    /// store, so it isn't run here.)
+    @Test
+    func bothGameResetsRemoveTheBookOrderStreaks() {
+        let key = iCloudSyncCoordinator.bookOrderStreaksKVSKey
+        #expect(iCloudSyncCoordinator.resettableSyncedGameDataKeys.contains(key))
+        #expect(iCloudSyncCoordinator.allKnownGameDataKeySet.contains(key))
+    }
 }

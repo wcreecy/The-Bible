@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Bible
 
-/// Today's Intention lasts until the end of the day it was saved.
+/// Today's Focus lasts until the end of the day it was saved.
 struct TodaysIntentionExpiryTests {
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)

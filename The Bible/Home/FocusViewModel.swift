@@ -18,8 +18,8 @@ final class FocusViewModel {
     // App Group storage (match existing behavior)
     private var sharedDefaults: UserDefaults? { UserDefaults(suiteName: AppIdentifiers.appGroup) }
 
-    // Initialize from storage on demand. An intention from an earlier day is cleared first:
-    // it's today's intention, so it doesn't linger on Home or the Lock Screen.
+    // Initialize from storage on demand. An focus from an earlier day is cleared first:
+    // it's today's focus, so it doesn't linger on Home or the Lock Screen.
     func loadFromStorage(now: Date = .now) {
         if Self.clearStoredFocusIfExpired(now: now) {
             title = ""
@@ -78,14 +78,14 @@ final class FocusViewModel {
 
     // MARK: - Expiry
 
-    /// Whether an intention saved at `savedAt` belongs to an earlier day than `now`.
+    /// Whether an focus saved at `savedAt` belongs to an earlier day than `now`.
     nonisolated static func isExpired(savedAt: Date?, now: Date, calendar: Calendar = .current) -> Bool {
         guard let savedAt else { return false }
         return calendar.startOfDay(for: savedAt) < calendar.startOfDay(for: now)
     }
 
-    /// Clears a stored intention from an earlier day, and its Lock Screen Live Activity.
-    /// Returns whether it cleared one. An intention saved before save times were kept counts
+    /// Clears a stored focus from an earlier day, and its Lock Screen Live Activity.
+    /// Returns whether it cleared one. An focus saved before save times were kept counts
     /// as today's, starting now.
     @discardableResult
     static func clearStoredFocusIfExpired(now: Date = .now, calendar: Calendar = .current) -> Bool {
@@ -116,11 +116,11 @@ final class FocusViewModel {
 }
 
 extension PrayerTimerActivityController {
-    /// Shows the saved Today's Intention as a Live Activity when one isn't already running, so it
+    /// Shows the saved Today's Focus as a Live Activity when one isn't already running, so it
     /// returns after the system ends it. The widget extension shares this controller but not
     /// the app's storage keys, so this lives in the app.
     func ensureSavedFocusIfNeeded() {
-        // Yesterday's intention ends instead of coming back.
+        // Yesterday's focus ends instead of coming back.
         if FocusViewModel.clearStoredFocusIfExpired() { return }
         guard let shared = UserDefaults(suiteName: AppIdentifiers.appGroup) else { return }
         let title = shared.string(forKey: AppStorageKey.focusTitle)?.trimmingCharacters(in: .whitespacesAndNewlines)

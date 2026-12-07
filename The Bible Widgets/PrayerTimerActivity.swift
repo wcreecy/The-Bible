@@ -110,7 +110,7 @@ struct PrayerTimerLiveActivity: Widget {
                                     .lineLimit(2)
                                     .multilineTextAlignment(.center)
                             } else {
-                                Text("Today's Intention")
+                                Text("Today's Focus")
                                     .font(.headline)
                                     .multilineTextAlignment(.center)
                             }

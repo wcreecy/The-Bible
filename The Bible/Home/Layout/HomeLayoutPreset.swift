@@ -28,7 +28,7 @@ enum HomeLayoutPreset: CaseIterable, Identifiable, Equatable {
         case .standard: return "Today's verse, prayer, and your place in the Bible."
         case .reading: return "Your place, your plan, your progress, and the verses you've saved."
         case .study: return "Study a chapter, follow your plan, and keep what you find in notes and saved verses."
-        case .prayer: return "Pray, set today's intention, and keep the day's steps in view."
+        case .prayer: return "Pray, set today's focus, and keep the day's steps in view."
         }
     }
 

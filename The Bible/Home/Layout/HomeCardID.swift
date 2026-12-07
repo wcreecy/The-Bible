@@ -11,7 +11,7 @@ enum HomeCardID: String, CaseIterable, Identifiable, Codable, Hashable {
     var title: String {
         switch self {
         case .verseOfDay: return "Verse of the Day"
-        case .dailyFocus: return "Today's Intention"
+        case .dailyFocus: return "Today's Focus"
         case .timer: return "Prayer"
         case .today: return "Daily Steps"
         case .savedVerses: return "Saved Verses"

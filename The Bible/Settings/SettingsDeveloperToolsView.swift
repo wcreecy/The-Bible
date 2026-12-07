@@ -18,6 +18,7 @@ struct SettingsDeveloperToolsView: View {
     @State private var libraryCounts: [(title: String, count: Int)] = []
     @State private var syncSnapshotID = 0
     @State private var largestCloudValues: [(key: String, bytes: Int)] = []
+    @State private var cloudKeyCounts: [(group: String, count: Int)] = []
     @State private var toastText = ""
     @State private var isShowingToast = false
     @State private var isConfirmingRemoveSeededNotes = false
@@ -382,6 +383,15 @@ struct SettingsDeveloperToolsView: View {
                     }
                 }
             }
+            if !cloudKeyCounts.isEmpty {
+                DisclosureGroup("Keys by kind (limit \(iCloudSyncCoordinator.keyValueStoreKeyLimit))") {
+                    ForEach(cloudKeyCounts, id: \.group) { item in
+                        LabeledContent(item.group, value: "\(item.count)")
+                            .font(.footnote)
+                            .monospacedDigit()
+                    }
+                }
+            }
             if let error = coordinator.lastErrorMessage {
                 Text(error)
                     .font(.footnote)
@@ -413,6 +423,10 @@ struct SettingsDeveloperToolsView: View {
         .task(id: syncSnapshotID) {
             largestCloudValues = await Task.detached(priority: .utility) {
                 iCloudSyncCoordinator.largestCloudValues()
+            }.value
+            let prefixes = iCloudSyncCoordinator.deviceRecordKeyPrefixes
+            cloudKeyCounts = await Task.detached(priority: .utility) {
+                iCloudSyncCoordinator.cloudKeyCounts(devicePrefixes: prefixes)
             }.value
         }
     }

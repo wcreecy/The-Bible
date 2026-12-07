@@ -223,7 +223,8 @@ extension iCloudSyncCoordinator {
         return keys
     }()
 
-    // Book Order persistent streak keys (local-only; used by BookOrderGameViewModel)
+    // Book Order persistent streak keys (used by BookOrderGameViewModel and BookOrderQuickRound).
+    // Synced together in one iCloud key; see iCloudSyncCoordinator+BookOrderStreaks.
     static let bookOrderPersistentStreakKeys: [String] = {
         var keys: [String] = []
         for d in ["easy","normal","hard","all"] {
@@ -309,6 +310,7 @@ extension iCloudSyncCoordinator {
             + wordleSolvedMapKeys + wordleDailyResultKeys
             + quizPerBookMapKeys + triviaPerBookMapKeys + verseMatchPerBookMapKeys
             + hangmanPerCategoryMapKeys + beatClockPerTypeMapKeys + gameModeMapKeys
+            + [bookOrderStreaksKVSKey]
 
     /// Game history a reset deletes on this device only: per-book daily analytics, rebuilt by
     /// the game stats ledger, and WORD's daily completion flags.
@@ -331,7 +333,7 @@ extension iCloudSyncCoordinator {
                 + verseMatchPerBookMapKeys + beatClockPerTypeMapKeys + gameModeMapKeys
                 + hangmanPerCategoryMapKeys + perGameDailyMapKeys
                 + wordleSolvedMapKeys + wordleDailyResultKeys
-                + wordleDailyFlagKeys + allPersistentStreakKeys
+                + wordleDailyFlagKeys + allPersistentStreakKeys + [bookOrderStreaksKVSKey]
         )
     }()
 

@@ -423,15 +423,15 @@ enum ExploreSection: String, CaseIterable, Identifiable {
                 ),
                 ExploreItem(
                     topic: .todaysIntention,
-                    title: "Today's Intention",
+                    title: "Today's Focus",
                     detail: "Set one thing to focus on today. It shows on Home, and on your Lock Screen if Live Activities are on, then clears at midnight.",
                     systemImage: "target",
-                    path: Text("Home › Today's Intention"),
+                    path: Text("Home › Today's Focus"),
                     homeCard: .dailyFocus,
                     tint: .purple,
                     steps: [
                         ExploreStep(title: "Home", systemImage: "house"),
-                        ExploreStep(title: "The Today's Intention card", systemImage: "target")
+                        ExploreStep(title: "Today's Focus card", systemImage: "target")
                     ]
                 )
             ]

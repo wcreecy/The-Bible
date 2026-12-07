@@ -41,7 +41,7 @@ struct DailyFocusCard: View {
 
     var body: some View {
         HeroCard(
-            title: "Today's Intention",
+            title: "Today's Focus",
             subtitle: nil,
             icon: "target",
             tint: .purple,
@@ -59,21 +59,21 @@ struct DailyFocusCard: View {
                 }
             }
         }
-        .confirmationDialog("Clear your intention?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
-            Button("Clear Intention", role: .destructive, action: clear)
+        .confirmationDialog("Clear your focus?", isPresented: $isConfirmingClear, titleVisibility: .visible) {
+            Button("Clear Focus", role: .destructive, action: clear)
         } message: {
             Text("It will also be removed from the Lock Screen.")
         }
         .task {
             await clearAtNextDayBoundary()
         }
-        // Back in the app on a later day, yesterday's intention is gone.
+        // Back in the app on a later day, yesterday's focus is gone.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { focus.loadFromStorage() }
         }
     }
 
-    /// Clears the intention at midnight while Home is on screen; otherwise it's cleared the
+    /// Clears the focus at midnight while Home is on screen; otherwise it's cleared the
     /// next time the app opens.
     private func clearAtNextDayBoundary() async {
         let calendar = Calendar.autoupdatingCurrent
@@ -86,7 +86,7 @@ struct DailyFocusCard: View {
             } catch {
                 return
             }
-            // An edit in progress is left alone; saving it starts the new day's intention.
+            // An edit in progress is left alone; saving it starts the new day's focus.
             focus.loadFromStorage()
         }
     }
@@ -101,7 +101,7 @@ struct DailyFocusCard: View {
                     .buttonStyle(.glass)
                     .controlSize(.small)
                     .tint(.purple)
-                    .accessibilityLabel("Edit Intention")
+                    .accessibilityLabel("Edit Focus")
 
                 Button("Clear", role: .destructive) {
                     isConfirmingClear = true
@@ -109,7 +109,7 @@ struct DailyFocusCard: View {
                 .buttonStyle(.glass)
                 .controlSize(.small)
                 .tint(.red)
-                .accessibilityLabel("Clear Intention")
+                .accessibilityLabel("Clear Focus")
             }
         }
     }
@@ -131,7 +131,7 @@ struct DailyFocusCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Today's intention")
+        .accessibilityLabel("Today's focus")
         .accessibilityValue([focus.title, focus.body].filter { !$0.isEmpty }.joined(separator: ". "))
     }
 
@@ -140,7 +140,7 @@ struct DailyFocusCard: View {
             Image(systemName: "livephoto.slash")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Text("Turn on Live Activities to see your intention on the Lock Screen.")
+            Text("Turn on Live Activities to see your focus on the Lock Screen.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +171,7 @@ struct DailyFocusCard: View {
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("What's your intention for today?", text: $draftTitle)
+            TextField("What would you like to focus on today?", text: $draftTitle)
                 .textFieldStyle(.roundedBorder)
                 .submitLabel(.done)
                 .focused($focusedField, equals: .title)
@@ -196,7 +196,7 @@ struct DailyFocusCard: View {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .stroke(Color.gray.opacity(0.25), lineWidth: 1)
                         )
-                        .accessibilityLabel("Intention Notes")
+                        .accessibilityLabel("Focus Notes")
                 }
             }
 
@@ -224,14 +224,14 @@ struct DailyFocusCard: View {
                         .buttonStyle(ModernPillButtonStyle(tint: .purple))
                         .controlSize(.regular)
                         .disabled(!canSave)
-                        .accessibilityLabel("Save Intention")
+                        .accessibilityLabel("Save Focus")
                 }
             }
 
             Text(
                 liveActivitiesEnabled
-                    ? "Your intention lasts until the end of the day, on the Lock Screen and in the Dynamic Island too."
-                    : "Your intention lasts until the end of the day."
+                    ? "Your focus lasts until the end of the day, on the Lock Screen and in the Dynamic Island too."
+                    : "Your focus lasts until the end of the day."
             )
             .font(.footnote)
             .foregroundStyle(.secondary)

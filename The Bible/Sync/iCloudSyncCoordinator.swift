@@ -511,15 +511,20 @@ final class iCloudSyncCoordinator {
     /// before writes start failing with a quota violation.
     nonisolated static let keyValueStoreWarningBytes = keyValueStoreLimitBytes * 3 / 4
 
+    /// Above this many keys, sync logs a warning too. Past the key limit, writing a new key
+    /// fails for that key alone, and nothing else shows it.
+    nonisolated static let keyValueStoreWarningKeyCount = keyValueStoreKeyLimit * 3 / 4
+
     private func warnIfStoreIsNearlyFull(_ metrics: StoreMetrics) {
-        guard metrics.bytes > Self.keyValueStoreWarningBytes else {
+        guard metrics.bytes > Self.keyValueStoreWarningBytes
+            || metrics.keyCount > Self.keyValueStoreWarningKeyCount else {
             didWarnAboutStoreSize = false
             return
         }
         guard !didWarnAboutStoreSize else { return }
         didWarnAboutStoreSize = true
         let largest = metrics.largest.map { "\($0.key) \($0.bytes / 1024) KB" }.joined(separator: ", ")
-        syncLogger.warning("iCloud key-value storage is \(metrics.bytes / 1024, privacy: .public) KB of its 1 MB limit. Largest: \(largest, privacy: .public)")
+        syncLogger.warning("iCloud key-value storage holds \(metrics.keyCount, privacy: .public) of its \(Self.keyValueStoreKeyLimit, privacy: .public) keys and \(metrics.bytes / 1024, privacy: .public) KB of its 1 MB limit. Largest: \(largest, privacy: .public)")
     }
 
     private struct StoreMetrics: Sendable {
@@ -541,6 +546,36 @@ final class iCloudSyncCoordinator {
     /// using the space. Slow, so call it off the main thread.
     nonisolated static func largestCloudValues(limit: Int = 8) -> [(key: String, bytes: Int)] {
         Array(valueSizes().sorted { $0.bytes > $1.bytes }.prefix(limit))
+    }
+
+    /// iCloud key-value storage allows 1,024 keys, separately from its 1 MB.
+    nonisolated static let keyValueStoreKeyLimit = 1024
+
+    /// The prefixes of the per-device records (reading, time, games): one key per install.
+    static var deviceRecordKeyPrefixes: [String] {
+        [readingLedger.keyPrefix, timeLedger.keyPrefix, GameStatsLedger.kvsKeyPrefix]
+    }
+
+    /// How many cloud keys each kind of data uses, most first, to see what fills the key
+    /// limit: per-device records by area, `__ts__` timestamps, and the rest by the lowercase
+    /// start of their name (such as "hangman" or "beatclock"). Slow, so call it off the
+    /// main thread, with `deviceRecordKeyPrefixes` read beforehand.
+    nonisolated static func cloudKeyCounts(devicePrefixes: [String]) -> [(group: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for key in CloudKeyValueStore.shared.dictionaryRepresentation.keys {
+            let group: String
+            if let prefix = devicePrefixes.first(where: { key.hasPrefix($0) }) {
+                group = prefix + "* (devices)"
+            } else if key.hasPrefix("__ts__") {
+                group = "__ts__* (timestamps)"
+            } else {
+                let start = key.prefix { $0.isLowercase }
+                group = start.isEmpty ? key : start + "*"
+            }
+            counts[group, default: 0] += 1
+        }
+        return counts.map { (group: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.group < $1.group }
     }
 
     private nonisolated static func valueSizes() -> [(key: String, bytes: Int)] {

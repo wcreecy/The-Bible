@@ -51,8 +51,18 @@ struct VerseOfDayCard: View {
             trailingAccessory: {
                 HStack(spacing: 8) {
                     Button(action: onTogglePaused) {
-                        Image(systemName: verseOfDayPaused ? "lock.circle.fill" : "lock.circle")
-                            .font(.title3)
+                        if verseOfDayPaused {
+                            Image(systemName: "lock.circle.fill")
+                                .font(.title3)
+                        } else {
+                            Image(systemName: "circle.fill")
+                                .font(.title3)
+                                .overlay {
+                                    Image(systemName: "lock.open.fill")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundStyle(Color(uiColor: .systemBackground))
+                                }
+                        }
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(verseOfDayPaused ? Color.orange : Color.accentColor)

@@ -54,7 +54,7 @@ extension iCloudSyncCoordinator {
                 + quizPerBookDailyMapKeys + triviaPerBookDailyMapKeys
                 + verseMatchPerBookMapKeys + beatClockPerTypeMapKeys + hangmanPerCategoryMapKeys
                 + gameModeMapKeys + perGameDailyMapKeys + wordleSolvedMapKeys + wordleDailyResultKeys
-                + wordleDailyFlagKeys + bibleTriviaProgressKeys
+                + wordleDailyFlagKeys + bibleTriviaProgressKeys + [bookOrderStreaksKVSKey]
         )
     }()
 
@@ -63,6 +63,13 @@ extension iCloudSyncCoordinator {
         // Counters and maps are published through per-device ledgers. Their legacy
         // shared keys stay frozen so devices migrating later read a stable baseline.
         guard !GameStatsLedger.isManaged(key) else { return }
+
+        // Book Order's streaks are published together, each as it's pushed.
+        if key == Self.bookOrderStreaksKVSKey { return }
+        if Self.bookOrderStreakKeySet.contains(key) {
+            publishBookOrderStreaks([key])
+            return
+        }
 
         if Self.bibleTriviaProgressKeys.contains(key) {
             let merged = BibleTriviaProgressStore.mergedData(
@@ -80,6 +87,13 @@ extension iCloudSyncCoordinator {
 
         if GameBestTime.keySet.contains(key) {
             mergeBestTime(forKey: key)
+            return
+        }
+
+        // A missing value reads as 0, so a 0 iCloud doesn't have needs no key, nor a
+        // timestamp. Writing them would spend iCloud's 1,024 keys on every game, mode, and
+        // difficulty, played or not.
+        if isGameCounterKey(key), kvs.object(forKey: key) == nil, defaults.integer(forKey: key) <= 0 {
             return
         }
 
@@ -191,6 +205,15 @@ extension iCloudSyncCoordinator {
     func mergeGamesIncoming(forKey key: String) {
         // Ledger-managed values are rebuilt from every device's ledger instead.
         guard !GameStatsLedger.isManaged(key) else { return }
+
+        if key == Self.bookOrderStreaksKVSKey {
+            mergeBookOrderStreaksIncoming()
+            return
+        }
+        if Self.bookOrderStreakKeySet.contains(key) {
+            mergeLegacyBookOrderStreakIncoming(forKey: key)
+            return
+        }
 
         if Self.bibleTriviaProgressKeys.contains(key) {
             let merged = BibleTriviaProgressStore.mergedData(
@@ -398,6 +421,8 @@ extension iCloudSyncCoordinator {
                 defaults.set(remoteTS, forKey: tsKey(for: key))
             } else if remoteTS == 0 && localTS == 0 {
                 let merged = max(max(0, localVal), max(0, remoteVal))
+                // Zeros on both sides: stamping them would only add two more keys.
+                guard merged > 0 else { return }
                 defaults.set(merged, forKey: key)
                 writeLocalTimestampNow(for: key)
                 kvs.set(merged, forKey: key)
